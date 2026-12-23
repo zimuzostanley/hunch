@@ -395,7 +395,7 @@ const transposeRules = [
   }],
   [1400, 45, (r) => {
     const w = full(r, 2, 6), x = full(r, 2, 5), m = pick(r, [3, 4, 5]);
-    return N(`$A$ is a $${m} \\times 2$ matrix and $\\vec y$ is a vector in $\\mathbb{R}^${m}$. You are not shown either, only that $A${mT}\\vec y = ${V(w)}$. For $\\vec x = ${V(x)}$, find $(A\\vec x) \\cdot \\vec y$.`, dot(w, x), [`A dot product is a matrix product: $(A\\vec x) \\cdot \\vec y = (A\\vec x)${mT}\\vec y = \\vec x${mT}A${mT}\\vec y$`, `So $(A\\vec x) \\cdot \\vec y = \\vec x \\cdot (A${mT}\\vec y)$: the matrix crosses the dot and becomes its transpose`, `$${V(x)} \\cdot ${V(w)} = ${dot(x, w)}$`], { data: { w, x, m } });
+    return N(`$A$ is a $${m} \\times 2$ matrix and $\\vec y$ is a vector in $\\mathbb{R}^{${m}}$. You are not shown either, only that $A${mT}\\vec y = ${V(w)}$. For $\\vec x = ${V(x)}$, find $(A\\vec x) \\cdot \\vec y$.`, dot(w, x), [`A dot product is a matrix product: $(A\\vec x) \\cdot \\vec y = (A\\vec x)${mT}\\vec y = \\vec x${mT}A${mT}\\vec y$`, `So $(A\\vec x) \\cdot \\vec y = \\vec x \\cdot (A${mT}\\vec y)$: the matrix crosses the dot and becomes its transpose`, `$${V(x)} \\cdot ${V(w)} = ${dot(x, w)}$`], { data: { w, x, m } });
   }],
   [1550, 90, (r) => {
     const A = [vec(r, 2, 3), vec(r, 2, 3)], sym = r() < 0.3, A0 = sym ? [[A[0][0], A[0][1]], [A[0][1], A[1][1]]] : A, B = [vec(r, 2, 3), vec(r, 2, 3)], Cm = grid(r, 2, 3, 2), pm = shuffle(r, [0, 1, 2]), Pm = pm.map((k) => eye(3)[k]), u = full(r, 2, 3), yes = r() < 0.5, v = yes ? by(pick(r, [-2, 2, 3]), u) : full(r, 2, 3), AB = mul(A0, B);

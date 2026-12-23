@@ -78,7 +78,7 @@ function plotPicture({ x: [x0, x1], y: [y0, y1], curves = [], points = [] }) {
 /** The picture under a question. */
 export function picture(show) {
   if (show.matrix) return h('div', { class: 'under big' }, matrix(show.matrix));
-  if (show.code) return h('pre', { class: 'under' }, h('code', null, show.code));
+  if (show.code) return h('pre', { class: 'under', style: `--n:${Math.max(...String(show.code).split('\n').map((x) => x.length))}` }, h('code', null, show.code));
   // A long, narrow table lies on its side, which leaves room to answer.
   const t = show.table; if (t && t.head.length === 2 && t.rows.length > 3 && t.rows.length < 9 && t.rows.every((r) => r.every((x) => String(x).length < 5))) return h('div', { class: 'under scroll' }, h('table', { class: 'lying' }, [0, 1].map((i) => h('tr', null, h('th', null, tex(t.head[i])), t.rows.map((r) => h('td', null, tex(String(r[i]).replace(/^-(?=\d)/, '−'))))))));
   if (show.table) return h('div', { class: 'under scroll' }, h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(String(x).replace(/\\[t]?frac/g, '\\dfrac').replace(/^-(?=\d)/, '−')))))))));
@@ -214,7 +214,7 @@ function aim(q, { changed }) {
     if (q.image) { seg(g, [P([q.wall, 0])[0], 0], [P([q.wall, 0])[0], k], on, 5); if (q.roof) seg(g, [0, P([0, q.roof])[1]], [w, P([0, q.roof])[1]], on, 5); }
     if (given && q.target && (!q.image || t >= 0)) {
       if (q.beacon) { seg(g, O, P(q.beacon), faint, 2, [5, 6]); seg(g, P(q.beacon), P(q.target), faint, 2, [5, 6]); dot(g, P(q.beacon), 6, null, on); word(g, 'beacon', P(q.beacon)[0] + 10, P(q.beacon)[1] + 18, on, w); }
-      if (q.from) { arrow(g, P(q.from), P(q.target), faint, 3); dot(g, P(q.from), 6, null, on); { const [x, y] = P(q.from), [tx, ty] = P(q.target), left = tx > x; word(g, 'was here', left ? x - 12 - g.measureText('was here').width : x + 12, ty < y ? y + 20 : y - 10, on, w); } }
+      if (q.from) { arrow(g, P(q.from), P(q.target), faint, 3); dot(g, P(q.from), 6, null, on); { const [x, y] = P(q.from), far = [P(q.target), P([0, 0])], wide = g.measureText('was here').width, gap = ([a, b]) => Math.min(...far.map(([u, v]) => Math.hypot(Math.max(a - u, 0, u - a - wide), v - b + 5))); const [a, b] = [[x + 12, y - 10], [x + 12, y + 20], [x - 12 - wide, y - 10], [x - 12 - wide, y + 20]].sort((m, n) => gap(n) - gap(m))[0]; word(g, 'was here', a, b, on, w); } }
       dot(g, P(q.target), 12, null, truth); dot(g, P(q.target), 4, truth); word(g, 'target', P(q.target)[0] + 17, P(q.target)[1] - 8, truth, w);
     }
     if (q.image) { // the shot, folded back off the walls

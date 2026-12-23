@@ -15,3 +15,8 @@ test('the answer shown would be marked right', () => {
   assert.ok(n > 1000, `${n}`);
 });
 test('the never-runs-out list only names skills that exist', () => { for (const id of deep) assert.ok(c.skills[id], id); assert.ok(deep.size > 1000); });
+test('powers and indices of more than one digit keep their brackets', () => {
+  const bad = new Set(), walk = (v, id) => { if (typeof v === 'string') v.split('$').forEach((t, i) => { if (i % 2 && /[\^_](?:\d{2,}|[-−]\d)/.test(t)) bad.add(`${id}: ${t.slice(0, 60)}`); }); else if (v && typeof v === 'object') Object.values(v).forEach((x) => walk(x, id)); };
+  for (const k of Object.values(c.skills)) k.rungs.forEach((_, at) => { for (let j = 0; j < 4; j++) walk(c.make(k.id, at), k.id); });
+  assert.deepEqual([...bad], []);
+});

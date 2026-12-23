@@ -99,6 +99,8 @@ function problem(raw, { drill, retry, then, answered }) {
     panel.replaceChildren(...[verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), !right && filmOf(k) ? h('a', { class: 'watch', href: filmLink(filmOf(k)) }, `Watch: ${lessons[filmOf(k)].title}`) : null, go, ask].filter(Boolean));
     if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
     if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next', 'forge', 'cards', 'aim'].includes(q.kind)) main.scrollTop = 0;
+    // Under a tall question the verdict would be off the screen, so bring it up.
+    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = Math.max(0, panel.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.5);
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
     const extra = await v.reveal(given, right); if (extra) more.append(extra);
   }

@@ -112,3 +112,7 @@ a.go,a.plain{display:flex;align-items:center;justify-content:center;text-decorat
 .many{align-items:end}.many .typed{display:grid;grid-template-columns:1fr auto;gap:0 8px}.many .typed>span:first-child:not(:last-child){grid-column:1/-1;font-size:15px;line-height:1.25;align-self:end}.many .typed input{width:100%}
 .under td,.under th{overflow-wrap:normal}.panel ol .katex{white-space:normal}.help{gap:22px}
 .shown.wraps .katex-display>.katex{white-space:normal;line-height:1.5}.lying td{text-align:center!important;padding:6px 9px!important}.lying th{padding-right:12px!important}
+/* On a phone the answer stays in reach and a long question scrolls behind it. Hint and Show me stay too, which is why the keys are 46px. */
+@media(max-width:819px) and (min-height:560px){.panel.keyed:not(:has(>div:first-child>*)),.panel:has(.typed.words):not(:has(>div:first-child>*)){position:sticky;bottom:0;z-index:2;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.panel.keyed{padding:10px 20px 6px;gap:6px}.panel.keyed .keys button{min-height:46px}.work:has(.pic) .panel.keyed .keys button{min-height:41px}.panel.keyed .help button,.panel.keyed .help a{padding:8px 0}}
+/* Code shrinks a little to fit a phone before it has to scroll. */
+@media(max-width:819px){pre.under{font-size:clamp(11px,calc((100vw - 70px)/var(--n)/.605),14.5px)!important}}
