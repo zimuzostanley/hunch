@@ -1,9 +1,11 @@
 # Hunch
 
-Commit to an answer, then see the truth. Mental arithmetic, word problems, trigonometry, matrices, chance and proofs, in five-minute sessions with levels that rise.
+A maths trainer for adults: chess-puzzle style. It opens on a problem at your level and keeps going, with a rating in seven subjects and 82 skills.
 
-- `site/core.js` and `site/more.js`: all the maths, no page in it. `npm test` checks it.
-- `site/stage.js`: the boards you answer on. `site/app.js`: the app. No build step.
-- Published as a private Claude artifact from `site/`. Uses `db` and `user` (progress) and `sample` (Ask about this).
+- `site/easy.js`, `sums.js`, `boards.js`, `proofs.js`: the problems, each with its answer and method. No page in them.
+- `site/core.js`: skills, judging, ratings, what comes next, merging two devices.
+- `site/views.js`: how each kind of problem looks and is answered. `site/app.js`: the app.
+- `npm test` works every answer out again a different way, plays every bet 20,000 times and simulates learners at four levels.
+- No build step. Published as a private Claude artifact from `site/`, using `db`, `user` and `sample`.
 
-The page works out every answer; Claude only explains. The look and flow follow Overboard.
+The page works out every answer; Claude only explains.

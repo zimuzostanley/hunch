@@ -1,216 +1,137 @@
-import { fmt, groups, judge, level, merge, nextFor, pc, skills, slow, solve, standing, today, KEEP } from './core.js';
-import { boards, h } from './stage.js';
+import { again, fmt, fresh, judge, make, mastered, merge, mine, next, record, rung, skills, subjects } from './core.js';
+import { h, matrix, views } from './views.js';
 
 // ---------- What's remembered: here at once, and in your account when signed in
-const read = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window: carry on without */ } };
-let log = merge(read('hunch-log', {}));
-let save = () => {};
+const KEY = 'hunch-2';
+let s = fresh(); try { s = merge(JSON.parse(localStorage.getItem(KEY)), null); } catch { /* nothing kept yet */ }
+let push = () => {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window */ } push(); };
 (async () => {
-  const [db, user] = await Promise.all([globalThis.claude?.use('db'), globalThis.claude?.use('user')]);
-  const id = await user?.id();
+  const [db, user] = await Promise.all([globalThis.claude?.use('db'), globalThis.claude?.use('user')]), id = await user?.id();
   if (!db || !id) return;
-  const doc = db.doc(`data/users/${id}/log`);
-  let stored = null, busy = false;
-  const push = async () => {
-    if (!stored || busy) return;
-    const next = merge(stored, log);
-    if (JSON.stringify(next) === JSON.stringify(merge(stored))) return;
-    busy = true;
-    try { await doc.set({ skills: next }); stored = next; busy = false; push(); } catch (e) { busy = false; console.error(e); }
+  const doc = db.doc(`data/users/${id}/log`); let stored = null, busy = false;
+  push = async () => {
+    if (stored === null || busy) return;
+    const now = JSON.stringify(s); if (now === stored) return;
+    busy = true; try { await doc.set({ state: JSON.parse(now) }); stored = now; } catch (e) { console.error(e); busy = false; return; }
+    busy = false; push();
   };
-  save = push;
   doc.onSnapshot((snap) => {
     if (snap.metadata?.fromCache) return;
-    stored = snap.exists ? snap.data().skills ?? {} : {};
-    log = merge(log, stored);
-    write('hunch-log', log);
-    push();
-    if (location.hash === '#practise') show();
+    const theirs = snap.exists ? snap.data().state : null; stored = JSON.stringify(theirs ?? 0);
+    s = merge(s, theirs); save(); if (location.hash === '#progress' || location.hash === '#skills') show();
   }, (e) => console.error(e));
 })().catch((e) => console.error(e));
-const note = (id, entry) => { log[id] = [...(log[id] ?? []), entry].slice(-KEEP); write('hunch-log', log); save(); };
-
 let sample = null;
-globalThis.claude?.use('sample').then((s) => { sample = s; document.dispatchEvent(new Event('can-ask')); }, () => {});
+globalThis.claude?.use('sample').then((x) => { sample = x; dispatchEvent(new Event('can-ask')); }, () => {});
 
-// ---------- Bits
-const main = document.getElementById('main'), app = document.getElementById('app');
-const ICON = {
-  hint: '<path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.5-.5 1.5-.5 1.5H9s.1-1-.5-1.500Z"/>',
-  show: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
-  back: '<path d="m14 6-6 6 6 6"/>', go: '<path d="m10 6 6 6-6 6"/>', send: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-};
-const icon = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICON[n]; return s; };
-const quiet = (i, label, onclick) => h('button', { type: 'button', class: 'quiet', onclick }, icon(i), label);
-const row = (id) => h('a', { class: 'row', href: `#drill-${id}` }, h('span', null, h('b', null, skills[id].name), h('small', null, standing(id, log[id]).say)), icon('go'));
-const day = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-const plain = (n) => fmt(Math.round(n * 10) / 10);
+const main = document.getElementById('main');
+let enter = null;
+addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter || e.target.closest?.('button, a, form, summary')) return; e.preventDefault(); enter(); });
 
-// ---------- One question: commit, see, ask, next
-let enter = null, away = false;
-document.addEventListener('visibilitychange', () => { if (document.hidden) away = true; });
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || e.repeat || !enter || e.target.closest?.('button, a, .entry')) return;
-  e.preventDefault(); enter();
-});
-
-function verdict(q, a, given, j, ms) {
-  const kind = skills[q.skill].kind, tone = given === null ? '' : j.right ? 'good' : j.score ? '' : 'bad';
-  const say = (big, small) => h('div', { class: 'caption' }, h('strong', { class: tone }, big), small ? h('span', { class: 'muted' }, small) : null);
-  if (kind === 'proof') return given === null ? say('Here it is') : j.right ? say('Right') : say('Not that one', a.lines ? (a.bad < 0 ? 'Every line holds' : 'The green line is where it fails') : 'The green line follows');
-  if (kind === 'circle') return given === null ? say('Here it is') : j.right ? say('Right there') : say(`${Math.round(j.away)}° off`);
-  if (kind === 'sum' || kind === 'word') {
-    if (given === null) return say(fmt(a.answer));
-    if (!j.right) return say(`Not ${fmt(given)}`, `It’s ${fmt(a.answer)}`);
-    return say('Right', ms ? `in ${plain(ms / 1000)} seconds${slow(q.skill, ms, q.l) ? '. Here’s a quicker way' : ''}` : '');
-  }
-  if (kind === 'chance') return say(j.right ? 'Good hunch' : `${Math.abs(j.off)} points too ${j.off > 0 ? 'high' : 'low'}`, `It’s ${pc(a.p)}`);
-  if (q.skill === 'area') return given === null ? say(`It’s ${a.target}`) : j.right ? say('Right') : say(`Not ${given}`, `It’s ${a.target}`);
-  if (given === null) return say('Here it is');
-  if (q.skill === 'eigen') return say(j.right ? 'You found one' : `${Math.round(j.away)}° off`);
-  return j.right ? say('Right there') : say(`${plain(j.away)} ${plain(j.away) === '1' ? 'square' : 'squares'} away`);
-}
-
-function askBox(q, a, given) {
-  const thread = h('div'), turns = [], kind = skills[q.skill].kind;
-  const input = h('input', { id: 'question', placeholder: 'Ask about this', 'aria-label': 'Ask about this', autocomplete: 'off', maxLength: 500 });
-  const send = h('button', { type: 'submit', 'aria-label': 'Ask' }, icon('send'));
-  const box = h('form', { class: 'entry' }, input, send);
-  // Everything here is worked out by the page. Claude explains it; it doesn't mark it.
-  const facts = JSON.stringify({ question: a.ask, matrix_rows: Array.isArray(q.m) && [[q.m[0], q.m[1]], [q.m[2], q.m[3]]], arrow: q.v, answer: a.answer ?? a.targets ?? (a.opts ? a.opts[a.right] : a.lines && kind === 'proof' ? (a.bad < 0 ? 'every line holds' : `the first line that fails is: ${a.lines[a.bad]}`) : undefined) ?? (a.p !== undefined ? pc(a.p) : a.target) ?? a.lines?.map(({ l, v }) => ({ direction: v, stretch: l })), proof_lines: kind === 'proof' ? a.given ?? a.lines : undefined, choices: a.opts, route_shown: a.steps, their_answer: kind === 'proof' && given !== null ? (a.opts ?? [...a.lines, 'every line holds'])[given] : given });
-  const brief = `You're helping someone build number sense in a maths practice app. They have just answered this question and can see the answer and the route.\n${facts}\nThe answer and route were computed and are correct: never contradict them. Explain why, plainly and concretely, with small numbers and pictures in words. Two to five short sentences, plain text only: no Markdown, no LaTeX, no greeting. If they ask for something unrelated, answer briefly.`;
-  box.onsubmit = async (e) => {
-    e.preventDefault();
-    const text = input.value.trim();
-    if (!text || send.disabled) return;
-    input.value = ''; send.disabled = true;
-    const mine = h('p', { class: 'asked' }, text), reply = h('p', { class: 'said', 'aria-live': 'polite' }, 'Thinking');
-    thread.append(mine, reply);
-    mine.style.marginTop = reply.style.marginTop = '12px';
-    reply.scrollIntoView({ block: 'nearest' });
+// ---------- Ask Claude. The page worked out the answer; Claude only explains it.
+function askBox(q, given, right) {
+  const turns = [], thread = h('div'), input = h('input', { id: 'question', placeholder: 'Ask about this', 'aria-label': 'Ask about this', autocomplete: 'off', maxLength: 500 }), send = h('button', { type: 'submit' }, 'Ask');
+  const { secs: _, rating, mix, key, ...facts } = q;
+  const brief = `You're helping an adult get strong at maths in a training app. They just answered this problem and can see the answer and method.\n${JSON.stringify({ topic: skills[q.skill].name, ...facts, their_answer: given, they_were_right: right })}\nMatrices are [a, b, c, d] with rows (a b) and (c d). The answer and method were computed and are correct: never contradict them. Explain plainly and concretely. Two to six short sentences, plain text only: no Markdown, no LaTeX, no greeting, no praise.`;
+  return h('div', null, thread, h('form', { onsubmit: async (e) => {
+    e.preventDefault(); const text = input.value.trim(); if (!text || send.disabled) return;
+    input.value = ''; send.disabled = true; const you = h('p', { class: 'asked' }, text), said = h('p', { class: 'said', 'aria-live': 'polite' }, 'Thinking…'); thread.append(you, said);
     try {
-      const messages = [...turns, { role: 'user', content: text }];
-      const { text: said } = await sample([{ role: 'user', content: `${brief}\n\nTheir question: ${messages[0].content}` }, ...messages.slice(1)], { cache: false, onText: ({ text: t }) => { reply.textContent = t; } });
-      reply.textContent = said;
-      turns.push({ role: 'user', content: text }, { role: 'assistant', content: said });
-    } catch (err) {
-      mine.remove(); reply.textContent = err?.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : 'Claude couldn’t answer that. Try again.';
-      setTimeout(() => reply.remove(), 6000);
-      input.value = text;
-    }
+      const all = [...turns, { role: 'user', content: text }], { text: t } = await sample([{ role: 'user', content: `${brief}\n\nTheir question: ${all[0].content}` }, ...all.slice(1)], { cache: false, onText: ({ text: x }) => { said.textContent = x; } });
+      said.textContent = t; turns.push({ role: 'user', content: text }, { role: 'assistant', content: t });
+    } catch (err) { you.remove(); said.textContent = err?.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : 'Claude couldn’t answer that. Try again.'; input.value = text; }
     send.disabled = false;
-  };
-  return h('div', null, thread, h('div', { style: 'margin-top:12px' }, box));
+  } }, input, send));
 }
 
-const PROMPT = { sum: 'In your head', land: 'Drag the yellow dot to where it lands.', back: 'Drag the yellow dot to where it started.', twice: 'Drag the yellow dot to where it ends up.', eigen: 'Drag the yellow arrow round.', area: 'Slide to your guess.', turn: 'Drag the arrow round.', value: 'Drag the arrow round.', flaw: 'Tap the first line that doesn’t follow, or say they all hold.', next: 'Tap the line that carries the proof on.', word: '', chance: 'Slide to your first instinct. Don’t work it out.' };
-
-function question(q, where, { done, next, last }) {
-  const s = skills[q.skill], kind = s.kind, a = solve(q), typed = kind === 'sum' || kind === 'word';
-  let hinted = false, finished = false;
-  const t0 = performance.now(); away = document.hidden;
-  const go = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => enter?.() }, 'Check');
-  const side = h('div', { class: 'side' }), title = h('h1', null, kind === 'sum' ? 'In your head' : a.ask);
-  const steps = h('ol', { class: 'steps' });
-  const list = (x) => steps.replaceChildren(...x.steps.map((t) => h('li', null, t)));
-  const finish = (given) => {
-    if (finished) return;
-    finished = true;
-    const ms = performance.now() - t0, j = judge(q, given), timed = typed && !away && given !== null ? Math.round(ms) : undefined;
-    const entry = { t: Date.now(), s: hinted ? Math.min(0.5, j.score) : j.score, l: q.l };
-    if (q.k !== undefined) entry.k = q.k;
-    const was = level(q.skill, log[q.skill]);
-    if (timed) entry.ms = timed;
-    if (j.off !== undefined) entry.off = j.off;
-    note(q.skill, entry);
-    done?.(entry);
-    study.classList.remove('keyed');
-    const said = verdict(q, a, given, j, timed);
-    said.setAttribute('role', 'status');
-    if (level(q.skill, log[q.skill]) > was) said.append(h('span', { class: 'muted' }, `You’re ready for level ${was + 1}.`));
-    list(a);
-    const extra = kind === 'chance' ? h('p', { class: 'muted' }, `Each dot is ${s.dot}. Slide “${s.knob}” to try others.`) : a.more ? h('p', { class: 'muted' }, a.more) : null;
-    const ask = h('div');
-    const canAsk = () => { if (sample && !ask.firstChild) ask.append(askBox(q, a, given)); };
-    canAsk(); document.addEventListener('can-ask', canAsk, { once: true });
-    side.replaceChildren(said, steps, ...(extra ? [extra] : []), ask);
-    go.textContent = last?.() ? 'Finish' : 'Next'; go.disabled = false;
-    enter = next;
-    board.reveal(given);
-    main.scrollTop = 0;
+// ---------- One problem
+const secs = (ms) => (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000));
+const shown = (q) => (q.kind === 'num' ? `${fmt(q.answer)}${q.unit === '%' || q.unit === '°' ? q.unit : q.unit ? ` ${q.unit}` : ''}` : null);
+// Steps write a matrix as [a b; c d]; show it as one.
+const list = (steps) => h('ol', null, steps.map((t) => h('li', null, t.split(/\[([^\];]+; [^\]]+)\]/).map((x, i) => (i % 2 ? matrix(x.split('; ').map((r) => r.split(' ').map((n) => Number(n.replace('−', '-'))))) : x)))));
+function verdict(q, given, right, ms, slow, helped) {
+  const big = (tone, a, b) => h('p', { class: `verdict ${tone}`, role: 'status' }, a, b ? h('small', null, b) : null);
+  if (given === null) return big('', q.kind === 'num' ? shown(q) : 'Here’s how');
+  if (right) return big('good', q.kind === 'num' ? `${shown(q)}. Right` : q.kind === 'bet' ? (given ? 'Good bet' : 'Right to pass') : 'Right', q.kind === 'num' ? `${secs(ms)} seconds${slow ? `. Aim for about ${Math.round(q.secs)}` : ''}` : helped ? 'With help, so it counts for half' : null);
+  if (q.kind === 'num') return big('bad', `It’s ${shown(q)}`, `You said ${fmt(given)}`);
+  if (q.kind === 'bet') return big('bad', q.edge < 0 ? 'A losing bet' : given ? 'Good bet, too much on it' : 'You passed on a good bet');
+  if (q.kind === 'aim') return big('bad', 'Missed', `${given.angle}° ${q.bearingOnly ? '' : `and ${given.range} away `}was yours. It’s ${[...new Set(q.answers.map((a) => Math.round(a)))].join('° or ')}°${q.bearingOnly ? '' : ` and ${Math.round(q.range)}`}.`);
+  if (q.kind === 'flaw') return big('bad', q.bad < 0 ? 'Every line holds' : given.line === q.bad ? 'Right line, wrong reason' : given.line < 0 ? `Line ${q.bad + 1} doesn’t follow` : `It’s line ${q.bad + 1}`);
+  return big('bad', 'Not quite');
+}
+function problem(q, { drill, retry, then, answered }) {
+  const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
+  let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
+  const hide = () => { away ||= document.hidden; }; document.addEventListener('visibilitychange', hide);
+  const go = h('button', { type: 'button', class: 'go', disabled: true, onclick: () => enter?.() }, 'Check');
+  const check = () => { const g = v.value(); if (g !== null && !go.disabled) finish(g); };
+  let v; v = views[q.kind](q, { check, changed: (ok) => { go.disabled = !ok; (v?.inner ?? []).forEach((x) => { x.disabled = !ok; }); if (v?.check && !done) go.textContent = v.check(); } });
+  if (v.ready) go.disabled = false; if (v.check) go.textContent = v.check(); (v.inner ?? []).forEach((x) => { x.disabled = true; });
+  const tips = h('div');
+  const help = h('div', { class: 'help' },
+    q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); if (hints >= q.steps.length - 1) e.target.remove(); } }, 'Hint') : null,
+    q.kind === 'num' ? h('button', { type: 'button', onclick: (e) => { const x = make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating)); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? x.ask : matrix(x.ask.rows)), list(x.steps)); e.target.remove(); } }, 'See one worked') : null,
+    h('button', { type: 'button', onclick: () => finish(null) }, 'Show me'));
+  const panel = h('div', { class: `panel ${v.keyed ? 'keyed' : ''}` }, tips, v.panel, go, help);
+  async function finish(given) {
+    if (done) return; done = true; document.removeEventListener('visibilitychange', hide);
+    const ms = performance.now() - t0, right = judge(q, given), slow = right && q.kind === 'num' && !away && ms > q.secs * 1000 * (q.wordy ? 3 : 2);
+    const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.();
+    rating.replaceChildren(String(Math.round(mine(s, sub))), h('i', null, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''));
+    go.textContent = 'Next'; go.disabled = false; panel.classList.remove('keyed');
+    const more = h('div'), ask = h('div'), canAsk = () => { if (sample && !ask.firstChild) ask.append(askBox(q, given, right)); };
+    canAsk(); addEventListener('can-ask', canAsk, { once: true });
+    enter = () => then(right);
+    panel.replaceChildren(verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), go, ask);
+    if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
+    if (matchMedia('(max-width:819px)').matches && ['num', 'next'].includes(q.kind)) main.scrollTop = 0;
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
-  };
-  const check = () => { const v = board.value(); if (v !== null) finish(v); };
-  const board = boards[kind](q, {
-    changed: (ok) => { go.disabled = !ok; }, check,
-    // Trying another number of people, flips and so on: the words follow.
-    onKnob: (n) => { const b = solve({ ...q, n }); title.textContent = b.ask; list(b); side.querySelector('.caption').replaceChildren(h('strong', null, `It’s ${pc(b.p)}`)); },
-  });
-  enter = check;
-  const tip = h('p', { 'aria-live': 'polite' }, typed ? '' : PROMPT[q.skill] ?? PROMPT[kind]);
-  const tools = kind === 'chance' ? null : h('div', { class: 'actions' },
-    quiet('hint', 'Hint', () => { hinted = true; tip.textContent = a.hint ?? a.steps[0]; board.hint?.(); board.focus?.(); }),
-    quiet('show', 'Show me', () => finish(null)));
-  side.append(...[tip.textContent || typed ? tip : null, tools].filter(Boolean));
-  const m = Array.isArray(q.m) && h('div', { class: 'matrix', role: 'img', 'aria-label': `Matrix, rows ${q.m[0]} ${q.m[1]} and ${q.m[2]} ${q.m[3]}` }, q.m.map((x) => h('span', null, fmt(x))));
-  const study = h('div', { class: `study k-${kind} ${typed ? 'keyed' : ''}` },
-    h('div', { class: 'head' }, where, h('div', { class: 'ask' }, title, m)),
-    h('div', { class: 'place' }, board.el, board.under), side, h('div', { class: 'bar' }, go));
-  main.replaceChildren(study);
-  main.scrollTop = 0;
-  board.focus?.();
+    const extra = await v.reveal(given, right); if (extra) more.append(extra);
+  }
+  const was = mastered(s, q.skill);
+  main.replaceChildren(h('div', { class: 'work', 'data-s': sub },
+    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', null, k.name), h('small', null, retry ? 'Same idea again' : drill ? subjects[sub] : `${subjects[sub]}, rated ${q.rating}`)), rating),
+      v.title ? h('h1', { class: 'ask long', style: 'margin:0' }, v.title, v.sub ? h('p', null, v.sub) : null, v.extra ? h('p', { style: 'font-size:30px;font-weight:700' }, v.extra) : null) : null, v.field),
+    panel));
+  main.scrollTop = 0; enter = check;
+  if (!matchMedia('(pointer: coarse)').matches) v.focus?.();
 }
 
-// ---------- Today
-let run = read('hunch-today', null);
-const valid = (r) => r && Array.isArray(r.qs) && r.qs.every((q) => skills[q.skill]);
-const start = () => { run = { day: day(), qs: today(log), i: 0, res: [] }; write('hunch-today', run); };
-function showToday() {
-  if (!valid(run) || run.day !== day()) start();
-  if (run.i >= run.qs.length) return finished();
-  const at = run.i, q = run.qs[at];
-  const where = h('div', { class: 'where' }, h('i', { style: `--at:${(at / run.qs.length) * 100}%` }), `${at + 1} of ${run.qs.length}`);
-  question(q, where, {
-    done: (entry) => {
-      run.res.push({ skill: q.skill, s: entry.s, ms: entry.ms, l: q.l });
-      // A miss comes back a few questions later with new numbers, once, and no more than four in a day.
-      if (entry.s < 0.5 && !q.again && run.qs.length < 16) run.qs.splice(Math.min(run.qs.length, at + 4), 0, { ...nextFor(q.skill, log), again: true });
-      run.i = at + 1; write('hunch-today', run);
-    },
-    next: showToday, last: () => run.i >= run.qs.length,
-  });
+// ---------- Train: endless, mixed, at your level. Leaving and coming back keeps the problem.
+const recent = []; let now = null;
+function train(q, retry) {
+  now ??= { q: q ?? next(s, { recent }), retry };
+  const it = now; if (recent.at(-1) !== it.q.skill) recent.push(it.q.skill); if (recent.length > 12) recent.shift();
+  problem(it.q, { retry: it.retry, answered: () => { now = null; }, then: (right) => { const same = !right && !it.retry; train(same ? again(s, it.q) : undefined, same); } });
 }
-function finished() {
-  enter = null;
-  const right = run.res.filter((r) => r.s === 1).length;
-  const weak = [...new Set(run.res.filter((r) => r.s < 1 || slow(r.skill, r.ms, r.l)).map((r) => r.skill))].sort((x, y) => standing(y, log[y]).need - standing(x, log[x]).need).slice(0, 4);
-  main.replaceChildren(h('div', { class: 'page done' },
-    h('h1', null, 'That’s today done'),
-    h('p', null, `${right} of ${run.res.length} spot on.${weak.length ? ' These are worth a few more goes:' : ' Nothing slipped.'}`),
-    weak.length ? h('div', null, weak.map(row)) : null,
-    h('button', { type: 'button', class: 'primary', onclick: () => { start(); showToday(); } }, 'Another twelve')));
-}
+function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s, skills[id].subject)), Math.random, s.seen), { drill: true, then: () => drill(id) }); }
 
-// ---------- Practise
-function showPractise() {
-  enter = null;
-  main.replaceChildren(h('div', { class: 'page' }, h('h1', null, 'Practise'), h('div', { class: 'columns' }, groups.map((g) => h('section', null, h('h2', null, g.name), g.ids.map(row))))));
+// ---------- Skills and progress
+const inSub = (sub) => Object.values(skills).filter((k) => k.subject === sub);
+const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
+function skillsPage() {
+  enter = null; main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Pick anything'), h('div', { class: 'blocks' }, Object.entries(subjects).map(([sub, name]) => h('section', { class: 'block', 'data-s': sub }, h('h2', null, h('span', null, name), h('span', null, Math.round(mine(s, sub)))), inSub(sub).sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map((k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, k.name), rungs(k))))))));
 }
-function showDrill(id, prev) {
-  let q; const key = (x) => JSON.stringify(x);
-  do q = nextFor(id, log); while (prev && key(q) === key(prev));
-  const where = h('div', { class: 'where' }, h('a', { class: 'round', href: '#practise', 'aria-label': 'Practise' }, icon('back')), h('b', null, skills[id].name), skills[id].levels > 1 ? `Level ${q.l} of ${skills[id].levels}` : null);
-  question(q, where, { next: () => showDrill(id, q) });
+const encode = (id) => id.replace('%', '-pct'), decode = (x) => x.replace('-pct', '%');
+function chart(points) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), lo = Math.min(...points) - 20, hi = Math.max(...points) + 20;
+  svg.setAttribute('viewBox', '0 0 300 74'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'polyline'); p.setAttribute('points', points.map((y, i) => `${(i / (points.length - 1)) * 300},${70 - ((y - lo) / (hi - lo)) * 66}`).join(' ')); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '3'); p.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(p); return svg;
+}
+function progress() {
+  enter = null; const total = Object.values(s.subjects).reduce((a, x) => a + x.n, 0);
+  const weak = Object.values(skills).filter((k) => s.skills[k.id]).map((k) => ({ k, m: s.skills[k.id] })).map((x) => ({ ...x, miss: 1 - x.m.last.reduce((a, b) => a + b, 0) / x.m.last.length })).filter((x) => x.miss > 0.34).sort((a, b) => b.miss - a.miss || b.m.n - a.m.n).slice(0, 4);
+  main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, total ? `${fmt(total)} ${total === 1 ? 'problem' : 'problems'} so far` : 'Your ratings start at 1200'),
+    weak.length ? h('div', { class: 'next' }, h('b', null, 'Work on these'), weak.map(({ k }) => h('a', { href: `#skill-${encode(k.id)}` }, k.name))) : null,
+    h('div', { class: 'blocks' }, Object.entries(subjects).map(([sub, name]) => { const x = s.subjects[sub], all = inSub(sub), done = all.filter((k) => mastered(s, k.id)).length; return h('section', { class: 'block', 'data-s': sub }, h('h2', null, name), h('p', { class: 'big' }, Math.round(mine(s, sub))), h('p', null, x ? `${x.n} answered, ${done} of ${all.length} skills mastered` : 'Not tried yet'), x?.h.length > 1 ? chart([1200, ...x.h].slice(-60)) : null); }))));
 }
 
 function show() {
-  const name = location.hash.slice(1) || 'today', id = name.startsWith('drill-') ? name.slice(6) : null;
-  const drill = id && Object.hasOwn(skills, id);
-  app.toggleAttribute('data-focus', Boolean(drill));
-  const tab = drill || name === 'practise' ? '#practise' : '#today';
-  document.querySelectorAll('.tabs a').forEach((x) => (x.getAttribute('href') === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-  if (drill) showDrill(id); else if (name === 'practise') showPractise(); else showToday();
+  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, tab = id || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  main.scrollTop = 0;
+  if (id && Object.hasOwn(skills, id)) drill(id); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
 show();
