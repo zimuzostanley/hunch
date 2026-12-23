@@ -122,3 +122,9 @@ test('mastery needs three clean answers at the top, and merging keeps the newer 
   const s = c.fresh(), id = 'cube', q = () => c.make(id, 0); for (let i = 0; i < 2; i++) c.record(s, q(), 1, i); assert.ok(!c.mastered(s, id)); for (let i = 2; i < 14; i++) c.record(s, q(), 1, i); assert.ok(c.mastered(s, id)); c.record(s, q(), 0, 20); assert.ok(!c.mastered(s, id));
   const t = c.fresh(); c.record(t, c.make('six', 0), 1, 5); const m = c.merge(s, t); assert.equal(m.skills.cube.n, 15); assert.equal(m.skills.six.n, 1); assert.deepEqual(c.merge(m, null).skills, m.skills); assert.deepEqual(c.merge(null, null), c.fresh());
 });
+
+test('text answers: spacing is free except between numbers', () => {
+  const ok = (answer, given) => c.judge({ kind: 'text', answer }, given);
+  for (const [a, g] of [['11 2', '11, 2'], ['3 1 2', '312'], ['0011 1010', '00111010'], ['1000', '1,000'], ['a b', 'AB'], ['3 -1', '3, −1'], ['O(n log n)', 'o(nlogn)'], ['F♯', 'f#']]) assert.ok(ok(a, g), `${a} | ${g}`);
+  for (const [a, g] of [['11 2', '1 12'], ['11 2', '112'], ['12 3 45', '1 23 45'], ['0011 1010', '001 11010']]) assert.ok(!ok(a, g), `${a} | ${g}`);
+});

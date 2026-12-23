@@ -38,13 +38,17 @@ export function make(id, at = 0, r = Math.random, seen = []) {
 }
 export const rung = (id, rating) => skills[id].rungs.reduce((b, x, i, all) => (Math.abs(x[0] - rating) < Math.abs(all[b][0] - rating) ? i : b), 0);
 
-const plain = (x) => String(x).toLowerCase().replace(/[\s,]+/g, '').replace(/[−–]/g, '-').replace(/♯/g, '#').replace(/♭/g, 'b');
+const tidy = (x) => String(x).trim().toLowerCase().replace(/[−–]/g, '-').replace(/♯/g, '#').replace(/♭/g, 'b');
+const plain = (x) => tidy(x).replace(/[\s,]+/g, '');
+const listed = (x) => tidy(x).replace(/(\d)[\s,]+(?=\d)/g, '$1|').replace(/[\s,]+/g, '');
+/** Spacing is free, except where it separates numbers: 11 2 isn't 1 12. Run together is fine if they're all the same length. */
+const sameText = (want, given) => { if (plain(want) !== plain(given)) return false; const w = listed(want), g = listed(given); return w === g || !w.includes('|') || (!g.includes('|') && new Set(w.split('|').map((x) => x.length)).size === 1); };
 /** Was that right? Given is a number, an order, a matrix, {angle, range}, a stake, or {line, because}. */
 export function judge(q, given) {
   if (given === null || given === undefined) return false;
   if (q.kind === 'num') return Math.abs(given - q.answer) <= (q.near ?? 1e-9);
   if (q.kind === 'nums') return q.fields.every((f, i) => Math.abs(given[i] - f.answer) <= (f.near ?? 1e-6));
-  if (q.kind === 'text') return [q.answer, ...(q.accept ?? [])].some((x) => plain(x) === plain(given));
+  if (q.kind === 'text') return [q.answer, ...(q.accept ?? [])].some((x) => sameText(x, given));
   if (q.kind === 'pick') return given === q.right;
   if (q.kind === 'cards') return given.length === q.k && run(q.cards, given, q.starts).every((p, i) => same(p, q.goals[i]));
   if (q.kind === 'forge') return run([given], [0], q.starts).every((p, i) => same(p, q.goals[i]));
