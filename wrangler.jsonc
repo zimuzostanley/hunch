@@ -1,0 +1,7 @@
+{
+  // The live site: https://overlearn.overboard.workers.dev. Publish with `npx wrangler deploy` from a clean checkout.
+  "name": "overlearn",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./site" }
+}
