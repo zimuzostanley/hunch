@@ -14,7 +14,10 @@ export function h(tag, props, ...kids) {
 }
 export const matrix = (rows) => h('span', { class: 'mat', role: 'img', 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, tex(`$\\begin{pmatrix}${rows.map((r) => r.map((x) => fmt(x).replace('−', '-').replace(/,/g, '{,}')).join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`));
 /** Shrinks a formula on its own line until it fits, so none of it is hidden. */
-const fits = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((all) => { for (const { target: el } of all) { el.style.fontSize = ''; const k = el.firstElementChild, over = k ? k.scrollWidth / el.clientWidth : 0; if (over > 1) el.style.fontSize = `${Math.max(0.5, 0.98 / over)}em`; } });
+const fit = (el) => { el.style.fontSize = ''; const k = el.querySelector('.katex-html') ?? el.firstElementChild, room = el.clientWidth; if (!k || !room) return; const all = [...k.querySelectorAll('.base')], need = all.length ? Math.max(...all.map((x) => x.getBoundingClientRect().right)) - el.getBoundingClientRect().left : k.scrollWidth; if (need > room - 2) el.style.fontSize = `${(Math.max(0.5, (room - 4) / need) * parseFloat(getComputedStyle(el).fontSize)).toFixed(2)}px`; };
+const fits = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((all) => all.forEach((x) => fit(x.target)));
+// The maths fonts arrive after the first formula, and change its width.
+if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll('.shown').forEach(fit));
 const formula = (t) => { const el = h('span', { class: 'shown' }), inner = h('span'); el.append(inner); try { globalThis.katex.render(t, inner, { throwOnError: false, displayMode: true }); } catch { inner.textContent = t; } fits?.observe(el); return el; };
 /** A long problem in three voices: the setup, the main formula on a line of its own, and what's being asked. */
 function spoken(ask) {
@@ -22,7 +25,7 @@ function spoken(ask) {
   const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?:;]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?:;]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
   const lines = [[]]; for (const b of bits) { if (b) lines.at(-1).push(b); else if (lines.at(-1).length) lines.push([]); }
   const said = lines.filter((x) => x.length), q = said.findLastIndex((x) => /[?]\s*$/.test(x.at(-1)[1])), want = q >= 0 ? q : said.length - 1;
-  const long = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && long(t) > 11;
+  const long = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && long(t) > 11 && (long(t) < 30 || t.includes("begin"));
   let shown = 0;
   return said.map((line, i) => h('span', { class: said.length > 1 && i !== want ? 'setup' : 'want' }, line.map(([math, t], j) => {
     if (math && big(t) && shown < 2 && (long(t) > 17 || j === line.length - 1 || /^[.,:;?]?\s*$/.test(line[j + 1]?.[1] ?? 'x') && !line[j + 1][0])) { shown++; return formula(t); }

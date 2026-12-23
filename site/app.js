@@ -167,11 +167,10 @@ function progress() {
   }).sort((a, b) => b.n - a.n || b.r - a.r);
   const weak = Object.values(skills).filter((k) => s.skills[k.id]?.last.length > 1).map((k) => { const l = s.skills[k.id].last; return { k, miss: 1 - l.reduce((a, b) => a + b, 0) / l.length }; }).filter((x) => x.miss > 0.34).sort((a, b) => b.miss - a.miss).slice(0, 3);
   main.replaceChildren(h('div', { class: 'sheet progress' }, h('h1', null, 'Progress'),
-    h('div', { class: 'spans', role: 'group', 'aria-label': 'Time range' }, SPANS.map(([id, name]) => h('button', { type: 'button', 'aria-pressed': String(id === span), onclick: () => { span = id; try { localStorage.setItem('overlearn-span', id); } catch { /* private window */ } progress(); main.querySelector('.spans [aria-pressed=true]').focus(); } }, name))),
+    h('div', { class: 'range' }, h('div', { class: 'spans', role: 'group', 'aria-label': 'Time range' }, SPANS.map(([id, name]) => h('button', { type: 'button', 'aria-pressed': String(id === span), onclick: () => { span = id; try { localStorage.setItem('overlearn-span', id); } catch { /* private window */ } progress(); main.querySelector('.spans [aria-pressed=true]').focus({ preventScroll: true }); } }, name))), h('span', null, days === 1 ? 'Today' : `${date(from)} – now`)),
     h('div', { class: 'trends' },
-      h('div', { class: 'trend' }, h('b', null, 'Problems'), h('span', { class: 'bars', role: 'img', 'aria-label': `${count} problems since ${date(from)}` }, bars.map((x) => h('i', { style: `height:${x ? Math.max(6, (x / most) * 100) : 0}%` }))), h('span', { class: 'now' }, fmt(count))),
-      rows.map(({ sub, r, move, points }) => h('a', { class: 'trend', href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), spark(points), h('span', { class: 'now' }, r, h('small', { class: move > 0 ? 'up' : '' }, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : '')))),
-      h('div', { class: 'trend axis' }, h('span'), h('span', null, h('span', null, days === 1 ? 'Today' : date(from)), h('span', null, 'Now')), h('span'))),
+      h('div', { class: 'trend whole' }, h('b', null, 'Problems'), h('span', { class: 'bars', role: 'img', 'aria-label': `${count} problems since ${date(from)}` }, bars.map((x) => h('i', { style: `height:${x ? Math.max(6, (x / most) * 100) : 0}%` }))), h('span', { class: 'now' }, fmt(count))),
+      rows.map(({ sub, r, move, points }) => h('a', { class: 'trend', href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), spark(points), h('span', { class: 'now' }, r, h('small', { class: move > 0 ? 'up' : '' }, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''))))),
     weak.length ? h('div', { class: 'weak' }, h('b', null, 'Work on these'), weak.map(({ k }) => h('a', { href: `#skill-${encode(k.id)}`, 'data-s': k.subject }, tex(k.name)))) : null));
 }
 
