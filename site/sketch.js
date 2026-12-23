@@ -75,6 +75,22 @@ const READ = [
   [/^clock$/, /at (\d+):(\d+)\?/, ([, h, m]) => { const a = (N(h) % 12) * 30 + N(m) / 2, b = N(m) * 6, d = Math.abs(a - b); return { kind: 'clock', a, b, ans: Math.min(d, 360 - d) }; }],
   [/^paths$/, /go (\d+) blocks? north and (\d+) east/, ([, n, e]) => { const c = []; for (let y = 0; y <= N(n); y++) { c.push([]); for (let x = 0; x <= N(e); x++) c[y].push(x && y ? c[y - 1][x] + c[y][x - 1] : 1); } return N(n) > 7 || N(e) > 8 ? null : { kind: 'streets', c, ans: c.at(-1).at(-1) }; }],
   [/^meet$/, re('every # seconds, the other every #'), ([, a, b]) => { const T = lcm(N(a), N(b)); return T / Math.min(N(a), N(b)) > 45 ? null : { kind: 'beats', a: N(a), b: N(b), T, ans: T }; }],
+  [/^root$/, /^√([\d,]+)$/, ([, n]) => { const x = Math.round(Math.sqrt(N(n))), k = Math.floor(x / 10) * 10; return { kind: 'gnomon', n: N(n), k, x: x - k, ans: k + (x - k) }; }],
+  [/roots$/, /^√([\d,]+), to within/, ([, n]) => { const k = Math.round(Math.sqrt(N(n))); return { kind: 'gnomon', n: N(n), k, x: (N(n) - k * k) / (2 * k), rough: true, ans: k + (N(n) - k * k) / (2 * k) }; }],
+  [/^mod$/, /^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+) mod (\d+)$/, ([, a, e, m]) => { const n = Number([...e].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')), l = []; let x = N(a) % N(m); while (!l.includes(x) && l.length < 14) { l.push(x); x = (x * N(a)) % N(m); } return x !== l[0] || l.length < 2 || l.length > 12 ? null : { kind: 'cycle', a: N(a), n, l, ans: l[(n - 1) % l.length] }; }],
+  [/^together$/, re('fills a bath in # minutes, another in #\\.'), ([, a, b]) => { const T = 1 / (1 / N(a) + 1 / N(b)); return { kind: 'meet', a: T / N(a), T, names: [`${a}-minute tap`, `${b}-minute tap`], says: `They meet after ${show(T)} minutes`, ans: T }; }],
+  [/^together$/, re('^(\\w+) and (\\w+) finish a job together in # hours\\. .* alone takes #\\.'), ([, x, y, t, a]) => { const p = N(t) / N(a); return { kind: 'meet', a: p, T: N(t), names: [x, y], says: `In ${t} hours ${y} did ${ratio((N(a) - N(t)) / gcd(N(a), N(t)), N(a) / gcd(N(a), N(t)))} of the job`, ans: N(t) / (1 - p) }; }],
+  [/^doors$/, /^([\d,]+) doors/, ([, n]) => ({ kind: 'doors', n: N(n), ans: Math.floor(Math.sqrt(N(n))) })],
+  [/^share$/, /share (\d+) identical coins between (\d+) people, if someone may get none/, ([, n, k]) => { let c = 1; for (let i = 1; i < N(k); i++) c = (c * (N(n) + i)) / i; return N(n) + N(k) > 17 ? null : { kind: 'coins', n: N(n), k: N(k), ans: Math.round(c) }; }],
+  [/^squares$/, /in an? (\d+) × \1 grid/, ([, n]) => ({ kind: 'windows', n: N(n), ans: sum(Array.from({ length: N(n) }, (_, i) => (i + 1) ** 2)) })],
+  [/rule72/, re('^Money grows #% a year\\..*years does it take'), ([, p]) => ({ ...cols([1, 2], { under: ['now', `${show(72 / N(p))} years`], times: true }), ans: 72 / N(p) })],
+  [/rule72/, re('^Prices doubled in # years'), ([, y]) => ({ ...cols([1, 2], { under: ['now', `${y} years`], times: true }), ans: 72 / N(y) })],
+  [/rule72/, re('^Money grows #% a year for # years'), ([, p, y]) => { const d = 72 / N(p), k = N(y) / d; if (k % 1 || k > 5) return null; const l = Array.from({ length: k + 1 }, (_, i) => 2 ** i); return cols(l, { under: l.map((_, i) => (i ? `${show(i * d)} years` : 'now')), times: true }); }],
+  [/part-years/, re('^Something grew #% in (\\d) years.*What was the rate'), ([, p, n]) => { const g = (1 + N(p) / 100) ** (1 / N(n)), l = Array.from({ length: N(n) + 1 }, (_, i) => 100 * g ** i); return { ...cols(l, { under: l.map((_, i) => (i ? `year ${i}` : 'start')), axis: `Each step multiplies by ${show(g)}` }), ans: (g - 1) * 100 }; }],
+  [/part-years/, re('^Something grew #% in 3 years.*first 2 years'), ([, p]) => { const g = Math.cbrt(1 + N(p) / 100), l = [0, 1, 2, 3].map((i) => 100 * g ** i); return { ...cols(l, { under: ['start', 'year 1', 'year 2', 'year 3'], axis: `Each step multiplies by ${show(g)}`, hot: 2 }), ans: l[2] - 100 }; }],
+  [/part-years/, re('^A fund grows #% a year.*half a year'), ([, p]) => { const g = Math.sqrt(1 + N(p) / 100); return { ...cols([100, 100 * g, 100 * g * g], { under: ['start', 'half a year', 'a year'], axis: `Each half year multiplies by ${show(g)}`, hot: 1 }), ans: (g - 1) * 100 }; }],
+  [/part-years/, re('^# grows #% a year.*after 1\\.5 years'), ([, v, p]) => { const g = Math.sqrt(1 + N(p) / 100), l = [0, 1, 2, 3].map((i) => N(v) * g ** i); return cols(l, { money: true, under: ['now', '½ year', '1 year', '1½ years'].map((x) => x.replace('½', '.5').replace('1.5', '1.5').replace(/^\.5/, '0.5')), axis: `Each half year multiplies by ${show(g)}` }); }],
+  [/mixed/, /^(\d+)\\dfrac\{(\d+)\}\{(\d+)\} (\+|-) (\d+)\\dfrac\{(\d+)\}\{(\d+)\}$/, ([, w, a, b, s, v, c, d]) => { const k = s === '+' ? 1 : -1, rest = N(a) / N(b) + (k * N(c)) / N(d), whole = N(w) + k * N(v); return rest <= 1e-9 ? null : { kind: 'strips', rows: [[N(a), N(b)], [N(c), N(d)]], op: s, whole, ans: whole + rest }; }],
 ];
 /** What to draw for this problem, or null. */
 export function plan(q) {
@@ -155,16 +171,17 @@ const DRAW = {
     const note = p.note ?? (on === 'change' ? `${lit > 100 ? '+' : '−'}${V(Math.abs(lit - 100))}%` : p.chunks && pieces.length > 1 ? `${pieces.map((c) => V((p.whole * c) / 100)).join(' + ')} = ${V(worth)}` : small && p.lit > 1 ? `${p.lit} × ${V(p.whole / p.cuts)} = ${V(worth)}` : on === 'whole' ? `${V(worth)} ÷ ${V(lit)} × 100 = ${V(p.whole)}` : ''); put(g, note, w / 2, h - 18, on === 'change' || !p.note ? GREEN : DIM, { size: 17, fit: w - 10, alpha: z });
   },
   // Growth: each column carries the one before it, and what was added on top.
-  columns(g, w, h, t, { values, under, money, simple, from, last, back, top, axis, ans }) {
-    const n = values.length, H = h - 84, most = Math.max(...values), floor = simple ? values[0] - (most - values[0]) * 0.9 : 0, low = Math.max(0, floor), Y = (v) => 34 + H - (H * (v - low)) / (most - low), W = Math.min(76, (w - 16) / n - 14), X = (i) => w / 2 + (i - (n - 1) / 2) * ((w - 16) / n), say = (v) => `${money ? '£' : ''}${show(Math.round(v * 100) / 100)}`;
+  columns(g, w, h, t, p) {
+    const { values, under, money, simple, from, last, back, top, axis, ans } = p;
+    const n = values.length, H = h - 84, most = Math.max(...values), floor = simple ? values[0] - (most - values[0]) * 0.9 : 0, low = Math.max(0, floor), Y = (v) => 34 + H - (H * (v - low)) / (most - low), W = Math.min(76, (w - 16) / n - 14), X = (i) => w / 2 + (i - (n - 1) / 2) * ((w - 16) / n), say = (v) => `${money ? '£' : p.times ? '×' : ''}${show(Math.round(v * 100) / 100)}`;
     line(g, [6, 34 + H], [w - 6, 34 + H], DIM, 1.5);
-    values.forEach((v, i) => { const j = back ? n - 1 - i : i, k = part(t, j, n); if (!k) return; const x = X(i) - W / 2, base = i ? values[i - 1] : v, hot = back ? i === 0 : i === n - 1; const y = Y(Math.min(v, base)); box(g, x, y, W, 34 + H - y, BLUE, 0.24);
+    values.forEach((v, i) => { const j = back ? n - 1 - i : i, k = part(t, j, n); if (!k) return; const x = X(i) - W / 2, base = i ? values[i - 1] : v, hot = p.hot !== undefined ? i === p.hot : back ? i === 0 : i === n - 1; const y = Y(Math.min(v, base)); box(g, x, y, W, 34 + H - y, BLUE, 0.24);
       if (v > base) { const plain = simple ? Math.min(simple * 1, v - base) : v - base, y1 = Y(base + plain * k); box(g, x, y1, W, Y(base) - y1, GOLD, 0.34); if (simple && v - base - plain > 1e-9) { const y2 = Y(v); box(g, x, y2, W, y1 - y2, PINK, 0.6 * k); } } else if (v < base) { g.setLineDash([4, 4]); box(g, x, Y(base), W, (Y(v) - Y(base)) * k, RED, 0.12); g.setLineDash([]); }
       put(g, say(v), X(i), Y(Math.max(v, base)) - 13, hot ? GREEN : ON, { size: 16, fit: (w - 16) / n - 4, alpha: k }); put(g, under[i], X(i), 34 + H + 15, DIM, { size: 15, fit: (w - 16) / n - 4 }); });
     const end = axis ?? (last ? `${show(values[1])} needs ${show(100 - values[1])} more, which is ${last}` : simple && values.length > 2 ? `pink is interest on the interest${top ? `: £${show(ans)}` : ''}` : from ? `${ans < 0 ? '−' : '+'}${show(Math.round(Math.abs(ans) * 100) / 100)}% overall` : ''); put(g, end, w / 2, h - 10, last || (from && !simple) ? GREEN : simple && values.length > 2 ? PINK : DIM, { size: 15, fit: w - 8, alpha: axis ? 1 : clamp(t * 4 - 3) });
   },
   // Fractions as strips. Same-sized pieces can be counted together.
-  strips(g, w, h, t, { rows, same, op, best, ans }) {
+  strips(g, w, h, t, { rows, same, op, best, whole, ans }) {
     const L = 62, W = w - L - 8, all = rows.map(([n, d]) => n / d), most = Math.max(1, op === '+' ? sum(all) : 0), X = (v) => L + (v / most) * W, count = rows.length + (op ? 1 : 0), R = (h - 44) / count, H = Math.min(44, R - 10), M = op ? lcm(rows[0][1], rows[1][1]) : 0, two = op ? part(t, 1, 3, 0.1) : 0, name = ([n, d], y, c, a = 1) => put(g, ratio(n, d), L / 2 - 2, y + H / 2, c, { size: 17, fit: L - 8, alpha: a });
     rows.forEach((r, i) => { const [n, d] = r, y = 8 + i * R, k = op ? part(t, 0, 3, 0.1) : part(t, i, rows.length), hue = best && t > 0.9 && i === ans ? GREEN : [GOLD, BLUE, PINK, '#c3a6ff'][i % 4]; if (same && i && !k) return; box(g, X(0), y, X(1) - X(0), H, DIM, 0.05); box(g, X(0), y, (X(n / d) - X(0)) * k, H, hue, 0.32);
       const cut = (m, c, u) => { if ((X(1) - X(0)) / m > 2.6) for (let j = 1; j < m; j++) line(g, [X(j / m), y], [X(j / m), y + H * u], c, 1); }; cut(d, 'rgba(244,243,238,.5)', 1); if (op && two && M !== d) cut(M, FAINT, two);
@@ -172,7 +189,7 @@ const DRAW = {
     if (same && t > 0.8) line(g, [X(all[0]), 2], [X(all[0]), 8 + 2 * R], ON, 1.5, [4, 4]);
     if (best && t > 0.9) line(g, [X(all[ans]), 2], [X(all[ans]), 8 + rows.length * R - 6], GREEN, 1.5, [4, 4]);
     if (op) { const k = part(t, 2, 3, 0.1), y = 8 + 2 * R, [a, b] = all; if (k) { box(g, X(0), y, X(1) - X(0), H, DIM, 0.05); if (op === '+') { box(g, X(0), y, X(a) - X(0), H, GOLD, 0.32); box(g, X(a), y, (X(a + b) - X(a)) * k, H, BLUE, 0.32); if (a + b > 1) line(g, [X(1), y - 6], [X(1), y + H + 6], ON, 2); } else { box(g, X(0), y, X(a - b) - X(0), H, GREEN, 0.34 * k); g.setLineDash([4, 4]); box(g, X(a - b), y, X(a) - X(a - b), H, RED, 0.12 * k); g.setLineDash([]); }
-      const [n1, n2] = rows.map(([n, d]) => (n * M) / d), u = op === '+' ? n1 + n2 : n1 - n2, c = gcd(u, M); name([u, M], y, GREEN, k); put(g, `${n1} ${op === '+' ? '+' : '−'} ${n2} = ${u}, out of ${M}${c > 1 ? `, which is ${ratio(u / c, M / c)}` : ''}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: k }); } }
+      const [n1, n2] = rows.map(([n, d]) => (n * M) / d), u = op === '+' ? n1 + n2 : n1 - n2, c = gcd(u, M); name([u, M], y, GREEN, k); put(g, `${n1} ${op === '+' ? '+' : '−'} ${n2} = ${u}, out of ${M}${!whole ? (c > 1 ? `, which is ${ratio(u / c, M / c)}` : '') : `. Then ${whole} for the whole numbers`}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: k }); } }
     else if (same) put(g, `The same length: ${ratio(...rows[0])} = ${ratio(...rows[1])}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: clamp(t * 5 - 4) });
   },
   // A fraction of a fraction: one shades columns, the other rows.
@@ -210,6 +227,44 @@ const DRAW = {
     const L = 40, R = w - 40, Y = h * 0.52, X = (p) => L + ((p - a) / (b - a)) * (R - L), k = part(t, 0, 1), big = Math.max(m, n), r = (x) => 12 + 16 * Math.sqrt(x / big), at = X((a + b) / 2 + (ans - (a + b) / 2) * k); line(g, [L, Y], [R, Y], ON, 3); for (const [p, q, c] of [[a, m, GOLD], [b, n, BLUE]]) { spot(g, X(p), Y - r(q), r(q), c); put(g, `${show(q)} L`, X(p), Y - 2 * r(q) - 12, c, { size: 16, w }); put(g, `${show(p)}%`, X(p), Y + 18, c, { size: 17, w }); }
     g.beginPath(); g.moveTo(at, Y + 3); g.lineTo(at - 11, Y + 23); g.lineTo(at + 11, Y + 23); g.fillStyle = GREEN; g.fill(); put(g, `${show(Math.round((k < 1 ? a + ((at - L) / (R - L)) * (b - a) : ans) * 10) / 10)}%`, at, Y + 38, GREEN, { size: 18, w }); put(g, `It balances at ${show(Math.round(ans * 100) / 100)}%, nearer the bigger amount`, w / 2, h - 13, DIM, { size: 16, fit: w - 8, alpha: m === n ? 0 : clamp(t * 5 - 4) });
   },
+  // The square you know, and the strip that's left over, bent round two of its sides.
+  gnomon(g, w, h, t, { n, k, x, rough, ans }) {
+    const T = 26, S = h - T - 40, d = clamp((x / (k + x)) * S, 20, S * 0.4), K = S - d, L = (w - S) / 2, u = part(t, 0, 3, 0.1), v = part(t, 1, 3, 0.1), z = part(t, 2, 3, 0.1), side = rough ? '?' : show(x);
+    if (x < 0) { // Just under a square you know: trim a strip off two sides.
+      box(g, L, T, S, S, GOLD, 0.24 * u); put(g, show(k), L + S / 2, 13, GOLD); put(g, `${show(k)}² = ${show(k * k)}`, L + (S - 24) / 2, T + (S - 24) / 2, ON, { size: 18, alpha: u }); g.setLineDash([4, 4]); box(g, L + S - 24, T, 24, S * v, RED, 0.25); box(g, L, T + S - 24, (S - 24) * v, 24, RED, 0.25); g.setLineDash([]);
+      put(g, `Trim ${show(k * k - n)} off: ${show(k * k - n)} ÷ ${show(2 * k)} is about ${show(Math.round(-x * 100) / 100)}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: z }); return;
+    }
+    box(g, L, T, K * u, K, GOLD, 0.24); if (u > 0.6) put(g, `${show(k)}² = ${show(k * k)}`, L + K / 2, T + K / 2, ON, { size: 18, fit: K - 8, alpha: u }); put(g, show(k), L + K / 2, 13, GOLD); put(g, show(k), L - 18, T + K / 2, GOLD, { w });
+    if (v) { box(g, L + K, T, d, K * v, BLUE, 0.3); box(g, L, T + K, K * v, d, BLUE, 0.3); box(g, L + K, T + K, d * z, d, PINK, 0.4); put(g, side, L + K + d / 2, 13, BLUE, { alpha: v }); if (rough) { put(g, `${show(k)} × ?`, L + K / 2, T + K + d / 2, ON, { size: 15, alpha: v }); } else put(g, `${show(k)} × ${show(x)} = ${show(k * x)}`, L + K / 2, T + K + d / 2, ON, { size: 15, fit: K - 6, alpha: v }); }
+    put(g, rough ? `Two strips share ${show(n - k * k)}: ${show(n - k * k)} ÷ ${show(2 * k)} is about ${show(Math.round(x * 100) / 100)}` : `${show(k * k)} + 2 × ${show(k * x)} + ${show(x * x)} = ${show(n)}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: z });
+  },
+  // Powers go round and round when all you keep is the remainder.
+  cycle(g, w, h, t, { a, n, l, ans }) {
+    const m = l.length, R = (h - 84) / 2, C = [w / 2, R + 24], P = (i, q = R) => [C[0] + q * Math.sin((i * 2 * Math.PI) / m), C[1] - q * Math.cos((i * 2 * Math.PI) / m)], last = (n - 1) % m, go = part(t, 0, 1), laps = Math.min(1, Math.floor((n - 1) / m)), at = go * (laps * m + last); g.beginPath(); g.arc(...C, R, 0, 7); g.strokeStyle = FAINT; g.lineWidth = 2; g.stroke();
+    l.forEach((v, i) => { const [x, y] = P(i), hot = i === last && go === 1; spot(g, x, y, 17, '#0e1116'); g.beginPath(); g.arc(x, y, 16, 0, 7); g.strokeStyle = hot ? GREEN : DIM; g.lineWidth = hot ? 3 : 1.5; g.stroke(); put(g, show(v), x, y, hot ? GREEN : ON, { size: 17 }); }); spot(g, ...P(at, R - 26), 5, GOLD);
+    put(g, `${m} in a loop`, ...C, DIM, { size: 15, fit: 2 * R - 74 }); put(g, `${n} ÷ ${m} leaves ${n % m || 0}, so it’s number ${last + 1} in the loop: ${ans}`, w / 2, h - 13, GREEN, { size: 16, fit: w - 8, alpha: clamp(t * 5 - 4) });
+  },
+  // One starts at each end. Where they meet is how much each one did.
+  meet(g, w, h, t, { a, names, says }) {
+    const L = 12, W = w - 24, Y = h * 0.34, H = Math.min(60, h * 0.28), k = clamp(t * 1.25); box(g, L, Y, W, H, DIM, 0.05); box(g, L, Y, W * a * k, H, GOLD, 0.32); box(g, L + W - W * (1 - a) * k, Y, W * (1 - a) * k, H, BLUE, 0.32); font(g, 16); const n = g.measureText(names[0]).width; put(g, names[0], L + n / 2, Y - 16, GOLD, { w }); const m = g.measureText(names[1]).width; put(g, names[1], w - L - m / 2, Y - 16, BLUE, { w });
+    const pct = (x) => { for (let d = 1; d < 400; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-9) return ratio(Math.round(x * d), d); return ''; }, z = clamp(t * 5 - 4); put(g, pct(a), L + (W * a) / 2, Y + H / 2, ON, { size: 18, fit: W * a - 4, alpha: z }); put(g, pct(1 - a), L + W * a + (W * (1 - a)) / 2, Y + H / 2, ON, { size: 18, fit: W * (1 - a) - 4, alpha: z }); put(g, says, w / 2, h - 24, GREEN, { size: 17, fit: w - 8, alpha: z });
+  },
+  // A door ends open when an odd number of people touch it, and only squares have that.
+  doors(g, w, h, t, { n, ans }) {
+    const C = 10, R = 4, D = Math.min((w - 20) / C, (h - 50) / R), L = (w - C * D) / 2; for (let i = 1; i <= Math.min(n, C * R); i++) { const x = L + ((i - 1) % C) * D, y = 6 + Math.floor((i - 1) / C) * D, person = 1 + t * 1.02 * C * R; let open = false; for (let p = 1; p <= Math.min(i, person); p++) if (i % p === 0) open = !open; box(g, x + 2, y + 2, D - 4, D - 4, open ? GREEN : FAINT, open ? 0.4 : 0.06); put(g, String(i), x + D / 2, y + D / 2, open ? ON : DIM, { size: Math.min(16, D * 0.5) }); }
+    put(g, `Open: 1, 4, 9, 16 … up to ${show(ans)}² = ${show(ans * ans)}`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: clamp(t * 5 - 4) });
+  },
+  // Every way of sharing is one row of coins with the dividers somewhere in it.
+  coins(g, w, h, t, { n, k, ans }) {
+    const all = n + k - 1, D = Math.min((w - 16) / all, 34), L = (w - all * D) / 2, shows = [0, 1, 2].map((s) => { const at = new Set(); let v = [7, 3, 11][s]; while (at.size < k - 1) { v = (v * 5 + 3) % 101; at.add(v % all); } return at; }), R = (h - 46) / 3;
+    shows.forEach((at, s) => { const z = part(t, s, 3), y = 8 + s * R + R * 0.32; if (!z) return; let run = 0, from = 0; const got = []; for (let i = 0; i <= all; i++) { const x = L + i * D + D / 2; if (i === all || at.has(i)) { got.push([run, (from + i) / 2]); run = 0; from = i + 1; if (i < all) line(g, [x, y - R * 0.3], [x, y + R * 0.3], BLUE, 3); } else { run++; g.globalAlpha = z; spot(g, x, y, D * 0.32, GOLD); g.globalAlpha = 1; } } got.forEach(([v, m]) => put(g, String(v), L + m * D, y + R * 0.46, ON, { size: 15, alpha: z, w })); });
+    put(g, `${all} places, ${k - 1} of them dividers: ${show(ans)} ways`, w / 2, h - 13, GREEN, { size: 17, fit: w - 8, alpha: clamp(t * 5 - 4) });
+  },
+  // Slide a window of each size over the grid and count where it fits.
+  windows(g, w, h, t, { n, ans }) {
+    const S = Math.min(h - 48, w * 0.5), D = S / n, L = 16, T = 8, now = Math.min(n - 1, Math.floor(t * n)), size = now + 1, fits = n - size + 1, u = t >= 1 ? 0 : t * n - now, i = Math.min(fits * fits - 1, Math.floor(u * fits * fits)); for (let j = 0; j <= n; j++) { line(g, [L, T + j * D], [L + S, T + j * D], FAINT, 1.5); line(g, [L + j * D, T], [L + j * D, T + S], FAINT, 1.5); } box(g, L + (i % fits) * D, T + Math.floor(i / fits) * D, size * D, size * D, GOLD, 0.3);
+    const x = L + S + (w - L - S) / 2, H = Math.min(24, S / n); for (let j = 0; j <= now; j++) put(g, `size ${j + 1}: ${(n - j) ** 2}`, x, T + H * (j + 0.5), j === now && t < 1 ? GOLD : ON, { size: Math.min(16, H * 0.8), fit: w - L - S - 8 }); put(g, `${n * n} + … + 4 + 1 = ${show(ans)}`, w / 2, h - 13, GREEN, { size: 17, alpha: clamp(t * 5 - 4) });
+  },
   shake(g, w, h, t, { n, ans }) {
     const R = (h - 60) / 2, C = [w / 2, R + 14], at = (i) => [C[0] + R * Math.sin((i * 2 * Math.PI) / n), C[1] - R * Math.cos((i * 2 * Math.PI) / n)]; let k = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (k++ < t * ans) line(g, at(i), at(j), [GOLD, BLUE, PINK][i % 3], 1.5); for (let i = 0; i < n; i++) spot(g, ...at(i), 6, ON);
     put(g, `${Array.from({ length: Math.min(4, n - 1) }, (_, i) => n - 1 - i).join(' + ')}${n > 5 ? ' + … + 1' : ''} = ${show(ans)}`, w / 2, h - 13, GREEN, { size: 17, alpha: clamp(t * 5 - 4) });
@@ -229,5 +284,5 @@ const DRAW = {
 };
 export const kinds = Object.keys(DRAW);
 /** How long it should take, in ms. */
-export const long = (p) => ({ area: 900 + 420 * p.A?.length * p.B?.length, line: 700 + 650 * (p.jumps?.length ?? 0), strips: p.op ? 2600 : 1500, cross: 2400, columns: 600 + 500 * (p.values?.length ?? 0), tiles: 2600, motion: 2600, streets: 2600, stack: 2200, corner: 2400 })[p.kind] ?? 1800;
+export const long = (p) => ({ area: 900 + 420 * p.A?.length * p.B?.length, line: 700 + 650 * (p.jumps?.length ?? 0), strips: p.op ? 2600 : 1500, cross: 2400, columns: 600 + 500 * (p.values?.length ?? 0), tiles: 2600, motion: 2600, streets: 2600, stack: 2200, corner: 2400, gnomon: 2600, cycle: 2600, meet: 2000, doors: 4200, coins: 2600, windows: 4000 })[p.kind] ?? 1800;
 export function draw(g, w, h, t, p) { DRAW[p.kind](g, w, h, t, p); }
