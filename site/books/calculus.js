@@ -458,7 +458,7 @@ const derivatives = [
         return ratio(`$f(x) = ${poly(f)}$ is increasing, so it has an inverse $g$. Find $g''(${y})$.`, -f2, f1 ** 3, [`$g'(f(x))\\,f'(x) = 1$. Differentiate once more: $g''(f(x))\\,f'(x)^2 + g'(f(x))\\,f''(x) = 0$`, "So $g''(f(x)) = -\\frac{f''(x)}{f'(x)^3}$", `$f(${x}) = ${y}$, $f'(${x}) = ${f1}$ and $f''(${x}) = ${f2}$`, `$g''(${y}) = -\\frac{${f2}}{${f1}^3} = ${fr(-f2, f1 ** 3)}$`]);
       }],
     ] },
-    { id: 'chain-powers', name: 'The chain rule on powers', rungs: [
+    { id: 'chain-powers', lesson: '11.1', name: 'The chain rule on powers', rungs: [
       [1350, 60, (r) => {
         const x = int(r, -3, 4), u = pick(r, [1, -1, 2]), v = pick(r, [1, -1, 2, -2, 3]), a = nonzero(r, -4, 5), c = nonzero(r, -3, 3), n = int(r, 3, 6), m = int(r, 1, 3), b = u - a * x, d = v - c * x * x, ans = n * u ** (n - 1) * a * v ** m + u ** n * m * v ** (m - 1) * 2 * c * x; if (Math.abs(ans) > 2000 || !x) return null;
         return num(`Let $f(x) = (${poly([a, b])})^${n}${m > 1 ? `(${poly([c, 0, d])})^${m}` : `(${poly([c, 0, d])})`}$. Find $f'(${x})$.`, ans,
@@ -1061,7 +1061,7 @@ const integrals = [
         const N = a * n * d * (d + n) + b * n * d * e + c * d * e * e; if (!N) return null; return ratio(`Find $\\sum_{n=0}^{\\infty} ${a && !b && !c ? `${co(a)}n^2` : `(${poly([a, b, c], 'n')})`}\\left(${fr(n, d)}\\right)^n$.`, N, e ** 3, ['Differentiate $\\sum x^n = \\frac{1}{1-x}$ and multiply by $x$: $\\sum nx^n = \\frac{x}{(1-x)^2}$', 'Do it again: $\\sum n^2x^n = \\frac{x(1+x)}{(1-x)^3}$', `At $x = ${fr(n, d)}$ the sums with $n^2$, $n$ and $1$ are $${fr(n * d * (d + n), e ** 3)}$, $${fr(n * d, e * e)}$ and $${fr(d, e)}$`, `Combine: $${fr(N, e ** 3)}$`]);
       }],
     ] },
-    { id: 'convergence-tests', name: 'Converge or diverge?', rungs: [
+    { id: 'convergence-tests', lesson: '29.1', name: 'Converge or diverge?', rungs: [
       [1500, 80, (r) => {
         const pool = [];
         for (let i = 0; i < 5; i++) { const k = int(r, 0, 9), a = int(r, 1, 9), b = int(r, 2, 6), p = int(r, 1, 4), q = int(r, 2, 5);
@@ -1079,7 +1079,7 @@ const integrals = [
     ] },
   ] },
   { n: 30, title: 'Power series and Taylor series', skills: [
-    { id: 'interval-of-convergence', name: 'Radius and interval of convergence', rungs: [
+    { id: 'interval-of-convergence', lesson: '31', name: 'Radius and interval of convergence', rungs: [
       [1450, 70, (r) => {
         const a = int(r, -9, 9), b = int(r, 1, 6), c = int(r, 2, 9), k = int(r, 0, 3), g = gcd(b, c); if (g > 1 || !clean(c, b)) return null; const R = c / b, bn = b === 1 ? '' : `${b}^n`, X = a ? `(x${sg(-a)})^n` : 'x^n'; const [bot, left, right] = [['n', 1, 0], ['n^2', 1, 1], ['', 0, 0], ['\\sqrt{n}', 1, 0]][k];
         return nums(`$\\sum_{n=1}^{\\infty} \\frac{${bn}${bn ? '\\,' : ''}${X}}{${bot}${bot ? '\\,' : ''}${c}^n}$ converges on an interval. Find its two ends, and the number of integers $x$ at which the series converges.`, [['Lower end', a - R], ['Upper end', a + R], ['Integers', Array.from({ length: 60 }, (_, i) => i - 30).filter((x) => Math.abs(x - a) < R - 1e-9 || (Math.abs(x - a - R) < 1e-9 && right) || (Math.abs(x - a + R) < 1e-9 && left)).length]], [`Ratio test: $\\frac{${co(b)}|${bare(a)}|}{${c}} < 1$, so $|${bare(a)}| < ${R}$`, `At $x = ${a - R}$ the terms are ${['$\\frac{(-1)^n}{n}$: converges', '$\\frac{(-1)^n}{n^2}$: converges', '$(-1)^n$: diverges', '$\\frac{(-1)^n}{\\sqrt n}$: converges'][k]}`, `At $x = ${a + R}$ they are ${['$\\frac1n$: diverges', '$\\frac{1}{n^2}$: converges', '1: diverges', '$\\frac{1}{\\sqrt n}$: diverges'][k]}`, 'Count the integers inside, plus any end that is included']);
