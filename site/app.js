@@ -1,5 +1,6 @@
 import { addBook, again, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects } from './core.js';
-import { load } from './books/index.js';
+import { lessons, load, loadLessons } from './books/index.js';
+import { mount } from './lessons/stage.js';
 import { h, matrix, picture, tex, views } from './views.js';
 
 // ---------- What's remembered: here at once, and in your account when signed in
@@ -62,6 +63,7 @@ function verdict(q, given, right, ms, slow, helped) {
   if (q.kind === 'flaw') return big('bad', q.bad < 0 ? 'Every line holds' : given.line === q.bad ? 'Right line, wrong reason' : given.line < 0 ? `Line ${q.bad + 1} doesn’t follow` : `It’s line ${q.bad + 1}`);
   return big('bad', 'Not quite');
 }
+const filmOf = (k) => { const key = `${k.id.split('/')[0]}/${k.n}`; return k.n !== undefined && lessons[key] ? key : null; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
 function problem(q, { drill, retry, then, answered }) {
   const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
@@ -74,18 +76,19 @@ function problem(q, { drill, retry, then, answered }) {
   const help = h('div', { class: 'help' },
     q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); if (hints >= q.steps.length - 1) e.target.remove(); } }, 'Hint') : null,
     ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { const x = make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating)); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); e.target.remove(); } }, 'See one worked') : null,
+    filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, 'Watch the idea') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, 'Show me'));
   const panel = h('div', { class: `panel ${v.keyed ? 'keyed' : ''}` }, tips, v.panel, go, help);
   async function finish(given) {
     if (done) return; done = true; document.removeEventListener('visibilitychange', hide);
     const ms = performance.now() - t0, right = judge(q, given), slow = right && q.kind === 'num' && !away && ms > q.secs * 1000 * (q.wordy ? 3 : 2);
-    const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.();
+    const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.(right);
     rating.replaceChildren(String(Math.round(mine(s, sub))), h('i', null, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''));
     go.textContent = 'Next'; go.disabled = false; panel.classList.remove('keyed');
     const more = h('div'), ask = h('div'), canAsk = () => { if (sample && !ask.firstChild) ask.append(askBox(q, given, right)); };
     canAsk(); addEventListener('can-ask', canAsk, { once: true });
     enter = () => then(right);
-    panel.replaceChildren(verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), go, ask);
+    panel.replaceChildren(...[verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), !right && filmOf(k) ? h('a', { class: 'watch', href: filmLink(filmOf(k)) }, `Watch: ${lessons[filmOf(k)].title}`) : null, go, ask].filter(Boolean));
     if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
     if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = 0;
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
@@ -106,7 +109,7 @@ function trainOne(sub, q, retry) { const it = q ?? next(s, { subject: sub, recen
 function train(q, retry) {
   now ??= { q: q ?? next(s, { recent }), retry };
   const it = now; if (recent.at(-1) !== it.q.skill) recent.push(it.q.skill); if (recent.length > 12) recent.shift();
-  problem(it.q, { retry: it.retry, answered: () => { now = null; }, then: (right) => { const same = !right && !it.retry; train(same ? again(s, it.q) : undefined, same); } });
+  problem(it.q, { retry: it.retry, answered: (right) => { now = !right && !it.retry ? { q: again(s, it.q), retry: true } : null; }, then: () => train() });
 }
 function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s, skills[id].subject)), Math.random, s.seen), { drill: true, then: () => drill(id) }); }
 
@@ -125,7 +128,12 @@ function subjectPage(sub) {
   main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
     h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', null, Math.round(mine(s, sub)))),
       h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'))),
-    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, tex(c)), all.filter((k) => k.chapter === c).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, h('span', null, tex(c)), ((key) => key && h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key), 'aria-label': `Watch: ${lessons[key].title}` }, 'Watch'))(filmOf(all.find((k) => k.chapter === c)))), all.filter((k) => k.chapter === c).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+}
+function lessonPage(key) {
+  const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => k.id.startsWith(`${book}/`) && k.n === Number(n)), L = lessons[key], sub = here[0]?.subject, after = Object.keys(lessons).filter((x) => x.startsWith(`${book}/`)).sort((a, b) => a.split('/')[1] - b.split('/')[1]), nextKey = after[after.indexOf(key) + 1], box = h('div');
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode(here[0].id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'plain', href: filmLink(nextKey) }, `Next: ${lessons[nextKey].title}`) : null)));
+  mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => x.replace('-pct', '%').replace('--', '/');
 function chart(points) {
@@ -142,13 +150,14 @@ function progress() {
 }
 
 function show() {
-  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), tab = id || sub || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), film = name.match(/^lesson-(.+)-(\d+)$/), tab = id || sub || film || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
+  if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key]) return lessonPage(key); if (ready) return skillsPage(); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
   if ((id && !Object.hasOwn(skills, id)) || (sub && !open().includes(sub[2]))) { if (!ready) { enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the books…')); return; } return skillsPage(); }
   if (id) drill(id); else if (sub) (sub[1] === 'train' ? trainOne : subjectPage)(sub[2]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
 let ready = false;
 show();
-load(addBook).then(() => { ready = true; if (/^#(skill|subject)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });
+Promise.all([load(addBook), loadLessons()]).then(() => { ready = true; if (/^#(skill|subject|lesson)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });

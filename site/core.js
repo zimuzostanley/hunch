@@ -105,6 +105,7 @@ export function merge(a, b) {
   }
   for (const d of new Set([...Object.keys(a?.days ?? {}), ...Object.keys(b?.days ?? {})])) out.days[d] = Math.max(a?.days?.[d] ?? 0, b?.days?.[d] ?? 0);
   const off = [a?.off, b?.off].filter(Boolean).sort((x, y) => y.t - x.t)[0]; if (off) out.off = off;
+  const films = { ...a?.films, ...b?.films }; if (Object.keys(films).length) out.films = films;
   out.seen = [...new Set([...(b?.seen ?? []), ...(a?.seen ?? [])])].slice(-20);
   return out;
 }

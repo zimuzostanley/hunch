@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && node test/book.mjs"
+    "test": "node --test && node test/book.mjs && node test/lesson.mjs"
   },
   "devDependencies": {
     "katex": "^0.16.11"
