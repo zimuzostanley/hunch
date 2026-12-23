@@ -64,7 +64,7 @@ const hard = {
   meet: (s) => { const [a, y] = nums(s); let t = 1; while (t % a || t % y) t++; return t; },
   fixed: (s) => { const n = nums(s)[1]; return n * (/spades/.test(s) ? 1 / 4 : /red/.test(s) ? 1 / 2 : 12 / 13); },
 };
-const eqs = (steps) => { for (const s of steps) for (const m of s.replaceAll(',', '').matchAll(/(?<![\d×+−÷)] )(?<![\d./()−^])(\d[\d.]*) ([×+−÷]) (\d[\d.]*) = (−?\d[\d.]*)(?![\d/²³x%])/g)) { const [x, y, z] = [m[1], m[3], m[4].replace('−', '-')].map((v) => parseFloat(v)); assert.ok(Math.abs({ '×': x * y, '+': x + y, '−': x - y, '÷': x / y }[m[2]] - z) < 0.006, s); } };
+const eqs = (steps) => { for (const s of steps) for (const m of s.replaceAll(',', '').matchAll(/(?<![\d×+−÷)] )(?<![\d./()−^])(\d[\d.]*) ([×+−÷]) (\d[\d.]*) = (−?\d[\d.]*)(?![\d/²³x%.])/g)) { const [x, y, z] = [m[1], m[3], m[4].replace('−', '-')].map((v) => parseFloat(v)); assert.ok(Math.abs({ '×': x * y, '+': x + y, '−': x - y, '÷': x / y }[m[2]] - z) < 0.006, s); } };
 
 test('every typed problem: worked out again from what’s on screen, and each step’s sums hold', () => {
   const met = new Set();
@@ -74,7 +74,7 @@ test('every typed problem: worked out again from what’s on screen, and each st
     if (q.skill in again) { mine = again[q.skill][at](nums(s)); }
     else mine = hard[q.skill] ? hard[q.skill](s, rows, q) : s.includes('triangle') ? null : calc(s);
     assert.ok(mine !== null && Math.abs(mine - q.answer) < (q.near ?? 0.02), `${q.skill} ${rows ? JSON.stringify(rows) : s}: ${mine} vs ${q.answer}`);
-    assert.ok(Number.isInteger(q.answer * 2), `${s} ${q.answer}`); assert.ok(c.judge(q, q.answer) && !c.judge(q, q.answer + 2));
+    assert.ok(Math.abs(q.answer * 100 - Math.round(q.answer * 100)) < 1e-6, `${s} ${q.answer}`); assert.ok(c.judge(q, q.answer) && !c.judge(q, q.answer + 2));
     assert.doesNotMatch(JSON.stringify(q), /NaN|undefined|Infinity|null/); eqs(q.steps); met.add(q.skill);
   });
   assert.ok(met.size > 45);

@@ -1,7 +1,7 @@
 // What each kind of problem looks like. A view gives back
 // {field, panel, value(), reveal(given), hint?()} and calls changed(ready).
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
-import { fmt } from './easy.js';
+import { exact, fmt } from './easy.js';
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -14,7 +14,7 @@ export function h(tag, props, ...kids) {
 }
 export const matrix = (rows) => h('span', { class: 'mat', role: 'img', 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, tex(`$\\begin{pmatrix}${rows.map((r) => r.map((x) => fmt(x).replace('−', '-').replace(/,/g, '{,}')).join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`));
 /** Shrinks a formula on its own line until it fits, so none of it is hidden. */
-const fit = (el) => { el.style.fontSize = ''; const k = el.querySelector('.katex-html') ?? el.firstElementChild, room = el.clientWidth; if (!k || !room) return; const all = [...k.querySelectorAll('.base')], need = all.length ? Math.max(...all.map((x) => x.getBoundingClientRect().right)) - el.getBoundingClientRect().left : k.scrollWidth; if (need > room - 2) el.style.fontSize = `${(Math.max(0.5, (room - 4) / need) * parseFloat(getComputedStyle(el).fontSize)).toFixed(2)}px`; };
+const fit = (el) => { el.style.fontSize = ''; el.classList.remove('wraps'); const k = el.querySelector('.katex-html') ?? el.firstElementChild, room = el.clientWidth; if (!k || !room) return; const all = [...k.querySelectorAll('.base')], need = all.length ? Math.max(...all.map((x) => x.getBoundingClientRect().right)) - el.getBoundingClientRect().left : k.scrollWidth; if (room / need < 0.74 && all.length > 2) el.classList.add('wraps'); else if (need > room - 2) el.style.fontSize = `${(Math.max(0.5, (room - 4) / need) * parseFloat(getComputedStyle(el).fontSize)).toFixed(2)}px`; };
 const fits = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((all) => all.forEach((x) => fit(x.target)));
 // The maths fonts arrive after the first formula, and change its width.
 if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll('.shown').forEach(fit));
@@ -22,20 +22,35 @@ const formula = (t) => { const el = h('span', { class: 'shown' }), inner = h('sp
 /** A long problem in three voices: the setup, the main formula on a line of its own, and what's being asked. */
 function spoken(ask) {
   if (ask.includes('\n')) return tex(ask);
-  const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?:;]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?:;]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
+  const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
   const lines = [[]]; for (const b of bits) { if (b) lines.at(-1).push(b); else if (lines.at(-1).length) lines.push([]); }
-  const said = lines.filter((x) => x.length), q = said.findLastIndex((x) => /[?]\s*$/.test(x.at(-1)[1])), want = q >= 0 ? q : said.length - 1;
-  const long = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && long(t) > 11 && (long(t) < 30 || t.includes("begin"));
-  let shown = 0;
-  return said.map((line, i) => h('span', { class: said.length > 1 && i !== want ? 'setup' : 'want' }, line.map(([math, t], j) => {
-    if (math && big(t) && shown < 2 && (long(t) > 17 || j === line.length - 1 || /^[.,:;?]?\s*$/.test(line[j + 1]?.[1] ?? 'x') && !line[j + 1][0])) { shown++; return formula(t); }
-    return math ? tex(`$${t}$`) : j && line[j - 1][0] && big(line[j - 1][1]) && /^[.,:;]\s*$/.test(t) ? null : t;
-  })));
+  const said = lines.filter((x) => x.length), flat = said.map((x) => x.map((y) => y[1]).join('')), size = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && size(t) > 11 && (size(t) < 30 || t.includes('begin'));
+  // How to write the answer is a note. Every question is asked in the same voice; with no question mark, it's the last instruction.
+  const note = flat.map((t, i) => i > 0 && !/\?/.test(t) && /^\(?(Give|Answer|Round|Type|Use|Count|Write|Ignore|Within|Get within|Name)\b/.test(t) && /decimal|percent|lowest|fraction|nearest|whole number|in order|in that order|separated|clock|letters|numbers of|ignored?|overhead|[Ww]ithin/.test(t) && t.length < 110), asks = flat.map((t) => /\?["”)]?\s*$/.test(t));
+  if (!asks.includes(true)) { let i = note.lastIndexOf(false); if (i < 0) i = said.length - 1; note[i] = false; asks[i] = true; }
+  const voice = said.map((_, i) => (asks[i] ? 'want' : note[i] ? 'note' : 'setup')), blocks = []; let shown = 0;
+  said.forEach((line, i) => {
+    let run = blocks.at(-1); if (!run || run.voice !== voice[i] || (run.length > 200 && voice[i] === 'setup')) blocks.push(run = { voice: voice[i], kids: [], length: 0 }); else run.kids.push(' ');
+    let text = ''; const flush = () => { if (text) run.kids.push(...tex(text)); text = ''; }; run.length += flat[i].length;
+    line.forEach(([math, t], j) => {
+      if (math && big(t) && shown < 2 && (size(t) > 17 || j === line.length - 1 || (/^[.,:;?]?\s*$/.test(line[j + 1]?.[1] ?? 'x') && !line[j + 1][0]))) { shown++; flush(); run.kids.push(formula(t)); return; }
+      const after = j && line[j - 1][0] && run.kids.at(-1)?.className === 'shown' && !text; text += math ? `$${t}$` : after ? t.replace(/^[.,:;?]\s*/, '') : t;
+    }); flush();
+  });
+  return blocks.map((x) => h('span', { class: x.voice }, x.kids));
 }
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
-  return String(text).split('$').map((part, i) => { if (!(i % 2)) return part; const el = h('span', { class: 'tex' }); try { globalThis.katex.render(part, el, { throwOnError: false }); } catch { el.textContent = part; } return el; });
+  const parts = String(text).split('$');
+  return parts.map((part, i) => {
+    if (!(i % 2)) return (i ? part.replace(TAIL, '') : part).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b');
+    // A full stop or comma stays with the maths before it.
+    const el = h('span', { class: 'tex' }), end = parts[i + 1]?.match(TAIL)?.[0]; try { globalThis.katex.render(airy(part), el, { throwOnError: false }); } catch { el.textContent = part; } if (end) el.append(end); return el;
+  });
 }
+const TAIL = /^[.,;:?!)”]+(?=\s|$)/;
+/** A long list may break after its commas. */
+const airy = (t) => { if (t.length < 26 || t.includes('\\begin') || t.includes('\\left')) return t; let deep = 0, out = ''; for (let i = 0; i < t.length; i++) { if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; } deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i] === ',' && !deep ? ',\\allowbreak ' : t[i]; } return out; };
 const NS = 'http://www.w3.org/2000/svg', v = (tag, at, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(at)) el.setAttribute(k, x); el.append(...kids.filter((x) => x !== null)); return el; };
 function graphPicture({ nodes, edges, directed }) {
   const W = 340, H = 270, at = Object.fromEntries(nodes.map((n) => [n.id, [30 + n.x * (W - 60), 28 + n.y * (H - 56)]])), pairs = new Set(edges.map(([a, b]) => `${a}>${b}`));
@@ -64,7 +79,9 @@ function plotPicture({ x: [x0, x1], y: [y0, y1], curves = [], points = [] }) {
 export function picture(show) {
   if (show.matrix) return h('div', { class: 'under big' }, matrix(show.matrix));
   if (show.code) return h('pre', { class: 'under' }, h('code', null, show.code));
-  if (show.table) return h('div', { class: 'under scroll' }, h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(x))))))));
+  // A long, narrow table lies on its side, which leaves room to answer.
+  const t = show.table; if (t && t.head.length === 2 && t.rows.length > 3 && t.rows.length < 9 && t.rows.every((r) => r.every((x) => String(x).length < 5))) return h('div', { class: 'under scroll' }, h('table', { class: 'lying' }, [0, 1].map((i) => h('tr', null, h('th', null, tex(t.head[i])), t.rows.map((r) => h('td', null, tex(String(r[i]).replace(/^-(?=\d)/, '−'))))))));
+  if (show.table) return h('div', { class: 'under scroll' }, h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(String(x).replace(/\\[t]?frac/g, '\\dfrac').replace(/^-(?=\d)/, '−')))))))));
   return h('div', { class: 'under' }, show.graph ? graphPicture(show.graph) : plotPicture(show.plot));
 }
 const square = (m) => matrix([[m[0], m[1]], [m[2], m[3]]]);
@@ -107,7 +124,7 @@ function typed(q, { changed, check }, fields) {
   const go = h('button', { type: 'button', class: 'go', onclick: () => { const empty = inputs.findIndex((x) => parse(x.value) === null); if (empty >= 0) inputs[empty].focus(); else check(); } }, 'Check');
   const keys = h('div', { class: 'keys' }, ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', go, '0', '.', '/'].map((k) => (typeof k === 'string' ? h('button', { type: 'button', 'aria-label': { '⌫': 'Delete', '−': 'Minus', '/': 'Over' }[k], onpointerdown: (e) => e.preventDefault(), onclick: () => put(k) }, k) : k)));
   if (coarse()) setTimeout(() => inputs[0].focus({ preventScroll: true }));
-  return { keyed: true, value, focus: () => inputs[0].focus({ preventScroll: true }), inner: [go], field: question(q), panel: [h('div', { class: fields.length > 1 ? 'many' : '' }, fields.map((f, i) => h('label', { class: 'typed' }, f.label ? h('span', null, tex(f.label)) : null, inputs[i], f.unit ? h('span', null, f.unit) : null))), keys], reveal: (given, right) => (fields.length > 1 && !right ? h('p', { class: 'asked' }, fields.flatMap((f, i) => [i ? ',  ' : '', tex(f.label), /=\$?\s*$/.test(f.label) ? ' ' : ': ', fmt(f.answer)])) : null) };
+  return { keyed: true, value, focus: () => inputs[0].focus({ preventScroll: true }), inner: [go], field: question(q), panel: [h('div', { class: fields.length > 1 ? 'many' : '' }, fields.map((f, i) => h('label', { class: 'typed' }, f.label ? h('span', null, tex(f.label)) : null, inputs[i], f.unit ? h('span', null, f.unit) : null))), keys], reveal: (given, right) => (fields.length > 1 && !right ? h('p', { class: 'asked' }, fields.flatMap((f, i) => [i ? ',  ' : '', tex(f.label), /=\$?\s*$/.test(f.label) ? ' ' : ': ', exact(f.answer, f.near ?? 1e-6)])) : null) };
 }
 const num = (q, on) => { const v = typed(q, on, [{ unit: q.unit }]), get = v.value; return { ...v, value: () => get()?.[0] ?? null }; };
 const nums = (q, on) => typed(q, on, q.fields);
@@ -121,23 +138,38 @@ function pick(q, { changed }) {
 }
 
 // ---------- Matrices: play cards in order, or write one
-const SPAN = 8.6;
+const SPAN = 8.6, same = (p, q) => p.every((x, i) => Math.abs(x - q[i]) < 1e-6);
 function plane(q) {
   // Each stage is a matrix; t runs from 0 to the number of stages.
   const s = { stages: [], t: 0, done: false };
   const part = (m, t) => [1 + (m[0] - 1) * t, m[1] * t, m[2] * t, 1 + (m[3] - 1) * t];
   const now = () => s.stages.reduce((M, m, i) => (s.t <= i ? M : times(part(m, Math.min(1, s.t - i)), M)), [1, 0, 0, 1]);
   const b = board((g, w, t) => {
-    const u = Math.min(w, t) / 2 / SPAN, P = ([x, y]) => [w / 2 + x * u, t / 2 - y * u], M = now(), n = Math.ceil(Math.max(w, t) / 2 / u);
+    const M = now(), at = q.starts.map((p) => apply(M, p)), ended = s.t > 0 && s.t >= s.stages.length;
+    // Pull back when a point flies off the edge.
+    const u = Math.min(w, t) / 2 / Math.max(SPAN, 1.3 + Math.max(...at.flat().map(Math.abs))), P = ([x, y]) => [w / 2 + x * u, t / 2 - y * u], n = Math.ceil(Math.max(w, t) / 2 / u);
     for (let i = -n; i <= n; i++) { const c = i ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.5)'; seg(g, P([i, -n]), P([i, n]), c, 1); seg(g, P([-n, i]), P([n, i]), c, 1); }
     if (s.t) for (let i = -8; i <= 8; i++) { const c = 'rgba(255,216,102,.3)'; seg(g, P(apply(M, [i, -8])), P(apply(M, [i, 8])), c, 1.3); seg(g, P(apply(M, [-8, i])), P(apply(M, [8, i])), c, 1.3); }
     const names = q.starts.length > 1 ? ['A', 'B'] : [''], gap = Math.max(11, u * 0.42);
-    q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffd866'); const [x, y] = P(p); word(g, names[i], x + gap + 4, y + gap + 6, '#ffd866', w); });
-    q.starts.forEach((p, i) => { const [x, y] = P(apply(M, p)); if (s.t) dot(g, P(p), 4, 'rgba(255,255,255,.6)'); dot(g, [x, y], 8, '#fff'); word(g, names[i], x - 20, y - 9, '#fff', w); });
+    q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffd866'); const [x, y] = P(p); word(g, names[i], p[0] < 0 ? x - gap - 16 : x + gap + 4, y + 6, '#ffd866', w); });
+    q.starts.forEach((p, i) => { const [x, y] = P(at[i]), hit = same(at[i], q.goals[i]), c = !ended ? '#fff' : hit ? '#83c167' : '#fc6255'; if (s.t) { dot(g, P(p), 4, 'rgba(255,255,255,.6)'); seg(g, P(p), [x, y], 'rgba(255,255,255,.35)', 1.5, [3, 5]); } if (ended && !hit) seg(g, [x, y], P(q.goals[i]), '#fc6255', 2, [6, 5]); dot(g, [x, y], 8, c); if (!(ended && hit)) word(g, names[i], x - 6, y - 14, '#fff', w); });
   }, 'A grid with the points to move and where they must land');
-  const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(650, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); }); };
-  const scrub = (stages) => h('label', null, 'Drag to run it', h('input', { type: 'range', id: 'scrub', min: 0, max: stages.length, step: 0.01, value: stages.length, oninput: (e) => { s.stages = stages; s.t = Number(e.target.value); b.paint(); } }));
-  return { ...b, go, scrub };
+  const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(1100, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); s.on?.(s.t); }); };
+  const set = (stages) => { s.stages = stages; s.t = stages.length; b.paint(); };
+  /** What each answer does to the plane: yours first, the right one when you ask. */
+  const compare = (mine, right, { note, edit } = {}) => {
+    const names = q.starts.length > 1 ? ['A', 'B'] : ['The point'], says = h('div', { class: 'landed' }), slide = h('input', { type: 'range', min: 0, step: 0.01, 'aria-label': 'Run the move by hand' }), extra = h('div', { class: 'edit' });
+    let stages = mine ?? right; const all = () => stages.reduce((M, m) => times(m, M), [1, 0, 0, 1]), at = (x) => { slide.value = x; slide.style.setProperty('--at', `${(x / stages.length) * 100}%`); };
+    const tell = () => { const M = all(), flat = Math.abs(M[0] * M[3] - M[1] * M[2]) < 1e-9; says.replaceChildren(...[...q.starts.map((p, i) => { const to = apply(M, p), hit = same(to, q.goals[i]); return h('p', { class: hit ? 'hit' : 'miss' }, h('b', null, hit ? '✓' : '✗'), h('span', null, `${names[i]} `, ...(hit ? ['lands on ', ...tex(`$${point(to)}$`), ', where it should.'] : ['lands on ', ...tex(`$${point(to)}$`), ', not ', ...tex(`$${point(q.goals[i])}$`), '.']))); }), flat ? h('p', null, 'This one squashes the whole plane onto a line.') : null, stages === mine && note ? h('p', null, note) : null].filter(Boolean)); };
+    const play = async () => { at(0); s.on = (t) => at(t); tell(); await go(stages); };
+    slide.oninput = () => { s.stages = stages; s.t = Number(slide.value); at(s.t); b.paint(); };
+    const tabs = mine ? h('div', { class: 'spans duo', role: 'group', 'aria-label': 'Whose matrix' }, [['Yours', mine], ['The answer', right]].map(([name, x]) => h('button', { type: 'button', 'aria-pressed': String(x === stages), onclick: (e) => { [...tabs.children].forEach((y) => y.setAttribute('aria-pressed', String(y === e.currentTarget))); stages = x; slide.max = x.length; extra.hidden = x !== mine; play(); } }, name))) : null;
+    slide.max = stages.length; if (edit && mine) extra.append(h('p', { class: 'soft' }, 'Change yours and watch the plane follow.'), edit((m) => { mine[0] = m; set(mine); at(1); tell(); }));
+    // On a phone the grid stays in view while you read and change things below it.
+    requestAnimationFrame(() => { const f = b.el.closest('.field'); if (f && matchMedia('(max-width:819px)').matches) { f.style.top = `${-(b.el.getBoundingClientRect().top - f.getBoundingClientRect().top)}px`; f.classList.add('held'); } play(); });
+    return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'text', onclick: play }, 'Play again'), slide), extra);
+  };
+  return { ...b, compare };
 }
 const point = (p) => `(${p.map((x) => fmt(x).replace('−', '-')).join(',\\, ')})`;
 const routes = (q) => q.starts.map((p, i) => h('span', { class: 'route' }, tex(`$${q.starts.length > 1 ? `${'AB'[i]}:\\ ` : ''}${point(p)} \\to ${point(q.goals[i])}$`)));
@@ -151,19 +183,20 @@ function cards(q, { changed }) {
   show();
   return {
     field: b.el, title: `Pick ${['', 'one matrix', 'two matrices', 'three matrices', 'four matrices'][q.k]}, in order, to take ${q.starts.length > 1 ? 'both points' : 'the point'} home.`, sub: routes(q), panel: [slots, hand], value: () => [...order],
-    reveal: async (given, right) => {
-      const ans = solutions(q)[0].map((i) => q.cards[i]);
-      if (given) await b.go(given.map((i) => q.cards[i])); if (!right) await b.go(ans);
-      return b.scrub(right ? given.map((i) => q.cards[i]) : ans);
+    reveal: (given, right) => {
+      const ans = solutions(q)[0].map((i) => q.cards[i]), turned = given && !right && solutions(q).some((o) => o.length > 1 && [...o].sort().join() === [...given].sort().join());
+      return b.compare(right || !given ? null : given.map((i) => q.cards[i]), right ? given.map((i) => q.cards[i]) : ans, { note: turned ? 'You picked the right matrices. It’s the order that’s off: the first one you play acts first.' : null });
     },
   };
 }
 function forge(q, { changed }) {
-  const b = plane(q), m = [0, 0, 0, 0]; let touched = false;
-  const cell = (i) => { const out = h('output', null, '0'), step = (d) => { m[i] = Math.max(-9, Math.min(9, m[i] + d)); out.textContent = fmt(m[i]); touched = true; changed(true); }; return h('div', null, h('button', { type: 'button', 'aria-label': 'Less', onclick: () => step(-1) }, '−'), out, h('button', { type: 'button', 'aria-label': 'More', onclick: () => step(1) }, '+')); };
+  const b = plane(q), m = [0, 0, 0, 0]; let touched = false, live = null;
+  const cell = (i) => { const out = h('output', null, fmt(m[i])), step = (d) => { m[i] = Math.max(-9, Math.min(9, m[i] + d)); out.textContent = fmt(m[i]); touched = true; if (live) live([...m]); else changed(true); }; return h('div', null, h('button', { type: 'button', 'aria-label': 'Less', onclick: () => step(-1) }, '−'), out, h('button', { type: 'button', 'aria-label': 'More', onclick: () => step(1) }, '+')); };
+  const cells = () => h('div', { class: 'forge' }, [0, 1, 2, 3].map(cell));
+  const slip = (g) => (same([g[0], g[2], g[1], g[3]], q.m) ? 'You have the right numbers with rows and columns swapped. Each column is where one arrow lands, read downwards.' : q.was && same(g, q.was) ? 'That’s the same move again, not the one that undoes it.' : null);
   return {
-    field: b.el, title: q.was ? 'Write the matrix that undoes this one:' : 'Write the one matrix that takes both points home.', sub: q.was ? null : routes(q), extra: q.was && square(q.was), panel: [h('div', { class: 'forge' }, [0, 1, 2, 3].map(cell))], value: () => (touched ? [...m] : null),
-    reveal: async (given, right) => { if (given) await b.go([given]); if (!right) await b.go([q.m]); return b.scrub([q.m]); },
+    field: b.el, title: q.was ? 'Write the matrix that undoes this one:' : 'Write the one matrix that takes both points home.', sub: q.was ? null : routes(q), extra: q.was && square(q.was), panel: [cells()], value: () => (touched ? [...m] : null),
+    reveal: (given, right) => b.compare(right || !given ? null : [given], [q.m], { note: given && slip(given), edit: (f) => { live = f; return cells(); } }),
   };
 }
 
@@ -181,7 +214,7 @@ function aim(q, { changed }) {
     if (q.image) { seg(g, [P([q.wall, 0])[0], 0], [P([q.wall, 0])[0], k], on, 5); if (q.roof) seg(g, [0, P([0, q.roof])[1]], [w, P([0, q.roof])[1]], on, 5); }
     if (given && q.target && (!q.image || t >= 0)) {
       if (q.beacon) { seg(g, O, P(q.beacon), faint, 2, [5, 6]); seg(g, P(q.beacon), P(q.target), faint, 2, [5, 6]); dot(g, P(q.beacon), 6, null, on); word(g, 'beacon', P(q.beacon)[0] + 10, P(q.beacon)[1] + 18, on, w); }
-      if (q.from) { arrow(g, P(q.from), P(q.target), faint, 3); dot(g, P(q.from), 6, null, on); word(g, 'was here', P(q.from)[0] + 10, P(q.from)[1] + 18, on, w); }
+      if (q.from) { arrow(g, P(q.from), P(q.target), faint, 3); dot(g, P(q.from), 6, null, on); { const [x, y] = P(q.from), [tx, ty] = P(q.target), left = tx > x; word(g, 'was here', left ? x - 12 - g.measureText('was here').width : x + 12, ty < y ? y + 20 : y - 10, on, w); } }
       dot(g, P(q.target), 12, null, truth); dot(g, P(q.target), 4, truth); word(g, 'target', P(q.target)[0] + 17, P(q.target)[1] - 8, truth, w);
     }
     if (q.image) { // the shot, folded back off the walls

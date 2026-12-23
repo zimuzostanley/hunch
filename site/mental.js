@@ -1,8 +1,10 @@
 // Mental maths, chapter by chapter: each skill climbs from easy to hard, and
 // every method shown is one you can do in your head.
 import { fmt as f, int, pick } from './easy.js';
+import { endless } from './endless.js';
 
 const n4 = (x) => String(Math.round(x * 1e4) / 1e4).replace('-', '−'), cash = (x) => `£${Number.isInteger(x) ? f(x) : x.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const r2 = (x) => Math.round(x * 100) / 100;
 const q = (ask, answer, steps, more) => ({ ask, answer: r2(answer), steps, ...more });
 const say = (ask, answer, steps, more) => q(ask, answer, steps, { wordy: true, ...more });
@@ -14,7 +16,7 @@ const across = (a, b) => { let t = a; const out = []; for (const p of [1000, 100
 const upTo = (a, b) => { const h = b < 100 ? 10 : 100, m = Math.ceil(b / h) * h; return m === b || m > a ? [`Count up from ${f(b)} to ${f(a)}: ${f(a - b)}`] : [`Count up from ${f(b)}. To ${f(m)} is ${f(m - b)}`, `From ${f(m)} to ${f(a)} is ${f(a - m)}`, `${f(m - b)} + ${f(a - m)} = ${f(a - b)}`]; };
 const grow = (p, rate, years) => { let t = p; const out = []; for (let i = 1; i <= years; i++) { const add = r2((t * rate) / 100); out.push(`Year ${i}: ${rate}% of ${cash(t)} is ${cash(add)}, making ${cash(r2(t + add))}`); t = r2(t + add); } return out; };
 
-const CH = ['Adding and taking away', 'Multiplying and dividing', 'Fractions and percentages', 'Compounding', 'Estimating'];
+const CH = ['Adding and taking away', 'Multiplying and dividing', 'Fractions', 'Percentages', 'Compounding', 'Estimating'];
 // [chapter, id, name, [[rating, seconds, make]], lesson]
 const set = [
   [1, 'add', 'Adding past the hundred', [
@@ -51,35 +53,40 @@ const set = [
     [1550, 18, (r) => { const v = Array.from({ length: 3 }, () => int(r, 215, 1895)); return v.every((x) => x % 10) ? price(v) : null; }],
   ]],
   [2, 'halve', 'Halve one, double the other', [
-    [1120, 8, (r) => { const a = pick(r, [15, 25, 35, 45]), b = 2 * int(r, 6, 12); return halve(a, b); }],
+    [1120, 8, (r) => { const a = pick(r, [15, 25, 35, 45]), b = 2 * int(r, 6, 19); return halve(a, b); }],
     [1320, 11, (r) => halve(5 * (2 * int(r, 5, 13) + 1), pick(r, [12, 14, 16, 18, 22, 24]))],
     [1520, 14, (r) => halve(5 * (2 * int(r, 12, 28) + 1), 2 * int(r, 16, 34))],
+    [1720, 18, (r) => halve(5 * (2 * int(r, 12, 60) + 1), 2 * int(r, 17, 49))],
   ]],
   [2, 'nearly', 'Next door to a round number', [
     [1120, 8, (r) => next(int(r, 6, 24), pick(r, [19, 21, 29, 31]))],
     [1300, 10, (r) => next(int(r, 13, 78), pick(r, [99, 101, 98]))],
     [1500, 13, (r) => next(int(r, 23, 78), pick(r, [49, 51, 199, 201, 299]))],
+    [1700, 17, (r) => next(int(r, 23, 98), pick(r, [98, 102, 198, 202, 298, 299, 301, 302, 398, 399, 401, 402, 498, 499, 501]))],
   ], 2],
   [2, 'quarters', '×25, ×50 and ×125', [
-    [1080, 7, (r) => { const a = 2 * int(r, 8, 48); return q(`${a} × 50`, a * 50, ['50 is half of 100', `Half of ${a} is ${a / 2}`, `${a / 2} × 100 = ${f(a * 50)}`]); }],
-    [1260, 9, (r) => { const a = 4 * int(r, 6, 38); return q(`${a} × 25`, a * 25, ['25 is a quarter of 100', `${a} ÷ 4 = ${a / 4}`, `${a / 4} × 100 = ${f(a * 25)}`]); }],
-    [1470, 11, (r) => { const a = 8 * int(r, 3, 28); return q(`${a} × 125`, a * 125, ['125 is an eighth of 1,000', `${a} ÷ 8 = ${a / 8}`, `${a / 8} × 1,000 = ${f(a * 125)}`]); }],
+    [1080, 7, (r) => { const a = 2 * int(r, 8, 199); return q(`${a} × 50`, a * 50, ['50 is half of 100', `Half of ${a} is ${a / 2}`, `${a / 2} × 100 = ${f(a * 50)}`]); }],
+    [1260, 9, (r) => { const a = 4 * int(r, 6, 119); return q(`${a} × 25`, a * 25, ['25 is a quarter of 100', `${a} ÷ 4 = ${a / 4}`, `${a / 4} × 100 = ${f(a * 25)}`]); }],
+    [1470, 11, (r) => { const a = 8 * int(r, 3, 118); return q(`${a} × 125`, a * 125, ['125 is an eighth of 1,000', `${a} ÷ 8 = ${a / 8}`, `${a / 8} × 1,000 = ${f(a * 125)}`]); }],
+    [1640, 14, (r) => { const a = int(r, 31, 798); return a % 4 ? q(`${a} × 25`, a * 25, ['25 is a quarter of 100', `${a} ÷ 4 = ${n4(a / 4)}`, `${n4(a / 4)} × 100 = ${f(a * 25)}`]) : null; }],
   ]],
   [2, 'square', 'Square any number', [
-    [1250, 10, (r) => { const n = int(r, 13, 49), m = Math.round(n / 10) * 10, d = Math.abs(n - m); return d ? square(n, m, d) : null; }],
+    [1250, 10, (r) => { const n = int(r, 13, 63), m = Math.round(n / 10) * 10, d = Math.abs(n - m); return d ? square(n, m, d) : null; }],
     [1480, 13, (r) => { const n = int(r, 51, 98), m = Math.round(n / 10) * 10, d = Math.abs(n - m); return d ? square(n, m, d) : null; }],
     [1780, 18, (r) => { const n = pick(r, [int(r, 101, 119), int(r, 188, 212), int(r, 289, 311)]), m = Math.round(n / 100) * 100, d = Math.abs(n - m); return d ? square(n, m, d) : null; }],
+    [2050, 30, (r) => { const n = int(r, 121, 989), m = Math.round(n / 10) * 10, d = Math.abs(n - m); return d ? square(n, m, d) : null; }],
   ], 2],
   [2, 'share', 'Dividing in easy pieces', [
-    [1080, 7, (r) => { const a = 5 * int(r, 23, 98); return a % 10 ? q(`${a} ÷ 5`, a / 5, [`Dividing by 5 is doubling, then dividing by 10`, `${a} × 2 = ${a * 2}`, `${f(a * 2)} ÷ 10 = ${a / 5}`]) : null; }],
+    [1080, 7, (r) => { const a = 5 * int(r, 23, 198); return a % 10 ? q(`${a} ÷ 5`, a / 5, [`Dividing by 5 is doubling, then dividing by 10`, `${a} × 2 = ${a * 2}`, `${f(a * 2)} ÷ 10 = ${a / 5}`]) : null; }],
     [1280, 10, (r) => { const d = int(r, 6, 9), n = int(r, 13, 38); return n % 10 ? chunk(n * d, d) : null; }],
-    [1480, 13, (r) => { const d = int(r, 6, 9), n = int(r, 43, 96); return n % 10 ? chunk(n * d, d) : null; }],
-    [1720, 18, (r) => { const d = int(r, 12, 19), n = int(r, 23, 68); return n % 10 ? chunk(n * d, d) : null; }],
+    [1480, 13, (r) => { const d = int(r, 6, 9), n = int(r, 43, 148); return n % 10 ? chunk(n * d, d) : null; }],
+    [1720, 18, (r) => { const d = int(r, 12, 19), n = int(r, 23, 98); return n % 10 ? chunk(n * d, d) : null; }],
   ]],
   [2, 'point', 'Where the decimal point goes', [
     [1120, 8, (r) => { const a = int(r, 3, 9), b = int(r, 3, 9); return q(`0.${a} × 0.${b}`, (a * b) / 100, [`${a} × ${b} = ${a * b}`, `One place in each number, so two in the answer: ${n4((a * b) / 100)}`]); }],
     [1330, 10, (r) => { const n = int(r, 3, 19), d = int(r, 2, 9); return n % 10 ? q(`${n * d} ÷ 0.${d}`, n * 10, [`Make both ten times bigger: ${n * d * 10} ÷ ${d}`, `That’s ${n * 10}`]) : null; }],
     [1520, 13, (r) => { const a = int(r, 12, 48), b = int(r, 3, 9) * 5; return a % 10 && b % 10 ? q(`${n4(a / 10)} × ${n4(b / 10)}`, (a * b) / 100, [`${a} × ${b} = ${f(a * b)}`, `One place in each number, so two in the answer: ${n4((a * b) / 100)}`]) : null; }],
+    [1720, 18, (r) => { const n = int(r, 12, 98), d = int(r, 12, 49); return n % 10 && d % 10 ? q(`${n4((n * d) / 10)} ÷ ${n4(d / 10)}`, n, [`Make both ten times bigger: ${n * d} ÷ ${d}`, `That’s ${n}, because ${n} × ${d} = ${f(n * d)}`]) : null; }],
   ]],
   [2, 'chain', 'Keep a running answer', [
     [1230, 12, (r) => { const a = int(r, 6, 19), b = int(r, 3, 9), c = int(r, 13, 58); return a * b > c + 5 ? q(`${a} × ${b} − ${c}`, a * b - c, [`${a} × ${b} = ${a * b}`, `${a * b} − ${c} = ${a * b - c}`]) : null; }],
@@ -90,69 +97,79 @@ const set = [
     [1050, 6, (r) => { const [a, b] = pick(r, [[1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [3, 10], [7, 10], [1, 2]]); return asPct(a, b); }],
     [1220, 8, (r) => { const b = pick(r, [8, 20, 25]), a = int(r, 1, b - 1); return a % 2 && a % 5 ? asPct(a, b) : null; }],
     [1450, 11, (r) => { const b = pick(r, [40, 16, 80]), a = int(r, 3, b - 1); return a % 2 && a % 5 ? asPct(a, b) : null; }],
+    [1650, 15, (r) => { const b = int(r, 7, 48), a = int(r, 2, b - 1), one = r2(100 / b); return b % 5 && gcd(a, b) === 1 ? q(`${a}/${b} as a percentage, to within 1`, (100 * a) / b, [`1/${b} is 100 ÷ ${b}, about ${n4(one)}%`, `${a} × ${n4(one)} is about ${n4(r2(a * one))}`], { unit: '%', near: 1 }) : null; }],
   ]],
-  [3, 'what-percent', 'What percentage is it?', [
+  [4, 'what-percent', 'What percentage is it?', [
     [1130, 9, (r) => whatPct(5 * int(r, 1, 19), 20 * int(r, 1, 9))],
     [1330, 12, (r) => { const p = pick(r, [15, 35, 45, 55, 65, 85, 12, 24, 36]); return whatPct(p, 100 * int(r, 2, 9) / pick(r, [1, 2])); }],
     [1560, 15, (r) => whatPct(pick(r, [37.5, 62.5, 87.5, 12.5, 17.5, 22.5]), 40 * int(r, 3, 18))],
+    [1720, 20, (r) => { const p = int(r, 3, 97); return p % 5 ? whatPct(p, 50 * int(r, 3, 60)) : null; }],
   ]],
-  [3, 'moved', 'How much did it move?', [
+  [4, 'moved', 'How much did it move?', [
     [1200, 10, (r) => moved(20 * int(r, 2, 12), pick(r, [10, 20, 25, 50, -10, -20, -25]))],
     [1420, 13, (r) => moved(20 * int(r, 4, 24), pick(r, [15, 35, 45, -15, -35, -45, 5, -5]))],
     [1650, 16, (r) => moved(40 * int(r, 4, 24), pick(r, [12.5, 37.5, 62.5, -12.5, -37.5, 17.5, -22.5]))],
+    [1820, 22, (r) => { const p = int(r, 3, 48) * pick(r, [1, -1]); return p % 5 ? moved(50 * int(r, 3, 48), p) : null; }],
   ]],
-  [3, 'chained', 'Up, then down', [
-    [1300, 13, (r) => chained(pick(r, [10, 20, 50]), pick(r, [-10, -20, -50]))],
-    [1500, 16, (r) => chained(pick(r, [20, 25, 40, 60]), pick(r, [-15, -25, -30, -35, -5]))],
-    [1720, 20, (r) => { const [a, b, c] = [pick(r, [10, 20, 50]), pick(r, [-10, -20, -50]), pick(r, [10, 20, 50])], t = (1 + a / 100) * (1 + b / 100) * (1 + c / 100); return say(`A price goes ${a}% up, then ${-b}% down, then ${c}% up. What’s the overall change, in percent?`, (t - 1) * 100, [`Multiply the steps: ${n4(1 + a / 100)} × ${n4(1 + b / 100)} × ${n4(1 + c / 100)}`, `The first two make ${n4((1 + a / 100) * (1 + b / 100))}, and all three ${n4(t)}`, `So that’s ${n4((t - 1) * 100)}%`], { unit: '%' }); }],
-  ], 3],
-  [4, 'years', 'Interest, year by year', [
-    [1150, 14, (r) => years(100 * int(r, 2, 9), 10, 2)], [1330, 18, (r) => years(400 * int(r, 1, 12), 5, 2)],
-    [1520, 26, (r) => years(1000 * int(r, 1, 9), pick(r, [10, 20]), 3)], [1700, 28, (r) => years(1000 * int(r, 2, 9), pick(r, [3, 4, 6, 7, 8]), 2)],
+  [4, 'chained', 'Up, then down', [
+    [1300, 13, (r) => chained(10 * int(r, 1, 7), -10 * int(r, 1, 6))],
+    [1500, 16, (r) => chained(pick(r, [15, 20, 25, 40, 60, 80]), pick(r, [-5, -15, -20, -25, -30, -35, -40, -45]))],
+    [1720, 20, (r) => { const [a, b, c] = [pick(r, [10, 20, 30, 50]), pick(r, [-10, -20, -40, -50]), pick(r, [10, 20, 40, 50])], t = (1 + a / 100) * (1 + b / 100) * (1 + c / 100); return say(`A price goes ${a}% up, then ${-b}% down, then ${c}% up. What’s the overall change, in percent?`, (t - 1) * 100, [`Multiply the steps: ${n4(1 + a / 100)} × ${n4(1 + b / 100)} × ${n4(1 + c / 100)}`, `The first two make ${n4((1 + a / 100) * (1 + b / 100))}, and all three ${n4(t)}`, `So that’s ${n4((t - 1) * 100)}%`], { unit: '%' }); }],
+    [1930, 26, (r) => chained(int(r, 5, 60), -int(r, 5, 60))],
   ], 4],
-  [4, 'on-top', 'The interest on the interest', [
-    [1320, 15, (r) => onTop(1000 * int(r, 1, 9), 10)], [1540, 19, (r) => onTop(1000 * int(r, 2, 12), pick(r, [3, 4, 5, 6, 8]))],
-  ], 4],
-  [4, 'rule72', 'The rule of 72', [
+  [5, 'years', 'Interest, year by year', [
+    [1150, 14, (r) => years(100 * int(r, 2, 60), 10, 2)], [1330, 18, (r) => years(200 * int(r, 2, 48), 5, 2)],
+    [1520, 26, (r) => years(500 * int(r, 2, 24), pick(r, [10, 20]), 3)], [1700, 28, (r) => years(1000 * int(r, 2, 9), pick(r, [3, 4, 6, 7, 8]), 2)],
+    [1880, 38, (r) => years(100 * int(r, 11, 98), int(r, 2, 12), 2)],
+  ], 5],
+  [5, 'on-top', 'The interest on the interest', [
+    [1320, 15, (r) => onTop(100 * int(r, 4, 80), 10)], [1540, 19, (r) => onTop(1000 * int(r, 2, 12), pick(r, [3, 4, 5, 6, 8]))],
+    [1720, 24, (r) => onTop(100 * int(r, 11, 98), int(r, 3, 12))],
+  ], 5],
+  [5, 'rule72', 'The rule of 72', [
     [1130, 9, (r) => { const p = pick(r, [2, 3, 4, 6, 8, 9, 12]); return say(`Money grows ${p}% a year. Using the rule of 72, about how many years does it take to double?`, 72 / p, [`72 ÷ ${p} = ${72 / p}`, `Really it’s ${n4(Math.round((Math.log(2) / Math.log(1 + p / 100)) * 10) / 10)}, so the rule is close`], { unit: 'years' }); }],
     [1300, 11, (r) => { const t = pick(r, [6, 8, 9, 12, 18, 24, 36]); return say(`Prices doubled in ${t} years. Using the rule of 72, about what percentage a year is that?`, 72 / t, ['The rule works both ways: 72 over the years gives the rate', `72 ÷ ${t} = ${72 / t}`], { unit: '%' }); }],
     [1520, 16, (r) => { const p = pick(r, [2, 3, 4, 6, 8, 9, 12]), k = int(r, 2, 4); return say(`Money grows ${p}% a year for ${(72 / p) * k} years. Using the rule of 72, about how many times bigger does it get?`, 2 ** k, [`It doubles about every ${72 / p} years`, `${(72 / p) * k} ÷ ${72 / p} = ${k} doublings`, `2${'⁰¹²³⁴'[k]} = ${2 ** k}`], { unit: 'times' }); }],
-  ], '4.2'],
-  [4, 'undo-loss', 'Climbing back from a loss', [
+  ], '5.2'],
+  [5, 'undo-loss', 'Climbing back from a loss', [
     [1250, 11, (r) => back(pick(r, [20, 50]))], [1480, 14, (r) => back(pick(r, [60, 75, 80, 90, 37.5]))],
-  ], 3],
-  [4, 'more-often', 'Paid in more often', [
+  ], 4],
+  [5, 'more-often', 'Paid in more often', [
     [1380, 15, (r) => { const h = pick(r, [5, 10, 20, 15]); return say(`Interest of ${h}% is added every half year. How much is that over a whole year, in percent?`, ((1 + h / 100) ** 2 - 1) * 100, [`Twice ${h}% is ${2 * h}%`, `The first ${h}% earns ${h}% too: ${n4((h * h) / 100)}%`, `${2 * h} + ${n4((h * h) / 100)} = ${n4(2 * h + (h * h) / 100)}`], { unit: '%' }); }],
     [1600, 20, (r) => { const m = pick(r, [1, 2, 3]), p = 1000 * int(r, 1, 9); return say(`${cash(p)} grows ${m}% a month. What is it after 2 months, in pounds?`, p * (1 + m / 100) ** 2, [`Two lots of ${m}% on ${cash(p)}: ${cash((p * 2 * m) / 100)}`, `Plus ${m}% of the first lot: ${cash((p * m * m) / 1e4)}`, `Altogether ${cash(r2(p * (1 + m / 100) ** 2))}`]); }],
+    [1740, 24, (r) => { const m = int(r, 1, 9), p = 100 * int(r, 11, 98); return say(`${cash(p)} grows ${m}% a month. What is it after 2 months, in pounds?`, p * (1 + m / 100) ** 2, [`Two lots of ${m}% on ${cash(p)}: ${cash((p * 2 * m) / 100)}`, `Plus ${m}% of the first lot: ${cash((p * m * m) / 1e4)}`, `Altogether ${cash(r2(p * (1 + m / 100) ** 2))}`]); }],
     [1820, 26, (r) => { const h = pick(r, [2, 3, 4, 5]), t = ((1 + h / 100) ** 4 - 1) * 100; return say(`Interest of ${h}% is added every quarter. What does it come to over a year, in percent? Get within 0.1.`, t, [`Four lots of ${h}% is ${4 * h}%`, `There are 6 pairs, and each pair adds ${h}% of ${h}%: 6 × ${n4((h * h) / 100)} = ${n4((6 * h * h) / 100)}`, `${4 * h} + ${n4((6 * h * h) / 100)} = ${n4(4 * h + (6 * h * h) / 100)}, and exactly ${n4(r2(t))}`], { unit: '%', near: 0.1 }); }],
-  ], 4],
-  [4, 'part-years', 'Part of a year', [
+  ], 5],
+  [5, 'part-years', 'Part of a year', [
     [1500, 16, (r) => { const g = pick(r, [10, 20, 30, 40, 50]), t = Math.round(((1 + g / 100) ** 2 - 1) * 100); return say(`Something grew ${t}% in 2 years, at the same rate each year. What was the rate, in percent?`, g, [`Two equal steps multiply to ${n4(1 + t / 100)}`, `√${n4(1 + t / 100)} = ${n4(1 + g / 100)}, because ${n4(1 + g / 100)} × ${n4(1 + g / 100)} = ${n4(1 + t / 100)}`, `So ${g}% a year, not half of ${t}%`], { unit: '%' }); }],
     [1650, 18, (r) => { const g = pick(r, [5, 10, 20, 30]), t = ((1 + g / 100) ** 2 - 1) * 100; return say(`A fund grows ${n4(t)}% a year, compounding smoothly. How much does it grow in half a year, in percent?`, g, [`Two half years must multiply to ${n4(1 + t / 100)}`, `√${n4(1 + t / 100)} = ${n4(1 + g / 100)}`, `So ${g}%, a bit less than half of ${n4(t)}%`], { unit: '%' }); }],
     [1800, 24, (r) => { const g = pick(r, [10, 20, 30]), t = Math.round(((1 + g / 100) ** 2 - 1) * 100), k = pick(r, [1, 2]) * 2 + 1, m = k === 3 ? 3 : 5; if (m === 5 && g === 30) return null; const x = (1 + g / 100) ** m; return say(`£1,000 grows ${t}% a year, compounding smoothly. What is it after ${m / 2} years, to the nearest pound?`, Math.round(1000 * x), [`Half a year multiplies by √${n4(1 + t / 100)} = ${n4(1 + g / 100)}`, `${m / 2} years is ${m} half years: ${n4(1 + g / 100)}${'⁰¹²³⁴⁵'[m]} = ${n4(x)}`, `£1,000 × ${n4(x)} is about ${cash(Math.round(1000 * x))}`], { near: 1 }); }],
     [1950, 28, (r) => { const g = pick(r, [10, 20, 50]), t = ((1 + g / 100) ** 3 - 1) * 100; return say(`Something grew ${n4(t)}% in 3 years, at the same rate each year. How much did it grow in the first 2 years, in percent?`, ((1 + g / 100) ** 2 - 1) * 100, [`Three equal steps multiply to ${n4(1 + t / 100)}, so one step is ∛${n4(1 + t / 100)} = ${n4(1 + g / 100)}`, `Two steps: ${n4(1 + g / 100)}² = ${n4((1 + g / 100) ** 2)}`, `So ${n4(((1 + g / 100) ** 2 - 1) * 100)}%, less than two thirds of the total`], { unit: '%' }); }],
-  ], '4.1'],
-  [4, 'worth-now', 'What it’s worth today', [
+  ], '5.1'],
+  [5, 'worth-now', 'What it’s worth today', [
     [1350, 13, (r) => { const p = 100 * int(r, 2, 19), g = pick(r, [10, 5, 20, 25]); return worth(p, g, 1); }],
-    [1600, 19, (r) => worth(1000 * int(r, 1, 9), pick(r, [10, 20]), 2)],
-  ], 4],
-  [4, 'small-powers', 'Small growth, many times', [
+    [1600, 19, (r) => worth(100 * int(r, 5, 60), pick(r, [10, 20]), 2)],
+    [1780, 24, (r) => worth(100 * int(r, 11, 98), int(r, 2, 24), 1)],
+  ], 5],
+  [5, 'small-powers', 'Small growth, many times', [
     [1550, 16, (r) => small(pick(r, [1, 2]), pick(r, [5, 6, 8, 10]))], [1780, 20, (r) => small(pick(r, [1, 2, 3]), pick(r, [12, 15, 10]))],
-  ], 4],
-  [5, 'rough', 'Close enough', [
+  ], 5],
+  [6, 'rough', 'Close enough', [
     [1150, 10, (r) => rough(int(r, 38, 92), int(r, 18, 62))], [1380, 13, (r) => rough(int(r, 212, 789), int(r, 23, 78))], [1600, 17, (r) => rough(int(r, 1120, 7890), int(r, 212, 789))],
   ]],
-  [5, 'zeros', 'Big numbers', [
+  [6, 'zeros', 'Big numbers', [
     [1200, 9, (r) => { const a = int(r, 2, 9) * 100, b = int(r, 3, 9) * 10; return say(`${a} thousand × ${b}, in millions`, (a * b) / 1000, [`${a} × ${b} = ${f(a * b)}, so that’s ${f(a * b)} thousand`, `A thousand thousands make a million: ${f((a * b) / 1000)}`], { unit: 'million' }); }],
     [1420, 12, (r) => { const a = int(r, 3, 60), b = int(r, 2, 9) * 100; return a % 10 ? say(`${a} million × ${b} thousand, in trillions`, (a * b) / 1000, [`A million thousands is a billion, so it’s ${a} × ${b} = ${f(a * b)} billion`, `A thousand billion is a trillion: ${n4((a * b) / 1000)}`], { unit: 'trillion' }) : null; }],
     [1600, 14, (r) => { const each = pick(r, [20, 25, 40, 50, 80, 200]), people = int(r, 4, 70); return (each * people) % 10 ? null : say(`A country of ${people} million people spends £${f((each * people) / 1000)} billion. How much is that per person, in pounds?`, each, [`£${f((each * people) / 1000)} billion is £${f(each * people)} million`, `The millions cancel: ${f(each * people)} ÷ ${people} = ${each}`]); }],
   ]],
-  [5, 'salary', 'A year in months, weeks and hours', [
-    [1250, 12, (r) => { const a = 1000 * int(r, 21, 98); return say(`${cash(a)} a year is about how much a month? Within 3% is fine.`, a / 12, [`${f(a)} ÷ 12: halve it to ${f(a / 2)}`, `Then divide by 6: about ${f(Math.round(a / 12))}`], { near: a / 12 * 0.03 }); }],
-    [1450, 14, (r) => { const a = 1000 * int(r, 21, 98); return say(`${cash(a)} a year is about how much an hour, at 2,000 hours a year?`, a / 2000, ['Drop three zeros and halve', `${a / 1000} ÷ 2 = ${f(a / 2000)}`]); }],
+  [6, 'salary', 'A year in months, weeks and hours', [
+    [1250, 12, (r) => { const a = 600 * int(r, 31, 178); return say(`${cash(a)} a year is about how much a month? Within 3% is fine.`, a / 12, [`${f(a)} ÷ 12: halve it to ${f(a / 2)}`, `Then divide by 6: about ${f(Math.round(a / 12))}`], { near: a / 12 * 0.03 }); }],
+    [1450, 14, (r) => { const a = 500 * int(r, 41, 198); return say(`${cash(a)} a year is about how much an hour, at 2,000 hours a year?`, a / 2000, ['Drop three zeros and halve', `${a / 1000} ÷ 2 = ${f(a / 2000)}`]); }],
+    [1630, 18, (r) => { const a = 500 * int(r, 41, 298), d = a / 260; return say(`${cash(a)} a year is about how much a working day, at 260 days a year? Within 5% is fine.`, d, ['260 is a bit over 250, and dividing by 250 is ×4, then ÷1,000', `${f(a)} × 4 ÷ 1,000 = ${n4((a * 4) / 1000)}`, `Take off about 4% for the extra days: about ${f(Math.round(d))}`], { near: d * 0.05 }); }],
   ]],
-  [5, 'roots', 'Square roots that aren’t whole', [
+  [6, 'roots', 'Square roots that aren’t whole', [
     [1350, 13, (r) => nearRoot(int(r, 4, 12), pick(r, [1, 2, 3, -1, -2]))], [1580, 16, (r) => nearRoot(int(r, 13, 31), pick(r, [3, 5, 8, -4, -7]))],
+    [1760, 20, (r) => { const x = int(r, 150, 2450), n = Math.round(Math.sqrt(x)); return x === n * n ? null : nearRoot(n, x - n * n); }],
   ]],
 ];
 
@@ -179,6 +196,6 @@ function rough(a, b) { const R = (x) => { const p = 10 ** (String(x).length - 1)
 function nearRoot(n, d) { const x = n * n + d; return say(`√${x}, to within 0.05`, Math.sqrt(x), [`${n}² = ${n * n}, so it’s just ${d > 0 ? 'over' : 'under'} ${n}`, `Share the extra ${Math.abs(d)} over twice ${n}: ${Math.abs(d)} ÷ ${2 * n} is about ${n4(Math.round((Math.abs(d) / (2 * n)) * 100) / 100)}`, `So about ${n4(Math.round((n + d / (2 * n)) * 100) / 100)}`], { near: 0.05 }); }
 
 // Where the older arithmetic skills sit among these.
-const OLD = { 2: ['times5', 'times15', 'times9', 'times11', 'split', 'square5', 'diffsq', 'div8', 'mul2', 'mul3', 'root', 'cube', 'gcd', 'mod', 'log'], 3: ['onepct', 'buildpct', 'swappct', 'pctoff', 'part', 'half%'] };
-export const mental = set.map(([ch, id, name, rungs, film]) => ({ id: `mental/${id}`, name, chapter: `${ch}. ${CH[ch - 1]}`, n: ch, film, rungs: rungs.map(([a, s, make]) => [a, s, (r) => { const x = make(r); return x && { kind: 'num', ...x }; }]) }));
+const OLD = { 2: ['times5', 'times15', 'times9', 'times11', 'split', 'square5', 'diffsq', 'div8', 'mul2', 'mul3', 'root', 'cube', 'gcd', 'mod', 'log'], 3: ['part'], 4: ['onepct', 'buildpct', 'swappct', 'pctoff', 'half%'] };
+export const mental = [...set, ...endless].map(([ch, id, name, rungs, film]) => ({ id: `mental/${id}`, name, chapter: `${ch}. ${CH[ch - 1]}`, n: ch, film, rungs: rungs.map(([a, s, make]) => [a, s, (r) => { const x = make(r); return x && { kind: 'num', ...x }; }]) }));
 export const placed = Object.fromEntries(Object.entries(OLD).flatMap(([ch, ids]) => ids.map((id) => [id, { chapter: `${ch}. ${CH[ch - 1]}`, n: Number(ch) }])));

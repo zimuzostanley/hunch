@@ -1,4 +1,4 @@
-import { addBook, again, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects } from './core.js';
+import { addBook, again, exact, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects, endless } from './core.js';
 import { lessons, load, loadLessons } from './books/index.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
@@ -50,13 +50,17 @@ function askBox(q, given, right) {
 
 // ---------- One problem
 const secs = (ms) => (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000));
-const shown = (q) => (q.kind === 'num' ? `${fmt(q.answer)}${q.unit === '%' || q.unit === '°' ? q.unit : q.unit ? ` ${q.unit}` : ''}` : null);
-const list = (steps) => h('ol', null, steps.map((t) => h('li', null, tex(t))));
+// A decimal somebody typed as a fraction, shown the way they wrote it.
+const asFrac = (x) => { for (let d = 1; d <= 1200; d++) { const n = Math.round(x * d); if (Math.abs(x - n / d) < 1e-9) return d === 1 ? String(n) : `$\\dfrac{${n}}{${d}}$`; } return exact(x, 1e-6); };
+const shown = (q) => (q.frac ? asFrac(q.answer) : q.kind === 'num' ? `${exact(q.answer, q.near)}${q.unit === '%' || q.unit === '°' ? q.unit : q.unit ? ` ${q.unit}` : ''}` : null);
+// Plain number fractions stand full height; the ones inside powers stay small.
+const roomy = (t) => t.replace(/(?<![{^_])\\[td]?frac(?=\{\d{1,4}\}\{\d{1,4}\})/g, '\\dfrac');
+const list = (steps) => h('ol', null, steps.map((t) => h('li', null, tex(roomy(t)))));
 function verdict(q, given, right, ms, slow, helped) {
-  const big = (tone, a, b) => h('p', { class: `verdict ${tone}`, role: 'status' }, a, b ? h('small', null, b) : null);
+  const big = (tone, a, b) => h('p', { class: `verdict ${tone}`, role: 'status' }, tex(a), b ? h('small', null, tex(b)) : null);
   if (given === null) return big('', q.kind === 'num' ? shown(q) : 'Here’s how');
   if (right) return big('good', q.kind === 'num' ? `${shown(q)}. Right` : q.kind === 'bet' ? (given ? 'Good bet' : 'Right to pass') : 'Right', q.kind === 'num' ? `${secs(ms)} seconds${slow ? `. Aim for about ${Math.round(q.secs)}` : ''}` : helped ? 'With help, so it counts for half' : null);
-  if (q.kind === 'num') return big('bad', `It’s ${shown(q)}`, `You said ${fmt(given)}`);
+  if (q.kind === 'num') return big('bad', `It’s ${shown(q)}`, `You said ${q.frac ? asFrac(given) : exact(given, 1e-6)}`);
   if (q.kind === 'nums' || q.kind === 'text') return big('bad', 'Not quite', q.kind === 'text' ? `It’s ${q.answer}. You said ${given}` : null);
   if (q.kind === 'bet') return big('bad', q.edge < 0 ? 'A losing bet' : given ? 'Good bet, too much on it' : 'You passed on a good bet');
   if (q.kind === 'aim') return big('bad', 'Missed', `${given.angle}° ${q.bearingOnly ? '' : `and ${given.range} away `}was yours. It’s ${[...new Set(q.answers.map((a) => Math.round(a)))].join('° or ')}°${q.bearingOnly ? '' : ` and ${Math.round(q.range)}`}.`);
@@ -79,8 +83,8 @@ function problem(raw, { drill, retry, then, answered }) {
   const tips = h('div');
   const help = h('div', { class: 'help' },
     q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); if (hints >= q.steps.length - 1) e.target.remove(); } }, 'Hint') : null,
-    ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); e.target.remove(); } }, 'See one worked') : null,
-    filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, 'Watch the idea') : null,
+    ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); e.target.remove(); } }, 'Example') : null,
+    filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, 'Watch') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, 'Show me'));
   const panel = h('div', { class: `panel ${v.keyed ? 'keyed' : ''}` }, tips, v.panel, go, help);
   async function finish(given) {
@@ -94,7 +98,7 @@ function problem(raw, { drill, retry, then, answered }) {
     enter = () => then(right);
     panel.replaceChildren(...[verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), !right && filmOf(k) ? h('a', { class: 'watch', href: filmLink(filmOf(k)) }, `Watch: ${lessons[filmOf(k)].title}`) : null, go, ask].filter(Boolean));
     if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
-    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = 0;
+    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next', 'forge', 'cards', 'aim'].includes(q.kind)) main.scrollTop = 0;
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
     const extra = await v.reveal(given, right); if (extra) more.append(extra);
   }
@@ -128,11 +132,11 @@ function skillsPage() {
 }
 function subjectPage(sub) {
   enter = null; const all = inSub(sub), loose = all.filter((k) => !k.chapter), chapters = [...new Set(all.filter((k) => k.chapter).sort((a, b) => (sub === 'mental' ? a.n - b.n || a.rungs[0][0] - b.rungs[0][0] : 0)).map((k) => k.chapter))];
-  const row = (k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, tex(k.name)), rungs(k));
+  const row = (k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, tex(k.name), endless(k.id) ? h('i', { class: 'ever', title: 'Never runs out', role: 'img', 'aria-label': ', never runs out' }, '∞') : null), rungs(k));
   const on = inMix(s).includes(sub), only = on && inMix(s).length === 1;
   main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
     h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', null, Math.round(mine(s, sub)))),
-      h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'))),
+      h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'), all.some((k) => endless(k.id)) ? h('p', { class: 'key' }, h('i', { class: 'ever' }, '∞'), ' never runs out') : null)),
     h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, tex(c)), ((k) => filmsOf(bookOf(k), k.n))(all.find((k) => k.chapter === c)).map((key) => h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key) }, h('span', null, tex(lessons[key].title)), h('small', null, s.films?.[key] ? 'Watched' : 'Watch'))), all.filter((k) => k.chapter === c).sort((a, b) => (sub === 'mental' ? a.rungs[0][0] - b.rungs[0][0] : 0)).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
 }
 function lessonPage(key) {
@@ -140,7 +144,7 @@ function lessonPage(key) {
   enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'plain', href: filmLink(nextKey) }, `Next: ${lessons[nextKey].title}`) : null)));
   mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
-const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => x.replace('-pct', '%').replace('--', '/');
+const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };
 // ---------- Progress: one chart per subject, all over the same stretch of time
 const DAY = 864e5, SPANS = [['day', 'Today', 1, 'today'], ['week', 'Week', 7, 'past week'], ['month', 'Month', 30, 'past month'], ['quarter', '3 months', 91, 'past 3 months'], ['all', 'All', 0, 'since you started']];
 let span = 'all'; try { span = localStorage.getItem('overlearn-span') ?? span; } catch { /* private window */ }

@@ -1,54 +1,9 @@
 // Linear algebra from the ground up, chapters 1 to 39. Matrices are built backwards from clean answers.
-import { choose, fact, frac, gcd, int, lcm, mod, nonzero, pick, poly, round, sample, shuffle } from './kit.js';
+// The helpers are in linear-algebra/lib.js; the second, deeper pass is in linear-algebra/a.js to d.js.
+import { An, C, D, F, J, L, M, MOVES, N, P, T, TRIPLES, V, X, XYZ, adj, big, cross, d2, det, dot, exact, eye, frame, full, grid, inverse, minor, mix, mul, mv, nth, power, rankOf, sq, sum, system, tidy, turned, uni, vec, wholeRoot, xs, choose, fact, frac, gcd, int, lcm, mod, nonzero, pick, poly, round, sample, shuffle, K, tick, which, Fl, Or, S, staircase, co, plus, minus, by, par } from './linear-algebra/lib.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js';
+const deep = { ...a, ...b, ...c, ...d };
 
-// ---------- Matrices as arrays of rows, vectors as arrays.
-const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0), sq = (u) => dot(u, u), sum = (u) => u.reduce((s, x) => s + x, 0);
-const T = (A) => A[0].map((_, j) => A.map((row) => row[j]));
-const mul = (A, B) => A.map((row) => T(B).map((c) => dot(row, c)));
-const mv = (A, x) => A.map((row) => dot(row, x));
-const mix = (cs, vs) => vs[0].map((_, i) => cs.reduce((s, c, k) => s + c * vs[k][i], 0));
-const minor = (A, i, j) => A.filter((_, a) => a !== i).map((row) => row.filter((_, b) => b !== j));
-const det = (A) => (A.length === 1 ? A[0][0] : A[0].reduce((s, x, j) => s + (x ? (j % 2 ? -1 : 1) * x * det(minor(A, 0, j)) : 0), 0));
-const adj = (A) => A.map((_, i) => A.map((_, j) => ((i + j) % 2 ? -1 : 1) * det(minor(A, j, i))));
-const inverse = (A) => { const d = det(A); return adj(A).map((row) => row.map((x) => x / d + 0)); };
-const eye = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
-const power = (A, n) => { let P = eye(A.length); for (let i = 0; i < n; i++) P = mul(P, A); return P; };
-const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b * d];
-const big = (A) => Math.max(...A.flat().map(Math.abs));
-const vec = (r, n, k) => Array.from({ length: n }, () => int(r, -k, k));
-const full = (r, n, k) => Array.from({ length: n }, () => nonzero(r, -k, k));
-const grid = (r, m, n, k) => Array.from({ length: m }, () => vec(r, n, k));
-/** An integer matrix with determinant 1: a random lower times a random upper. */
-const uni = (r, n, k = 2, max = 7) => { for (;;) { const M = mul(eye(n).map((row, i) => row.map((x, j) => (j < i ? int(r, -k, k) : x))), eye(n).map((row, i) => row.map((x, j) => (j > i ? int(r, -k, k) : x)))); if (big(M) <= max && M.flat().filter((x) => !x).length <= n - 1) return M; } };
-const rankOf = (A) => { const M = A.map((row) => [...row]); let k = 0; for (let c = 0; c < M[0].length && k < M.length; c++) { const p = M.findIndex((row, i) => i >= k && Math.abs(row[c]) > 1e-9); if (p < 0) continue; [M[k], M[p]] = [M[p], M[k]]; for (let i = k + 1; i < M.length; i++) { const f = M[i][c] / M[k][c]; M[i] = M[i].map((x, j) => x - f * M[k][j]); } k++; } return k; };
-const wholeRoot = (n) => { const s = Math.round(Math.sqrt(n)); return n >= 0 && s * s === n ? s : null; };
-/** Three perpendicular integer vectors of the same length N: N times a rotation matrix, by columns. */
-const frame = (r, sizes = [3, 7, 9]) => { for (;;) { const [a, b, c, d] = vec(r, 4, 3), N = a * a + b * b + c * c + d * d; if (!sizes.includes(N)) continue; const Q = T([[a * a + b * b - c * c - d * d, 2 * (b * c - a * d), 2 * (b * d + a * c)], [2 * (b * c + a * d), a * a - b * b + c * c - d * d, 2 * (c * d - a * b)], [2 * (b * d - a * c), 2 * (c * d + a * b), a * a - b * b - c * c + d * d]]); if (Q.flat().every((x) => x)) return { N, Q }; } };
-
-// ---------- Writing. V is a vector, M a matrix, L a combination of letters.
-const V = (v) => `(${v.join(', ')})`;
-const M = (A) => `\\begin{bmatrix}${A.map((row) => row.join(' & ')).join(' \\\\ ')}\\end{bmatrix}`;
-const L = (cs, names) => cs.map((c, i) => (c ? `${c < 0 ? '-' : '+'} ${Math.abs(c) === 1 && names[i] ? '' : Math.abs(c)}${names[i]}` : '')).filter(Boolean).join(' ').replace(/^\+ /, '').replace(/^- /, '-') || '0';
-const P = (n) => (n < 0 ? `(${n})` : `${n}`);
-const J = (a, b) => `${P(a)}${b < 0 ? '' : ' \\cdot '}${P(b)}`; // a product of two numbers
-const D = (u, v) => u.map((x, i) => J(x, v[i])).join(' + ');
-const X = ['x_1', 'x_2', 'x_3', 'x_4', 'x_5'], XYZ = ['x', 'y', 'z'];
-const system = (A, b, names = XYZ, rel = '=') => A.map((row, i) => `$${L(row, names)} ${rel} ${b[i]}$`).join(', ');
-const An = (n) => ([8, 11, 18].includes(n) ? 'An' : 'A');
-const C = (a, b) => L([a, b], ['', 'i']), d2 = (x) => String(round(x, 2));
-const nth = (n) => ['', 'first', 'second', 'third', 'fourth', 'fifth'][n];
-
-// ---------- Problems. Answers that aren't exact to 2 decimal places say so.
-const exact = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-7;
-const tidy = (x) => (exact(x) ? round(x, 2) : x);
-const N = (ask, answer, steps, more = {}) => ({ kind: 'num', ask: ask + (exact(answer) || more.near ? '' : ' Give your answer to 2 decimal places.'), answer: more.near ? answer : tidy(answer), ...(exact(answer) ? {} : { near: 0.015 }), steps, ...more });
-const F = (ask, fields, steps, more = {}) => { const ok = fields.every(([, x]) => exact(x)); return { kind: 'nums', ask: ask + (ok ? '' : ' Give each answer to 2 decimal places.'), fields: fields.map(([label, x]) => ({ label, answer: tidy(x), ...(exact(x) ? {} : { near: 0.015 }) })), steps, ...more }; };
-const xs = (x, names = X) => x.map((a, i) => [`$${names[i]}$`, a]);
-
-// ---------- Chapters 1 to 5: vectors and machines
-const MOVES = [['rotate $90^\\circ$ anticlockwise', [[0, -1], [1, 0]]], ['rotate $90^\\circ$ clockwise', [[0, 1], [-1, 0]]], ['rotate $180^\\circ$', [[-1, 0], [0, -1]]], ['reflect in the $x$-axis', [[1, 0], [0, -1]]], ['reflect in the $y$-axis', [[-1, 0], [0, 1]]], ['reflect in the line $y = x$', [[0, 1], [1, 0]]], ['reflect in the line $y = -x$', [[0, -1], [-1, 0]]]];
-const TRIPLES = [[1, 2, 2], [2, 3, 6], [1, 4, 8], [4, 4, 7], [2, 6, 9], [6, 6, 7], [3, 4, 12], [2, 5, 14], [2, 10, 11]];
-const turned = (r, v) => shuffle(r, v).map((x) => (r() < 0.5 ? -x : x));
 
 const linearity = [
   [1350, 50, (r) => {
@@ -91,7 +46,7 @@ const lengths = [
     const p = turned(r, pick(r, TRIPLES)), n = Math.sqrt(sq(p)), s = int(r, 1, 3), k = int(r, 1, 5), way = r() < 0.7 ? -1 : 1; if (s === k) return null; const v = mix([s], [p]), w = mix([way * k], [p]);
     return F(`Find the vector of length ${k * n} that points in ${way < 0 ? 'the opposite direction to' : 'the same direction as'} $${V(v)}$.`, xs(w, XYZ), [`$\\|${V(v)}\\| = \\sqrt{${sq(v)}} = ${s * n}$`, `Multiply by $${way < 0 ? '-' : ''}\\frac{${k * n}}{${s * n}}${gcd(k, s) * n > 1 ? ` = ${frac(way * k, s)}` : ''}$`, `$${V(w)}$`]);
   }],
-  [1650, 100, (r) => {
+  [1500, 100, (r) => {
     const v = full(r, 2, 4), m = int(r, 1, 5), k = nonzero(r, -4, 4), t1 = int(r, 1, 5), two = [-m * v[0] - 2 * k * v[1], -m * v[1] + 2 * k * v[0]]; if (two.some((x) => x % 2)) return null; const start = mix([0.5, -t1], [two, v]), R = sq(two) / 4, b = 2 * dot(start, v), c = sq(start) - R;
     return F(`A point starts at $${V(start)}$ and moves by $${V(v)}$ every second. After how many seconds is it exactly $${wholeRoot(R) ?? `\\sqrt{${R}}`}$ from the origin? Give the earlier time first.`, [['earlier', t1], ['later', t1 + m]], [`After $t$ seconds it is at $${V(start)} + t${V(v)}$`, `Squared distance: $${poly([sq(v), b, sq(start)], 't')} = ${R}$`, `So $${poly([1, b / sq(v), c / sq(v)], 't')} = 0$, which is $(t - ${t1})(t - ${t1 + m}) = 0$`, `$t = ${t1}$ and $t = ${t1 + m}$`]);
   }],
@@ -101,9 +56,11 @@ const weights = [
     const u = full(r, 2, 5), v = full(r, 2, 5), c = full(r, 2, 5), d = det(T([u, v])); if (Math.abs(d) < 2) return null; const b = mix(c, [u, v]);
     return F(`Find the weights with $c_1${V(u)} + c_2${V(v)} = ${V(b)}$.`, xs(c, ['c_1', 'c_2']), [`Match entries: ${system(T([u, v]), b, ['c_1', 'c_2'])}`, `Multiply the first by $${v[1]}$ and the second by $${v[0]}$, then subtract: $${d}c_1 = ${b[0] * v[1] - b[1] * v[0]}$, so $c_1 = ${c[0]}$`, `Put that back: $c_2 = ${c[1]}$`]);
   }],
-  [1500, 110, (r) => {
-    const A = grid(r, 3, 3, 4), c = full(r, 3, 4), d = det(A), vs = T(A), b = mix(c, vs); if (Math.abs(d) < 2 || Math.abs(d) > 30 || vs.some((v) => v.filter((x) => !x).length > 1) || big([b]) > 25) return null;
-    return F(`Find the weights with $c_1${V(vs[0])} + c_2${V(vs[1])} + c_3${V(vs[2])} = ${V(b)}$.`, xs(c, ['c_1', 'c_2', 'c_3']), ['The three vectors are the columns of a matrix, and the weights solve the system', `Match entries: ${system(A, b, ['c_1', 'c_2', 'c_3'])}`, `Eliminate $c_1$, then $c_2$: $c_3 = ${c[2]}$`, `Work back up: $c_2 = ${c[1]}$, $c_1 = ${c[0]}$`]);
+  [1350, 80, (r) => {
+    const d = full(r, 3, 3), Lw = [[d[0], 0, 0], [nonzero(r, -3, 3), d[1], 0], [nonzero(r, -3, 3), nonzero(r, -3, 3), d[2]]], c = full(r, 3, 4), ro = shuffle(r, [0, 1, 2]), cl = shuffle(r, [0, 1, 2]), A = ro.map((i) => cl.map((j) => Lw[i][j])), w = cl.map((j) => c[j]), vs = T(A), b = mix(w, vs), names = ['c_1', 'c_2', 'c_3'];
+    if (String(ro) === '0,1,2' && String(cl) === '0,1,2') return null;
+    const say = (k) => { const e = ro.indexOf(k), known = [0, 1, 2].filter((t) => t < k).map((t) => cl.indexOf(t)), me = cl.indexOf(k), rest = b[e] - known.reduce((t, m) => t + A[e][m] * w[m], 0); return `${k ? `${nth(e + 1)[0].toUpperCase()}${nth(e + 1).slice(1)} entries, with what is known put in` : `Only the ${nth(me + 1)} vector is non-zero in the ${nth(e + 1)} entry`}: $${L([A[e][me]], [names[me]])} = ${rest}$, so $${names[me]} = ${w[me]}$`; };
+    return F(`Find the weights with $c_1${V(vs[0])} + c_2${V(vs[1])} + c_3${V(vs[2])} = ${V(b)}$.`, xs(w, names), ['The zeros decide the order of work. Look for an entry that only one vector reaches', say(0), say(1), say(2)]);
   }],
 ];
 const inSpan = [
@@ -132,7 +89,7 @@ const schwarz = [
     const p = turned(r, pick(r, TRIPLES)), n = Math.sqrt(sq(p)), s = int(r, 1, 3), k = int(r, 1, 4), top = r() < 0.6, a = mix([s], [p]), best = mix([top ? k : -k], [p]);
     return F(`Over all points with $x^2 + y^2 + z^2 = ${(k * n) ** 2}$, where is $${L(a, XYZ)}$ ${top ? 'largest' : 'smallest'}?`, xs(best, XYZ), [`It is the dot product of $(x, y, z)$ with $${V(a)}$, so by Cauchy-Schwarz it is extreme when the two are parallel`, `$(x, y, z) = c${V(a)}$ has squared length $${sq(a)}c^2 = ${(k * n) ** 2}$, so $c = \\pm ${frac(k, s)}$`, `Take the ${top ? 'positive' : 'negative'} one: $${V(best)}$`]);
   }],
-  [1900, 120, (r) => {
+  [1700, 120, (r) => {
     const p = turned(r, pick(r, TRIPLES.slice(0, 6))), n = Math.sqrt(sq(p)), w = shuffle(r, [1, 2, 3, 4, 5]).slice(0, 3), a = p.map((x, i) => x * w[i]), m = int(r, 2, 9);
     return N(`Find the least value of $${L(w.map((x) => x * x), ['x^2', 'y^2', 'z^2'])}$ when $${L(a, XYZ)} = ${m * n}$.`, m * m, [`Rename the squares: $X = ${L([w[0]], ['x'])}$, $Y = ${L([w[1]], ['y'])}$, $Z = ${L([w[2]], ['z'])}$, so the aim is $X^2 + Y^2 + Z^2$`, `The condition becomes $${L(p, ['X', 'Y', 'Z'])} = ${m * n}$`, `Cauchy-Schwarz: $${m * n}^2 \\le (${sq(p)})(X^2 + Y^2 + Z^2)$`, `So the least value is $\\frac{${(m * n) ** 2}}{${sq(p)}} = ${m * m}$, reached when $(X, Y, Z)$ is parallel to $${V(p)}$`]);
   }],
@@ -213,11 +170,12 @@ const slip = [
   }],
 ];
 const products = [
-  [1350, 70, (r) => {
-    const A = grid(r, 3, 3, 4), B = grid(r, 3, 3, 3), G = grid(r, 3, 3, 4), i = int(r, 0, 2), j = int(r, 0, 2), row = A[i], c = T(G)[j]; if ([row, c].flat().some((x) => !x) || B.flat().filter((x) => !x).length > 2) return null; const m = mv(B, c);
-    return N(`Find the entry in row ${i + 1}, column ${j + 1} of $ABC$, where $A = ${M(A)}$, $B = ${M(B)}$, $C = ${M(G)}$.`, dot(row, m), [`Only row ${i + 1} of $A$ and column ${j + 1} of $C$ matter: the entry is (row of $A$) $B$ (column of $C$)`, `$B${V(c)} = ${V(m)}$`, `$${V(row)} \\cdot ${V(m)} = ${dot(row, m)}$`]);
+  [1300, 60, (r) => {
+    const A = grid(r, 3, 3, 4), G = grid(r, 3, 3, 4), i = int(r, 0, 2), j = int(r, 0, 2), row = A[i], c = T(G)[j], kind = int(r, 0, 2), pm = shuffle(r, [0, 1, 2]), dg = full(r, 3, 3), [ei, ej] = pick(r, [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]]), l = nonzero(r, -3, 3);
+    const B = kind === 0 ? pm.map((k) => eye(3)[k]) : kind === 1 ? eye(3).map((w, k) => w.map((x) => x * dg[k])) : eye(3).map((w, k) => w.map((x, t) => (k === ei && t === ej ? l : x))); if ([row, c].flat().some((x) => !x) || String(pm) === '0,1,2' && !kind || new Set(dg).size < 2) return null; const m = mv(B, c);
+    return N(`Find the entry in row ${i + 1}, column ${j + 1} of $ABC$, where $A = ${M(A)}$, $B = ${M(B)}$, $C = ${M(G)}$.`, dot(row, m), [`Only row ${i + 1} of $A$ and column ${j + 1} of $C$ matter: the entry is (row of $A$) $B$ (column of $C$)`, ['$B$ is a permutation matrix, so it only reorders the entries of that column', '$B$ is diagonal, so it only scales each entry of that column', `$B$ is the identity with one extra entry, so it only adds $${l}$ times entry ${ej + 1} of that column to entry ${ei + 1}`][kind], `$B${V(c)} = ${V(m)}$`, `$${V(row)} \\cdot ${V(m)} = ${dot(row, m)}$`]);
   }],
-  [1600, 110, (r) => {
+  [1500, 110, (r) => {
     const make = () => { const A = grid(r, 2, 2, 4); return Math.abs(det(A)) === 1 && A.flat().filter((x) => !x).length < 2 ? A : null; }, A = make(), B = make(); if (!A || !B) return null; const Y = grid(r, 2, 2, 3), G = mul(mul(A, Y), B); if (big(G) > 60 || Y.flat().filter((x) => !x).length > 1) return null; const H = mul(inverse(A), G);
     return F(`$A = ${M(A)}$, $B = ${M(B)}$ and $C = ${M(G)}$. Solve $AXB = C$ for $X = ${M([['p', 'q'], ['s', 't']])}$.`, xs(Y.flat(), ['p', 'q', 's', 't']), ['Undo each matrix on its own side: $X = A^{-1}CB^{-1}$', `$A^{-1} = ${M(inverse(A))}$ and $B^{-1} = ${M(inverse(B))}$`, `$A^{-1}C = ${M(H)}$`, `Times $B^{-1}$ on the right: $X = ${M(Y)}$`]);
   }],
@@ -230,7 +188,7 @@ const inverses = [
   }],
   [1600, 110, (r) => {
     const A = uni(r, 3, 3, 9), I = inverse(A), j = int(r, 0, 2), c = T(I)[j]; if (big(I) > 20 || c.filter((x) => !x).length > 1) return null;
-    return F(`Find column ${j + 1} of the inverse of $${M(A)}$, top entry first.`, [['top', c[0]], ['middle', c[1]], ['bottom', c[2]]], [`That column solves $A\\vec x = \\vec e_${j + 1}$, so there is no need for the whole inverse`, `Reduce $A$ with $${V(eye(3)[j])}$ on the right-hand side`, `Back-substitution gives $${V(c)}$`, `Check: $A${V(c)} = ${V(eye(3)[j])}$`]);
+    return F(`Find column ${j + 1} of the inverse of $${M(A)}$, top entry first.`, [['top', c[0]], ['middle', c[1]], ['bottom', c[2]]], (() => { const E = A.map((w, k) => [...w, eye(3)[j][k]]); for (let k = 0; k < 3; k++) for (let t = k + 1; t < 3; t++) { const f = E[t][k] / E[k][k]; E[t] = E[t].map((x, s) => x - f * E[k][s]); } return [`$AA^{-1} = I$, read one column at a time, says that column ${j + 1} of $A^{-1}$ solves $A\\vec x = \\vec e_${j + 1}$. One system, not the whole inverse`, `Eliminate with $${V(eye(3)[j])}$ on the right. The system becomes ${system(E.map((w) => w.slice(0, 3)), E.map((w) => w[3]))}`, `From the bottom up: $z = ${c[2]}$, then $y = ${c[1]}$, then $x = ${c[0]}$`, `Check against the original rows: $A${V(c)} = ${V(eye(3)[j])}$`]; })());
   }],
 ];
 const lu = [
@@ -246,11 +204,11 @@ const lu = [
 const luCost = [
   [1400, 70, (r) => {
     const a = int(r, 1, 9), b = int(r, 1, 9), g = int(r, 1, 12) * pick(r, [1, 5, 10]), m = g * a * (a + b), k = g * b * (a + b), n = 3 * m; if (gcd(a, b) > 1 || n < 60 || k < 5 || n > 20000) return null;
-    return N(`You must solve $A\\vec x = \\vec b$ for ${k} different right-hand sides, with $A$ of size $${n} \\times ${n}$. An elimination costs $\\frac13n^3$ steps, solving after it included, and a pair of triangular solves costs $n^2$. How many times cheaper is it to factor once than to eliminate afresh for every $\\vec b$?`, g * a * b, [`Afresh: $k \\cdot \\frac13n^3$. Factor once: $\\frac13n^3 + kn^2$`, `Divide top and bottom by $n^2$: the ratio is $\\frac{k \\cdot n/3}{n/3 + k} = \\frac{${k} \\times ${m}}{${m} + ${k}}$`, `$= ${g * a * b}$`], { unit: 'times' });
+    return N(`An elimination costs $\\frac13n^3$ steps. Once $L$ and $U$ are known, one right-hand side costs $n^2$ steps. You have to solve $A\\vec x = \\vec b$ for ${k} right-hand sides, with $A$ of size $${n} \\times ${n}$. How many times cheaper is one elimination for $L$ and $U$ than a new elimination every time?`, g * a * b, [`A new elimination every time: $k \\cdot \\frac13n^3$. One elimination: $\\frac13n^3 + kn^2$, because two triangular solves cost only $n^2$`, `Divide top and bottom by $n^2$: the ratio is $\\frac{k \\cdot n/3}{n/3 + k} = \\frac{${k} \\times ${m}}{${m} + ${k}}$`, `$= ${g * a * b}$`], { unit: 'times' });
   }],
   [1650, 90, (r) => {
     const m = int(r, 20, 400), S = int(r, 5, Math.min(m - 5, 60)), n = 3 * m, k = Math.ceil((S * m) / (m - S) - 1e-9), q = (S * m) / (m - S);
-    return N(`$A$ is $${n} \\times ${n}$. An elimination costs $\\frac13n^3$ steps, solving after it included, and a pair of triangular solves costs $n^2$. What is the smallest number of right-hand sides for which factoring once is at least ${S} times cheaper than eliminating afresh for each?`, k, [`With $k$ right-hand sides the saving is $\\frac{k \\cdot \\frac13n^3}{\\frac13n^3 + kn^2} = \\frac{${m}k}{${m} + k}$`, `Ask for $${m}k \\ge ${S}(${m} + k)$, so $${m - S}k \\ge ${S * m}$`, `$k \\ge ${d2(q)}$, so $k = ${k}$`]);
+    return N(`$A$ is $${n} \\times ${n}$. Plan 1 runs a whole elimination for each right-hand side, at $\\frac13n^3$ steps a time. Plan 2 runs one elimination ($\\frac13n^3$ steps) to get $L$ and $U$, then spends $n^2$ steps on each right-hand side. What is the smallest number of right-hand sides for which plan 2 is at least ${S} times cheaper?`, k, [`With $k$ right-hand sides the saving is $\\frac{k \\cdot \\frac13n^3}{\\frac13n^3 + kn^2} = \\frac{${m}k}{${m} + k}$`, `Ask for $${m}k \\ge ${S}(${m} + k)$, so $${m - S}k \\ge ${S * m}$`, `$k \\ge ${d2(q)}$, so $k = ${k}$`]);
   }],
 ];
 const gram = [
@@ -278,7 +236,7 @@ const permutations = [
 // ---------- Chapters 11 to 16: spaces, bases, rank
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 /** Counts how many sets in a list are subspaces. Each entry is [text, is it a subspace, why]. */
-const countSpaces = (r, yes, no, n, where) => { const k = int(r, 1, n - 1), all = shuffle(r, [...sample(r, yes, k), ...sample(r, no, n - k)]); return { kind: 'num', ask: `How many of these ${n} sets are subspaces of ${where}?`, show: { table: { head: ['', 'All members with'], rows: all.map(([s], i) => [LETTERS[i], s]) } }, answer: k, steps: ['Each must contain zero, and be closed under adding and scaling', ...all.map(([, ok, why], i) => `${LETTERS[i]} ${ok ? 'is one' : 'is not'}: ${why}`)], data: { all: all.map(([s, ok]) => [s, ok]) } }; };
+const countSpaces = (r, yes, no, n, where) => { const k = int(r, 1, n - 1), all = shuffle(r, [...sample(r, yes, k), ...sample(r, no, n - k)]); return { kind: 'text', hint: 'like 1 3', ask: `Which of these ${n} sets are subspaces of ${where}? Type their numbers in order.`, show: { table: { head: ['', 'All members with'], rows: all.map(([s], i) => [`${i + 1}`, s]) } }, answer: all.map(([, ok], i) => (ok ? i + 1 : '')).filter(Boolean).join(' '), steps: ['Each must contain zero, and be closed under adding and scaling', ...all.map(([, ok, why], i) => `${i + 1} ${ok ? 'is one' : 'is not'}: ${why}`)], data: { all: all.map(([s, ok]) => [s, ok]) } }; };
 const subspaces = [
   [1500, 70, (r) => {
     const a = int(r, 2, 9), b = int(r, 2, 9), c = int(r, 2, 9), e = int(r, 1, 9), [x, y, z] = shuffle(r, XYZ); if (gcd(a, b) > 1) return null;
@@ -288,7 +246,7 @@ const subspaces = [
   }],
   [1750, 90, (r) => {
     const a = int(r, -4, 4), b = int(r, a + 1, 8), c = nonzero(r, -6, 6), n = int(r, 2, 9), v = full(r, 2, 6);
-    if (r() < 0.5) return countSpaces(r, [[`$f(${a}) = 0$`, 1, 'the condition is linear and homogeneous'], [`$f(${a}) = ${n}f(${b})$`, 1, 'the condition is linear and homogeneous'], [`$f(${a} + x) = f(${a} - x)$ for all $x$`, 1, 'symmetry survives adding and scaling'], [`$f'' = ${P(c)}f$`, 1, 'a homogeneous linear differential equation'], [`$|f(x)| \\le K$ for all $x$, for some $K$`, 1, 'bounds add, so sums stay bounded'], [`$\\int_{${a}}^{${b}} f(x)\\,dx = 0$`, 1, 'integrals add and scale']], [[`$f(${a}) = ${n}$`, 0, 'the zero function fails'], [`$f(${a})f(${b}) = 0$`, 0, 'one function can vanish at one point, one at the other, and their sum at neither'], [`$f' = f + ${n}$`, 0, 'the zero function fails'], [`$f' = ${P(c)}f^2$`, 0, 'doubling $f$ doubles one side and quadruples the other'], [`$f(${b}) \\ge ${n}f(${a})$`, 0, 'multiplying by $-1$ breaks it'], [`$f(x) = f(${a})^2$ for all $x$`, 0, 'the constant 1 is in, the constant 2 is not']], 5, 'the smooth functions $f: \\mathbb{R} \\to \\mathbb{R}$');
+    if (r() < 0.5) return countSpaces(r, [[`$f(${a}) = 0$`, 1, 'the condition is linear and homogeneous'], [`$f(${a}) = ${n}f(${b})$`, 1, 'the condition is linear and homogeneous'], [`$f(${a} + x) = f(${a} - x)$ for all $x$`, 1, 'symmetry survives adding and scaling'], [`$f'' = ${c === 1 ? '' : c === -1 ? '-' : c}f$`, 1, 'a homogeneous linear differential equation'], [`$|f(x)| \\le K$ for all $x$, for some $K$`, 1, 'bounds add, so sums stay bounded'], [`$\\int_{${a}}^{${b}} f(x)\\,dx = 0$`, 1, 'integrals add and scale']], [[`$f(${a}) = ${n}$`, 0, 'the zero function fails'], [`$f(${a})f(${b}) = 0$`, 0, 'one function can vanish at one point, one at the other, and their sum at neither'], [`$f' = f + ${n}$`, 0, 'the zero function fails'], ['$f(x) = 0$ for at least one $x$', 0, '$x^2$ and $(x - 1)^2$ each touch zero, and their sum never does'], [`$f(${b}) \\ge ${n}f(${a})$`, 0, 'multiplying by $-1$ breaks it'], [`$f(x) = f(${a})^2$ for all $x$`, 0, 'the constant 1 is in, the constant 2 is not']], 5, 'the smooth functions $f: \\mathbb{R} \\to \\mathbb{R}$');
     const B = M(grid(r, 2, 2, 5)); return countSpaces(r, [['$\\operatorname{tr} A = 0$', 1, 'the trace adds and scales'], [`$A${V(v)} = \\vec 0$`, 1, 'the condition is linear and homogeneous'], [`$AB = BA$ with $B = ${B}$`, 1, 'if two matrices commute with $B$, so do their sum and multiples'], ['$A^{\\mathsf T} = -A$', 1, 'transposes add and scale'], [`$a_{11} = ${n}a_{22}$`, 1, 'the condition is linear and homogeneous'], [`$A^{\\mathsf T}A = ${M([[0, 0], [0, 0]])}$`, 1, 'the diagonal of $A^{\\mathsf T}A$ holds squared lengths, so only $A = 0$ qualifies']], [['$\\det A = 0$', 0, 'the two diagonal pieces of $I$ are singular, their sum is not'], ['$A^2 = 0$', 0, `$${M([[0, 1], [0, 0]])}$ plus its transpose squares to $I$`], [`$A${V(v)} = ${V(v)}$`, 0, 'the zero matrix fails'], ['$A$ is invertible', 0, 'the zero matrix fails'], [`$a_{11}a_{22} = ${n}a_{12}a_{21}$`, 0, `$${M([[1, 0], [0, 0]])}$ and $${M([[0, 0], [0, 1]])}$ are in, their sum is not`], [`$A${V(v)}$ is a multiple of $${V(v)}$ by a number at least 0`, 0, 'multiplying by $-1$ leaves it']], 5, 'the real $2 \\times 2$ matrices $A$');
   }],
 ];
@@ -312,7 +270,7 @@ const nullspace = [
     const R = reduced(r, 2, [0, 2], 4), A = mul(uni(r, 2, 3, 7), R), p = nonzero(r, -4, 4), q = nonzero(r, -4, 4), a = -R[0][1] * p - R[0][3] * q, b = -R[1][3] * q; if (big(A) > 20) return null;
     return F(`$A = ${M(A)}$. Find the vector in the nullspace of $A$ with $x_2 = ${p}$ and $x_4 = ${q}$.`, [['$x_1$', a], ['$x_3$', b]], [`Reduce $A$ to $R = ${M(R)}$, which has the same nullspace`, `The free variables are $x_2$ and $x_4$, and they are given`, `Row 2: $x_3 = ${J(-R[1][3], q)} = ${b}$`, `Row 1: $x_1 = ${J(-R[0][1], p)} + ${J(-R[0][3], q)} = ${a}$`]);
   }],
-  [1700, 130, (r) => {
+  [1600, 130, (r) => {
     const piv = pick(r, [[0, 1, 3], [0, 2, 3], [0, 2, 4], [0, 1, 2]]), R = reduced(r, 3, piv, 5, 3), A = mul(uni(r, 3, 2, 6), R), free = [0, 1, 2, 3, 4].filter((j) => !piv.includes(j)), g = full(r, 2, 3), s = piv.map((_, i) => -R[i][free[0]] * g[0] - R[i][free[1]] * g[1] + 0); if (big(A) > 15) return null;
     return F(`$A = ${M(A)}$. Find the vector in the nullspace with $${X[free[0]]} = ${g[0]}$ and $${X[free[1]]} = ${g[1]}$.`, piv.map((p, i) => [`$${X[p]}$`, s[i]]), [`Reduce $A$ to $R = ${M(R)}$`, `Pivots sit in columns ${piv.map((p) => p + 1).join(', ')}, so $${X[free[0]]}$ and $${X[free[1]]}$ are free`, `Read each pivot variable from its row: ${piv.map((p, i) => `$${X[p]} = ${s[i]}$`).join(', ')}`]);
   }],
@@ -406,7 +364,7 @@ const rankBounds = [
     const n = int(r, 5, 40), k = int(r, 2, 5), a = int(r, Math.ceil(n / 2), n - 1), b = int(r, Math.max(0, 2 * a - n), a - 1);
     return pick(r, [
       () => (n % k ? N(`$A$ is $${n} \\times ${n}$ and $A^{${k}} = 0$. What is the largest rank $A$ can have?`, n - Math.ceil(n / k), [`Let $d$ be the nullity of $A$. Each further power of $A$ kills at most $d$ more dimensions`, `After ${k} powers everything is gone, so $${k}d \\ge ${n}$ and $d \\ge ${Math.ceil(n / k)}$`, `Jordan blocks of size at most ${k} reach this, so the largest rank is $${n} - ${Math.ceil(n / k)} = ${n - Math.ceil(n / k)}$`]) : null),
-      () => N(`$A$ is $${n} \\times ${n}$ with rank ${a}, and $A^2$ has rank ${b}. What is the smallest rank $A^3$ can have?`, Math.max(0, 2 * b - a), [`Going from $A$ to $A^2$ loses $${a} - ${b} = ${a - b}$ dimensions`, 'The next power never loses more than the last one did', `So the rank of $A^3$ is at least $${b} - ${a - b} = ${2 * b - a}$${2 * b < a ? ', which is negative, so 0 is possible' : ', and Jordan blocks of size 3 reach it'}`]),
+      () => (2 * b <= a ? null : N(`$A$ is $${n} \\times ${n}$ with rank ${a}, and $A^2$ has rank ${b}. What is the smallest rank $A^3$ can have?`, 2 * b - a, [`Going from $A$ to $A^2$ loses $${a} - ${b} = ${a - b}$ dimensions`, 'The next power never loses more than the last one did', `So the rank of $A^3$ is at least $${b} - ${a - b} = ${2 * b - a}$, and Jordan blocks of size 3 reach it`])),
       () => { const c = int(r, 1, n - 1), p = nonzero(r, -6, 6), q = nonzero(r, -6, 6); return p === q ? null : N(`$A$ is a real $${n} \\times ${n}$ matrix with $${L([1, -p - q, p * q], ['A^2', 'A', 'I'])} = 0$, and $${L([1, -p], ['A', 'I'])}$ has rank ${c}. What is the trace of $A$?`, p * (n - c) + q * c, [`The equation factors as $(${L([1, -p], ['A', 'I'])})(${L([1, -q], ['A', 'I'])}) = 0$ with different roots, so $A$ is diagonalisable with eigenvalues $${p}$ and $${q}$ only`, `The eigenspace for $${p}$ is the nullspace of $${L([1, -p], ['A', 'I'])}$, of dimension $${n} - ${c} = ${n - c}$. The other has dimension ${c}`, `Trace $= ${D([n - c, c], [p, q])} = ${p * (n - c) + q * c}$`]); },
     ])();
   }],
@@ -418,9 +376,9 @@ const complement = [
     const u = vec(r, 3, 4), v = vec(r, 3, 4), c = cross(u, v), g = gcd(gcd(c[0], c[1]), c[2]); if (!g || c.some((x) => !x)) return null; const n = c.map((x) => x / g), k = nonzero(r, -2, 2), w = mix([k], [n]); if (big([w]) > 30 || Math.abs(w[0]) < 2) return null;
     return F(`Find the vector perpendicular to both $${V(u)}$ and $${V(v)}$ whose first entry is $${w[0]}$.`, [['second entry', w[1]], ['third entry', w[2]]], [`It must solve ${system([u, v], [0, 0])}`, `The cross product gives one solution: $${V(c)}$`, `Scale it so the first entry is $${w[0]}$: $${V(w)}$`]);
   }],
-  [1700, 130, (r) => {
+  [1600, 130, (r) => {
     const B = grid(r, 3, 3, 3), x = full(r, 3, 4), d = pick(r, [1, -1, 2, -2]), e = mv(B, x).map((y) => -y / d + 0); if (Math.abs(det(B)) < 1 || e.some((y) => !Number.isInteger(y) || Math.abs(y) > 9) || B.some((row) => row.filter((y) => !y).length > 1)) return null; const A = B.map((row, i) => [...row, e[i]]);
-    return F(`$V$ is the span of $${V(A[0])}$, $${V(A[1])}$ and $${V(A[2])}$ in $\\mathbb{R}^4$. Find the vector in $V^\\perp$ whose last entry is $${d}$.`, xs(x), ['$V^\\perp$ is the nullspace of the matrix with these three rows, a line', `Put $x_4 = ${d}$: ${system(B, mv(B, x), X)}`, `Eliminate: $x_3 = ${x[2]}$, $x_2 = ${x[1]}$, $x_1 = ${x[0]}$`]);
+    return F(`$V$ is the span of $${V(A[0])}$, $${V(A[1])}$ and $${V(A[2])}$ in $\\mathbb{R}^4$. Find the vector in $V^\\perp$ whose last entry is $${d}$.`, xs(x), ['$V^\\perp$ is the nullspace of the matrix with these three rows, a line', `Put $x_4 = ${d}$: ${system(B, mv(B, x), X)}`, (() => { const E = staircase(B.map((row, i) => [...row, mv(B, x)[i]])); return `Clear $x_1$ from the later equations, then $x_2$ from the last: ${system(E.map((w) => w.slice(0, 3)), E.map((w) => w[3]), X)}`; })(), `From the bottom up: $x_3 = ${x[2]}$, then $x_2 = ${x[1]}$, then $x_1 = ${x[0]}$`, `Check one: $${V(A[0])} \\cdot ${V([...x, d])} = ${dot(A[0], [...x, d])}$`]);
   }],
 ];
 const orthonormal = [
@@ -438,7 +396,7 @@ const projecting = [
     const a = full(r, 3, 4), k = nonzero(r, -8, 8) / pick(r, [1, 1, 2]), w = cross(a, vec(r, 3, 6)), p = mix([k], [a]), b = mix([1, 1], [p, w]); if (!sq(w) || b.some((x) => !Number.isInteger(x)) || big([b]) > 30) return null;
     return F(`Project $\\vec b = ${V(b)}$ onto the line through the origin along $\\vec a = ${V(a)}$. Give the projection $\\vec p$.`, xs(p, ['p_1', 'p_2', 'p_3']), [`$\\hat x = \\frac{\\vec a \\cdot \\vec b}{\\vec a \\cdot \\vec a} = \\frac{${dot(a, b)}}{${sq(a)}} = ${k}$`, `$\\vec p = ${k}${V(a)} = ${V(p)}$`, `Check: $\\vec b - \\vec p = ${V(w)}$ is perpendicular to $\\vec a$`]);
   }],
-  [1650, 110, (r) => {
+  [1550, 110, (r) => {
     const a = vec(r, 3, 2), b = vec(r, 3, 2), x = full(r, 2, 4), c = cross(a, b), g = gcd(gcd(c[0], c[1]), c[2]); if (!g || !dot(a, b)) return null; const n = c.map((z) => z / g + 0), m = nonzero(r, -3, 3), p = mix(x, [a, b]), t = mix([1, m], [p, n]); if (a.filter((z) => !z).length > 1 || b.filter((z) => !z).length > 1) return null;
     return F(`Find the point closest to $${V(t)}$ on the plane spanned by $\\vec a_1 = ${V(a)}$ and $\\vec a_2 = ${V(b)}$.`, xs(p, XYZ), ['The error must be perpendicular to both spanning vectors: $A^{\\mathsf T}A\\hat x = A^{\\mathsf T}\\vec b$', `$${M([[sq(a), dot(a, b)], [dot(a, b), sq(b)]])}\\hat x = ${M([[dot(a, t)], [dot(b, t)]])}$`, `$\\hat x = ${V(x)}$`, `$\\vec p = ${L(x, [V(a), V(b)])} = ${V(p)}$`]);
   }],
@@ -462,7 +420,7 @@ const fitting = [
     const q = dataLine(r, 4); if (!q) return null; const { t, y, c, d } = q, m = 4;
     return F(`Fit the line $y = c + dt$ by least squares to $${t.map((x, i) => `(${x}, ${y[i]})`).join(',\\ ')}$, written as $(t, y)$.`, [['$c$', c], ['$d$', d]], ['Normal equations: $A^{\\mathsf T}A\\hat x = A^{\\mathsf T}\\vec y$, where $A$ has a column of 1s and a column of times', `$\\sum t = ${sum(t)}$, $\\sum t^2 = ${sq(t)}$, $\\sum y = ${sum(y)}$, $\\sum ty = ${dot(t, y)}$`, `${system([[m, sum(t)], [sum(t), sq(t)]], [sum(y), dot(t, y)], ['c', 'd'])}`, `$c = ${c}$, $d = ${d}$`]);
   }],
-  [1700, 130, (r) => {
+  [1600, 130, (r) => {
     const q = dataLine(r, pick(r, [4, 5])); if (!q) return null; const { t, y, c, d, e } = q, m = t.length, mean = sum(y) / m, tot = sq(y) - m * mean * mean, R = 1 - sq(e) / tot; if (!exact(mean) || R < 0.1) return null;
     return N(`The least-squares line $y = c + dt$ is fitted to the points $${t.map((x, i) => `(${x}, ${y[i]})`).join(',\\ ')}$, written as $(t, y)$. Find $R^2$.`, R, [`The line is $y = ${poly([d, c], 't')}$`, `Residuals: $${V(e)}$, so $SS_{res} = ${sq(e)}$`, `The mean of $y$ is ${mean}, and $SS_{tot} = \\sum (y - ${P(mean)})^2 = ${d2(tot)}$`, `$R^2 = 1 - \\frac{${sq(e)}}{${d2(tot)}} = ${d2(R)}$`]);
   }],
@@ -484,7 +442,7 @@ const gramSchmidt = [
     const o = perps(r, 4); if (!o) return null; const [u, , w] = o, m = nonzero(r, -8, 8) / pick(r, [1, 2]), v = pick(r, [o[1], w]), a = mix([m, 1], [u, v]); if (a.some((x) => !Number.isInteger(x)) || big([v]) > 9 || sq(u) < 3 || Math.abs(m) === 1) return null;
     return F(`Gram-Schmidt starts with $\\vec a_1 = ${V(u)}$ and $\\vec a_2 = ${V(a)}$. It keeps $\\vec v_1 = \\vec a_1$. What is $\\vec v_2$, before it is scaled to length 1?`, [['first', v[0]], ['second', v[1]], ['third', v[2]]], [`Subtract the projection onto $\\vec v_1$: $\\frac{\\vec v_1 \\cdot \\vec a_2}{\\vec v_1 \\cdot \\vec v_1} = \\frac{${dot(u, a)}}{${sq(u)}} = ${m}$`, `$\\vec v_2 = ${V(a)} - ${P(m)}${V(u)} = ${V(v)}$`, `Check: $\\vec v_1 \\cdot \\vec v_2 = 0$`]);
   }],
-  [1700, 120, (r) => {
+  [1600, 120, (r) => {
     const o = perps(r); if (!o) return null; const [u, v, w] = o, s = nonzero(r, -2, 2), k = nonzero(r, -2, 2), l = nonzero(r, -3, 3), m = nonzero(r, -3, 3), a = mix([k, 1], [u, v]), z = mix([1, s], [[0, 0, 0], w]), b = mix([l, m, 1], [u, v, z]); if (big([a, b]) > 14 || big([z]) > 9) return null;
     return F(`Run Gram-Schmidt on $\\vec a_1 = ${V(u)}$, $\\vec a_2 = ${V(a)}$, $\\vec a_3 = ${V(b)}$, subtracting projections but never rescaling. What is $\\vec v_3$?`, [['first', z[0]], ['second', z[1]], ['third', z[2]]], [`$\\vec v_1 = ${V(u)}$`, `$\\vec v_2 = \\vec a_2 - ${P(k)}\\vec v_1 = ${V(v)}$`, `Multiples to remove from $\\vec a_3$: $\\frac{${dot(b, u)}}{${sq(u)}} = ${l}$ of $\\vec v_1$ and $\\frac{${dot(b, v)}}{${sq(v)}} = ${m}$ of $\\vec v_2$`, `$\\vec v_3 = ${V(z)}$`]);
   }],
@@ -540,8 +498,8 @@ const cofactors = [
 ];
 const cramer = [
   [1550, 90, (r) => {
-    const A = grid(r, 3, 3, 4), d = det(A), i = int(r, 0, 2), b = vec(r, 3, 9), B = A.map((row, k) => row.map((x, j) => (j === i ? b[k] : x))), e = det(B); if (Math.abs(d) < 3 || Math.abs(d) > 40 || !e || A.flat().filter((x) => !x).length !== 2 || !exact(e / d) || Number.isInteger(e / d) === (r() < 0.5)) return null;
-    return N(`Find only $${XYZ[i]}$ from ${system(A, b)}.`, e / d, [`Cramer's rule gives one unknown alone: put the right-hand side into column ${i + 1}`, `$\\det A = ${d}$`, `$\\det ${M(B)} = ${e}$`, `$${XYZ[i]} = \\frac{${e}}{${d}} = ${round(e / d, 2)}$`]);
+    const A = grid(r, 3, 3, 4), d = det(A), i = int(r, 0, 2), b = vec(r, 3, 9), B = A.map((row, k) => row.map((x, j) => (j === i ? b[k] : x))), e = det(B), cof = [0, 1, 2].map((k) => (k + i) % 2 ? -det(minor(A, k, i)) : det(minor(A, k, i))); if (Math.abs(d) < 3 || Math.abs(d) > 40 || !e || A.flat().filter((x) => !x).length !== 2 || !exact(e / d) || Number.isInteger(e / d) === (r() < 0.5)) return null;
+    return N(`Find only $${XYZ[i]}$ from ${system(A, b)}.`, e / d, [`Cramer's rule gives one unknown alone: put the right-hand side into column ${i + 1}, and divide by $\\det A$`, `The two determinants differ only in column ${i + 1}. Expand both along it: the three cofactors are the same, $${cof.join(',\\ ')}$`, `$\\det A = ${A.map((w, k) => J(w[i], cof[k])).join(' + ')} = ${d}$`, `With the right-hand side: $${b.map((x, k) => J(x, cof[k])).join(' + ')} = ${e}$`, `$${XYZ[i]} = \\frac{${e}}{${d}} = ${round(e / d, 2)}$`]);
   }],
   [1700, 75, (r) => {
     const n = pick(r, [2, 3, 4]), a = pick(r, [-3, -2, 2, 3, 4, 5]), b = pick(r, [-2, -1, 2, 3, 4, 6]), k = pick(r, [1, 1, 2, -1, -2, 3]), parts = sample(r, [['A^2', a * a, `$\\det A^2 = ${a * a}$`], ['A^{\\mathsf T}', a, `$\\det A^{\\mathsf T} = ${a}$`], ['B^{-1}', 1 / b, `$\\det B^{-1} = ${frac(1, b)}$`], ['A^{-1}', 1 / a, `$\\det A^{-1} = ${frac(1, a)}$`], ['B^3', b ** 3, `$\\det B^3 = ${b ** 3}$`], ['\\operatorname{adj}(A)', a ** (n - 1), `$\\det \\operatorname{adj}(A) = ${P(a)}^{${n - 1}} = ${a ** (n - 1)}$, from $A\\operatorname{adj}(A) = (\\det A)I$`], ['\\operatorname{adj}(B)', b ** (n - 1), `$\\det \\operatorname{adj}(B) = ${P(b)}^{${n - 1}} = ${b ** (n - 1)}$, from $B\\operatorname{adj}(B) = (\\det B)I$`]], 3), v = k ** n * parts.reduce((s, p) => s * p[1], 1); if (!exact(v) || Math.abs(v) > 5000 || !parts.some((p) => p[0].includes('adj'))) return null;
@@ -564,8 +522,8 @@ const spectralMap = [
     return F(`A $3 \\times 3$ matrix $A$ has eigenvalues $${ls.join(',\\ ')}$. Let $B = ${L([1, a, b], ['A^2', 'A', 'I'])}$. Find the trace and determinant of $B$.`, [['trace', sum(out)], ['determinant', pr]], ['An eigenvector of $A$ is an eigenvector of $B$, with $\\lambda$ replaced by the same polynomial', `$${L([1, a, b], ['\\lambda^2', '\\lambda', ''])}$ takes the values $${out.join(',\\ ')}$`, `Trace $${sum(out)}$, determinant $${pr}$`]);
   }],
   [1800, 90, (r) => {
-    const ls = vec(r, 3, 10).sort((x, y) => x - y), [p, q, s] = ls, t = sum(ls), e = (t * t - sq(ls)) / 2, d = p * q * s; if (new Set(ls).size < 2) return null;
-    return F(`A real $3 \\times 3$ matrix has $\\operatorname{tr} A = ${t}$, $\\operatorname{tr}(A^2) = ${sq(ls)}$ and $\\det A = ${d}$. Find its eigenvalues in increasing order, with repeats.`, [['$\\lambda_1$', p], ['$\\lambda_2$', q], ['$\\lambda_3$', s]], [`The sum is $${t}$ and the sum of squares is $${sq(ls)}$`, `Sum of products in pairs: $\\frac12(${P(t)}^2 - ${sq(ls)}) = ${e}$`, `Characteristic polynomial: $${poly([1, -t, e, -d], '\\lambda ')}$`, `Its roots, found by trying divisors of the constant term, are $${ls.join(',\\ ')}$`]);
+    const ls = vec(r, 3, 10).sort((x, y) => x - y), [p, q, s] = ls, t = sum(ls), e = (t * t - sq(ls)) / 2, d = p * q * s, near0 = [...ls].sort((x, y) => Math.abs(x) - Math.abs(y))[0], at0 = ls.indexOf(near0), rest = ls.filter((_, k) => k !== at0); if (new Set(ls).size < 2 || !near0) return null;
+    return F(`A real $3 \\times 3$ matrix has $\\operatorname{tr} A = ${t}$, $\\operatorname{tr}(A^2) = ${sq(ls)}$ and $\\det A = ${d}$. Find its eigenvalues in increasing order, with repeats.`, [['$\\lambda_1$', p], ['$\\lambda_2$', q], ['$\\lambda_3$', s]], [`The sum is $${t}$ and the sum of squares is $${sq(ls)}$`, `Sum of products in pairs: $\\frac12(${P(t)}^2 - ${sq(ls)}) = ${e}$`, `Characteristic polynomial: $${poly([1, -t, e, -d], '\\lambda ')}$`, `Whole roots divide ${Math.abs(d)}. Trying small ones finds $${near0}$, and dividing by $${L([1, -near0], ['\\lambda', ''])}$ leaves $${poly([1, near0 - t, d / near0], '\\lambda ')}$`, `Its roots are $${rest.join('$ and $')}$`]);
   }],
   [2000, 130, (r) => {
     const [a, b, c] = vec(r, 3, 5), n = pick(r, [4, 5]), s = [3, a, a * a - 2 * b, a * (a * a - 2 * b) - b * a + 3 * c]; for (let k = 4; k <= n; k++) s.push(a * s[k - 1] - b * s[k - 2] + c * s[k - 3]); if (!a || !b || !c || Math.abs(s[n]) > 5000) return null;
@@ -596,11 +554,11 @@ const powers = [
 const defective = [
   [1550, 75, (r) => {
     const a = int(r, -15, 15), m = nonzero(r, -9, 9), bc = -m * m, b = pick(r, [1, 2, 3, 4, 5, 6, 9, 12, -1, -2, -3, -4, -9].filter((x) => bc % x === 0)), c = bc / b, ks = [a - 2 * m, a + 2 * m].sort((x, y) => x - y);
-    return F(`For two values of $k$ the matrix $${M([[a, b], [c, 'k']])}$ has a repeated eigenvalue, and it is then not diagonalisable. Find both, smaller first.`, [['smaller $k$', ks[0]], ['larger $k$', ks[1]]], ['A repeated root needs $t^2 - 4d = 0$, with $t$ the trace and $d$ the determinant', `$(${a} + k)^2 - 4(${a === 0 ? '0' : L([a], ['k'])} + ${m * m}) = (k - ${P(a)})^2 - ${4 * m * m}$`, `$k - ${P(a)} = \\pm ${2 * Math.abs(m)}$, so $k = ${ks[0]}$ or $k = ${ks[1]}$`]);
+    return F(`For two values of $k$ the matrix $${M([[a, b], [c, 'k']])}$ is not diagonalisable, even with complex numbers. Find both, smaller first.`, [['smaller $k$', ks[0]], ['larger $k$', ks[1]]], ['Two different eigenvalues always give two independent eigenvectors. So the eigenvalue must be repeated, and the matrix is no multiple of $I$', 'A repeated root needs $t^2 - 4d = 0$, with $t$ the trace and $d$ the determinant', `$(${a} + k)^2 - 4(${a === 0 ? '0' : L([a], ['k'])} + ${m * m}) = (k - ${P(a)})^2 - ${4 * m * m}$`, `$k - ${P(a)} = \\pm ${2 * Math.abs(m)}$, so $k = ${ks[0]}$ or $k = ${ks[1]}$`]);
   }],
   [1800, 100, (r) => {
     const l = nonzero(r, -5, 6), u = nonzero(r, -5, 6), a = nonzero(r, -6, 6), c = nonzero(r, -6, 6), g = u - l, up = r() < 0.5; if (!g || (a * c) % g || Math.abs(a * c / g) > 20) return null; const b = (a * c) / g, A = [[l, a, 'k'], [0, u, c], [0, 0, l]], B = up ? A : T(A);
-    return N(`For exactly one value of $k$ the matrix $${M(B)}$ is diagonalisable. Find $k$.`, b, [`The eigenvalues are on the diagonal: $${l}$ twice and $${u}$ once`, `So $${l}$ needs two independent eigenvectors, and $${L([1, -l], ['A', 'I'])}$ must have rank 1`, `That leaves the corner $${M([[a, 'k'], [g, c]])}$${up ? '' : ' (transposed)'}, which must have determinant zero`, `$${a * c} = ${g === 1 ? '' : g === -1 ? '-' : g}k$, so $k = ${b}$`]);
+    return N(`For exactly one value of $k$ the matrix $${M(B)}$ is diagonalisable. Find $k$.`, b, [`The eigenvalues are on the diagonal: $${l}$ twice and $${u}$ once`, `So $${l}$ needs two independent eigenvectors, and $${L([1, -l], ['A', 'I'])}$ must have rank 1`, `The only rows and columns left with entries form the block $${M(up ? [[a, 'k'], [g, c]] : [[a, g], ['k', c]])}$. Rank 1 means that its determinant is 0`, `$${a * c} = ${g === 1 ? '' : g === -1 ? '-' : g}k$, so $k = ${b}$`]);
   }],
 ];
 const pw2 = (x) => 2 ** x;
@@ -681,14 +639,14 @@ const jordanBlocks = [
     return N(`${An(n)} $${n} \\times ${n}$ matrix $A$ has $${l}$ as its only eigenvalue, $${B}$ has rank ${n - k}, and $(${B})^2$ has rank ${n - k - m}. How many Jordan forms are possible, ignoring the order of the blocks?`, all.length, [`Number of blocks: $${n} - ${n - k} = ${k}$`, `Number of blocks of size at least 2: $${n - k} - ${n - k - m} = ${m}$, leaving ${k - m} of size 1`, `The ${m} larger blocks have sizes at least 2 and total $${n} - ${k - m} = ${n - k + m}$`, `Possible sizes: ${all.map((q) => q.filter((x) => x > 1).join('+')).join(', ')}`, `That is ${all.length}`]);
   }],
   [2200, 150, (r) => {
-    const [a, b] = sample(r, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], 2), p = pick(r, partitions(int(r, 3, 7)).filter((z) => z.length > 1)), q = pick(r, partitions(int(r, 2, 5))), size = (z) => sum(z.map((x) => sum(z.map((y) => Math.min(x, y))))), n = sum(p) + sum(q);
+    const [a, b] = sample(r, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], 2), p = pick(r, partitions(int(r, 3, 7)).filter((z) => z.length > 1 && z[0] > 1)), q = pick(r, partitions(int(r, 2, 5)).filter((z) => z[0] > 1)), size = (z) => sum(z.map((x) => sum(z.map((y) => Math.min(x, y))))), n = sum(p) + sum(q);
     return N(`${An(n)} $${n} \\times ${n}$ matrix $A$ has Jordan blocks of sizes ${p.join(', ')} for the eigenvalue $${a}$ and ${q.length > 1 ? `sizes ${q.join(', ')}` : `one of size ${q[0]}`} for $${b}$. What is the dimension of the space of matrices $X$ with $AX = XA$?`, size(p) + size(q), ['Pass to the Jordan basis, which does not change the dimension, and cut $X$ into blocks to match', 'A block of $X$ linking different eigenvalues must be zero', 'A block linking Jordan blocks of sizes $s$ and $t$ for the same eigenvalue has $\\min(s, t)$ free entries', `For $${a}$, over all ordered pairs of blocks: ${size(p)}`, `For $${b}$: ${size(q)}`, `Total ${size(p) + size(q)}`]);
   }],
 ];
 const jordanPowers = [
   [1650, 95, (r) => {
     const l = pick(r, [-1, 1, 2, -2, 3]), a = nonzero(r, -3, 3), b = nonzero(r, -3, 3), m = pick(r, [1, 1, -1, 2, -2, 3]), n = [[-a * b * m, a * a * m], [-b * b * m, a * b * m]], A = n.map((row, i) => row.map((x, j) => x + (i === j ? l : 0))), k = int(r, 4, Math.abs(l) === 1 ? 20 : Math.abs(l) === 2 ? 7 : 5), B = power(A, k); if (gcd(a, b) > 1) return null;
-    return F(`$A = ${M(A)}$ has only one eigenvalue. Find the top row of $A^{${k}}$.`, [['first entry', B[0][0]], ['second entry', B[0][1]]], [`The trace is $${2 * l}$, so the eigenvalue is $${l}$, and $A = ${L([l, 1], ['I', 'N'])}$ with $N = ${M(n)}$`, `$N^2 = 0$, so the binomial expansion stops: $A^{${k}} = ${P(l)}^{${k}}I + ${k}\\cdot ${P(l)}^{${k - 1}}N$`, `$= ${l ** k}I + ${P(k * l ** (k - 1))}N$`, `Top row: $${V(B[0])}$`]);
+    return F(`$A = ${M(A)}$ has only one eigenvalue. Find the top row of $A^{${k}}$.`, [['first entry', B[0][0]], ['second entry', B[0][1]]], [`The trace is $${2 * l}$, so the eigenvalue is $${l}$, and $A = ${L([l, 1], ['I', 'N'])}$ with $N = ${M(n)}$`, `$N^2 = 0$, so the binomial expansion stops: $A^{${k}} = ${P(l)}^{${k}}I + ${k}\\cdot ${P(l)}^{${k - 1}}N$`, `$= ${L([l ** k, k * l ** (k - 1)], ['I', 'N'])}$`, `Top row: $${V(B[0])}$`]);
   }],
   [1850, 100, (r) => {
     const l = pick(r, [-1, 1, 2, -2]), a = nonzero(r, -5, 5), b = nonzero(r, -5, 5), c = nonzero(r, -5, 5), k = int(r, 4, Math.abs(l) === 1 ? 15 : 7), A = [[l, a, b], [0, l, c], [0, 0, l]], v = power(A, k)[0][2], two = (k * (k - 1)) / 2;
@@ -710,7 +668,7 @@ const singular = [
 const lowRank = [
   [1650, 90, (r) => {
     const { Q: Q1, N: m } = frame(r, [3, 7]), { Q: Q2, N: n } = frame(r, [3]), [a, b] = T(Q1), [c, d] = T(Q2), ks = Array.from({ length: 4 }, () => int(r, 1, 3)), s = ks[0] * ks[2] * m * n, t = ks[1] * ks[3] * m * n; if (s === t) return null; const vs = [mix([ks[0]], [a]), mix([ks[2]], [c]), mix([ks[1]], [b]), mix([ks[3]], [d])];
-    return F(`$A = \\vec a\\vec b^{\\mathsf T} + \\vec c\\vec d^{\\mathsf T}$, with $\\vec a = ${V(vs[0])}$, $\\vec b = ${V(vs[1])}$, $\\vec c = ${V(vs[2])}$, $\\vec d = ${V(vs[3])}$. Note $\\vec a \\perp \\vec c$ and $\\vec b \\perp \\vec d$. Find the largest singular value of $A$, and the smallest Frobenius error $\\|A - B\\|_F$ over all rank 1 matrices $B$.`, [['largest $\\sigma$', Math.max(s, t)], ['error', Math.min(s, t)]], [`The two pieces are already perpendicular, so this is the SVD once each vector is scaled to length 1`, `Lengths: ${vs.map((v) => Math.sqrt(sq(v))).join(', ')}`, `Singular values: $${Math.sqrt(sq(vs[0]))} \\times ${Math.sqrt(sq(vs[1]))} = ${s}$ and $${Math.sqrt(sq(vs[2]))} \\times ${Math.sqrt(sq(vs[3]))} = ${t}$`, `Eckart-Young: keep the larger, and the error is the one dropped: ${Math.min(s, t)}`]);
+    return F(`$A = \\vec a\\vec b^{\\mathsf T} + \\vec c\\vec d^{\\mathsf T}$, with $\\vec a = ${V(vs[0])}$, $\\vec b = ${V(vs[1])}$, $\\vec c = ${V(vs[2])}$, $\\vec d = ${V(vs[3])}$. Find the largest singular value of $A$, and the smallest Frobenius error $\\|A - B\\|_F$ over all rank 1 matrices $B$.`, [['largest $\\sigma$', Math.max(s, t)], ['error', Math.min(s, t)]], [`Check two dot products: $\\vec a\\cdot\\vec c = 0$ and $\\vec b\\cdot\\vec d = 0$. So the pieces are perpendicular on both sides, and this is the SVD once each vector is scaled to length 1`, `Lengths: ${vs.map((v) => Math.sqrt(sq(v))).join(', ')}`, `Singular values: $${Math.sqrt(sq(vs[0]))} \\times ${Math.sqrt(sq(vs[1]))} = ${s}$ and $${Math.sqrt(sq(vs[2]))} \\times ${Math.sqrt(sq(vs[3]))} = ${t}$`, `Eckart-Young: keep the larger, and the error is the one dropped: ${Math.min(s, t)}`]);
   }],
   [1850, 110, (r) => {
     const u = full(r, 3, 3), v = full(r, 2, 4), A = u.map((a) => v.map((b) => a * b)), b = vec(r, 3, 9), c = dot(u, b) / (sq(u) * sq(v)), x = mix([c], [v]); if (!x.every(exact) || !c || gcd(gcd(u[0], u[1]), u[2]) > 1 || Math.abs(v[0]) === Math.abs(v[1]) || rankOf([u, b]) < 2) return null;
@@ -719,11 +677,11 @@ const lowRank = [
 ];
 const cloud = (r, n) => { const B = grid(r, n - 1, 2, 5); B.push([-sum(B.map((p) => p[0])), -sum(B.map((p) => p[1]))]); const m = vec(r, 2, 9), G = mul(T(B), B); return big(B) > 6 || new Set(B.map(String)).size < n ? null : { B, m, X: B.map((p) => [p[0] + m[0], p[1] + m[1]]), G, n }; };
 const covariance = [
-  [1400, 75, (r) => {
+  [1300, 75, (r) => {
     const q = cloud(r, pick(r, [4, 5])); if (!q) return null; const { B, m, X: pts, G, n } = q; if (!G.flat().every((x) => exact(x / n))) return null;
     return F(`Data points: $${shuffle(r, pts).map(V).join(',\\ ')}$. Find the covariance matrix, dividing by $n = ${n}$: the variance of the first feature, the variance of the second, and their covariance.`, [['first variance', G[0][0] / n], ['second variance', G[1][1] / n], ['covariance', G[0][1] / n]], [`Means: $${V(m)}$. Subtract them from every point`, `Centred points, in some order: $${B.map(V).join(',\\ ')}$`, `Sums of squares ${G[0][0]} and ${G[1][1]}, sum of products $${G[0][1]}$`, `Divide by ${n}: $${round(G[0][0] / n)}$, $${round(G[1][1] / n)}$, $${round(G[0][1] / n)}$`]);
   }],
-  [1750, 130, (r) => {
+  [1650, 130, (r) => {
     const q = cloud(r, pick(r, [4, 5])); if (!q) return null; const { B, m, X: pts, G, n } = q, t = G[0][0] + G[1][1], s = wholeRoot(t * t - 4 * det(G)); if (!s || !G[0][1]) return null; const p = (t + s) / 2, share = (100 * p) / t;
     return N(`Data points: $${pts.map(V).join(',\\ ')}$. What percentage of the total variance lies along the first principal component? Give the nearest whole number.`, share, [`Centre on the mean $${V(m)}$: $${B.map(V).join(',\\ ')}$`, `$B^{\\mathsf T}B = ${M(G)}$. Dividing by ${n} would not change the percentage`, `Eigenvalues: trace ${t}, determinant ${det(G)}, so ${p} and ${(t - s) / 2}`, `$\\frac{${p}}{${t}} \\approx ${d2(share)}\\%$`], { unit: '%', near: 0.6 });
   }],
@@ -806,7 +764,7 @@ const iterating = [
   }],
 ];
 let bowl; // positive definite [a, b, c] whose learning rates are exact to 2 places, found once
-const bowls = () => { if (bowl) return bowl; bowl = []; for (let a = 1; a <= 60; a++) for (let c = 1; c <= 60; c++) for (let b = -30; b <= 30; b++) { if (!b || !exact(2 / (a + c))) continue; const s = wholeRoot((a - c) ** 2 + 4 * b * b), p = (a + c - s) / 2, q = (a + c + s) / 2; if (s && p >= 1 && Number.isInteger(p) && exact(2 / q)) bowl.push([a, b, c, p, q]); } return bowl; };
+const bowls = () => { if (bowl) return bowl; bowl = []; for (let a = 1; a <= 60; a++) for (let c = 1; c <= 60; c++) for (let b = -30; b <= 30; b++) { if (!b) continue; const s = wholeRoot((a - c) ** 2 + 4 * b * b), p = (a + c - s) / 2, q = (a + c + s) / 2; if (s && p >= 1 && Number.isInteger(p) && q <= 60) bowl.push([a, b, c, p, q]); } return bowl; };
 const descent = [
   [1500, 85, (r) => {
     const A = grid(r, 3, 2, 3), w = vec(r, 2, 3), y = vec(r, 3, 6), eta = pick(r, [0.01, 0.05, 0.1, 0.5]), e = mix([1, -1], [mv(A, w), y]), g = mv(T(A), e).map((x) => 2 * x), n = mix([1, -eta], [w, g]); if (!sq(w) || !g[0] || !g[1] || !n.every(exact) || A.flat().filter((x) => !x).length > 1) return null;
@@ -814,7 +772,7 @@ const descent = [
   }],
   [1800, 100, (r) => {
     const [a, b, c, p, q] = pick(r, bowls()), h = full(r, 2, 9);
-    return F(`Gradient descent runs on $f(\\vec w) = \\frac12\\vec w^{\\mathsf T}A\\vec w - ${V(h)} \\cdot \\vec w$ with $A = ${M([[a, b], [b, c]])}$ and learning rate $\\eta$. It converges from every start exactly when $0 < \\eta < L$. Find $L$, and the $\\eta$ whose worst error factor per step is smallest.`, [['$L$', 2 / q], ['best $\\eta$', 2 / (p + q)]], ['Each step multiplies the error by $I - \\eta A$, whose eigenvalues are $1 - \\eta\\lambda$', `Eigenvalues of $A$: trace ${a + c}, determinant ${a * c - b * b}, so ${p} and ${q}`, `$|1 - ${q}\\eta| < 1$ gives $\\eta < \\frac{2}{${q}} = ${round(2 / q, 2)}$`, `The best rate balances $1 - ${p}\\eta = ${q}\\eta - 1$: $\\eta = \\frac{2}{${p + q}} = ${round(2 / (p + q), 2)}$`]);
+    return F(`Gradient descent runs on $\\frac12\\vec w\\cdot A\\vec w - ${V(h)} \\cdot \\vec w$ with $A = ${M([[a, b], [b, c]])}$ and learning rate $\\eta$. It converges from every start only if $0 < \\eta < L$. The best $\\eta$ has the smallest worst error factor. Find $1/L$ and 1 over the best $\\eta$.`, [['$1/L$', q / 2], ['1 / best $\\eta$', (p + q) / 2]], ['Each step multiplies the error by $I - \\eta A$, whose eigenvalues are $1 - \\eta\\lambda$', `Eigenvalues of $A$: trace ${a + c}, determinant ${a * c - b * b}, so ${p} and ${q}`, `$|1 - ${q}\\eta| < 1$ gives $\\eta < \\frac{2}{${q}}$, so $1/L = ${q / 2}$`, `The best rate balances $1 - ${p}\\eta = ${q}\\eta - 1$: $\\eta = \\frac{2}{${p + q}}$, so 1 divided by it is ${(p + q) / 2}`]);
   }],
 ];
 const network = [
@@ -830,7 +788,7 @@ const network = [
 const attention = [
   [1650, 100, (r) => {
     const d = pick(r, [4, 4, 9]), root = Math.sqrt(d), ws = pick(r, [[1, 1, 2], [1, 2, 2], [2, 2, 4], [1, 4, 5], [2, 3, 5], [1, 3, 4], [1, 2, 5], [3, 3, 4], [1, 1, 8], [2, 4, 4], [1, 3, 6]]), w = shuffle(r, ws), vs = [vec(r, 2, 9), vec(r, 2, 9), vec(r, 2, 9)], tot = sum(w), y = mix(w.map((x) => x / tot), vs), ln = (x) => (x === 1 ? '0' : `${root}\\ln ${x}`); if (!y.every(exact) || new Set(vs.map(String)).size < 3) return null;
-    return F(`One query meets three keys of length ${d}. The dot products are $${w.map(ln).join(',\\ ')}$ and the matching values are $${vs.map(V).join(',\\ ')}$. Find the output of scaled dot-product attention.`, [['first', y[0]], ['second', y[1]]], [`Divide by $\\sqrt{${d}} = ${root}$: scores $${w.map((x) => (x === 1 ? '0' : `\\ln ${x}`)).join(',\\ ')}$`, `Softmax takes $e$ to each score: ${w.join(', ')}, total ${tot}`, `Weights: $${w.map((x) => frac(x, tot)).join(',\\ ')}$`, `Weighted average of the values: $${V(y.map((z) => round(z, 2)))}$`]);
+    return F(`One query meets three keys. Queries and keys have ${d} entries each. The dot products are $${w.map(ln).join(',\\ ')}$ and the matching values are $${vs.map(V).join(',\\ ')}$. Find the output of scaled dot-product attention.`, [['first', y[0]], ['second', y[1]]], [`Divide by $\\sqrt{${d}} = ${root}$: scores $${w.map((x) => (x === 1 ? '0' : `\\ln ${x}`)).join(',\\ ')}$`, `Softmax takes $e$ to each score: ${w.join(', ')}, total ${tot}`, `Weights: $${w.map((x) => frac(x, tot)).join(',\\ ')}$`, `Weighted average of the values: $${V(y.map((z) => round(z, 2)))}$`]);
   }],
 ];
 const graphOf = (r, n, m) => { const all = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all.push([i, j]); const es = sample(r, all, Math.min(m, all.length)), A = eye(n).map(() => Array(n).fill(0)); for (const [i, j] of es) A[i][j] = A[j][i] = 1; const Lp = A.map((row, i) => row.map((x, j) => (i === j ? sum(row) : -x))); return rankOf(Lp) === n - 1 ? { es, A, Lp } : null; };
@@ -842,8 +800,8 @@ const laplacian = [
     return N(`How many walks of exactly ${k} steps go from $${LETTERS[i]}$ to $${LETTERS[j]}$? A walk may repeat edges and points.`, rows[k][j], [`The count is an entry of $A^{${k}}$. Build it one step at a time: each point's new number is the sum of its neighbours' old numbers`, `Start with 1 at $${LETTERS[i]}$. In the order ${LETTERS.slice(0, n).join(', ')}:`, ...rows.slice(1).slice(-3).map((v, s) => `After ${k - Math.min(3, k) + s + 1} steps: ${v.join(', ')}`), `At $${LETTERS[j]}$: ${rows[k][j]}`].slice(0, 6), drawn(n, g.es));
   }],
   [1800, 110, (r) => {
-    const n = 5, g = graphOf(r, n, int(r, 6, 8)); if (!g) return null; const at = int(r, 0, 4), m = minor(g.Lp, at, at), t = det(m); if (t < 4) return null;
-    return N(`Let $L = D - A$ be the Laplacian of this graph. The number of spanning trees equals the determinant of $L$ with row and column $${LETTERS[at]}$ removed. How many spanning trees are there?`, t, ['The diagonal of $L$ holds the number of edges at each point, with $-1$ for each edge', `Without $${LETTERS[at]}$: $${M(m)}$`, 'Expand along the row with the most zeros, or eliminate', `The determinant is ${t}`], drawn(n, g.es));
+    const n = 5, g = graphOf(r, n, int(r, 6, 8)); if (!g) return null; const at = int(r, 0, 4), m = minor(g.Lp, at, at), t = det(m), lead = [1, 2, 3, 4].map((k) => det(m.slice(0, k).map((w) => w.slice(0, k)))), pivots = lead.map((x, k) => [x, k ? lead[k - 1] : 1]); if (t < 4) return null;
+    return N(`Let $L = D - A$ be the Laplacian of this graph. The number of spanning trees equals the determinant of $L$ with row and column $${LETTERS[at]}$ removed. How many spanning trees are there?`, t, ['The diagonal of $L$ holds the number of edges at each point, with $-1$ for each edge', `Without $${LETTERS[at]}$: $${M(m)}$`, `Eliminate downwards. The pivots are $${pivots.map(([p, q]) => frac(p, q)).join(',\\ ')}$`, `The determinant is their product, ${t}`], drawn(n, g.es));
   }],
 ];
 const markov = [
@@ -853,8 +811,8 @@ const markov = [
   }],
   [1850, 160, (r) => {
     const n = 4, al = pick(r, [0.8, 0.85, 0.9, 0.6, 0.5]), es = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && r() < 0.42) es.push([i, j]); const out = eye(n).map((_, i) => es.filter(([a]) => a === i).map(([, b]) => b)); if (out.some((o) => !o.length) || es.length > 7 || eye(n).some((_, j) => !es.some(([, b]) => b === j))) return null;
-    const K = eye(n).map((row, j) => row.map((x, i) => x - (out[i].includes(j) ? al / out[i].length : 0))), x = mv(inverse(K), Array(n).fill((1 - al) / n)), at = int(r, 0, 3); const into = (j) => es.filter(([, b]) => b === j).map(([a]) => (out[a].length === 1 ? LETTERS[a] : `\\frac{${LETTERS[a]}}{${out[a].length}}`)).join(' + ');
-    return N(`PageRank: with probability ${al} follow a random link from the current page, otherwise jump to one of the 4 pages at random. What percentage of the time is spent at page $${LETTERS[at]}$ in the long run, to the nearest whole number?`, 100 * x[at], [`Let $A, B, C, D$ be the long-run shares. Each page gets $\\frac{${round(1 - al, 2)}}4 = ${round((1 - al) / 4, 4)}$ from jumps, plus ${al} of what flows in along links`, ...eye(n).map((_, j) => `$${LETTERS[j]} = ${round((1 - al) / 4, 4)} + ${al}\\left(${into(j)}\\right)$`), `Solving: ${x.map((z, i) => `$${LETTERS[i]} \\approx ${(100 * z).toFixed(1)}\\%$`).join(', ')}`], { ...drawn(n, es, true), unit: '%', near: 0.6 });
+    const K = eye(n).map((row, j) => row.map((x, i) => x - (out[i].includes(j) ? al / out[i].length : 0))), x = mv(inverse(K), Array(n).fill((1 - al) / n)), at = int(r, 0, 3), rounds = [Array(n).fill(0.25)]; for (let k = 0; k < 6; k++) rounds.push(eye(n).map((_, j) => (1 - al) / n + al * sum(es.filter(([, b]) => b === j).map(([a]) => rounds[k][a] / out[a].length)))); const into = (j) => es.filter(([, b]) => b === j).map(([a]) => (out[a].length === 1 ? LETTERS[a] : `\\frac{${LETTERS[a]}}{${out[a].length}}`)).join(' + ');
+    return N(`PageRank: with probability ${al} follow a random link from the current page, otherwise jump to one of the 4 pages at random. What percentage of the time is spent at page $${LETTERS[at]}$ in the long run, to the nearest whole number?`, 100 * x[at], [`Let $A, B, C, D$ be the long-run shares. Each page gets $\\frac{${round(1 - al, 2)}}4 = ${round((1 - al) / 4, 4)}$ from jumps, plus ${al} of what flows in along links`, ...eye(n).map((_, j) => `$${LETTERS[j]} = ${round((1 - al) / 4, 4)} + ${al}\\left(${into(j)}\\right)$`), `Start from 0.25 each and apply the four rules again and again. After 3 rounds: ${rounds[3].map((z) => round(z, 3)).join(', ')}. After 6: ${rounds[6].map((z) => round(z, 3)).join(', ')}. They settle at ${x.map((z, i) => `$${LETTERS[i]} \\approx ${(100 * z).toFixed(1)}\\%$`).join(', ')}`], { ...drawn(n, es, true), unit: '%', near: 0.6 });
   }],
 ];
 const extrema = [
@@ -930,7 +888,7 @@ const sums = [
   [1700, 85, (r) => {
     const n = int(r, 5, 14), a = nonzero(r, -4, 5), b = nonzero(r, -4, 5), kind = int(r, 0, 2), t = (n * (n + 1)) / 2, s2 = (n * (n + 1) * (2 * n + 1)) / 6; let v = 0; for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) if (kind === 0 ? j <= i : kind === 1 ? j >= i : 1) v += kind === 2 ? a * i * j + b * Math.abs(i - j) : a * i + b * j;
     if (kind === 2) return N(`${An(n)} $${n} \\times ${n}$ matrix has entries $${L([a, b], ['ij', '|i - j|'])}$. Find the sum of all its entries.`, v, [`$\\sum_i\\sum_j ij = (\\sum i)^2 = ${t}^2 = ${t * t}$`, `$|i - j| = d$ happens $2(${n} - d)$ times, so $\\sum |i - j| = \\frac{(n-1)n(n+1)}{3} = ${((n - 1) * n * (n + 1)) / 3}$`, `$${P(a)}(${t * t}) + ${P(b)}(${((n - 1) * n * (n + 1)) / 3}) = ${v}$`]);
-    return N(`A ${kind ? 'upper' : 'lower'} triangular $${n} \\times ${n}$ matrix has entries $${L([a, b], ['i', 'j'])}$ in row $i$, column $j$ wherever $${kind ? 'j \\ge i' : 'j \\le i'}$, and 0 elsewhere. Find the sum of all its entries.`, v, [kind ? `Row number $i$ appears $${n} - i + 1$ times, column number $j$ appears $j$ times` : `Row number $i$ appears $i$ times, column number $j$ appears $${n} - j + 1$ times`, `The one that appears as often as its own value sums to $\\sum k^2 = ${s2}$`, `The other sums to $\\sum k(${n + 1} - k) = ${(n + 1) * t} - ${s2} = ${(n + 1) * t - s2}$`, `$${P(a)}(${kind ? (n + 1) * t - s2 : s2}) + ${P(b)}(${kind ? s2 : (n + 1) * t - s2}) = ${v}$`]);
+    return N(`${kind ? 'An upper' : 'A lower'} triangular $${n} \\times ${n}$ matrix has entries $${L([a, b], ['i', 'j'])}$ in row $i$, column $j$ wherever $${kind ? 'j \\ge i' : 'j \\le i'}$, and 0 elsewhere. Find the sum of all its entries.`, v, [kind ? `Row number $i$ appears $${n} - i + 1$ times, column number $j$ appears $j$ times` : `Row number $i$ appears $i$ times, column number $j$ appears $${n} - j + 1$ times`, `The one that appears as often as its own value sums to $\\sum k^2 = ${s2}$`, `The other sums to $\\sum k(${n + 1} - k) = ${(n + 1) * t} - ${s2} = ${(n + 1) * t - s2}$`, `$${P(a)}(${kind ? (n + 1) * t - s2 : s2}) + ${P(b)}(${kind ? s2 : (n + 1) * t - s2}) = ${v}$`]);
   }],
 ];
 const toolkit = [
@@ -957,7 +915,9 @@ const deMoivre = [
 ];
 
 const skill = (id, name, rungs) => ({ id, name, rungs });
-const chapter = (n, title, ...skills) => ({ n, title, skills });
+// Each skill points at the lesson that teaches it: the chapter's own unless FILM names a closer one.
+const FILM = { linearity: '1.1', schwarz: '4.1', lu: '9.1', transpose: '10.1' };
+const chapter = (n, title, ...skills) => ({ n, title, skills: [...skills, ...(deep[n] ?? [])].map((s) => ({ ...s, lesson: s.lesson ?? FILM[s.id] ?? String(n) })) });
 
 export default {
   id: 'linear-algebra',

@@ -14,7 +14,7 @@ h1,h2,p,ol{margin:0;padding:0}
 nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 16px;height:48px}
 nav b{margin-right:auto;font-size:18px;font-weight:700}
 nav a{color:var(--soft);text-decoration:none;padding:11px 10px}nav a[aria-current]{color:var(--ink);font-weight:700}
-main{flex:1;min-height:0;overflow-y:auto}
+main{flex:1;min-height:0;overflow-y:auto;position:relative}
 /* One problem: the field holds it, the panel is where you answer */
 .work{min-height:100%;display:flex;flex-direction:column}
 .field{background:var(--f);color:var(--on);padding:16px 20px 20px;display:flex;flex-direction:column;flex:1 1 auto}
@@ -74,7 +74,7 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .pic .grid{stroke:var(--on);opacity:.18}.pic .axis{stroke:var(--on);opacity:.75}.pic .tick{fill:var(--on);font-size:12px}.pic .end{text-anchor:end}.pic .curve{fill:none;stroke:var(--on);stroke-width:3}.pic .dot{fill:var(--on)}.pic .at{fill:var(--on);text-anchor:start;font-weight:700}
 .panel .under,.panel pre{--f:var(--bg);--on:var(--ink)}
 .katex{font-size:1em!important}h1 .katex,h2 .katex,.chapters .katex,.top .katex,.typed span .katex{font-size:1.1em!important}.ask .katex{white-space:normal}.tex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}.ask.more{font-size:clamp(20px,5.1vw,26px)!important;line-height:1.36}
-.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 18px}.many .typed{font-size:25px;min-height:42px}.typed span{flex:none}.many .typed{flex-wrap:wrap;gap:0 8px;align-content:end}.many .typed span{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.2}.many .typed input{flex:1 1 64px;width:64px;min-width:0}.typed.words{font-size:28px}.typed.words+p{font-size:18px}.soft{color:var(--soft)}.wait{padding:40px 20px}
+.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 18px}.many .typed{font-size:25px;min-height:42px}.typed span{flex:none}.many .typed{flex-wrap:wrap;gap:0 8px;align-content:end}.many .typed>span{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.2}.many .typed input{flex:1 1 64px;width:64px;min-width:0}.typed.words{font-size:28px}.typed.words+p{font-size:18px}.soft{color:var(--soft)}.wait{padding:40px 20px}
 .ask{overflow:visible}
 @media(max-width:819px){.under{margin-top:10px}.pic{max-height:31vh}.work:has(.pic) .keys button{min-height:41px}.work:has(.pic) .typed{min-height:40px;font-size:27px}.work:has(.pic) .ask{padding:8px 0}}
 /* Skills and progress */
@@ -94,7 +94,7 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .weak{padding:48px 20px 0;display:grid}.weak b{padding-bottom:4px}.weak a{color:inherit;min-height:44px;display:flex;align-items:center;text-underline-offset:3px}.none{padding:0 20px 20px}.first{margin:0 20px;width:auto!important;display:inline-flex!important}
 @media(max-width:560px){.trends{gap:44px}.spans{gap:0;justify-content:space-between}}
 /* A long problem: quiet setup, the formula on its own line, then the question */
-.setup,.want{display:block;text-wrap:pretty}.setup{color:color-mix(in srgb,var(--on) 74%,transparent)}.setup+.want,.setup+.setup,.want+.setup{margin-top:.6em}.shown{display:block;margin:.55em 0;overflow:hidden;color:var(--on);font-size:1.12em}.shown>span{display:block}.shown .katex-display{margin:0;padding:3px 0;text-align:left}.shown .katex-display>.katex{text-align:left;white-space:nowrap}
+.setup,.want{display:block;text-wrap:pretty}.setup{color:color-mix(in srgb,var(--on) 74%,transparent)}.setup+.want,.setup+.setup,.want+.setup{margin-top:.6em}.note{display:block;margin-top:.7em;font-size:.82em;color:color-mix(in srgb,var(--on) 62%,transparent)}.shown{display:block;margin:.55em 0;overflow:hidden;color:var(--on);font-size:1.12em}.shown>span{display:block}.shown .katex-display{margin:0;padding:3px 0;text-align:left}.shown .katex-display>.katex{text-align:left;white-space:nowrap}
 .work:has(.forge) canvas{height:30vh}
 /* Lessons: a dark stage in both themes */
 .stagebox{position:relative;background:#0e1116;aspect-ratio:4/3;width:100%;max-width:calc((100vh - 330px)*4/3);margin:0 auto;overflow:hidden}canvas.scene{width:100%;height:100%;min-height:0;touch-action:auto}.live canvas.scene{touch-action:none;cursor:grab}
@@ -105,3 +105,10 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .after{padding:4px 20px 0;max-width:760px;margin:0 auto;display:grid;gap:10px}.after a{text-align:center;text-decoration:none}.watch{padding:6px 0;font-weight:700;color:inherit;text-underline-offset:3px}
 .chapters h2{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.chapters .film{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700;color:inherit;text-decoration:none}.film small{font-weight:500;text-decoration:underline;text-underline-offset:3px}.film.seen{font-weight:500}
 a.go,a.plain{display:flex;align-items:center;justify-content:center;text-decoration:none}a.plain{color:inherit;padding:8px 14px;text-align:center}
+/* What your matrix did, beside what the right one does */
+.compare{display:grid;gap:12px}.duo{position:static;margin:0;z-index:auto}.landed{display:grid;gap:6px;font-size:17px;line-height:1.4}.landed p{display:flex;gap:9px;align-items:baseline}.landed b{font-weight:700}.landed .hit b{color:var(--good)}.landed .miss b{color:var(--bad)}.run{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.edit{display:grid;gap:8px}.edit[hidden]{display:none}.edit .forge{justify-self:center}
+.ever{font-style:normal;font-weight:500;color:var(--soft);font-size:15px;margin-left:7px}.key{color:var(--soft);font-size:15px}.key .ever{margin:0}
+.duo{justify-content:flex-start;gap:26px}@media(max-width:819px){.field.held{position:sticky;z-index:2;flex:none;padding-bottom:0}.compare+*{margin-top:0}}
+.many{align-items:end}.many .typed{display:grid;grid-template-columns:1fr auto;gap:0 8px}.many .typed>span:first-child:not(:last-child){grid-column:1/-1;font-size:15px;line-height:1.25;align-self:end}.many .typed input{width:100%}
+.under td,.under th{overflow-wrap:normal}.panel ol .katex{white-space:normal}.help{gap:22px}
+.shown.wraps .katex-display>.katex{white-space:normal;line-height:1.5}.lying td{text-align:center!important;padding:6px 9px!important}.lying th{padding-right:12px!important}

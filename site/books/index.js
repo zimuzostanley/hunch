@@ -2,7 +2,7 @@
 const HOME = { calculus: 'algebra', 'linear-algebra': 'linear', 'probability-book': 'chance', 'pure-maths': 'proof' };
 export const ids = ['calculus', 'linear-algebra', 'probability-book', 'statistics', 'pure-maths', 'algorithms', 'graphs', 'cryptography', 'signals', 'networking', 'databases', 'languages', 'systems', 'finance', 'music'];
 // Held back until its book's rebuild fixes a mistake a review found. Remove each one when that book lands.
-const HELD = new Set(['cryptography/which-goals', 'cryptography/27', 'linear-algebra/subspaces']);
+const HELD = new Set(['cryptography/which-goals', 'cryptography/27']);
 /** Lessons, by "book/chapter number". */
 export const lessons = {};
 export const loadLessons = () => Promise.all(['mental', ...ids].map((id) => import(`../lessons/${id}.js`).then((m) => { for (const [n, x] of Object.entries(m.default)) if (!HELD.has(`${id}/${n}`)) lessons[`${id}/${n}`] = x; }).catch((e) => console.error(id, e))));

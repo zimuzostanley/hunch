@@ -1,28 +1,7 @@
-import { seeded } from '../books/kit.js';
-import { clamp, during, mix } from './stage.js';
+// Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js.
+import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './linear-algebra/lib.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js';
 
-const n1 = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '').replace(/^-0$/, '0'), n2 = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(/^-0\.00$/, '0.00');
-const O = [0, 0], RAD = Math.PI / 180, V = [-5, 5, -3.75, 3.75];
-const add = (p, q) => [p[0] + q[0], p[1] + q[1]], sub = (p, q) => [p[0] - q[0], p[1] - q[1]], by = (k, p) => [k * p[0], k * p[1]], dot = (p, q) => p[0] * q[0] + p[1] * q[1], len = (p) => Math.hypot(p[0], p[1]), area = (p, q) => p[0] * q[1] - p[1] * q[0];
-const ap = (m, p) => [m[0] * p[0] + m[1] * p[1], m[2] * p[0] + m[3] * p[1]], mm = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
-const rot = (t) => [Math.cos(t * RAD), -Math.sin(t * RAD), Math.sin(t * RAD), Math.cos(t * RAD)], ray = (t, r = 1) => [r * Math.cos(t * RAD), r * Math.sin(t * RAD)];
-/** The amounts of u and w that make p. */
-const amounts = (p, u, w) => { const d = area(u, w); return Math.abs(d) < 1e-9 ? [0, 0] : [area(p, w) / d, area(u, p) / d]; };
-const pair = (p) => `(${n1(p[0])}, ${n1(p[1])})`, col = (p) => `\\begin{pmatrix}${n1(p[0])}\\\\ ${n1(p[1])}\\end{pmatrix}`, mat = (m, f = n1) => `\\begin{pmatrix}${f(m[0])} & ${f(m[1])}\\\\ ${f(m[2])} & ${f(m[3])}\\end{pmatrix}`;
-/** A whole line through p in direction d. */
-const through = (g, p, d, o) => { const k = 14 / (len(d) || 1); g.line([sub(p, by(k, d)), add(p, by(k, d))], o); };
-/** The line ax + by = c. */
-const row = (g, a, b, c, o) => { const s = a * a + b * b; if (s > 1e-9) through(g, [(a * c) / s, (b * c) / s], [-b, a], o); };
-/** Stage pixels, y downwards, for captions. */
-const hud = (g) => g.view([0, 400, 300, 0], true);
-/** A caption in stage pixels on a dark plate w by t, so that grid lines don't run through it. */
-const note = (g, s, x, y, w, { t = 24, align = 'left', ...o } = {}) => { hud(g); if ((o.o ?? 1) <= 0) return; g.rect({ left: x - 5, center: x - w / 2, right: x - w + 5 }[align], y - t / 2, w, t, { c: 'back', w: 0, fill: 0.86, o: o.o ?? 1 }); g.tex(s, [x, y], { align, ...o }); };
-const grab = (k, [a, b, c, d] = [-4.6, 4.6, -3.3, 3.3]) => ({ at: (v) => v[k], set: (v, p) => { v[k] = [clamp(p[0], a, b), clamp(p[1], c, d)].map((x) => Math.round(x * 10) / 10); } });
-/** A handle on something that can be dragged, once the reader is in charge. */
-const grip = (g, p, end, c = 'yellow') => g.dot(p, { c, r: 4 + 8 * end, o: 0.45 * end });
-/** A point of space seen from the side: x to the right, y going back, z up, turned by t degrees. */
-const see = ([x, y, z], t = 25, tilt = 0.38) => { const c = Math.cos(t * RAD), s = Math.sin(t * RAD), u = c * x - s * y, w = s * x + c * y; return [u, z * Math.sqrt(1 - tilt * tilt) + w * tilt]; };
-const slider = (id, label, min, max, step, value, format) => ({ id, label, min, max, step, value, ...(format ? { format } : {}) });
 
 export default {
   1: {
@@ -349,7 +328,7 @@ export default {
       const end = at(6), R = ray(27), N = ray(117), C = ray(60), W = at(1) * 2 * Math.PI, r = mix(1.4 * Math.cos(W) + (at(5) ? -1.6 * Math.sin(at(5) * 2 * Math.PI) * 0.7 : 0), v.r, end), n = mix(1.1 + 1.1 * Math.sin(W) - 2.2 * Math.sin(at(4) * Math.PI) , v.n, end), x = add(by(r, R), by(n, N)), y = by(1.25 * r, C);
       g.panel([8, 30, 188, 188], [-2.7, 2.7, -2.7, 2.7], () => { g.grid(undefined, { c: 'faint', o: 0.8 }); through(g, O, N, { c: 'red', w: 2.5, o: at(2) }); through(g, O, R, { c: 'green', w: 2.5, o: during(at(2), 0.4, 1) }); g.arrow(O, by(r, R), { c: 'green', w: 5, o: at(3) }); g.arrow(O, by(n, N), { c: 'red', w: 5, o: at(3) }); g.line([by(r, R), x, by(n, N)], { c: 'soft', w: 1.5, dash: true, o: at(3) }); g.arrow(O, x, { c: 'ink', w: 3.5, upto: at(0) }); g.dot(x, { c: 'ink', o: at(0) }); });
       g.panel([204, 30, 188, 188], [-2.7, 2.7, -2.7, 2.7], () => { g.grid(undefined, { c: 'faint', o: 0.8 }); through(g, O, C, { c: 'blue', w: 2.5, o: during(at(1), 0.3, 1) }); through(g, O, [-C[1], C[0]], { c: 'pink', w: 2.5, dash: true, o: end }); g.arrow(O, y, { c: 'yellow', w: 5, upto: at(0) }); g.dot(y, { c: 'yellow', o: at(0) }); });
-      hud(g); g.text('input', [102, 16], {}); g.text('output', [298, 16], { c: 'yellow' }); g.text('row space', [58, 236], { c: 'green', o: at(2) }); g.text('nullspace', [146, 236], { c: 'red', o: at(2) }); g.text('column space', [252, 236], { c: 'blue', o: at(1) }); g.text('left nullspace', [346, 236], { c: 'pink', o: end, size: 13 });
+      hud(g); g.text('input', [102, 16], {}); g.text('output', [298, 16], { c: 'yellow' }); g.text('row space', [58, 236], { c: 'green', o: at(2) }); g.text('nullspace', [146, 236], { c: 'red', o: at(2) }); g.text('column space', [244, 236], { c: 'blue', o: at(1), size: 13 }); g.text('left nullspace', [344, 236], { c: 'pink', o: end, size: 13 });
       g.tex(`\\vec x = \\text{row part} + \\text{null part}`, [102, 266], { o: at(3), size: 15 }); g.tex(`A\\vec x = A(\\text{row part})`, [298, 266], { o: at(4), size: 15, c: 'yellow' });
     },
   },
@@ -414,7 +393,7 @@ export default {
       g.poly([b, foot, p], { c: 'soft', fill: 0.25, w: 1.5, o: away }); const n = by(0.28 / len(a), a), m = [-n[1], n[0]]; if (ok || away) g.line([add(foot, n), add(add(foot, n), m), add(foot, m)], { c: 'ink', w: 2, o: at(2) });
       for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const q = [i * 0.9 + 0.3, j * 0.95], f = by(dot(a, q) / dot(a, a), a); g.dot(mix(q, f, during(at(5), 0.15, 0.9)), { c: 'blue', r: 3, o: 0.8 * crowd }); }
       g.line([b, p], { c: ok ? 'yellow' : 'red', w: 4, o: during(at(1), 0, 0.15) }); g.dot(b, { c: 'ink', r: 6, o: at(0) }); g.tex('\\vec b', b, { dx: -14, dy: -10, o: at(0) }); g.tex('\\vec a', a, { c: 'green', dy: 16, o: at(0) }); g.dot(p, { c: ok ? 'yellow' : 'red', r: 6, o: during(at(1), 0, 0.15) });
-      grip(g, b, end, 'ink'); note(g, `\\text{gap} = ${n2(e)}`, 14, 24, 104, { c: ok ? 'yellow' : 'red', o: at(1) }); note(g, `x = \\dfrac{\\vec a \\cdot \\vec b}{\\vec a \\cdot \\vec a} = ${n2(best)}`, 388, 268, 156, { t: 44, align: 'right', c: 'yellow', o: at(4) });
+      grip(g, b, end, 'ink'); note(g, `\\text{gap} = ${n2(e)}`, 14, 24, 104, { c: ok ? 'yellow' : 'red', o: at(1) }); note(g, `\\hat x = \\dfrac{\\vec a \\cdot \\vec b}{\\vec a \\cdot \\vec a}${end > 0 ? '' : ` = ${n2(best)}`}`, 388, 268, 156, { t: 44, align: 'right', c: 'yellow', o: at(4) });
     },
   },
   19: {
@@ -426,12 +405,12 @@ export default {
       { say: 'Move the line. The squares swell and shrink. We want the total area as small as it can be.', move: 5 },
       { say: 'Here it is. No other line gives a smaller total.' },
       { say: 'At the best line the misses balance: they add up to 0, and so do the misses multiplied by the times.' },
-      { say: 'Set the height $c$ and the slope $d$ yourself. Can you match the best total?' },
+      { say: 'Set the height in the middle and the slope yourself. Fix a poor height and find the best slope for it: is it still the best slope?' },
     ],
-    controls: [slider('c', '$c$', -0.5, 3.5, 0.05, 2, n2), slider('d', '$d$', -0.5, 1.2, 0.05, 0, n2)],
+    controls: [slider('c', 'height at 3', 1.6, 2.8, 0.02, 1.8, n2), slider('d', 'slope', -0.1, 1, 0.02, 0.1, n2)],
     draw(g, at, v) {
       const T = [1, 2, 3, 4, 5], Y = [1, 2.2, 1.6, 3.4, 2.9], my = Y.reduce((a, b) => a + b) / 5, D = T.reduce((s, t, i) => s + (t - 3) * Y[i], 0) / 10, C = my - 3 * D, w = at(3), end = at(6), best = at(4);
-      const c = mix(mix(2.6 - 1.4 * Math.sin(w * 3), C, best), v.c, end), d = mix(mix(-0.1 + 0.35 * Math.sin(w * 4.5), D, best), v.d, end), f = (t) => c + d * t, e = T.map((t, i) => Y[i] - f(t)), tot = e.reduce((s, x) => s + x * x, 0), min = T.reduce((s, t, i) => s + (Y[i] - C - D * t) ** 2, 0);
+      const c = mix(mix(2.6 - 0.9 * Math.sin(w * 3), C, best), v.c - 3 * v.d, end), d = mix(mix(-0.1 + 0.35 * Math.sin(w * 4.5), D, best), v.d, end), f = (t) => c + d * t, e = T.map((t, i) => Y[i] - f(t)), tot = e.reduce((s, x) => s + x * x, 0), min = T.reduce((s, t, i) => s + (Y[i] - C - D * t) ** 2, 0);
       g.axes({ step: 1, o: 0.7, x: [-0.4, 6.2], y: [-0.4, 4.4] });
       T.forEach((t, i) => { const h = Math.abs(e[i]), k = at(2), left = i > 2 ? -1 : 1; g.poly([[t, Y[i]], [t, f(t)], [t - left * h * k, f(t)], [t - left * h * k, Y[i]]], { c: e[i] > 0 ? 'blue' : 'pink', fill: 0.35, o: k, w: 1.5 }); g.line([[t, Y[i]], [t, f(t)]], { c: e[i] > 0 ? 'blue' : 'pink', w: 3, o: at(1) }); });
       g.line([[-0.4, f(-0.4)], [6.2, f(6.2)]], { c: 'yellow', w: 3.5, upto: at(1) }); T.forEach((t, i) => g.dot([t, Y[i]], { c: 'ink', r: 6, o: during(at(0), i / 6, (i + 2) / 6) }));
@@ -870,4 +849,5 @@ export default {
       note(g, 'S = 1 + zS', 388, 24, 100, { align: 'right', c: 'yellow', o: at(4) * (1 - end) }); note(g, `S = \\frac{1}{1 - z} = ${n2(S[0])} ${S[1] < 0 ? '-' : '+'} ${n2(Math.abs(S[1]))}i`, 388, end || at(4) ? 272 : 272, 206, { t: 40, align: 'right', o: Math.max(at(4) * (1 - at(5)), end) }); note(g, 'I + A + A^2 + \\cdots = (I - A)^{-1}', 388, 272, 232, { t: 30, align: 'right', o: at(5) * (1 - end) });
     },
   },
+  ...a, ...b, ...c, ...d,
 };

@@ -3,8 +3,9 @@ import { betRight, chance, gap, linear, run, same, trig } from './boards.js';
 import { sums, words } from './easy.js';
 import { pools } from './sums.js';
 import { proof } from './proofs.js';
+import { deep } from './deep.js';
 import { mental, placed } from './mental.js';
-export { fmt } from './easy.js';
+export { exact, fmt } from './easy.js';
 
 const NAMES = {
   mul2: 'Two digits by two', mul3: 'Three digits by two', root: 'Square roots', cube: 'Cube roots', part: 'Fractions of a number', 'half%': 'Awkward percentages', gcd: 'Greatest common divisor', mod: 'Remainders', log: 'Logarithms',
@@ -28,12 +29,18 @@ export function addBook(book, subject) {
 /** Subjects that have something in them, and those you've kept in the mix. */
 export const open = () => Object.keys(subjects).filter((x) => Object.values(skills).some((k) => k.subject === x));
 export const inMix = (s) => { const on = open().filter((x) => !s.off?.list.includes(x)); return on.length ? on : open(); };
+/** Skills whose problems are made fresh and don't run out. */
+export const endless = (id) => deep.has(id);
 export const top = (id) => skills[id].rungs.at(-1)[0];
 
 /** One problem. `at` picks the rung; seen keeps proofs from repeating. */
+const asked = [];
 export function make(id, at = 0, r = Math.random, seen = []) {
+  let tries = 0;
   const [rating, secs, f] = skills[id].rungs[at];
   for (;;) { const q = f(r, seen); if (!q) continue;
+    // Not a sum you've just had, unless this level has nothing else.
+    if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
     if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (q.mix.every((x, i) => x === i)); }
     return { skill: id, rating, secs, ...q };
   }
@@ -111,7 +118,7 @@ export function next(s, { subject, recent = [], r = Math.random, now = Date.now(
   const list = Object.values(skills).filter((k) => k.subject === sub && !recent.slice(subject ? -2 : -7).includes(k.id)).map((k) => {
     const mineK = s.skills[k.id], at = rung(k.id, mineK ? (mineK.r + me) / 2 + 40 : me + 20), off = Math.abs(k.rungs[at][0] - me - 20);
     const shaky = mineK ? 1 - mineK.last.reduce((a, b) => a + b, 0) / mineK.last.length : 0.45, rested = mineK ? Math.min(1, (now - mineK.t) / 6048e5) : 0.4;
-    return { id: k.id, at, w: Math.exp(-((off / 130) ** 2)) * (0.35 + shaky + rested) + 1e-6 };
+    return { id: k.id, at, w: Math.exp(-((off / 130) ** 2)) * (0.25 + 1.8 * shaky + rested) + 1e-6 }; // what you miss comes up several times as often as what you've got
   });
   let x = r() * list.reduce((a, b) => a + b.w, 0), i = 0; while (i < list.length - 1 && (x -= list[i].w) > 0) i++;
   return make(list[i].id, list[i].at, r, s.seen);

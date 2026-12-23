@@ -62,10 +62,10 @@ export const norm = (d) => ((d % 360) + 360) % 360;
 export const bearing = ([x, y]) => norm((Math.atan2(y, x) * 180) / Math.PI);
 export const gap = (a, b) => { const d = Math.abs(norm(a) - norm(b)); return Math.min(d, 360 - d); };
 const polar = (d, n) => [n * Math.cos((d * Math.PI) / 180), n * Math.sin((d * Math.PI) / 180)];
-const TRI = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [1, 1, Math.SQRT2]];
+const TRI = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [1, 1, Math.SQRT2], [1, 2, Math.sqrt(5)], [2, 1, Math.sqrt(5)], [2, 3, Math.sqrt(13)], [3, 2, Math.sqrt(13)], [1, 3, Math.sqrt(10)], [3, 1, Math.sqrt(10)], [7, 24, 25], [24, 7, 25], [20, 21, 29], [21, 20, 29]];
 const ways = ([x, y]) => `${f(Math.abs(x))} ${x < 0 ? 'left' : 'right'} and ${f(Math.abs(y))} ${y < 0 ? 'down' : 'up'}`;
 const toPolar = ([x, y]) => { const a = bearing([x, y]), small = (Math.atan2(Math.abs(y), Math.abs(x)) * 180) / Math.PI, d = Math.hypot(x, y); return [`Distance: √(${f(Math.abs(x))}² + ${f(Math.abs(y))}²) = ${Math.round(d)}`, `tan is ${f(Math.abs(y))} ÷ ${f(Math.abs(x))} = ${f(Math.abs(y / x))}, which is about ${Math.round(small)}°.`, ...(Math.round(a) !== Math.round(small) ? [`It points ${x < 0 ? 'left' : 'right'} and ${y < 0 ? 'down' : 'up'}, so from the right that’s ${Math.round(a)}°.`] : [])]; };
-const spot = (r) => { const [x, y, h] = pick(r, TRI), k = until(() => 10 * int(r, 1, 30), (n) => n * h >= 90 && n * h <= 300); return [x * k * pick(r, [1, -1]), y * k * pick(r, [1, -1])]; };
+const spot = (r) => { const [x, y, h] = pick(r, TRI), k = until(() => (h > 20 ? 1 : 5) * int(r, 1, 60), (n) => n * h >= 90 && n * h <= 300); return [x * k * pick(r, [1, -1]), y * k * pick(r, [1, -1])]; };
 const reach = (t, more) => ({ target: t, answers: [bearing(t)], range: Math.hypot(...t), tol: 4, ...more });
 const aims = {
   vector: (r, l) => { const t = l === 1 ? spot(r).map(Math.abs) : spot(r); return reach(t, { ask: `The target is ${ways(t)}. Set the angle and the distance.`, steps: toPolar(t) }); },

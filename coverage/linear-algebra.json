@@ -1,4 +1,5192 @@
 {
-  "sources": ["pure-mathematics-curriculum/books/linear-algebra/src/parts/*.tex"],
-  "sections": {}
+ "sources": [
+  "pure-mathematics-curriculum/books/linear-algebra/src/parts/*.tex"
+ ],
+ "sections": {
+  "01-what-linear-algebra-is-about.tex > What Makes Linearity Special": {
+   "skills": [
+    "linearity",
+    "is-linear"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Vectors: Things You Can Scale and Add": {
+   "skills": [
+    "vector-rules",
+    "is-linear"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Vectors that are not arrows": {
+   "skills": [
+    "function-space"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Linear Combinations and Span: Reachable Territory": {
+   "skills": [
+    "weights",
+    "span-shape"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > The Two Views of a Matrix: Rows and Columns": {
+   "skills": [
+    "two-pictures"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > The row picture: intersecting lines": {
+   "skills": [
+    "two-pictures"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > The column picture: mixing ingredients": {
+   "skills": [
+    "two-pictures"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Linear Transformations: Matrices That Move Space": {
+   "skills": [
+    "verbs",
+    "from-action"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > A gallery of transformations": {
+   "skills": [
+    "verbs",
+    "from-action"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Composition is matrix multiplication": {
+   "skills": [
+    "verbs"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "01-what-linear-algebra-is-about.tex > Where This All Leads": {
+   "skip": "a preview of later chapters, each taught in its own chapter"
+  },
+  "02-vectors.tex > An Arrow Is a Step, Not a Place": {
+   "skills": [
+    "vector-rules",
+    "lengths"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > A List Is How You Compute With an Arrow": {
+   "skills": [
+    "points"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > Adding Vectors: Walk, Then Walk Again": {
+   "skills": [
+    "vector-rules",
+    "points"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > Scaling Vectors: Stretch, Shrink, Flip": {
+   "skills": [
+    "vector-rules",
+    "points"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > A Point Is Where an Arrow's Tip Lands": {
+   "skills": [
+    "points"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > The Zero Vector: Standing Still": {
+   "skills": [
+    "vector-rules"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > From the Plane to \\texorpdfstring{$\\R^n$}{Rn}": {
+   "skills": [
+    "points",
+    "vector-rules"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > Unit Vectors and the Standard Basis": {
+   "skills": [
+    "lengths",
+    "vector-rules"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > Vectors as Data: A Row of Features": {
+   "skills": [
+    "points",
+    "angles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "02-vectors.tex > Subtraction and the Arrow Between Two Points": {
+   "skills": [
+    "points",
+    "vector-rules"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-vectors.tex > What to Carry Forward": {
+   "skip": "a summary of the chapter, with nothing new"
+  },
+  "03-linear-combinations-span.tex > Scaling and Adding: The Two Moves": {
+   "skills": [
+    "weights"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > The Linear Combination": {
+   "skills": [
+    "weights"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Span: The Set of All Combinations": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Span of one vector: a line (usually)": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Span of two vectors: a plane (usually)": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Span of three vectors: all of space (usually)": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > A Fully Worked Span Question": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > The Column Picture: $\\mat{A}\\vec{x}$ as a Combination of Columns": {
+   "skills": [
+    "two-pictures",
+    "weights"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "03-linear-combinations-span.tex > What the column picture says about solving $\\mat{A}\\vec{x} = \\vec{b}$": {
+   "skills": [
+    "two-pictures",
+    "weights"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "03-linear-combinations-span.tex > Reaching a Target $\\vec{b}$": {
+   "skills": [
+    "span-shape",
+    "span"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > When a New Vector Adds Nothing: Dependence, Previewed": {
+   "skills": [
+    "span-shape"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Counting: why you cannot span $\\R^3$ with two vectors": {
+   "skills": [
+    "span-shape"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-linear-combinations-span.tex > Summary": {
+   "skip": "a summary and a pointer to the next chapter"
+  },
+  "04-dot-products-length-angle.tex > The dot product, two ways": {
+   "skills": [
+    "perpendicular",
+    "dot-proofs"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > The algebraic definition": {
+   "skills": [
+    "perpendicular",
+    "dot-proofs"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Length lives inside the dot product": {
+   "skills": [
+    "lengths",
+    "dot-proofs"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > The geometric meaning: length times length times cosine": {
+   "skills": [
+    "angles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Deriving the cosine formula from the law of cosines": {
+   "skills": [
+    "angles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Solving for the angle": {
+   "skills": [
+    "angles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Orthogonality: perpendicular means dot product zero": {
+   "skills": [
+    "perpendicular",
+    "dot-proofs"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > The Pythagorean theorem, reborn": {
+   "skills": [
+    "perpendicular",
+    "dot-proofs"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Unit vectors and direction": {
+   "skills": [
+    "lengths",
+    "angles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-dot-products-length-angle.tex > A first look at projection": {
+   "skills": [
+    "projecting"
+   ],
+   "lessons": [
+    "4",
+    "18"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Two great inequalities": {
+   "skills": [
+    "schwarz",
+    "dot-proofs",
+    "vector-rules"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Cauchy--Schwarz": {
+   "skills": [
+    "schwarz",
+    "dot-proofs",
+    "vector-rules"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-dot-products-length-angle.tex > The triangle inequality": {
+   "skills": [
+    "schwarz",
+    "dot-proofs",
+    "vector-rules"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Modern application: cosine similarity": {
+   "skills": [
+    "angles"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-dot-products-length-angle.tex > Worked summary example": {
+   "skills": [
+    "angles",
+    "perpendicular"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "05-matrices-as-machines.tex > A Matrix Is a Function on Vectors": {
+   "skills": [
+    "from-action",
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > The picture: dots moving to dots": {
+   "skills": [
+    "from-action",
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Linearity: The One Property That Makes a Matrix a Matrix": {
+   "skills": [
+    "is-linear",
+    "machines"
+   ],
+   "lessons": [
+    "1.1",
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Why matrices are automatically linear": {
+   "skills": [
+    "is-linear",
+    "machines"
+   ],
+   "lessons": [
+    "1.1",
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > What the Columns Tell You": {
+   "skills": [
+    "from-action",
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > From basis images to the whole map": {
+   "skills": [
+    "from-action",
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Columns and the unit square": {
+   "skills": [
+    "from-action",
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > The Action on the Grid": {
+   "skills": [
+    "machines"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > A Tour of $2\\times 2$ Machines": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Scalings: stretch and squash": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Rotations": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Reflections": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Shears": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > The identity and the zero map": {
+   "skills": [
+    "turns-flips",
+    "machines",
+    "verbs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-matrices-as-machines.tex > Composition: Doing One Machine After Another": {
+   "skills": [
+    "verbs",
+    "machines"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "05-matrices-as-machines.tex > Cost and Intuition Recap": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "06-systems-and-geometry.tex > Two pictures of one system": {
+   "skills": [
+    "two-pictures",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > The row picture: lines that cross": {
+   "skills": [
+    "two-pictures",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > The column picture: arrows that add up": {
+   "skills": [
+    "two-pictures",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > Matrix form: the whole thing as $A\\vec x = \\vec b$": {
+   "skills": [
+    "two-pictures",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > A fully worked $2\\times 2$, both ways": {
+   "skills": [
+    "two-pictures",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > The three possibilities, and why there are only three": {
+   "skills": [
+    "how-many",
+    "solution-sets"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > One solution: lines cross, columns spread": {
+   "skills": [
+    "how-many",
+    "solution-sets"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > No solution: parallel lines, collinear columns missing the target": {
+   "skills": [
+    "how-many",
+    "solution-sets"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > Infinitely many: same line twice, target on the column line": {
+   "skills": [
+    "how-many",
+    "solution-sets"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > Why never exactly two?": {
+   "skills": [
+    "solution-sets"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-systems-and-geometry.tex > Singular versus nonsingular: the determinant in 2D": {
+   "skills": [
+    "two-pictures",
+    "inverses"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > Deriving the $2\\times 2$ inverse formula": {
+   "skills": [
+    "two-pictures",
+    "inverses"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > Up to three dimensions: planes instead of lines": {
+   "skills": [
+    "planes",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > A worked $3\\times3$ with a clean answer": {
+   "skills": [
+    "planes",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > How a $3\\times3$ system can fail": {
+   "skills": [
+    "planes",
+    "how-many"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-systems-and-geometry.tex > The homogeneous shadow: $A\\vec x=\\vec 0$": {
+   "skills": [
+    "solution-sets"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-systems-and-geometry.tex > A modern application: when ``solve $A\\vec x=\\vec b$'' is the whole job": {
+   "skip": "a survey of where systems are solved in practice, with nothing to work"
+  },
+  "06-systems-and-geometry.tex > Building intuition that lasts": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "06-systems-and-geometry.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "07-gaussian-elimination.tex > The picture: collapsing planes onto a corner": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > The three legal moves": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > From equations to a grid of numbers": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Elimination to upper-triangular form": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Pivots and multipliers": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > A $3\\times 3$ example traced fully": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Back-substitution: climbing the staircase": {
+   "skills": [
+    "elimination",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Counting the work, and why triangles are cheap": {
+   "skills": [
+    "lu-cost"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "07-gaussian-elimination.tex > Row exchanges: when the pivot is in the wrong place": {
+   "skills": [
+    "echelon",
+    "slip",
+    "how-many"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > What goes wrong: zero pivots that will not move": {
+   "skills": [
+    "echelon",
+    "slip",
+    "how-many"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Case one: no solution (an inconsistent system)": {
+   "skills": [
+    "echelon",
+    "slip",
+    "how-many"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Case two: infinitely many solutions": {
+   "skills": [
+    "echelon",
+    "slip",
+    "how-many"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Reduced row echelon form: the cleanest possible answer": {
+   "skills": [
+    "echelon",
+    "complete"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > From triangle to RREF, traced": {
+   "skills": [
+    "echelon",
+    "complete"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > Elimination is matrix multiplication": {
+   "skills": [
+    "echelon",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "07-gaussian-elimination.tex > The replacement matrix": {
+   "skills": [
+    "echelon",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "07-gaussian-elimination.tex > The other two as matrices": {
+   "skills": [
+    "echelon",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "07-gaussian-elimination.tex > The whole elimination as one product": {
+   "skills": [
+    "echelon",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "07-gaussian-elimination.tex > Where permutations land: $\\mat{PA}=\\mat{LU}$": {
+   "skills": [
+    "lu-insight",
+    "permutations"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "07-gaussian-elimination.tex > The full algorithm, in one place": {
+   "skills": [
+    "elimination",
+    "modular",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > One more $3\\times 3$ example, with a swap in the middle": {
+   "skills": [
+    "elimination",
+    "modular",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-gaussian-elimination.tex > What elimination tells you": {
+   "skills": [
+    "elimination",
+    "modular",
+    "echelon"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > Where Matrix Multiplication Comes From": {
+   "skills": [
+    "products",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > Composition forces the rule": {
+   "skills": [
+    "products",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > Why the shapes have to match": {
+   "skills": [
+    "products",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > Four Views of the Same Product": {
+   "skills": [
+    "products",
+    "rank-one"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > View 1: the dot-product (entry) view": {
+   "skills": [
+    "products",
+    "rank-one"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > View 2: the column view (combinations of $\\mat{A}$'s columns)": {
+   "skills": [
+    "products",
+    "rank-one"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > View 3: the row view (combinations of $\\mat{B}$'s rows)": {
+   "skills": [
+    "products",
+    "rank-one"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > View 4: the outer-product (sum-of-rank-one) view": {
+   "skills": [
+    "products",
+    "rank-one"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The Algebra of Multiplication": {
+   "skills": [
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > It is associative (and the reason is composition)": {
+   "skills": [
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > It is NOT commutative": {
+   "skills": [
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The rules that DO hold": {
+   "skills": [
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The Identity: the Machine That Does Nothing": {
+   "skills": [
+    "matrix-algebra",
+    "products"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The Inverse: Undoing a Machine": {
+   "skills": [
+    "inverses",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The $2\\times2$ formula": {
+   "skills": [
+    "inverses",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The geometry of singular: area collapse": {
+   "skills": [
+    "inverses",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The big equivalence (collect everything)": {
+   "skills": [
+    "inverses",
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > Computing the Inverse with Gauss--Jordan": {
+   "skills": [
+    "inverses"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The idea: solve $n$ systems at once": {
+   "skills": [
+    "inverses"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > A full $3\\times3$ worked example": {
+   "skills": [
+    "inverses"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > What singular looks like in the algorithm": {
+   "skills": [
+    "inverses"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-matrix-multiplication-inverses.tex > The Inverse of a Product: Socks and Shoes": {
+   "skills": [
+    "matrix-algebra"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "09-lu-factorization.tex > The picture: triangular machines are easy machines": {
+   "skills": [
+    "lu",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-lu-factorization.tex > Elimination, watched closely": {
+   "skills": [
+    "lu",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-lu-factorization.tex > Why it works: elimination is left-multiplication by shears": {
+   "skills": [
+    "lu",
+    "lu-insight"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-lu-factorization.tex > Solving \\texorpdfstring{$\\mat{A}\\vec{x}=\\vec{b}$}{Ax=b}: two slides instead of one sweep": {
+   "skills": [
+    "lu",
+    "lu-cost"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-lu-factorization.tex > Many right-hand sides: the real reason to factor": {
+   "skills": [
+    "lu",
+    "lu-cost"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-lu-factorization.tex > Row exchanges: when a pivot is missing": {
+   "skills": [
+    "lu-insight"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-lu-factorization.tex > Pivoting for Numerical Stability": {
+   "skills": [
+    "echelon",
+    "conditioning"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "09-lu-factorization.tex > Pulling out the pivots: \\texorpdfstring{$\\mat{A}=\\mat{L}\\mat{D}\\mat{U}$}{A=LDU}": {
+   "skills": [
+    "lu-insight",
+    "cholesky"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-lu-factorization.tex > The cost of elimination, counted exactly": {
+   "skills": [
+    "lu-cost"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-lu-factorization.tex > When LU fails, and when it does not": {
+   "skills": [
+    "lu-insight"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-lu-factorization.tex > What to carry forward": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "10-transposes-permutations.tex > The transpose: flipping across the diagonal": {
+   "skills": [
+    "transpose",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > The definition, with a picture": {
+   "skills": [
+    "transpose",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > The transpose turns a column into a dot-product machine": {
+   "skills": [
+    "transpose",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > The algebra of transposes": {
+   "skills": [
+    "transpose",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > The transpose is the adjoint": {
+   "skills": [
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-transposes-permutations.tex > Symmetric matrices": {
+   "skills": [
+    "transpose-rules",
+    "transpose"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-transposes-permutations.tex > When a matrix equals its own mirror image": {
+   "skills": [
+    "transpose-rules",
+    "transpose"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-transposes-permutations.tex > \\texorpdfstring{$\\mat{A}\\T\\mat{A}$}{ATA} is always symmetric": {
+   "skills": [
+    "transpose-rules",
+    "transpose"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-transposes-permutations.tex > Splitting any square matrix into symmetric plus antisymmetric": {
+   "skills": [
+    "transpose-rules",
+    "transpose"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-transposes-permutations.tex > Permutation matrices: shuffling without distorting": {
+   "skills": [
+    "permutations",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > Reordering the rows of the identity": {
+   "skills": [
+    "permutations",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > Multiplying by $\\mat{P}$ on the left vs. on the right": {
+   "skills": [
+    "permutations",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > How many are there, and how do they multiply?": {
+   "skills": [
+    "permutations",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > The inverse of a permutation is its transpose": {
+   "skills": [
+    "permutations",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > Putting transposes and permutations together": {
+   "skills": [
+    "lu-insight",
+    "permutations"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-transposes-permutations.tex > Looking forward: from matrix arithmetic to vector spaces": {
+   "skip": "a pointer to the next chapter"
+  },
+  "11-vector-spaces-subspaces.tex > What ``space'' is supposed to capture": {
+   "skills": [
+    "space-proofs",
+    "subspaces"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The two operations we keep using": {
+   "skills": [
+    "space-proofs",
+    "subspaces"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Why bother abstracting?": {
+   "skills": [
+    "space-proofs",
+    "subspaces"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The axioms of a vector space (made friendly)": {
+   "skills": [
+    "space-proofs"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Two small theorems you get for free": {
+   "skills": [
+    "space-proofs"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The home example: $\\R^n$": {
+   "skills": [
+    "space-proofs",
+    "vector-rules"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Spaces that are not columns of numbers": {
+   "skills": [
+    "space-proofs",
+    "subspaces",
+    "space-size"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Matrices form a vector space": {
+   "skills": [
+    "space-proofs",
+    "subspaces",
+    "space-size"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Polynomials form a vector space": {
+   "skills": [
+    "space-proofs",
+    "subspaces",
+    "space-size"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Functions form a vector space": {
+   "skills": [
+    "space-proofs",
+    "subspaces",
+    "space-size"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Subspaces: vector spaces hiding inside vector spaces": {
+   "skills": [
+    "subspaces",
+    "space-proofs"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The subspace test": {
+   "skills": [
+    "subspaces",
+    "space-proofs"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > A worked subspace and a worked non-subspace": {
+   "skills": [
+    "subspaces",
+    "space-proofs"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The complete list of subspaces of $\\R^3$": {
+   "skills": [
+    "subspaces",
+    "span-shape"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Spans are subspaces": {
+   "skills": [
+    "space-proofs",
+    "span"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Operations on subspaces": {
+   "skills": [
+    "space-proofs"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > Looking ahead": {
+   "skills": [
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "11-vector-spaces-subspaces.tex > The bridge to Chapter~12: how matrices manufacture subspaces": {
+   "skills": [
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > The column space: what can come out": {
+   "skills": [
+    "column-space",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Reading a matrix--vector product as a combination of columns": {
+   "skills": [
+    "column-space",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Definition and the picture": {
+   "skills": [
+    "column-space",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Why the column space is a subspace": {
+   "skills": [
+    "column-space",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > The shape of the column space depends on the columns": {
+   "skills": [
+    "column-space",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > The nullspace: what gets crushed to zero": {
+   "skills": [
+    "nullspace",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Definition and the picture (2)": {
+   "skills": [
+    "nullspace",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Why the nullspace is a subspace": {
+   "skills": [
+    "nullspace",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Finding the nullspace by elimination": {
+   "skills": [
+    "nullspace"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Elimination preserves the nullspace": {
+   "skills": [
+    "two-spaces"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-column-space-nullspace.tex > Pivots, free variables, and special solutions": {
+   "skills": [
+    "nullspace"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Why the special solutions span the whole nullspace": {
+   "skills": [
+    "nullspace"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > A rank-one example tying both spaces together": {
+   "skills": [
+    "two-spaces",
+    "rank-one"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > The two spaces as a solvability ledger": {
+   "skills": [
+    "two-spaces",
+    "solvability"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "12-column-space-nullspace.tex > A modern application and a connection": {
+   "skills": [
+    "two-spaces",
+    "solvability"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-column-space-nullspace.tex > Reading the column space off the echelon form (a caution)": {
+   "skills": [
+    "two-spaces",
+    "column-space"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-column-space-nullspace.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "13-complete-solution-axb.tex > One picture to hold onto": {
+   "skills": [
+    "complete",
+    "solution-sets"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-complete-solution-axb.tex > Why particular plus nullspace is everything": {
+   "skills": [
+    "complete",
+    "solution-sets"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-complete-solution-axb.tex > Existence: is \\texorpdfstring{$\\vec b$}{b} in the column space?": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Uniqueness: is the nullspace trivial?": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Rank decides the shape": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > The four cases, one at a time": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > A full worked example: building the complete solution": {
+   "skills": [
+    "complete"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-complete-solution-axb.tex > Reading the four cases off your worked example": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > The two ``nice'' rectangular extremes": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Full column rank: at most one solution": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Full row rank: always at least one solution": {
+   "skills": [
+    "solvability"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Recipe: the complete solution in five steps": {
+   "skills": [
+    "complete"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-complete-solution-axb.tex > Counting, sanity checks, and what can go wrong": {
+   "skills": [
+    "solvability",
+    "two-spaces"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-complete-solution-axb.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "14-independence-basis-dimension.tex > The redundant vector: a picture of dependence": {
+   "skills": [
+    "independence",
+    "trimming"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Linear independence, defined precisely": {
+   "skills": [
+    "independence",
+    "trimming"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > The independence test you will actually run": {
+   "skills": [
+    "independence"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Spanning sets: reaching everything": {
+   "skills": [
+    "independence",
+    "trimming"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Basis: independent and spanning": {
+   "skills": [
+    "independence",
+    "trimming"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Dimension is well-defined": {
+   "skills": [
+    "independence",
+    "space-size"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Coordinates in a basis": {
+   "skills": [
+    "coordinates"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > A basis for the column space": {
+   "skills": [
+    "trimming",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "14-independence-basis-dimension.tex > A basis for the nullspace": {
+   "skills": [
+    "nullspace",
+    "two-spaces"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Bases in other vector spaces": {
+   "skills": [
+    "coordinates",
+    "space-size",
+    "independence"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-independence-basis-dimension.tex > Putting it together": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "15-four-fundamental-subspaces.tex > Two spaces for the inputs, two for the outputs": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > The column space: where the outputs live": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > The nullspace: inputs mapped to zero": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > The row space: inputs that govern the output": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > The left nullspace: the unreachable output directions": {
+   "skills": [
+    "four-rooms"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > Orthogonality: the two spaces in each room are perpendicular": {
+   "skills": [
+    "four-rooms",
+    "splitting"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > The big picture": {
+   "skills": [
+    "four-rooms",
+    "splitting"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > Reading all four bases off one elimination": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > A modern application: where data lives and what is unreachable": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > Worked summary example, all four at once": {
+   "skills": [
+    "four-rooms",
+    "four-spaces"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-four-fundamental-subspaces.tex > What we now know": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "16-rank-fundamental-theorem.tex > Rank is the true size of a matrix": {
+   "skills": [
+    "rank-arguments",
+    "rank-one"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Reading rank off the echelon form": {
+   "skills": [
+    "rank-arguments",
+    "rank-one"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Rank-nullity: the conservation law": {
+   "skills": [
+    "rank-bounds",
+    "four-spaces"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Why it is true, from the echelon form": {
+   "skills": [
+    "rank-bounds",
+    "four-spaces"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Row rank equals column rank": {
+   "skills": [
+    "rank-arguments"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > The decisive picture: $\\mat{A}$ as a short product": {
+   "skills": [
+    "rank-arguments"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > The four subspaces, paired by perpendicularity": {
+   "skills": [
+    "four-rooms",
+    "splitting"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Rank-one matrices: elementary outer products": {
+   "skills": [
+    "rank-one",
+    "rank-arguments"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-rank-fundamental-theorem.tex > Every matrix is a sum of rank-one pieces": {
+   "skills": [
+    "rank-one",
+    "rank-arguments"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "17-orthogonality.tex > The dot product remembers the angle": {
+   "skills": [
+    "perp-arguments",
+    "complement"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-orthogonality.tex > From vectors to subspaces": {
+   "skills": [
+    "perp-arguments",
+    "complement"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-orthogonality.tex > The orthogonal complement": {
+   "skills": [
+    "complement",
+    "perp-arguments"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-orthogonality.tex > The key identity: \\texorpdfstring{$\\nullsp(\\mat A)=\\row(\\mat A)^\\perp$}{null A = row A perp}": {
+   "skills": [
+    "complement",
+    "perp-arguments"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-orthogonality.tex > The two orthogonal pairs among the four subspaces": {
+   "skills": [
+    "perp-arguments",
+    "complement"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-orthogonality.tex > Orthonormal sets and coordinate expansions": {
+   "skills": [
+    "orthonormal"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-orthogonality.tex > Orthogonal matrices and isometries": {
+   "skills": [
+    "perp-arguments",
+    "orthonormal"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-orthogonality.tex > What orthogonal matrices preserve": {
+   "skills": [
+    "perp-arguments",
+    "orthonormal"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-orthogonality.tex > Splitting a vector into perpendicular parts": {
+   "skills": [
+    "complement",
+    "splitting"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "18-projections.tex > Projecting onto a line": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Finding the projection from the right angle": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Packaging the projection as a matrix": {
+   "skills": [
+    "projector",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-projections.tex > Why the perpendicular is the closest point": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Projecting onto a subspace": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Why the error must be perpendicular to every column": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > The normal equations": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Reading the normal equations aloud": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Why $\\mat{A}\\T\\mat{A}$ is invertible when the columns are independent": {
+   "skills": [
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-projections.tex > What goes wrong when the columns are dependent": {
+   "skills": [
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-projections.tex > The two properties that define a projection": {
+   "skills": [
+    "projector",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-projections.tex > A fully worked plane in three dimensions": {
+   "skills": [
+    "projecting",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-projections.tex > Two special cases worth checking": {
+   "skills": [
+    "projector",
+    "projection-arguments"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-projections.tex > Where this is heading: the inconsistent system": {
+   "skills": [
+    "fitting"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "18-projections.tex > What to carry forward": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "19-least-squares-regression.tex > Why \\texorpdfstring{$\\mat{A}\\vec{x}=\\vec{b}$}{Ax=b} usually has no solution": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > What ``closest'' should mean: the error vector": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > The geometry: projection onto the column space": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > Deriving the normal equations": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > Worked example: fitting a line": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > Fitting a parabola, and any other model linear in its parameters": {
+   "skills": [
+    "fitting",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-least-squares-regression.tex > Measuring the fit: residuals and \\texorpdfstring{$R^2$}{R-squared}": {
+   "skills": [
+    "residuals",
+    "least-arguments"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-least-squares-regression.tex > Least squares as the engine of statistics and machine learning": {
+   "skills": [
+    "least-arguments",
+    "residuals"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-least-squares-regression.tex > The projection matrix, revisited": {
+   "skills": [
+    "least-arguments",
+    "residuals"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-least-squares-regression.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "20-gram-schmidt-qr.tex > The wish: straighten a crooked basis": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Gram-Schmidt for two vectors": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Gram-Schmidt in general": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > A fully worked three-vector example": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > The QR factorization": {
+   "skills": [
+    "qr",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > QR for our three-vector example": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Properties of orthogonal matrices": {
+   "skills": [
+    "orthonormal",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Why orthonormal columns make least squares easy": {
+   "skills": [
+    "qr",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Classical versus modified Gram-Schmidt": {
+   "skills": [
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-gram-schmidt-qr.tex > Cost and intuition recap": {
+   "skills": [
+    "gram-schmidt",
+    "qr-arguments"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "21-determinants-volume-sign.tex > The Unit Box and Its Image": {
+   "skills": [
+    "areas",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21",
+    "21.1"
+   ]
+  },
+  "21-determinants-volume-sign.tex > The $2\\times 2$ Determinant: Deriving \\texorpdfstring{$ad-bc$}{ad-bc}": {
+   "skills": [
+    "areas",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21",
+    "21.1"
+   ]
+  },
+  "21-determinants-volume-sign.tex > Sign and Orientation: Tracking Reflections": {
+   "skills": [
+    "areas",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-determinants-volume-sign.tex > $\\det = 0$ Means Collapse": {
+   "skills": [
+    "areas",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-determinants-volume-sign.tex > The $3\\times 3$ Determinant: Volume of the Box": {
+   "skills": [
+    "areas",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-determinants-volume-sign.tex > How Row Operations Change the Determinant": {
+   "skills": [
+    "row-ops",
+    "det-arguments"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-determinants-volume-sign.tex > The Product Rule: \\texorpdfstring{$\\det(\\mat{A}\\mat{B}) = \\det\\mat{A}\\,\\det\\mat{B}$}{det(AB)=detA detB}": {
+   "skills": [
+    "det-arguments",
+    "row-ops"
+   ],
+   "lessons": [
+    "21.2"
+   ]
+  },
+  "21-determinants-volume-sign.tex > Putting It Together": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "22-cofactors-cramer.tex > Peeling a Determinant Apart: Minors and Cofactors": {
+   "skills": [
+    "cofactors",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22",
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > The Cofactor Expansion Theorem": {
+   "skills": [
+    "cofactors",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22",
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > A worked \\texorpdfstring{$3\\times3$}{3x3} expansion": {
+   "skills": [
+    "cofactors",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22",
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > Cofactors and the cost of computing": {
+   "skills": [
+    "cofactors",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22",
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > The Determinant of Special Matrices": {
+   "skills": [
+    "row-ops",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > Triangular matrices: multiply the diagonal": {
+   "skills": [
+    "row-ops",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > A worked diagonal and triangular check": {
+   "skills": [
+    "row-ops",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > A few more determinants you can read off": {
+   "skills": [
+    "row-ops",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > The Adjugate and the Inverse Formula": {
+   "skills": [
+    "cofactor-arguments",
+    "cofactors"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > Why the adjugate identity holds": {
+   "skills": [
+    "cofactor-arguments",
+    "cofactors"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > The \\texorpdfstring{$2\\times2$}{2x2} inverse, finally explained": {
+   "skills": [
+    "cofactor-arguments",
+    "cofactors"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > A full \\texorpdfstring{$3\\times3$}{3x3} inverse by cofactors": {
+   "skills": [
+    "cofactors",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22",
+    "22.1"
+   ]
+  },
+  "22-cofactors-cramer.tex > Cramer's Rule": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > Where it comes from": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > A worked \\texorpdfstring{$2\\times2$}{2x2} system": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > A worked \\texorpdfstring{$3\\times3$}{3x3} system": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > The Geometry of Cramer's Rule: Each Unknown Is a Ratio of Volumes": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > When These Formulas Help, and When Elimination Wins": {
+   "skills": [
+    "cramer",
+    "cofactor-arguments"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-cofactors-cramer.tex > Looking Back": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "23-eigenvalues-eigenvectors.tex > Directions a matrix does not turn": {
+   "skills": [
+    "eigen-pictures",
+    "eigenpairs"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Finding the eigenvalues: the characteristic equation": {
+   "skills": [
+    "eigenpairs",
+    "eigen-pictures"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > The full recipe, walked through twice": {
+   "skills": [
+    "eigenpairs",
+    "eigen-pictures"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Triangular and diagonal matrices: eigenvalues for free": {
+   "skills": [
+    "spectral-map",
+    "eigen-arguments",
+    "eigen-pictures"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Trace and determinant: the eigenvalues' fingerprints": {
+   "skills": [
+    "spectral-map",
+    "eigen-arguments",
+    "eigen-pictures"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > What the eigenvalues do to the picture": {
+   "skills": [
+    "eigen-pictures",
+    "spectral-map"
+   ],
+   "lessons": [
+    "23",
+    "23.2"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Special matrices and their eigenvalues": {
+   "skills": [
+    "eigen-pictures",
+    "spectral-map"
+   ],
+   "lessons": [
+    "23",
+    "23.2"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Complex eigenvalues: when a matrix is really a rotation": {
+   "skills": [
+    "spirals",
+    "eigen-pictures"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Why eigenvectors of distinct eigenvalues are independent": {
+   "skills": [
+    "eigen-arguments"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > A worked $3\\times 3$": {
+   "skills": [
+    "eigenpairs",
+    "defective"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-eigenvalues-eigenvectors.tex > Pulling it together": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "24-diagonalization.tex > The Big Idea: Work in the Eigenbasis": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24",
+    "24.1"
+   ]
+  },
+  "24-diagonalization.tex > The Factorization \\texorpdfstring{$\\mat{A}=\\mat{S}\\mat{\\Lambda}\\mat{S}\\inv$}{A = S Lambda S inverse}": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24",
+    "24.1"
+   ]
+  },
+  "24-diagonalization.tex > A first worked example": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24",
+    "24.1"
+   ]
+  },
+  "24-diagonalization.tex > Why Powers Become Easy": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-diagonalization.tex > The long-run behavior you can read off": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-diagonalization.tex > The Geometry: Three Clean Steps": {
+   "skills": [
+    "powers",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24",
+    "24.1"
+   ]
+  },
+  "24-diagonalization.tex > Which Matrices Diagonalize? Independent Eigenvectors": {
+   "skills": [
+    "defective",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "23.1"
+   ]
+  },
+  "24-diagonalization.tex > Algebraic versus geometric multiplicity": {
+   "skills": [
+    "defective",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "23.1"
+   ]
+  },
+  "24-diagonalization.tex > Defective Matrices: When Diagonalization Fails": {
+   "skills": [
+    "defective",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "23.1"
+   ]
+  },
+  "24-diagonalization.tex > Application: Solving the Fibonacci Recurrence": {
+   "skills": [
+    "powers"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-diagonalization.tex > The Recipe and the Cautions": {
+   "skills": [
+    "defective",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "23.1"
+   ]
+  },
+  "24-diagonalization.tex > Cost and intuition recap": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "24-diagonalization.tex > Looking forward: continuous systems and the matrix exponential": {
+   "skills": [
+    "flows"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > The One-Dimensional Story First": {
+   "skills": [
+    "flows",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > Coupled Equations: Why a Matrix Appears": {
+   "skills": [
+    "flows",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > One Eigenvector at a Time: Decoupling by Modes": {
+   "skills": [
+    "flows",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > Adding modes: the general solution by superposition": {
+   "skills": [
+    "flows",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > A fully worked example": {
+   "skills": [
+    "flows",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > Stability: Reading the Future from the Eigenvalues": {
+   "skills": [
+    "stability",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > The Matrix Exponential: One Object for the Whole Flow": {
+   "skills": [
+    "flow-arguments",
+    "flows"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > Properties, and the one trap": {
+   "skills": [
+    "flow-arguments",
+    "flows"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > Computing $e^{\\mat{A}t}$ by Diagonalization": {
+   "skills": [
+    "flow-arguments",
+    "flows"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > When You Cannot Diagonalize": {
+   "skills": [
+    "stability",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > A Modern Application": {
+   "skills": [
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-differential-equations-matrix-exponential.tex > The Geometry of the Flow": {
+   "skills": [
+    "stability",
+    "flow-arguments"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > What Makes a Matrix Symmetric": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Where symmetric matrices come from": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > The Picture: Stretching Along Perpendicular Axes": {
+   "skills": [
+    "spectral",
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Real Eigenvalues": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Orthogonal Eigenvectors": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > The Spectral Theorem": {
+   "skills": [
+    "spectral",
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Reading the factorization as a sum of projections": {
+   "skills": [
+    "spectral",
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > The geometry: rotate, stretch, rotate back": {
+   "skills": [
+    "spectral",
+    "functions-of-a"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Why it is true: a proof sketch": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Computing the Spectral Decomposition by Hand": {
+   "skills": [
+    "spectral",
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > The Spectral Theorem and Quadratic Forms": {
+   "skills": [
+    "symmetric-arguments"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Why Symmetry Is Everywhere: A Modern Application": {
+   "skills": [
+    "components"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > A Gallery of Symmetric Behaviors": {
+   "skills": [
+    "symmetric-arguments",
+    "functions-of-a"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-symmetric-spectral-theorem.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "27-positive-definite-matrices.tex > The energy of a matrix": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > From a number to a matrix": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > The definition": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Three quadratic surfaces": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Test 1: eigenvalues": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "26"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Test 2: pivots": {
+   "skills": [
+    "definite",
+    "definite-arguments",
+    "cholesky"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Test 3: leading minors (the determinant test)": {
+   "skills": [
+    "definite",
+    "definite-arguments",
+    "cholesky"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > The geometry: ellipses and ellipsoids": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1",
+    "26"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Cholesky: the square root of a matrix": {
+   "skills": [
+    "cholesky"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Positive definiteness in optimization": {
+   "skills": [
+    "extrema"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "27-positive-definite-matrices.tex > Covariance: positive definiteness in statistics": {
+   "skills": [
+    "covariance",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "27-positive-definite-matrices.tex > A gallery of consequences": {
+   "skills": [
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Similarity: The Same Operator in a New Basis": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > The change-of-basis picture": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Similarity is an equivalence relation": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > What Similar Matrices Share": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Eigenvalues, determinant, trace, rank": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Eigenvectors transform too": {
+   "skills": [
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > When Diagonalization Fails": {
+   "skills": [
+    "defective",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Algebraic versus geometric multiplicity": {
+   "skills": [
+    "defective",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > The canonical defective matrix": {
+   "skills": [
+    "defective",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "24.1",
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Generalized Eigenvectors: Filling the Gap": {
+   "skills": [
+    "similar-arguments",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > What the chain does to the matrix": {
+   "skills": [
+    "similar-arguments",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > The Jordan Form": {
+   "skills": [
+    "jordan-blocks",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Jordan blocks": {
+   "skills": [
+    "jordan-blocks",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > The big theorem": {
+   "skills": [
+    "jordan-blocks",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > A worked $3\\times 3$ example": {
+   "skills": [
+    "jordan-blocks",
+    "similar-arguments"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-similarity-jordan-form.tex > The Geometry of a Jordan Block": {
+   "skills": [
+    "jordan-blocks",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Nilpotent matrices are pure Jordan": {
+   "skills": [
+    "jordan-blocks",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > A Modern Application: Stability of Iterations": {
+   "skills": [
+    "similar-arguments",
+    "jordan-powers"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-similarity-jordan-form.tex > Putting It All Together": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "29-singular-value-decomposition.tex > The Picture First: What a Matrix Does to a Circle": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > From the Picture to the Factorization": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > The Formal Statement": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > The economy (thin) SVD": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Where the Pieces Come From: $\\mat{A}\\T\\mat{A}$ and $\\mat{A}\\mat{A}\\T$": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Why the recipe is forced (a real proof)": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > A Fully Worked $2 \\times 2$ Example": {
+   "skills": [
+    "singular"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > The SVD and the Four Fundamental Subspaces": {
+   "skills": [
+    "four-spaces",
+    "stretch-arguments"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Best Low-Rank Approximation: Eckart--Young": {
+   "skills": [
+    "low-rank",
+    "stretch-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Why the Frobenius error is what it is": {
+   "skills": [
+    "low-rank",
+    "stretch-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > The Pseudoinverse: Solving the Unsolvable": {
+   "skills": [
+    "low-rank"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Symmetry, Eigenvalues, and the SVD": {
+   "skills": [
+    "stretch-arguments"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > How It Is Computed (and Why Not the Obvious Way)": {
+   "skills": [
+    "stretch-arguments",
+    "singular"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-singular-value-decomposition.tex > Summary: One Picture, Many Doors": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "30-pca-and-data.tex > Data as a cloud of points": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-pca-and-data.tex > The data matrix": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-pca-and-data.tex > The mean, and why we center": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-pca-and-data.tex > The covariance matrix": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Variance along one feature": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Covariance: do two features move together?": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Packing every covariance into one matrix": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Principal components: the directions of greatest spread": {
+   "skills": [
+    "pca-arguments",
+    "covariance"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > The variance of a projection": {
+   "skills": [
+    "pca-arguments",
+    "covariance"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Maximize the spread: an eigenvalue problem": {
+   "skills": [
+    "pca-arguments",
+    "covariance"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Doing it by hand on the five points": {
+   "skills": [
+    "pca-arguments",
+    "covariance"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Variance explained and dimensionality reduction": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > The total variance is the trace": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Reducing dimensions: 2D down to 1D": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Two faces of the same optimum": {
+   "skills": [
+    "pca-arguments",
+    "covariance"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > How many components? The scree plot": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > PCA is the SVD of the centered data": {
+   "skills": [
+    "pca-arguments",
+    "components"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-pca-and-data.tex > Why a practitioner never forms $\\mat C$": {
+   "skills": [
+    "pca-arguments",
+    "components"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-pca-and-data.tex > Low-rank approximation is dimensionality reduction": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > PCA in the wild": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Compressing and denoising images": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > Eigenfaces": {
+   "skills": [
+    "components",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-pca-and-data.tex > The recipe, start to finish": {
+   "skills": [
+    "pca-arguments",
+    "components"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > The Operator and Its Matrix Are Two Different Things": {
+   "skills": [
+    "basis-arguments",
+    "translate"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Linear Maps, Abstractly": {
+   "skills": [
+    "operators",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Coordinates: A Vector's Address in a Basis": {
+   "skills": [
+    "translate",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > The Matrix of a Transformation in Given Bases": {
+   "skills": [
+    "operators",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > A non-square example: bases on input and output": {
+   "skills": [
+    "operators",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Change of Basis: Translating Between Two Address Systems": {
+   "skills": [
+    "translate",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > The two pictures of a basis matrix": {
+   "skills": [
+    "translate",
+    "basis-arguments"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > The Same Operator in Different Coordinates": {
+   "skills": [
+    "basis-arguments",
+    "translate"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Similarity, Revisited": {
+   "skills": [
+    "basis-arguments",
+    "translate"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Choosing the Right Basis: The Natural Language of an Operator": {
+   "skills": [
+    "basis-arguments",
+    "translate"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Eigenvectors: the basis that diagonalizes": {
+   "skills": [
+    "basis-arguments",
+    "diagonal-arguments"
+   ],
+   "lessons": [
+    "31.1",
+    "24"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Singular vectors: the basis that works for every matrix": {
+   "skills": [
+    "stretch-arguments"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Putting It All Together: One Operator in Three Bases": {
+   "skills": [
+    "basis-arguments",
+    "translate"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-linear-transformations-change-of-basis.tex > Summary": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "32-complex-hermitian-fourier.tex > Why real numbers are not enough": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > A two-minute refresher on complex numbers": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Complex vectors and the right inner product": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The naive dot product fails": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The fix: conjugate one side": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Conjugate symmetry: the price of the fix": {
+   "skills": [
+    "complex-arguments",
+    "hermitian"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The conjugate transpose": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Hermitian matrices: the complex symmetric": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Real eigenvalues": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Orthogonal eigenvectors and the complex spectral theorem": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Unitary matrices: the complex orthogonal": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Unitary means length-preserving": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The discrete Fourier matrix": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Euler's formula and walking around the circle": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Sampled waves as vectors": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Why the frequency vectors are orthogonal": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Building the Fourier matrix and computing the DFT": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The inverse DFT and energy preservation": {
+   "skills": [
+    "fourier",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > From the matrix to the FFT": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The divide-and-conquer trick": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > The Butterfly: Reusing work": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Recursion to $O(n \\log n)$": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > A unified picture": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Unitary and Hermitian Matrices as the Language of Quantum Mechanics": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Quantum states as unit vectors in $\\C^n$": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Quantum gates as unitary matrices": {
+   "skills": [
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Physical observables as Hermitian matrices": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-complex-hermitian-fourier.tex > Power and limits": {
+   "skills": [
+    "hermitian",
+    "complex-arguments"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Floating point: numbers with a budget": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Catastrophic cancellation": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Conditioning: how delicate is the problem?": {
+   "skills": [
+    "conditioning",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > The condition number, made precise": {
+   "skills": [
+    "conditioning",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Stability: elimination versus QR": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Why elimination needs pivoting": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Backward stability, in one sentence": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Why QR provides numerical stability": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Iterative methods: solving without inverting": {
+   "skills": [
+    "iterating",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Jacobi: everyone updates from last round": {
+   "skills": [
+    "iterating",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Gauss-Seidel: use the news as soon as you hear it": {
+   "skills": [
+    "iterating",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Conjugate gradient": {
+   "skills": [
+    "digit-arguments",
+    "descent"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > The power method: finding the top eigenvalue": {
+   "skills": [
+    "powers",
+    "digit-arguments"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > Practical warnings to carry with you": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-numerical-linear-algebra.tex > The computational horizon: where numerical precision meets learning": {
+   "skills": [
+    "digit-arguments",
+    "conditioning"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Data is a matrix": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Centering and the mean as a vector": {
+   "skills": [
+    "covariance",
+    "pca-arguments"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The Gram matrix: all the dot products at once": {
+   "skills": [
+    "stretch-arguments",
+    "transpose-rules"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Linear regression: geometric least squares": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The setup": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Why projection? The column-space picture": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > A fully worked tiny fit": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > When the columns nearly collide: regularization": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Vectors that mean something: embeddings and similarity": {
+   "skills": [
+    "angles",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > From words to vectors": {
+   "skills": [
+    "angles",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > A worked similarity": {
+   "skills": [
+    "angles",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Word arithmetic and the meaning of differences": {
+   "skills": [
+    "angles",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > A neural network layer is $\\mat{W}\\vec{x}+\\vec{b}$, then a bend": {
+   "skills": [
+    "learning-arguments",
+    "network"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The two-step recipe": {
+   "skills": [
+    "learning-arguments",
+    "network"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Why the bend is non-negotiable": {
+   "skills": [
+    "learning-arguments",
+    "network"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > A layer computed by hand": {
+   "skills": [
+    "learning-arguments",
+    "network"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Classification and logistic regression": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Training: gradient descent and the gradient as a vector": {
+   "skills": [
+    "descent",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The loss surface": {
+   "skills": [
+    "descent",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The gradient points uphill": {
+   "skills": [
+    "descent",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Why $-\\nabla L$ is steepest: a one-line derivation": {
+   "skills": [
+    "descent",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Gradient descent on our regression": {
+   "skills": [
+    "fitting",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Backpropagation: the multivariable chain rule as matrix multiplication": {
+   "skills": [
+    "network",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The Jacobian: the local linear map": {
+   "skills": [
+    "network",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Chain rule as Jacobian product": {
+   "skills": [
+    "network",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Why multiply starting from the loss (backwards through the net)": {
+   "skills": [
+    "network",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Attention: scaled dot products and matrix weights": {
+   "skills": [
+    "attention",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Queries, keys, values": {
+   "skills": [
+    "attention",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > The core formula, read piece by piece": {
+   "skills": [
+    "attention",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Low rank: why a little structure goes a long way": {
+   "skills": [
+    "low-rank",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Rank as the number of independent directions": {
+   "skills": [
+    "low-rank",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Low-rank approximation: keep the loud directions": {
+   "skills": [
+    "low-rank",
+    "learning-arguments"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "34-linear-algebra-of-machine-learning.tex > Principal component analysis": {
+   "skills": [
+    "components"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "35-graphs-networks-markov.tex > From pictures to matrices": {
+   "skills": [
+    "graph-matrices",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The adjacency matrix": {
+   "skills": [
+    "graph-matrices",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Directed graphs and the adjacency matrix that is not symmetric": {
+   "skills": [
+    "graph-matrices",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The incidence matrix: edges meet nodes": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The graph Laplacian": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Why ``Laplacian''? The connection to calculus": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The energy form: what $\\vec{x}\\T \\mat{L}\\vec{x}$ measures": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Eigenvalues of the Laplacian: hearing connectivity": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The Fiedler value: how well connected?": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Weighted graphs": {
+   "skills": [
+    "network-arguments",
+    "graph-matrices"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Random walks and Markov chains": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Distributions evolve by matrix multiplication": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The stationary distribution is a left eigenvector": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > When is there a unique stationary distribution it converges to?": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > PageRank: importance as an eigenvector": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Two snags and the ``teleport'' that fixes both": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > The power method: how it is computed": {
+   "skills": [
+    "markov",
+    "network-arguments"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-graphs-networks-markov.tex > Looking back": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "36-optimization-quadratic-forms.tex > Curved surfaces and their bottoms": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Quadratic forms: \\texorpdfstring{$\\vec{x}\\T\\mat{A}\\vec{x}$}{x'Ax}": {
+   "skills": [
+    "forms",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "26",
+    "27.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Why symmetric, and why the factor of two": {
+   "skills": [
+    "forms",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "26",
+    "27.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > A first worked form and its level curves": {
+   "skills": [
+    "forms",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "26",
+    "27.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Diagonalizing the form: the principal axes": {
+   "skills": [
+    "forms",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "26",
+    "27.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Reading the shape: definiteness": {
+   "skills": [
+    "definite",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Checking definiteness without computing eigenvalues": {
+   "skills": [
+    "definite",
+    "definite-arguments"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Gradients, Hessians, and where the marble stops": {
+   "skills": [
+    "extrema",
+    "bowl-arguments"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Positive definite means convex means one bottom": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Solving the bowl directly": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Least squares is the gradient of a bowl": {
+   "skills": [
+    "least-arguments",
+    "bowl-arguments"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Constrained optimization: a first look at Lagrange": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Optimization recovers eigenvalues": {
+   "skills": [
+    "bowl-arguments"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Constrained convex optimization, duality, and the KKT conditions": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Why convexity matters geometrically": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Inequality constraints as physical walls": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > The Karush--Kuhn--Tucker (KKT) conditions": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Lagrange duality and Slater's condition": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > A worked two-dimensional quadratic program": {
+   "skills": [
+    "bowl-arguments",
+    "extrema"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > Putting it together: a worked classification": {
+   "skills": [
+    "extrema",
+    "bowl-arguments"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-optimization-quadratic-forms.tex > What to carry forward": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "37-connections-groups-tensors-functional.tex > Matrix groups: the geometry that linear algebra preserves": {
+   "skills": [
+    "rotations",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > $SO(2)$ is a circle": {
+   "skills": [
+    "rotations",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > The complex cousin: unitary matrices": {
+   "skills": [
+    "rotations",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Representation theory: letting a group act": {
+   "skills": [
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Tensors: linearity in several slots at once": {
+   "skills": [
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > The dot product is a bilinear form": {
+   "skills": [
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > The tensor product: building bigger spaces by multiplication": {
+   "skills": [
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > The determinant is an alternating multilinear form": {
+   "skills": [
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Functional analysis: linear algebra in infinitely many dimensions": {
+   "skills": [
+    "function-space",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Functions are vectors": {
+   "skills": [
+    "function-space",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Fourier series: expanding in the orthonormal basis you cannot see": {
+   "skills": [
+    "function-space",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > The repair: completeness and Hilbert space": {
+   "skills": [
+    "function-space",
+    "symmetry-arguments"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-connections-groups-tensors-functional.tex > Looking back, looking out": {
+   "skip": "a summary of the chapter, with nothing new to practise"
+  },
+  "38-appendix-sets-functions-fields.tex > Sets: collections of mathematical objects": {
+   "skills": [
+    "subspaces",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > What a set is, and the three things you do with it": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Numbers you already trust, named": {
+   "skills": [
+    "subspaces",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Combining sets": {
+   "skills": [
+    "subspaces",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Ordered pairs and the product $\\R^n$": {
+   "skills": [
+    "subspaces",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Functions: mappings between sets": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Domain, codomain, rule": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Injective, surjective, bijective": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > What this means for matrices": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Inverses and composition": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Fields: the numbers you are allowed to scale by": {
+   "skills": [
+    "fields",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > The question hiding behind ``scalar''": {
+   "skills": [
+    "fields",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > The definition, friendly first": {
+   "skills": [
+    "fields",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Who passes, who fails": {
+   "skills": [
+    "fields",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Why $\\R$ and why $\\C$": {
+   "skills": [
+    "mappings",
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Proof literacy": {
+   "skills": [
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Reading the logical connectives": {
+   "skills": [
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > The proof shapes": {
+   "skills": [
+    "mapping-arguments"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-functions-fields.tex > Power and limits": {
+   "skills": [
+    "mapping-arguments",
+    "fields"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Sigma Notation: A Loop on Paper": {
+   "skills": [
+    "sums",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > The three rules that make sigma algebra work": {
+   "skills": [
+    "sums",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Four closed-form sums worth memorizing": {
+   "skills": [
+    "sums",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Double sums and why matrix multiplication looks the way it does": {
+   "skills": [
+    "sums",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Complex Numbers: Rotation Made into Arithmetic": {
+   "skills": [
+    "de-moivre",
+    "complex-arguments",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > The number $i$ and the complex plane": {
+   "skills": [
+    "de-moivre",
+    "complex-arguments",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Arithmetic: add like vectors, multiply by rotating": {
+   "skills": [
+    "de-moivre",
+    "complex-arguments",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Polar form and Euler's formula": {
+   "skills": [
+    "de-moivre",
+    "complex-arguments",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Just Enough Calculus": {
+   "skills": [
+    "toolkit",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > The derivative as a slope, and as a best linear fit": {
+   "skills": [
+    "toolkit",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > From slope to optimization: where the derivative is zero": {
+   "skills": [
+    "toolkit",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > Gradients: the derivative for many variables": {
+   "skills": [
+    "toolkit",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sums-complex-calculus.tex > A little integration": {
+   "skills": [
+    "toolkit",
+    "toolkit-arguments"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  }
+ }
 }

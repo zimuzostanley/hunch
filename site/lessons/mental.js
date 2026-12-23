@@ -60,6 +60,54 @@ export default {
     },
   },
   3: {
+    title: 'Why the bottoms have to match',
+    view: [0, 400, 0, 300],
+    beats: [
+      { say: 'Here’s a third of a bar.' },
+      { say: 'And a quarter of the same bar. The pieces are different sizes, so you can’t just count them.' },
+      { say: 'Cut both bars into twelfths. Twelve works because 3 and 4 both go into it.' },
+      { say: 'Now the third is 4 pieces and the quarter is 3, all the same size.' },
+      { say: 'Slide them together: 7 pieces out of 12.' },
+      { say: 'Slide the two bottoms and watch how many pieces they both need.' },
+    ],
+    controls: [{ id: 'b', label: 'First', min: 2, max: 6, step: 1, value: 3 }, { id: 'd', label: 'Second', min: 2, max: 6, step: 1, value: 4 }],
+    draw(g, at, v) {
+      const b = tour(v.b, 6, at(5)), d = tour(v.d, 2, at(5)), hcf = (x, y) => (y ? hcf(y, x % y) : x), m = (b * d) / hcf(b, d), W = 270, x0 = 98, h = 42, cut = at(2), go = at(4), ys = [226, 156, 58];
+      const bar = (y, k, o, c) => { g.rect(x0, y, W / k, h, { c, w: 0, fill: 0.85, o }); g.line([[x0, y], [x0 + W, y], [x0 + W, y + h], [x0, y + h], [x0, y]], { c: 'soft', w: 1.5, o }); for (let i = 1; i < k; i++) g.line([[x0 + (W * i) / k, y], [x0 + (W * i) / k, y + h]], { c: 'ink', w: 2, o }); for (let i = 1; i < m; i++) g.line([[x0 + (W * i) / m, y], [x0 + (W * i) / m, y + h * cut]], { c: 'soft', w: 1, o: o * cut }); };
+      bar(ys[0], b, at(0), 'blue'); bar(ys[1], d, at(1), 'yellow');
+      const name = (k, o1, y, o) => { g.tex(`\\frac{1}{${k}}`, [40, y], { size: 18, o }); g.tex(`= \\frac{${m / k}}{${m}}`, [72, y], { size: 18, o: o1 }); };
+      name(b, at(3), ys[0] + h / 2, at(0)); name(d, at(3), ys[1] + h / 2, at(1));
+      if (go > 0) {
+        const n1 = m / b, n2 = m / d, w = W / m; g.rect(x0, mix(ys[0], ys[2], go), n1 * w, h, { c: 'blue', w: 0, fill: 0.85, o: go }); g.rect(mix(x0, x0 + n1 * w, go), mix(ys[1], ys[2], go), n2 * w, h, { c: 'yellow', w: 0, fill: 0.85, o: go });
+        g.line([[x0, ys[2]], [x0 + W, ys[2]], [x0 + W, ys[2] + h], [x0, ys[2] + h], [x0, ys[2]]], { c: 'soft', w: 1.5, o: go }); for (let i = 1; i < m; i++) g.line([[x0 + i * w, ys[2]], [x0 + i * w, ys[2] + h]], { c: 'soft', w: 1, o: go });
+        g.tex(`\\frac{${n1 + n2}}{${m}}`, [56, ys[2] + h / 2], { size: 20, o: during(go, 0.6, 1) }); g.text(`${n1} + ${n2} = ${n1 + n2} pieces`, [x0 + W / 2, 32], { size: 15, o: during(go, 0.6, 1) });
+      }
+    },
+  },
+  3.1: {
+    title: 'A fraction of a fraction',
+    view: [0, 400, 0, 300],
+    beats: [
+      { say: 'This square is 1. Cut it into 5 columns and keep 4. That’s four fifths.' },
+      { say: 'Now you want two thirds of that. Cut across into 3 rows.' },
+      { say: 'Keep 2 of the 3 rows. Where both shadings meet is two thirds of four fifths.' },
+      { say: 'Count the small pieces. 2 rows of 4 is 8, out of 3 rows of 5, which is 15.' },
+      { say: 'So multiply the tops, then multiply the bottoms. That’s all the rule is.' },
+      { say: 'Slide the bottoms. Each fraction here is one piece short of whole.' },
+    ],
+    controls: [{ id: 'c', label: 'Columns', min: 2, max: 8, step: 1, value: 5 }, { id: 'r', label: 'Rows', min: 2, max: 8, step: 1, value: 3 }],
+    draw(g, at, v) {
+      const c = tour(v.c, 7, at(5)), r = tour(v.r, 6, at(5)), S = 204, x = 22, y = 48, cw = S / c, rh = S / r;
+      g.rect(x, y, S, S, { c: 'soft', w: 1.5, fill: 0.06, o: at(0) }); g.rect(x, y, cw * (c - 1) * at(0), S, { c: 'blue', w: 0, fill: 0.4, o: at(0) });
+      for (let i = 1; i < c; i++) g.line([[x + i * cw, y], [x + i * cw, y + S]], { c: 'ink', w: 1.2, o: at(0) * 0.8 }); for (let i = 1; i < r; i++) g.line([[x, y + i * rh], [x + S, y + i * rh]], { c: 'ink', w: 1.2, upto: at(1), o: at(1) * 0.8 });
+      if (at(2) > 0) g.rect(x, y + rh, cw * (c - 1) * at(2), rh * (r - 1), { c: 'yellow', w: 2, fill: 0.55, o: at(2) });
+      g.tex(`\\frac{${c - 1}}{${c}}`, [262, 226], { size: 22, c: 'blue', o: at(0) }); g.text('of the square', [284, 226], { size: 14, align: 'left', c: 'blue', o: at(0) });
+      g.tex(`\\frac{${r - 1}}{${r}}`, [262, 166], { size: 22, c: 'yellow', o: at(1) }); g.text('of that', [284, 166], { size: 14, align: 'left', c: 'yellow', o: at(1) });
+      g.text(`${(c - 1) * (r - 1)} of ${c * r} pieces`, [252, 112], { size: 15, align: 'left', o: at(3) });
+      g.tex(`\\frac{${r - 1} \\times ${c - 1}}{${r} \\times ${c}} = \\frac{${(c - 1) * (r - 1)}}{${c * r}}`, [310, 66], { size: 19, o: at(4) });
+    },
+  },
+  4: {
     title: 'Why up 20% and down 20% isn’t zero',
     view: [0, 400, 0, 300],
     beats: [
@@ -82,7 +130,7 @@ export default {
       g.tex(`${n(1 + u / 100, 2)} \\times ${n(1 - d / 100, 2)} = ${n((1 + u / 100) * (1 - d / 100), 4)}`, [200, 280], { size: 20, o: at(4) });
     },
   },
-  4: {
+  5: {
     title: 'The interest on the interest',
     view: [0, 400, 0, 300],
     beats: [
@@ -104,7 +152,7 @@ export default {
       g.tex(`${n(1 + r / 100, 2)}^2 = ${n((1 + r / 100) ** 2, 4)}`, [200, 276], { size: 19, o: at(4) });
     },
   },
-  4.1: {
+  5.1: {
     title: 'What growth does in half a year',
     view: [-0.22, 2.12, 0.72, 2.4], stretch: true,
     beats: [
@@ -129,7 +177,7 @@ export default {
       g.tex(e > 0.5 ? `1.44^{${n(T, 2)}} = ${n(f(T), 3)}` : '1.44^t', [0.14, 2.2], { size: 22, align: 'left', c: e > 0.5 ? 'yellow' : 'blue', o: e > 0.5 ? e : curve });
     },
   },
-  4.2: {
+  5.2: {
     title: 'Where the rule of 72 comes from',
     view: [-3.4, 38, -0.75, 8.9], stretch: true,
     beats: [
