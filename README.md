@@ -1,11 +1,14 @@
-# Hunch
+# Overlearn
 
-A maths trainer for adults: chess-puzzle style. It opens on a problem at your level and keeps going, with a rating in seven subjects and 82 skills.
+A maths and computer science trainer for adults. It opens on a problem at your level and keeps going, with a chess-style rating in each subject, and teaches the ideas with moving lessons.
+
+Try it at https://overlearn.pages.dev
 
 - `site/easy.js`, `sums.js`, `boards.js`, `proofs.js`: the problems, each with its answer and method. No page in them.
 - `site/core.js`: skills, judging, ratings, what comes next, merging two devices.
 - `site/views.js`: how each kind of problem looks and is answered. `site/app.js`: the app.
+- `site/books`: one file per textbook, chapter by chapter. `site/lessons`: the moving lessons and their player. Each has a `FORMAT.md`.
 - `npm test` works every answer out again a different way, plays every bet 20,000 times and simulates learners at four levels.
-- No build step. Published as a private Claude artifact from `site/`, using `db`, `user` and `sample`.
+- No build step: serve `site/`. On the web, progress stays in your browser. As a Claude artifact it also follows your account, and you can ask Claude about a problem.
 
 The page works out every answer; Claude only explains.
