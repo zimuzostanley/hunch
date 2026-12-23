@@ -114,7 +114,7 @@ test('proofs: well formed, and the marked answer is judged right', () => {
 });
 const live = (skill, n, seed = 1) => { let x = seed; const r = () => (x = (x * 16807) % 2147483647) / 2147483647, s = c.fresh(), recent = [], asked = []; for (let i = 0; i < n; i++) { const q = c.next(s, { recent, r }); recent.push(q.skill); if (recent.length > 12) recent.shift(); asked.push(q); c.record(s, q, r() < c.chanceOf(skill, q.rating) ? 1 : 0, i * 1000); } return { s, asked }; };
 test('ratings find your level, and the problems follow', () => {
-  for (const you of [900, 1300, 1700, 2000]) { let e = 0, hard = 0; for (let k = 1; k <= 12; k++) { const { s, asked } = live(you, 260, k * 991); e += Object.keys(c.subjects).reduce((t, x) => t + c.mine(s, x), 0) / 7 / 12; hard += asked.slice(-70).reduce((t, q) => t + q.rating, 0) / 70 / 12; } assert.ok(Math.abs(e - you) < 170, `${you} came out ${Math.round(e)}`); if (you >= 1700) assert.ok(hard > 1500, `${you} was given ${Math.round(hard)}`); }
+  for (const you of [900, 1300, 1700, 2000]) { let e = 0, hard = 0; for (let k = 1; k <= 12; k++) { const { s, asked } = live(you, 260, k * 991); e += c.open().reduce((t, x) => t + c.mine(s, x), 0) / 7 / 12; hard += asked.slice(-70).reduce((t, q) => t + q.rating, 0) / 70 / 12; } assert.ok(Math.abs(e - you) < 170, `${you} came out ${Math.round(e)}`); if (you >= 1700) assert.ok(hard > 1500, `${you} was given ${Math.round(hard)}`); }
   const { asked } = live(1500, 300); for (let i = 1; i < asked.length; i++) assert.notEqual(c.skills[asked[i].skill].subject, c.skills[asked[i - 1].skill].subject);
   assert.ok(new Set(asked.map((q) => q.skill)).size > 40);
 });

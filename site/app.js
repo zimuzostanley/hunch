@@ -1,5 +1,6 @@
-import { again, fmt, fresh, judge, make, mastered, merge, mine, next, record, rung, skills, subjects } from './core.js';
-import { h, matrix, views } from './views.js';
+import { addBook, again, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects } from './core.js';
+import { load } from './books/index.js';
+import { h, matrix, picture, tex, views } from './views.js';
 
 // ---------- What's remembered: here at once, and in your account when signed in
 const KEY = 'hunch-2';
@@ -49,12 +50,13 @@ function askBox(q, given, right) {
 const secs = (ms) => (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000));
 const shown = (q) => (q.kind === 'num' ? `${fmt(q.answer)}${q.unit === '%' || q.unit === '°' ? q.unit : q.unit ? ` ${q.unit}` : ''}` : null);
 // Steps write a matrix as [a b; c d]; show it as one.
-const list = (steps) => h('ol', null, steps.map((t) => h('li', null, t.split(/\[([^\];]+; [^\]]+)\]/).map((x, i) => (i % 2 ? matrix(x.split('; ').map((r) => r.split(' ').map((n) => Number(n.replace('−', '-'))))) : x)))));
+const list = (steps) => h('ol', null, steps.map((t) => h('li', null, t.split(/\[([^\];]+; [^\]]+)\]/).map((x, i) => (i % 2 ? matrix(x.split('; ').map((r) => r.split(' ').map((n) => Number(n.replace('−', '-'))))) : tex(x))))));
 function verdict(q, given, right, ms, slow, helped) {
   const big = (tone, a, b) => h('p', { class: `verdict ${tone}`, role: 'status' }, a, b ? h('small', null, b) : null);
   if (given === null) return big('', q.kind === 'num' ? shown(q) : 'Here’s how');
   if (right) return big('good', q.kind === 'num' ? `${shown(q)}. Right` : q.kind === 'bet' ? (given ? 'Good bet' : 'Right to pass') : 'Right', q.kind === 'num' ? `${secs(ms)} seconds${slow ? `. Aim for about ${Math.round(q.secs)}` : ''}` : helped ? 'With help, so it counts for half' : null);
   if (q.kind === 'num') return big('bad', `It’s ${shown(q)}`, `You said ${fmt(given)}`);
+  if (q.kind === 'nums' || q.kind === 'text') return big('bad', 'Not quite', q.kind === 'text' ? `It’s ${q.answer}. You said ${given}` : null);
   if (q.kind === 'bet') return big('bad', q.edge < 0 ? 'A losing bet' : given ? 'Good bet, too much on it' : 'You passed on a good bet');
   if (q.kind === 'aim') return big('bad', 'Missed', `${given.angle}° ${q.bearingOnly ? '' : `and ${given.range} away `}was yours. It’s ${[...new Set(q.answers.map((a) => Math.round(a)))].join('° or ')}°${q.bearingOnly ? '' : ` and ${Math.round(q.range)}`}.`);
   if (q.kind === 'flaw') return big('bad', q.bad < 0 ? 'Every line holds' : given.line === q.bad ? 'Right line, wrong reason' : given.line < 0 ? `Line ${q.bad + 1} doesn’t follow` : `It’s line ${q.bad + 1}`);
@@ -71,7 +73,7 @@ function problem(q, { drill, retry, then, answered }) {
   const tips = h('div');
   const help = h('div', { class: 'help' },
     q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); if (hints >= q.steps.length - 1) e.target.remove(); } }, 'Hint') : null,
-    q.kind === 'num' ? h('button', { type: 'button', onclick: (e) => { const x = make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating)); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? x.ask : matrix(x.ask.rows)), list(x.steps)); e.target.remove(); } }, 'See one worked') : null,
+    ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { const x = make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating)); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); e.target.remove(); } }, 'See one worked') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, 'Show me'));
   const panel = h('div', { class: `panel ${v.keyed ? 'keyed' : ''}` }, tips, v.panel, go, help);
   async function finish(given) {
@@ -85,13 +87,13 @@ function problem(q, { drill, retry, then, answered }) {
     enter = () => then(right);
     panel.replaceChildren(verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), go, ask);
     if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
-    if (matchMedia('(max-width:819px)').matches && ['num', 'next'].includes(q.kind)) main.scrollTop = 0;
+    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = 0;
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
     const extra = await v.reveal(given, right); if (extra) more.append(extra);
   }
   const was = mastered(s, q.skill);
   main.replaceChildren(h('div', { class: 'work', 'data-s': sub },
-    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', null, k.name), h('small', null, retry ? 'Same idea again' : drill ? subjects[sub] : `${subjects[sub]}, rated ${q.rating}`)), rating),
+    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', null, tex(k.name)), h('small', null, tex(retry ? 'Same idea again' : drill ? k.chapter ?? subjects[sub] : `${k.chapter ?? subjects[sub]}. Rated ${q.rating}`))), rating),
       v.title ? h('h1', { class: 'ask long', style: 'margin:0' }, v.title, v.sub ? h('p', null, v.sub) : null, v.extra ? h('p', { style: 'font-size:30px;font-weight:700' }, v.extra) : null) : null, v.field),
     panel));
   main.scrollTop = 0; enter = check;
@@ -100,6 +102,7 @@ function problem(q, { drill, retry, then, answered }) {
 
 // ---------- Train: endless, mixed, at your level. Leaving and coming back keeps the problem.
 const recent = []; let now = null;
+function trainOne(sub, q, retry) { const it = q ?? next(s, { subject: sub, recent }); recent.push(it.skill); if (recent.length > 12) recent.shift(); problem(it, { retry, then: (right) => (!right && !retry ? trainOne(sub, again(s, it), true) : trainOne(sub)) }); }
 function train(q, retry) {
   now ??= { q: q ?? next(s, { recent }), retry };
   const it = now; if (recent.at(-1) !== it.q.skill) recent.push(it.q.skill); if (recent.length > 12) recent.shift();
@@ -110,10 +113,21 @@ function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s
 // ---------- Skills and progress
 const inSub = (sub) => Object.values(skills).filter((k) => k.subject === sub);
 const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
+const dots = (sub) => { const all = inSub(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${all.length} skills${n ? `, ${n} mastered` : ''}`; };
 function skillsPage() {
-  enter = null; main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Pick anything'), h('div', { class: 'blocks' }, Object.entries(subjects).map(([sub, name]) => h('section', { class: 'block', 'data-s': sub }, h('h2', null, h('span', null, name), h('span', null, Math.round(mine(s, sub)))), inSub(sub).sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map((k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, k.name), rungs(k))))))));
+  enter = null;
+  main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Pick anything'), h('div', { class: 'blocks' }, open().map((sub) => h('a', { class: 'block tile', href: `#subject-${sub}`, 'data-s': sub }, h('h2', null, h('span', null, subjects[sub]), h('span', null, Math.round(mine(s, sub)))), h('p', null, dots(sub), inMix(s).includes(sub) ? '' : '. Not in Train'))))));
 }
-const encode = (id) => id.replace('%', '-pct'), decode = (x) => x.replace('-pct', '%');
+function subjectPage(sub) {
+  enter = null; const all = inSub(sub), loose = all.filter((k) => !k.chapter), chapters = [...new Set(all.filter((k) => k.chapter).map((k) => k.chapter))];
+  const row = (k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, tex(k.name)), rungs(k));
+  const on = inMix(s).includes(sub), only = on && inMix(s).length === 1;
+  main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
+    h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', null, Math.round(mine(s, sub)))),
+      h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'))),
+    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, tex(c)), all.filter((k) => k.chapter === c).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+}
+const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => x.replace('-pct', '%').replace('--', '/');
 function chart(points) {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), lo = Math.min(...points) - 20, hi = Math.max(...points) + 20;
   svg.setAttribute('viewBox', '0 0 300 74'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
@@ -124,14 +138,17 @@ function progress() {
   const weak = Object.values(skills).filter((k) => s.skills[k.id]).map((k) => ({ k, m: s.skills[k.id] })).map((x) => ({ ...x, miss: 1 - x.m.last.reduce((a, b) => a + b, 0) / x.m.last.length })).filter((x) => x.miss > 0.34).sort((a, b) => b.miss - a.miss || b.m.n - a.m.n).slice(0, 4);
   main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, total ? `${fmt(total)} ${total === 1 ? 'problem' : 'problems'} so far` : 'Your ratings start at 1200'),
     weak.length ? h('div', { class: 'next' }, h('b', null, 'Work on these'), weak.map(({ k }) => h('a', { href: `#skill-${encode(k.id)}` }, k.name))) : null,
-    h('div', { class: 'blocks' }, Object.entries(subjects).map(([sub, name]) => { const x = s.subjects[sub], all = inSub(sub), done = all.filter((k) => mastered(s, k.id)).length; return h('section', { class: 'block', 'data-s': sub }, h('h2', null, name), h('p', { class: 'big' }, Math.round(mine(s, sub))), h('p', null, x ? `${x.n} answered, ${done} of ${all.length} skills mastered` : 'Not tried yet'), x?.h.length > 1 ? chart([1200, ...x.h].slice(-60)) : null); }))));
+    h('div', { class: 'blocks' }, open().sort((a, b) => (s.subjects[b]?.n ?? 0) - (s.subjects[a]?.n ?? 0)).map((sub) => { const name = subjects[sub], x = s.subjects[sub], all = inSub(sub), done = all.filter((k) => mastered(s, k.id)).length; return h('section', { class: 'block', 'data-s': sub }, h('h2', null, name), h('p', { class: 'big' }, Math.round(mine(s, sub))), h('p', null, x ? `${x.n} answered, ${done} of ${all.length} skills mastered` : 'Not tried yet'), x?.h.length > 1 ? chart([1200, ...x.h].slice(-60)) : null); }))));
 }
 
 function show() {
-  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, tab = id || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), tab = id || sub || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
-  if (id && Object.hasOwn(skills, id)) drill(id); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
+  if ((id && !Object.hasOwn(skills, id)) || (sub && !open().includes(sub[2]))) { if (!ready) { enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the books…')); return; } return skillsPage(); }
+  if (id) drill(id); else if (sub) (sub[1] === 'train' ? trainOne : subjectPage)(sub[2]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
+let ready = false;
 show();
+load(addBook).then(() => { ready = true; if (/^#(skill|subject)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });

@@ -12,26 +12,40 @@ const NAMES = {
   clock: 'Clock hands', chase: 'Catching up', bird: 'The bird and the trains', zeros: 'Zeros on a factorial', paths: 'Counting routes', doors: 'The locked doors', squares: 'Squares in a grid', runs: 'Heads in a row', ruin: 'Reaching a target', wait: 'How long a game lasts', share: 'Sharing identical things', shift: 'Finishing a job', meet: 'Things that line up', fixed: 'Averages add up',
 };
 const HOME = { solve: 'algebra', quad: 'algebra', series: 'algebra', geo: 'algebra', slope: 'algebra', area: 'algebra', trig: 'trig', det: 'linear', det3: 'linear', eigen: 'linear', choose: 'chance', runs: 'chance', ruin: 'chance', wait: 'chance', fixed: 'chance' };
-export const subjects = { mental: 'Mental maths', words: 'Word problems', algebra: 'Algebra and calculus', trig: 'Trigonometry', linear: 'Linear algebra', chance: 'Probability', proof: 'Proofs' };
+export const subjects = { mental: 'Mental maths', words: 'Word problems', algebra: 'Calculus and algebra', trig: 'Trigonometry', linear: 'Linear algebra', chance: 'Probability', statistics: 'Statistics', proof: 'Proofs', algorithms: 'Algorithms', graphs: 'Graph algorithms', cryptography: 'Cryptography', signals: 'Signal processing', networking: 'Networking', databases: 'Databases', languages: 'Programming languages', systems: 'Systems and tracing', finance: 'Finance', music: 'Music theory' };
 /** skills[id] = {id, name, subject, rungs: [[rating, seconds, make]]} */
 export const skills = {};
 const add = (id, name, subject, rungs) => { (skills[id] ??= { id, name, subject, rungs: [] }).rungs.push(...rungs); };
 for (const [pool, home] of [['speed', 'mental'], ['words', 'words']]) for (const [id, rating, secs, make] of pools[pool]) add(id, NAMES[id] ?? sums[id]?.name ?? words[id]?.name, HOME[id] ?? home, [[rating, secs, (r) => { const q = make(r); return q && { kind: 'num', wordy: pool === 'words', ...q }; }]]);
 for (const [home, set] of Object.entries({ trig, linear, chance, proof })) for (const [id, [name, rungs]] of Object.entries(set)) add(id, name, home, rungs);
 for (const s of Object.values(skills)) s.rungs.sort((a, b) => a[0] - b[0]);
+/** Adds a book from site/books: its skills join a subject, chapter by chapter. */
+export function addBook(book, subject) {
+  for (const ch of book.chapters) for (const k of ch.skills) { const id = `${book.id}/${k.id}`; skills[id] = { id, name: k.name, subject, chapter: `${ch.n}. ${ch.title}`, n: ch.n, rungs: k.rungs }; }
+}
+/** Subjects that have something in them, and those you've kept in the mix. */
+export const open = () => Object.keys(subjects).filter((x) => Object.values(skills).some((k) => k.subject === x));
+export const inMix = (s) => { const on = open().filter((x) => !s.off?.list.includes(x)); return on.length ? on : open(); };
 export const top = (id) => skills[id].rungs.at(-1)[0];
 
 /** One problem. `at` picks the rung; seen keeps proofs from repeating. */
 export function make(id, at = 0, r = Math.random, seen = []) {
   const [rating, secs, f] = skills[id].rungs[at];
-  for (;;) { const q = f(r, seen); if (q) return { skill: id, rating, secs, ...q }; }
+  for (;;) { const q = f(r, seen); if (!q) continue;
+    if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (q.mix.every((x, i) => x === i)); }
+    return { skill: id, rating, secs, ...q };
+  }
 }
 export const rung = (id, rating) => skills[id].rungs.reduce((b, x, i, all) => (Math.abs(x[0] - rating) < Math.abs(all[b][0] - rating) ? i : b), 0);
 
+const plain = (x) => String(x).toLowerCase().replace(/[\s,]+/g, '').replace(/[−–]/g, '-').replace(/♯/g, '#').replace(/♭/g, 'b');
 /** Was that right? Given is a number, an order, a matrix, {angle, range}, a stake, or {line, because}. */
 export function judge(q, given) {
   if (given === null || given === undefined) return false;
   if (q.kind === 'num') return Math.abs(given - q.answer) <= (q.near ?? 1e-9);
+  if (q.kind === 'nums') return q.fields.every((f, i) => Math.abs(given[i] - f.answer) <= (f.near ?? 1e-6));
+  if (q.kind === 'text') return [q.answer, ...(q.accept ?? [])].some((x) => plain(x) === plain(given));
+  if (q.kind === 'pick') return given === q.right;
   if (q.kind === 'cards') return given.length === q.k && run(q.cards, given, q.starts).every((p, i) => same(p, q.goals[i]));
   if (q.kind === 'forge') return run([given], [0], q.starts).every((p, i) => same(p, q.goals[i]));
   if (q.kind === 'aim') return q.answers.some((a) => gap(a, given.angle) <= q.tol) && (q.bearingOnly || Math.abs(given.range - q.range) <= q.range * 0.08);
@@ -46,10 +60,11 @@ export const START = 1200;
 export const chanceOf = (you, q) => 1 / (1 + 10 ** ((q - you) / 400));
 const pull = (n) => (n < 5 ? 150 : n < 12 ? 80 : n < 30 ? 45 : 28);
 export const fresh = () => ({ subjects: {}, skills: {}, days: {}, seen: [], v: 2 });
-export const mine = (s, sub) => s.subjects[sub]?.r ?? START;
+/** Your rating. In a subject you haven't tried, halfway between the start and what you manage elsewhere. */
+export const mine = (s, sub) => { if (s.subjects[sub]) return s.subjects[sub].r; const known = Object.values(s.subjects).filter((x) => x.n > 2); return known.length ? (START + known.reduce((a, x) => a + x.r, 0) / known.length) / 2 : START; };
 /** Saves one answer and returns how far your rating moved. score: 1 clean, 0.5 with a hint or very slowly, 0 missed. */
 export function record(s, q, score, now = Date.now()) {
-  const sub = skills[q.skill].subject, a = (s.subjects[sub] ??= { r: START, n: 0, h: [] }), was = Math.round(a.r);
+  const sub = skills[q.skill].subject, a = (s.subjects[sub] ??= { r: mine(s, sub), n: 0, h: [] }), was = Math.round(a.r);
   a.r = Math.max(400, a.r + pull(a.n) * (score - chanceOf(a.r, q.rating)));
   a.n++; a.t = now; a.h = [...a.h, Math.round(a.r)].slice(-60);
   const k = (s.skills[q.skill] ??= { r: Math.min(a.r, top(q.skill)), n: 0, last: [] });
@@ -67,9 +82,9 @@ const OPENERS = [['forge', 1], ['birthday', 0], ['mul2', 0], ['bounce', 0], ['fl
 export function next(s, { subject, recent = [], r = Math.random, now = Date.now() } = {}) {
   // The first few show the range, and are worth your time from the start.
   const first = OPENERS[Object.values(s.subjects).reduce((n, x) => n + x.n, 0)];
-  if (!subject && first && !recent.includes(first[0])) return make(...first, r, s.seen);
+  if (!subject && first && inMix(s).includes(skills[first[0]].subject) && !recent.includes(first[0])) return make(...first, r, s.seen);
   const lately = recent.map((id) => skills[id].subject);
-  const subs = subject ? [subject] : Object.keys(subjects).filter((x) => !lately.slice(-3).includes(x));
+  const mix = inMix(s), subs = subject ? [subject] : mix.length > 1 ? mix.filter((x) => !lately.slice(-Math.min(8, Math.ceil(mix.length / 2))).includes(x)) : mix;
   const sub = subs[Math.floor(r() * subs.length)], me = mine(s, sub);
   const list = Object.values(skills).filter((k) => k.subject === sub && !recent.slice(subject ? -2 : -7).includes(k.id)).map((k) => {
     const mineK = s.skills[k.id], at = rung(k.id, mineK ? (mineK.r + me) / 2 + 40 : me + 20), off = Math.abs(k.rungs[at][0] - me - 20);
@@ -86,10 +101,10 @@ export const again = (s, q, r = Math.random) => { const at = skills[q.skill].run
 export function merge(a, b) {
   const out = fresh();
   for (const part of ['subjects', 'skills']) for (const id of new Set([...Object.keys(a?.[part] ?? {}), ...Object.keys(b?.[part] ?? {})])) {
-    if (!(part === 'skills' ? skills : subjects)[id]) continue;
     const x = a?.[part]?.[id], y = b?.[part]?.[id]; out[part][id] = !y || (x && x.t >= y.t) ? x : y;
   }
   for (const d of new Set([...Object.keys(a?.days ?? {}), ...Object.keys(b?.days ?? {})])) out.days[d] = Math.max(a?.days?.[d] ?? 0, b?.days?.[d] ?? 0);
+  const off = [a?.off, b?.off].filter(Boolean).sort((x, y) => y.t - x.t)[0]; if (off) out.off = off;
   out.seen = [...new Set([...(b?.seen ?? []), ...(a?.seen ?? [])])].slice(-20);
   return out;
 }

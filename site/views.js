@@ -13,6 +13,41 @@ export function h(tag, props, ...kids) {
   return el;
 }
 export const matrix = (rows) => h('span', { class: 'mat', role: 'img', style: `--n:${rows[0].length}`, 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, rows.flat().map((x) => h('span', null, fmt(x))));
+/** Text with $TeX$ in it, as nodes. */
+export function tex(text) {
+  return String(text).split('$').map((part, i) => { if (!(i % 2)) return part; const el = h('span', { class: 'tex' }); try { globalThis.katex.render(part, el, { throwOnError: false }); } catch { el.textContent = part; } return el; });
+}
+const NS = 'http://www.w3.org/2000/svg', v = (tag, at, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(at)) el.setAttribute(k, x); el.append(...kids.filter((x) => x !== null)); return el; };
+function graphPicture({ nodes, edges, directed }) {
+  const W = 340, H = 270, at = Object.fromEntries(nodes.map((n) => [n.id, [30 + n.x * (W - 60), 28 + n.y * (H - 56)]])), pairs = new Set(edges.map(([a, b]) => `${a}>${b}`));
+  const say = edges.map(([a, b, w]) => `${a} ${directed ? 'to' : 'and'} ${b}${w === undefined ? '' : ` (${w})`}`).join(', '), lines = [], labels = [];
+  for (const [a, b, w] of edges) {
+    const [p, q] = [at[a], at[b]], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d], bend = directed && pairs.has(`${b}>${a}`) ? 20 : 0, m = [(p[0] + q[0]) / 2 - u[1] * bend, (p[1] + q[1]) / 2 + u[0] * bend];
+    if (a === b) { lines.push(v('circle', { cx: p[0], cy: p[1] - 22, r: 11, class: 'edge' })); if (w !== undefined) labels.push([p[0] + 20, p[1] - 28, w]); continue; }
+    const aim = bend ? Math.atan2(q[1] - m[1], q[0] - m[0]) : Math.atan2(u[1], u[0]), tip = [q[0] - 17 * Math.cos(aim), q[1] - 17 * Math.sin(aim)], stop = directed ? [q[0] - 24 * Math.cos(aim), q[1] - 24 * Math.sin(aim)] : q;
+    const mid = bend ? [(p[0] + stop[0]) / 2 - u[1] * bend * 1.4, (p[1] + stop[1]) / 2 + u[0] * bend * 1.4] : m;
+    lines.push(v('path', { d: bend ? `M${p}Q${mid} ${stop}` : `M${p}L${stop}`, class: 'edge' }));
+    if (directed) lines.push(v('path', { d: `M${tip}L${tip[0] - 11 * Math.cos(aim - 0.45)},${tip[1] - 11 * Math.sin(aim - 0.45)}L${tip[0] - 11 * Math.cos(aim + 0.45)},${tip[1] - 11 * Math.sin(aim + 0.45)}Z`, class: 'tip' }));
+    if (w !== undefined) labels.push([...(bend ? [(p[0] + q[0]) / 2 - u[1] * bend * 0.9, (p[1] + q[1]) / 2 + u[0] * bend * 0.9] : m), w]);
+  }
+  // Slide a weight along its edge if it would sit on another one.
+  const spots = labels.map(([x, y, w]) => ({ x, y, w })); spots.forEach((s, i) => { for (let k = 0; k < i; k++) if (Math.hypot(s.x - spots[k].x, s.y - spots[k].y) < 19) { const [a, b] = edges.filter((e) => e[2] !== undefined)[i] ?? []; if (a && a !== b) { s.x += (at[b][0] - s.x) * 0.36; s.y += (at[b][1] - s.y) * 0.36; } } });
+  return v('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pic', role: 'img', 'aria-label': `Graph. ${say}` }, ...lines, ...spots.map((s) => v('g', {}, v('rect', { x: s.x - 5 - 4 * String(s.w).length, y: s.y - 10, width: 10 + 8 * String(s.w).length, height: 20, class: 'pad' }), v('text', { x: s.x, y: s.y + 5, class: 'weight' }, String(s.w)))), ...nodes.map((n) => v('g', {}, v('circle', { cx: at[n.id][0], cy: at[n.id][1], r: 16, class: 'node' }), v('text', { x: at[n.id][0], y: at[n.id][1] + 5.5, class: 'name' }, String(n.label ?? n.id)))));
+}
+function plotPicture({ x: [x0, x1], y: [y0, y1], curves = [], points = [] }) {
+  const W = 340, H = 240, X = (x) => 34 + ((x - x0) / (x1 - x0)) * (W - 46), Y = (y) => H - 24 - ((y - y0) / (y1 - y0)) * (H - 36), nice = (lo, hi) => { const raw = (hi - lo) / 5, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 5, 10].find((k) => k * p >= raw) * p, out = []; for (let t = Math.ceil(lo / s - 1e-9) * s; t <= hi + 1e-9; t += s) out.push(Math.round(t * 1e6) / 1e6 || 0); return out; };
+  const clip = `c${Math.random().toString(36).slice(2)}`;
+  return v('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pic', role: 'img', 'aria-label': 'A plot' }, v('clipPath', { id: clip }, v('rect', { x: 34, y: 10, width: W - 46, height: H - 34 })),
+    ...nice(x0, x1).flatMap((t) => [v('line', { x1: X(t), x2: X(t), y1: 12, y2: H - 24, class: t ? 'grid' : 'axis' }), v('text', { x: X(t), y: H - 7, class: 'tick' }, fmt(t))]), ...nice(y0, y1).flatMap((t) => [v('line', { x1: 34, x2: W - 12, y1: Y(t), y2: Y(t), class: t ? 'grid' : 'axis' }), v('text', { x: 28, y: Y(t) + 4, class: 'tick end' }, fmt(t))]),
+    ...curves.map((c) => v('polyline', { points: c.map(([a, b]) => `${X(a)},${Y(b)}`).join(' '), class: 'curve', 'clip-path': `url(#${clip})` })), ...points.map(([a, b, t]) => v('g', {}, v('circle', { cx: X(a), cy: Y(b), r: 5, class: 'dot' }), t ? v('text', { x: X(a) + 8, y: Y(b) - 8, class: 'at' }, String(t)) : null)));
+}
+/** The picture under a question. */
+export function picture(show) {
+  if (show.matrix) return h('div', { class: 'under big' }, matrix(show.matrix));
+  if (show.code) return h('pre', { class: 'under' }, h('code', null, show.code));
+  if (show.table) return h('div', { class: 'under scroll' }, h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(x))))))));
+  return h('div', { class: 'under' }, show.graph ? graphPicture(show.graph) : plotPicture(show.plot));
+}
 const square = (m) => matrix([[m[0], m[1]], [m[2], m[3]]]);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rad = (d) => (d * Math.PI) / 180;
@@ -38,20 +73,32 @@ const dot = (g, [x, y], r, fill, line) => { g.beginPath(); g.arc(x, y, r, 0, 7);
 const arrow = (g, a, b, c, w = 5) => { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), s = 8 + w; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) return; seg(g, a, [b[0] - s * 0.7 * Math.cos(t), b[1] - s * 0.7 * Math.sin(t)], c, w); g.beginPath(); g.moveTo(...b); g.lineTo(b[0] - s * Math.cos(t - 0.45), b[1] - s * Math.sin(t - 0.45)); g.lineTo(b[0] - s * Math.cos(t + 0.45), b[1] - s * Math.sin(t + 0.45)); g.fillStyle = c; g.fill(); };
 const word = (g, s, x, y, c, w) => { const n = g.measureText(s).width; g.fillStyle = c; g.fillText(s, Math.max(4, Math.min(w - n - 4, x)), y); };
 
-// ---------- Type a number
-function num(q, { changed, check }) {
-  const input = h('input', { id: 'answer', inputMode: matchMedia('(pointer: coarse)').matches ? 'none' : 'decimal', autocomplete: 'off', 'aria-label': 'Your answer', oninput: () => changed(value() !== null) });
-  const value = () => { const s = input.value.replace(/[,\s%°]/g, '').replace('−', '-'); return s && Number.isFinite(Number(s)) ? Number(s) : null; };
-  const put = (k) => { input.value = k === '⌫' ? input.value.slice(0, -1) : k === '−' ? (input.value.startsWith('−') ? input.value.slice(1) : `−${input.value}`) : input.value.length < 12 ? input.value + k : input.value; changed(value() !== null); };
-  const go = h('button', { type: 'button', class: 'go', onclick: check }, 'Check');
-  const keys = h('div', { class: 'keys' }, ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', go, '0', '.'].map((k) => (typeof k === 'string' ? h('button', { type: 'button', 'aria-label': { '⌫': 'Delete', '−': 'Minus' }[k], style: k === '0' ? 'grid-column:span 2' : null, onclick: () => put(k) }, k) : k)));
-  const size = typeof q.ask === 'string' ? (q.wordy ? 'long' : q.ask.length > 11 ? 'mid' : '') : '';
-  return {
-    keyed: true, value, focus: () => input.focus({ preventScroll: true }), inner: [go],
-    field: h('h1', { class: `ask ${size}` }, typeof q.ask === 'string' ? q.ask : matrix(q.ask.rows), q.say ? h('p', null, `${q.say} …`) : null),
-    panel: [h('div', { class: 'typed' }, input, q.unit ? h('span', null, q.unit) : null), keys],
-    reveal: () => {},
-  };
+// ---------- Type a number, or a few, or a short piece of text
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+const parse = (t) => { const s = t.replace(/[,\s%°£]/g, '').replace('−', '-'), f = s.match(/^(-?[\d.]+)\/([\d.]+)$/), n = f ? f[1] / f[2] : Number(s); return s && Number.isFinite(n) ? n : null; };
+function question(q) {
+  if (typeof q.ask !== 'string') return h('h1', { class: 'ask' }, matrix(q.ask.rows), q.say ? h('p', null, `${q.say} …`) : null);
+  const plain = q.ask.replace(/\\[a-z]+|[${}\\^_]/gi, ''), size = q.wordy || q.show || plain.length > 26 || q.ask.includes('$') ? (plain.length > 170 ? 'long more' : 'long') : q.ask.length > 11 ? 'mid' : '';
+  return h('h1', { class: `ask ${size}` }, tex(q.ask), q.say ? h('p', null, `${q.say} …`) : null, q.show ? picture(q.show) : null);
+}
+function typed(q, { changed, check }, fields) {
+  let at = 0; const value = () => { const v = inputs.map((x) => parse(x.value)); return v.includes(null) ? null : v; };
+  const inputs = fields.map((f, i) => h('input', { id: i ? `answer-${i}` : 'answer', inputMode: coarse() ? 'none' : 'decimal', autocomplete: 'off', 'aria-label': f.label ? f.label.replace(/[$\\{}]/g, '') : 'Your answer', onfocus: () => { at = i; }, oninput: () => changed(value() !== null) }));
+  const put = (k) => { const x = inputs[at]; x.value = k === '⌫' ? x.value.slice(0, -1) : k === '−' ? (x.value.startsWith('−') ? x.value.slice(1) : `−${x.value}`) : x.value.length < 14 ? x.value + k : x.value; changed(value() !== null); };
+  const go = h('button', { type: 'button', class: 'go', onclick: () => { const empty = inputs.findIndex((x) => parse(x.value) === null); if (empty >= 0) inputs[empty].focus(); else check(); } }, 'Check');
+  const keys = h('div', { class: 'keys' }, ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', go, '0', '.', '/'].map((k) => (typeof k === 'string' ? h('button', { type: 'button', 'aria-label': { '⌫': 'Delete', '−': 'Minus', '/': 'Over' }[k], onpointerdown: (e) => e.preventDefault(), onclick: () => put(k) }, k) : k)));
+  if (coarse()) setTimeout(() => inputs[0].focus({ preventScroll: true }));
+  return { keyed: true, value, focus: () => inputs[0].focus({ preventScroll: true }), inner: [go], field: question(q), panel: [h('div', { class: fields.length > 1 ? 'many' : '' }, fields.map((f, i) => h('label', { class: 'typed' }, f.label ? h('span', null, tex(f.label)) : null, inputs[i], f.unit ? h('span', null, f.unit) : null))), keys], reveal: (given, right) => (fields.length > 1 && !right ? h('p', { class: 'asked' }, fields.flatMap((f, i) => [i ? ',  ' : '', tex(f.label), /=\$?\s*$/.test(f.label) ? ' ' : ': ', fmt(f.answer)])) : null) };
+}
+const num = (q, on) => { const v = typed(q, on, [{ unit: q.unit }]), get = v.value; return { ...v, value: () => get()?.[0] ?? null }; };
+const nums = (q, on) => typed(q, on, q.fields);
+function text(q, { changed }) {
+  const input = h('input', { id: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, 'aria-label': 'Your answer', maxLength: 60, oninput: () => changed(Boolean(input.value.trim())) });
+  return { field: question(q), panel: [h('label', { class: 'typed words' }, input), h('p', { class: 'soft' }, tex(q.hint))], value: () => input.value.trim() || null, focus: () => input.focus({ preventScroll: true }), reveal: () => null };
+}
+function pick(q, { changed }) {
+  let at = null; const opts = h('div', { class: 'opts' }, q.options.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { at = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, tex(t))));
+  return { field: question(q), panel: [opts], value: () => at, reveal: (given) => h('div', { class: 'opts' }, given !== null && given !== q.right ? h('button', { type: 'button', class: 'false', disabled: true }, tex(q.options[given])) : null, h('button', { type: 'button', class: 'true', disabled: true }, tex(q.options[q.right]))) };
 }
 
 // ---------- Matrices: play cards in order, or write one
@@ -172,28 +219,28 @@ const press = (el, on) => el.setAttribute('aria-pressed', on);
 function flaw(q, { changed }) {
   let line = null, because = null; const say = h('div');
   const pick = (i) => { line = i; because = null; rows.forEach((x, j) => press(x, j === i)); press(all, i === -1); const need = i >= 0; say.replaceChildren(...(need ? [reasons] : [])); [...opts.children].forEach((x) => press(x, false)); changed(!need); };
-  const rows = q.lines.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) }, h('i', null, i + 1), h('span', null, t)));
+  const rows = q.lines.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) }, h('i', null, i + 1), h('span', null, tex(t))));
   const all = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(-1) }, 'Every line holds');
-  const opts = h('div', { class: 'opts' }, q.because.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { because = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, t))), reasons = h('div', null, h('p', { style: 'margin-bottom:8px' }, 'What’s wrong with it?'), opts);
+  const opts = h('div', { class: 'opts' }, q.because.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { because = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, tex(t)))), reasons = h('div', null, h('p', { style: 'margin-bottom:8px' }, 'What’s wrong with it?'), opts);
   return {
-    field: h('div', { class: 'lines' }, rows), title: `Claim: ${q.claim}`, sub: 'Tap the first line that doesn’t follow.', panel: [h('div', { class: 'opts' }, all), say], value: () => (line === null || (line >= 0 && because === null) ? null : { line, because }),
-    reveal: (given) => { rows.forEach((x, i) => { x.disabled = true; if (i === q.bad) x.classList.add('true'); else if (given?.line === i) x.classList.add('false'); }); return q.bad < 0 ? null : h('p', { class: 'asked' }, `Line ${q.bad + 1}: ${q.because[q.right].replace(/^./, (c) => c.toLowerCase())}.`); },
+    field: h('div', { class: 'lines' }, q.show ? picture(q.show) : null, rows), title: ['Claim: ', tex(q.claim)], sub: 'Tap the first line that doesn’t follow.', panel: [h('div', { class: 'opts' }, all), say], value: () => (line === null || (line >= 0 && because === null) ? null : { line, because }),
+    reveal: (given) => { rows.forEach((x, i) => { x.disabled = true; if (i === q.bad) x.classList.add('true'); else if (given?.line === i) x.classList.add('false'); }); return q.bad < 0 ? null : h('p', { class: 'asked' }, `Line ${q.bad + 1}. `, tex(q.because[q.right])); },
   };
 }
 function next(q, { changed }) {
-  let at = null; const opts = h('div', { class: 'opts' }, q.opts.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { at = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, t)));
+  let at = null; const opts = h('div', { class: 'opts' }, q.opts.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { at = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, tex(t))));
   return {
-    field: h('div', { class: 'lines' }, q.lines.map((t) => h('p', { class: 'given' }, t))), title: `Claim: ${q.claim}`, sub: 'Which line carries the proof on?', panel: [opts], value: () => at,
-    reveal: () => h('div', { class: 'opts' }, h('button', { type: 'button', class: 'true', disabled: true }, q.opts[q.right])),
+    field: h('div', { class: 'lines' }, q.lines.map((t) => h('p', { class: 'given' }, tex(t)))), title: ['Claim: ', tex(q.claim)], sub: 'Which line carries the proof on?', panel: [opts], value: () => at,
+    reveal: () => h('div', { class: 'opts' }, h('button', { type: 'button', class: 'true', disabled: true }, tex(q.opts[q.right]))),
   };
 }
 function order(q, { changed }) {
-  const picked = []; const rows = q.mix.map((n) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { const i = picked.indexOf(n); if (i >= 0) picked.splice(i); else picked.push(n); show(); } }, h('i'), h('span', null, q.lines[n])));
+  const picked = []; const rows = q.mix.map((n) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { const i = picked.indexOf(n); if (i >= 0) picked.splice(i); else picked.push(n); show(); } }, h('i'), h('span', null, tex(q.lines[n]))));
   const show = () => { rows.forEach((x, j) => { const i = picked.indexOf(q.mix[j]); press(x, i >= 0); x.firstChild.textContent = i >= 0 ? i + 1 : '·'; }); changed(picked.length === q.mix.length); };
   const box = h('div', { class: 'lines' }, rows); show();
   return {
-    field: box, title: `Claim: ${q.claim}`, sub: 'Tap the lines in the order that makes a proof.', panel: [], value: () => (picked.length === q.mix.length ? [...picked] : null),
-    reveal: (given) => { box.replaceChildren(...q.lines.map((t, i) => h('button', { type: 'button', disabled: true, class: given ? (given[i] === i ? 'true' : 'false') : '' }, h('i', null, i + 1), h('span', null, t)))); return null; },
+    field: box, title: ['Claim: ', tex(q.claim)], sub: 'Tap the lines in the order that makes a proof.', panel: [], value: () => (picked.length === q.mix.length ? [...picked] : null),
+    reveal: (given) => { box.replaceChildren(...q.lines.map((t, i) => h('button', { type: 'button', disabled: true, class: given ? (given[i] === i ? 'true' : 'false') : '' }, h('i', null, i + 1), h('span', null, tex(t))))); return null; },
   };
 }
-export const views = { num, cards, forge, aim, bet, flaw, next, order };
+export const views = { num, nums, text, pick, cards, forge, aim, bet, flaw, next, order };

@@ -1,1 +1,11 @@
-{"name":"hunch","private":true,"type":"module","scripts":{"test":"node --test"}}
+{
+  "name": "hunch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test && node test/book.mjs"
+  },
+  "devDependencies": {
+    "katex": "^0.16.11"
+  }
+}
