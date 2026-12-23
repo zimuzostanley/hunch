@@ -1,6 +1,6 @@
 # Writing a lesson
 
-A lesson is a short silent film in the spirit of 3Blue1Brown: **one idea, seen moving**, then handed over to touch. It answers "why is this true?" or "what is this really?", not "what are the rules?". One per chapter, in `site/lessons/<book id>.js`, keyed by chapter number.
+A lesson is a short silent film in the spirit of 3Blue1Brown: **one idea, seen moving**, then handed over to touch. It answers "why is this true?" or "what is this really?", not "what are the rules?". They live in `site/lessons/<book id>.js`. A chapter can have several, one for each big idea: key them `21`, `21.1`, `21.2`, in the order to watch them (the decimal ones need quotes: `'21.1'`). A skill can name the lesson it goes with: `lesson: '21.1'` beside its `id`.
 
 ```js
 import { during, mix } from './stage.js';

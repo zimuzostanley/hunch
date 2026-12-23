@@ -63,7 +63,9 @@ function verdict(q, given, right, ms, slow, helped) {
   if (q.kind === 'flaw') return big('bad', q.bad < 0 ? 'Every line holds' : given.line === q.bad ? 'Right line, wrong reason' : given.line < 0 ? `Line ${q.bad + 1} doesn’t follow` : `It’s line ${q.bad + 1}`);
   return big('bad', 'Not quite');
 }
-const filmOf = (k) => { const key = `${k.id.split('/')[0]}/${k.n}`; return k.n !== undefined && lessons[key] ? key : null; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
+// Lessons are keyed book/21, book/21.1, book/21.2 in the order to watch them. A skill can name the one it goes with.
+const filmsOf = (book, n) => Object.keys(lessons).filter((x) => x.startsWith(`${book}/`) && (n === undefined || x.slice(book.length + 1).split('.')[0] === String(n))).sort((a, b) => { const [p, q] = [a, b].map((x) => x.slice(book.length + 1).split('.').map(Number)); return p[0] - q[0] || (p[1] ?? 0) - (q[1] ?? 0); });
+const filmOf = (k) => { const book = k.id.split('/')[0], own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined ? null : filmsOf(book, k.n)[0] ?? null; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
 function problem(q, { drill, retry, then, answered }) {
   const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
@@ -128,11 +130,11 @@ function subjectPage(sub) {
   main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
     h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', null, Math.round(mine(s, sub)))),
       h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'))),
-    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, h('span', null, tex(c)), ((key) => key && h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key), 'aria-label': `Watch: ${lessons[key].title}` }, 'Watch'))(filmOf(all.find((k) => k.chapter === c)))), all.filter((k) => k.chapter === c).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, tex(c)), ((k) => filmsOf(k.id.split('/')[0], k.n))(all.find((k) => k.chapter === c)).map((key) => h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key) }, h('span', null, tex(lessons[key].title)), h('small', null, s.films?.[key] ? 'Watched' : 'Watch'))), all.filter((k) => k.chapter === c).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
 }
 function lessonPage(key) {
-  const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => k.id.startsWith(`${book}/`) && k.n === Number(n)), L = lessons[key], sub = here[0]?.subject, after = Object.keys(lessons).filter((x) => x.startsWith(`${book}/`)).sort((a, b) => a.split('/')[1] - b.split('/')[1]), nextKey = after[after.indexOf(key) + 1], box = h('div');
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode(here[0].id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'plain', href: filmLink(nextKey) }, `Next: ${lessons[nextKey].title}`) : null)));
+  const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => k.id.startsWith(`${book}/`) && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div');
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'plain', href: filmLink(nextKey) }, `Next: ${lessons[nextKey].title}`) : null)));
   mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => x.replace('-pct', '%').replace('--', '/');
@@ -150,7 +152,7 @@ function progress() {
 }
 
 function show() {
-  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), film = name.match(/^lesson-(.+)-(\d+)$/), tab = id || sub || film || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
   if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key]) return lessonPage(key); if (ready) return skillsPage(); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }

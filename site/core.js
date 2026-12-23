@@ -21,7 +21,7 @@ for (const [home, set] of Object.entries({ trig, linear, chance, proof })) for (
 for (const s of Object.values(skills)) s.rungs.sort((a, b) => a[0] - b[0]);
 /** Adds a book from site/books: its skills join a subject, chapter by chapter. */
 export function addBook(book, subject) {
-  for (const ch of book.chapters) for (const k of ch.skills) { const id = `${book.id}/${k.id}`; skills[id] = { id, name: k.name, subject, chapter: `${ch.n}. ${ch.title}`, n: ch.n, rungs: k.rungs }; }
+  for (const ch of book.chapters) for (const k of ch.skills) { const id = `${book.id}/${k.id}`; skills[id] = { id, name: k.name, subject, chapter: `${ch.n}. ${ch.title}`, n: ch.n, film: k.lesson, rungs: k.rungs }; }
 }
 /** Subjects that have something in them, and those you've kept in the mix. */
 export const open = () => Object.keys(subjects).filter((x) => Object.values(skills).some((k) => k.subject === x));
