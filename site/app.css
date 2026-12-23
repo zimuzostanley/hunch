@@ -70,7 +70,7 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .pic .grid{stroke:var(--on);opacity:.18}.pic .axis{stroke:var(--on);opacity:.75}.pic .tick{fill:var(--on);font-size:12px}.pic .end{text-anchor:end}.pic .curve{fill:none;stroke:var(--on);stroke-width:3}.pic .dot{fill:var(--on)}.pic .at{fill:var(--on);text-anchor:start;font-weight:700}
 .panel .under,.panel pre{--f:var(--bg);--on:var(--ink)}
 .katex{font-size:1.12em!important}.ask .katex{white-space:normal}.tex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}.ask.more{font-size:clamp(18px,4.7vw,25px)!important;line-height:1.32}
-.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 18px}.many .typed{font-size:25px;min-height:42px}.typed span{flex:none}.typed.words{font-size:26px}.soft{color:var(--soft)}.wait{padding:40px 20px}
+.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 18px}.many .typed{font-size:25px;min-height:42px}.typed span{flex:none}.many .typed{flex-wrap:wrap;gap:0 8px;align-content:end}.many .typed span{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.2}.many .typed input{flex:1 1 64px;width:64px;min-width:0}.typed.words{font-size:26px}.soft{color:var(--soft)}.wait{padding:40px 20px}
 .ask{overflow:visible}
 @media(max-width:819px){.under{margin-top:10px}.pic{max-height:31vh}.work:has(.pic) .keys button{min-height:41px}.work:has(.pic) .typed{min-height:40px;font-size:27px}.work:has(.pic) .ask{padding:8px 0}}
 /* Skills and progress */
