@@ -86,7 +86,7 @@ export function mount(root, lesson, { done } = {}) {
   }
   function seek(t) {
     now = clamp(t, 0, total); let i = starts.findLastIndex((x) => x <= now + 1e-6); if (i !== beat) { beat = i; say.replaceChildren(...tex(lesson.beats[i].say)); }
-    bar.value = now; back.disabled = i === 0; const end = now >= total - 0.01; if (end && !free) { free = true; hands.hidden = !(lesson.controls ?? []).length; if (hands.hidden === false || lesson.drag) box.classList.add('live'); done?.(); }
+    bar.value = now; bar.style.setProperty('--at', `${(now / total) * 100}%`); back.disabled = i === 0; const end = now >= total - 0.01; if (end && !free) { free = true; hands.hidden = !(lesson.controls ?? []).length; if (hands.hidden === false || lesson.drag) box.classList.add('live'); done?.(); }
     if (end) { playing = false; toggle.textContent = 'Replay'; } on.disabled = end; paint();
   }
   const tick = (t) => { if (!root.isConnected) return stop(); if (playing) { seek(now + Math.min(0.1, (t - (last || t)) / 1000)); last = t; raf = requestAnimationFrame(tick); } };

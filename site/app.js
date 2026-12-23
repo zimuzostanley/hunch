@@ -141,36 +141,54 @@ function lessonPage(key) {
   mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => x.replace('-pct', '%').replace('--', '/');
-// ---------- Progress: one line per subject, all over the same stretch of time
-const DAY = 864e5, SPANS = [['week', 'Week', 7], ['month', 'Month', 30], ['quarter', '3 months', 91], ['all', 'All', 0]];
+// ---------- Progress: one chart per subject, all over the same stretch of time
+const DAY = 864e5, SPANS = [['day', 'Today', 1, 'today'], ['week', 'Week', 7, 'past week'], ['month', 'Month', 30, 'past month'], ['quarter', '3 months', 91, 'past 3 months'], ['all', 'All', 0, 'since you started']];
 let span = 'all'; try { span = localStorage.getItem('overlearn-span') ?? span; } catch { /* private window */ }
-const midnight = (t) => new Date(t).setHours(0, 0, 0, 0), dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const midnight = (t) => new Date(t).setHours(0, 0, 0, 0), addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }, dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const svg = (tag, at, ...kids) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, x] of Object.entries(at)) el.setAttribute(k, x); el.append(...kids); return el; };
-/** A rating over time. Points are [place across the range from 0 to 1, rating]. */
-function spark(points) {
-  const lo = Math.min(...points.map((p) => p[1])), hi = Math.max(...points.map((p) => p[1])), pad = Math.max(0, 60 - (hi - lo)) / 2, X = (t) => t * 100, Y = (r) => 37 - ((r - lo + pad) / (hi - lo + 2 * pad)) * 34;
-  return h('span', { class: 'spark' }, svg('svg', { viewBox: '0 0 100 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('polyline', { points: points.map(([t, r]) => `${X(t)},${Y(r)}`).join(' '), 'vector-effect': 'non-scaling-stroke' })), h('i', { style: `top:${(Y(points.at(-1)[1]) / 40) * 100}%` }));
+/** A rating over time, against a dashed line at where it started. Points are [place across the range from 0 to 1, rating]. */
+function spark(points, id) {
+  const ys = points.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = Math.max(0, 40 - (hi - lo)) / 2, X = (t) => t * 100, Y = (r) => 94 - ((r - lo + pad) / (hi - lo + 2 * pad)) * 88, line = points.map(([t, r]) => `${X(t).toFixed(2)},${Y(r).toFixed(2)}`), start = Y(points[0][1]);
+  const wash = svg('linearGradient', { id: `wash-${id}`, x1: 0, x2: 0, y1: 0, y2: 1 }, svg('stop', { offset: 0, class: 'wash-top' }), svg('stop', { offset: 1, class: 'wash-end' }));
+  const dot = h('i'), hair = h('u'), el = h('div', { class: 'spark' }, svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('defs', {}, wash), svg('polygon', { points: `${X(points[0][0])},100 ${line.join(' ')} ${X(points.at(-1)[0])},100`, fill: `url(#wash-${id})` }), svg('line', { x1: 0, x2: 100, y1: start, y2: start, class: 'base' }), svg('polyline', { points: line.join(' ') })), hair, dot);
+  const put = ([t, r], on) => { dot.style.left = hair.style.left = `${X(t)}%`; dot.style.top = `${Y(r)}%`; hair.hidden = !on; }; put(points.at(-1));
+  return { el, put };
 }
 function progress() {
-  enter = null; const now = Date.now(), tried = open().filter((x) => s.subjects[x]?.n);
+  enter = null; const now = Date.now(), tried = open().filter((x) => s.subjects[x]?.n).sort((a, b) => s.subjects[b].n - s.subjects[a].n);
   if (!tried.length) { main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Progress'), h('p', { class: 'none' }, 'Your ratings show up here once you’ve answered something.'), h('a', { class: 'go first', href: '#train' }, 'Train'))); return; }
-  const first = Math.min(...s.log.map((x) => x[0] * 1000), ...Object.keys(s.days).map((d) => new Date(...d.split('-').map((x, i) => x - (i === 1))).getTime()));
-  const all = span === 'all', days = all ? Math.max(1, Math.round((midnight(now) - midnight(first)) / DAY) + 1) : SPANS.find((x) => x[0] === span)[2], start = new Date(midnight(now)); start.setDate(start.getDate() - days + 1); const from = start.getTime();
-  const step = days > 60 ? 7 : 1, bars = Array.from({ length: Math.ceil(days / step) }, () => 0); for (let i = 0; i < days; i++) { const d = new Date(from); d.setDate(d.getDate() + i); bars[Math.floor(i / step)] += s.days[dayKey(d)] ?? 0; }
-  const most = Math.max(1, ...bars), count = bars.reduce((a, b) => a + b, 0), date = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
-  const rows = tried.map((sub) => {
+  const first = midnight(Math.min(...s.log.map((x) => x[0] * 1000), ...Object.keys(s.days).map((d) => new Date(...d.split('-').map((x, i) => x - (i === 1))).getTime())));
+  // A range never starts before you did, so the charts always fill their width.
+  const [, , size, over] = SPANS.find((x) => x[0] === span) ?? SPANS.at(-1), lived = Math.round((midnight(now) - first) / DAY) + 1, days = size ? Math.min(size, lived) : lived, from = addDays(midnight(now), 1 - days), one = days === 1;
+  const today = s.log.map((x) => x[0] * 1000).filter((t) => t >= from), open1 = one && today.length ? today[0] - 6e4 : from, shut = one && today.length ? today.at(-1) : now;
+  const when = (t) => (one ? new Date(open1 + t * (shut - open1)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : new Date(addDays(from, Math.min(days - 1, Math.max(0, Math.ceil(t * days - 1e-6) - 1)))).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(lived > 300 ? { year: '2-digit' } : {}) }));
+  const charts = [], all = [], scrub = (t) => all.forEach((f) => f(t));
+  // Sliding along any chart moves all of them to the same moment.
+  const slide = (el, stops) => { let at = -1; const go = (t) => { at = stops.reduce((b, x, i) => (Math.abs(x - t) < Math.abs(stops[b] - t) ? i : b), 0); scrub(stops[at]); }, move = (e) => { const r = el.getBoundingClientRect(); go((e.clientX - r.left) / r.width); }, off = () => { at = -1; scrub(null); };
+    el.tabIndex = 0; el.onpointerdown = el.onpointermove = move; el.onpointerleave = el.onpointercancel = el.onblur = off; el.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); go(stops[Math.max(0, Math.min(stops.length - 1, (at < 0 ? stops.length : at) + d))]); }; };
+  const card = (name, value, note, chart, sub) => h('section', { class: 'trend', 'data-s': sub }, name, h('p', null, value, note), chart);
+  for (const sub of tried) {
     const log = s.log.filter((x) => x[1] === sub).map((x) => [x[0] * 1000, x[2]]), before = log.filter((x) => x[0] < from).at(-1), inside = log.filter((x) => x[0] >= from), r = Math.round(mine(s, sub)), byDay = new Map(); for (const x of inside) { const d = Math.round((midnight(x[0]) - from) / DAY); byDay.set(d, [...(byDay.get(d) ?? []), x[1]]); }
-    // Every day has the same width. Up to a week shows each answer; longer shows where each day ended.
-    const points = before ? [[0, before[1]]] : []; for (const [d, list] of byDay) { if (!points.length) points.push([d / days, list[0]]); if (days > 7 && byDay.size > 2) points.push([(d + 1) / days, list.at(-1)]); else list.forEach((y, i) => points.push([(d + (i + 1) / list.length) / days, y])); } points.push([1, r]); if (points.length === 1) points.unshift([0, r]);
-    const move = r - points[0][1];
-    return { sub, r, move, points, n: inside.length };
-  }).sort((a, b) => b.n - a.n || b.r - a.r);
+    // Today is by the clock. Otherwise every day is as wide as the next: up to a week shows each answer, longer shows where each day ended.
+    const points = before ? [[0, before[1]]] : [];
+    if (one && !before && inside.length) points.push([0, inside[0][1]]);
+    if (one) for (const [t, y] of inside) points.push([(t - open1) / (shut - open1), y]);
+    else for (const [d, list] of byDay) { if (!points.length) points.push([d / days, list[0]]); if (days > 7) points.push([(d + 1) / days, list.at(-1)]); else list.forEach((y, i) => points.push([(d + (i + 1) / list.length) / days, y])); }
+    if (!points.length || points.at(-1)[0] < 1) points.push([1, r]); if (points.length === 1) points.unshift([0, r]);
+    const start = points[0][1], { el, put } = spark(points, sub), value = h('b'), note = h('span'), say = (x) => (x === 0 ? 'No change' : `${x > 0 ? '▲' : '▼'} ${Math.abs(x)}`);
+    const rest = () => { const d = r - start; value.textContent = r; note.className = d > 0 ? 'up' : d < 0 ? 'down' : ''; note.replaceChildren(say(d), h('small', null, ` ${over}`)); put(points.at(-1)); };
+    all.push((t) => { if (t === null) return rest(); const p = points.findLast((x) => x[0] <= t + 1e-9); if (!p) { value.textContent = '–'; note.className = ''; note.replaceChildren(h('small', null, when(t))); return; } value.textContent = p[1]; note.className = ''; note.replaceChildren(h('small', null, when(t))); put([t, p[1]], true); });
+    rest(); el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${subjects[sub]}: ${r}, ${start === r ? 'no change' : `${r > start ? 'up' : 'down'} ${Math.abs(r - start)}`} ${over}. Left and right arrows read it day by day.`); slide(el, points.map((p) => p[0]));
+    charts.push(card(h('h2', null, h('a', { href: `#subject-${sub}` }, subjects[sub])), value, note, el, sub));
+  }
+  const step = days > 60 ? 7 : 1, n = one ? 24 : Math.ceil(days / step), bars = Array(n).fill(0), at = (i) => (one ? (i + 0.5) / n : Math.min(1, ((i + 0.5) * step) / days));
+  if (one) for (const t of today) bars[Math.min(n - 1, Math.floor(((t - open1) / (shut - open1)) * n))]++; else for (let i = 0; i < days; i++) bars[Math.floor(i / step)] += s.days[dayKey(addDays(from, i))] ?? 0;
+  const count = one ? s.days[dayKey(now)] ?? 0 : bars.reduce((a, b) => a + b, 0), most = Math.max(1, ...bars), value = h('b'), note = h('span'), sticks = bars.map((x) => h('i', { style: `height:${x ? Math.max(5, (x / most) * 100) : 0}%` })), plot = h('div', { class: 'bars', role: 'img', 'aria-label': `${count} problems ${over}` }, sticks);
+  all.push((t) => { const i = t === null ? -1 : Math.min(n - 1, Math.floor(one ? t * n : Math.max(0, t * days - 1e-6) / step)); sticks.forEach((x, j) => x.classList.toggle('on', i === j)); value.textContent = fmt(i < 0 ? count : bars[i]); note.replaceChildren(h('small', null, i < 0 ? over : `${step > 1 ? 'week of ' : ''}${step > 1 ? when((i * step + 0.5) / days) : when(one ? at(i) : t)}`)); }); all.at(-1)(null); slide(plot, bars.map((_, i) => at(i)));
   const weak = Object.values(skills).filter((k) => s.skills[k.id]?.last.length > 1).map((k) => { const l = s.skills[k.id].last; return { k, miss: 1 - l.reduce((a, b) => a + b, 0) / l.length }; }).filter((x) => x.miss > 0.34).sort((a, b) => b.miss - a.miss).slice(0, 3);
   main.replaceChildren(h('div', { class: 'sheet progress' }, h('h1', null, 'Progress'),
-    h('div', { class: 'range' }, h('div', { class: 'spans', role: 'group', 'aria-label': 'Time range' }, SPANS.map(([id, name]) => h('button', { type: 'button', 'aria-pressed': String(id === span), onclick: () => { span = id; try { localStorage.setItem('overlearn-span', id); } catch { /* private window */ } progress(); main.querySelector('.spans [aria-pressed=true]').focus({ preventScroll: true }); } }, name))), h('span', null, days === 1 ? 'Today' : `${date(from)} – now`)),
-    h('div', { class: 'trends' },
-      h('div', { class: 'trend whole' }, h('b', null, 'Problems'), h('span', { class: 'bars', role: 'img', 'aria-label': `${count} problems since ${date(from)}` }, bars.map((x) => h('i', { style: `height:${x ? Math.max(6, (x / most) * 100) : 0}%` }))), h('span', { class: 'now' }, fmt(count))),
-      rows.map(({ sub, r, move, points }) => h('a', { class: 'trend', href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), spark(points), h('span', { class: 'now' }, r, h('small', { class: move > 0 ? 'up' : '' }, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''))))),
+    h('div', { class: 'spans', role: 'group', 'aria-label': 'Time range' }, SPANS.map(([id, name]) => h('button', { type: 'button', 'aria-pressed': String(id === span), onclick: () => { const y = main.scrollTop; span = id; try { localStorage.setItem('overlearn-span', id); } catch { /* private window */ } progress(); main.scrollTop = y; main.querySelector('.spans [aria-pressed=true]').focus({ preventScroll: true }); } }, name))),
+    h('div', { class: 'trends' }, card(h('h2', null, 'Problems answered'), value, note, h('div', null, plot, h('div', { class: 'dates' }, h('span', null, when(0)), days > 4 || one ? h('span', null, when(0.5)) : null, h('span', null, one ? when(1) : 'Today')))), charts),
     weak.length ? h('div', { class: 'weak' }, h('b', null, 'Work on these'), weak.map(({ k }) => h('a', { href: `#skill-${encode(k.id)}`, 'data-s': k.subject }, tex(k.name)))) : null));
 }
 
