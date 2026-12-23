@@ -1,5 +1,5 @@
 // The first rungs: everyday arithmetic and word problems, three levels each.
-export const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('en-GB').replace('-', '−');
+export const fmt = (n) => (Math.round(n * 100) / 100 || 0).toLocaleString('en-GB').replace('-', '−');
 export const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 export const pick = (r, list) => list[Math.floor(r() * list.length)];
 export const until = (make, ok) => { for (;;) { const x = make(); if (ok(x)) return x; } };

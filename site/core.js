@@ -3,6 +3,7 @@ import { betRight, chance, gap, linear, run, same, trig } from './boards.js';
 import { sums, words } from './easy.js';
 import { pools } from './sums.js';
 import { proof } from './proofs.js';
+import { mental, placed } from './mental.js';
 export { fmt } from './easy.js';
 
 const NAMES = {
@@ -18,7 +19,8 @@ export const skills = {};
 const add = (id, name, subject, rungs) => { (skills[id] ??= { id, name, subject, rungs: [] }).rungs.push(...rungs); };
 for (const [pool, home] of [['speed', 'mental'], ['words', 'words']]) for (const [id, rating, secs, make] of pools[pool]) add(id, NAMES[id] ?? sums[id]?.name ?? words[id]?.name, HOME[id] ?? home, [[rating, secs, (r) => { const q = make(r); return q && { kind: 'num', wordy: pool === 'words', ...q }; }]]);
 for (const [home, set] of Object.entries({ trig, linear, chance, proof })) for (const [id, [name, rungs]] of Object.entries(set)) add(id, name, home, rungs);
-for (const s of Object.values(skills)) s.rungs.sort((a, b) => a[0] - b[0]);
+for (const s of Object.values(skills)) { s.rungs.sort((a, b) => a[0] - b[0]); if (s.subject === 'mental') Object.assign(s, placed[s.id]); }
+for (const k of mental) skills[k.id] = { ...k, subject: 'mental' };
 /** Adds a book from site/books: its skills join a subject, chapter by chapter. */
 export function addBook(book, subject) {
   for (const ch of book.chapters) for (const k of ch.skills) { const id = `${book.id}/${k.id}`; skills[id] = { id, name: k.name, subject, chapter: `${ch.n}. ${ch.title}`, n: ch.n, film: k.lesson, rungs: k.rungs }; }
@@ -63,16 +65,27 @@ export function judge(q, given) {
 export const START = 1200;
 export const chanceOf = (you, q) => 1 / (1 + 10 ** ((q - you) / 400));
 const pull = (n) => (n < 5 ? 150 : n < 12 ? 80 : n < 30 ? 45 : 28);
-export const fresh = () => ({ subjects: {}, skills: {}, days: {}, seen: [], v: 2 });
+export const fresh = () => ({ subjects: {}, skills: {}, days: {}, log: [], seen: [], v: 2 });
 /** Your rating. In a subject you haven't tried, halfway between the start and what you manage elsewhere. */
 export const mine = (s, sub) => { if (s.subjects[sub]) return s.subjects[sub].r; const known = Object.values(s.subjects).filter((x) => x.n > 2); return known.length ? (START + known.reduce((a, x) => a + x.r, 0) / known.length) / 2 : START; };
+const DAY = 864e5;
+/** When a skill should come round again. */
+export const dueAt = (k) => k.due ?? k.t + (k.last.at(-1) === 1 ? 2 * DAY : 6e5);
+/** The rating log, [second, subject, rating]: the older half keeps only each day's last rating. */
+const thin = (log) => { const half = log.slice(0, 2000), last = new Map(half.map((x) => [`${x[1]} ${new Date(x[0] * 1000).toDateString()}`, x])); return [...half.filter((x) => last.get(`${x[1]} ${new Date(x[0] * 1000).toDateString()}`) === x), ...log.slice(2000)]; };
+// Before the log, each subject kept its last 60 ratings without times. They ran up to its last answer, about a minute each.
+const logOf = (s) => s?.log ?? Object.entries(s?.subjects ?? {}).flatMap(([sub, x]) => (x.h ?? []).map((r, i, all) => [Math.round(x.t / 1000) - 60 * (all.length - 1 - i), sub, r])).sort((a, b) => a[0] - b[0]);
 /** Saves one answer and returns how far your rating moved. score: 1 clean, 0.5 with a hint or very slowly, 0 missed. */
 export function record(s, q, score, now = Date.now()) {
-  const sub = skills[q.skill].subject, a = (s.subjects[sub] ??= { r: mine(s, sub), n: 0, h: [] }), was = Math.round(a.r);
+  const sub = skills[q.skill].subject, a = (s.subjects[sub] ??= { r: mine(s, sub), n: 0 }), was = Math.round(a.r);
   a.r = Math.max(400, a.r + pull(a.n) * (score - chanceOf(a.r, q.rating)));
-  a.n++; a.t = now; a.h = [...a.h, Math.round(a.r)].slice(-60);
+  a.n++; a.t = now; s.log.push([Math.round(now / 1000), sub, Math.round(a.r)]); if (s.log.length > 4000) s.log = thin(s.log);
   const k = (s.skills[q.skill] ??= { r: Math.min(a.r, top(q.skill)), n: 0, last: [] });
   k.r = Math.max(400, k.r + Math.max(70, pull(k.n)) * (score - chanceOf(k.r, q.rating)));
+  // Clean answers push the next one further away; a miss brings it back today.
+  const rested = !k.gap || now >= dueAt(k) - k.gap * 0.3;
+  k.gap = score === 1 ? (k.gap ? (rested ? Math.min(120 * DAY, k.gap * 2.4) : k.gap) : DAY) : score ? Math.max(DAY / 2, (k.gap ?? 0) * 0.6) : 0;
+  k.due = now + (k.gap || 6e5);
   k.n++; k.t = now; k.last = [...k.last, score].slice(-6);
   const d = new Date(now), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; s.days[day] = (s.days[day] ?? 0) + 1;
   if (q.key) s.seen = [...s.seen.filter((x) => x !== q.key), q.key].slice(-20);
@@ -89,7 +102,12 @@ export function next(s, { subject, recent = [], r = Math.random, now = Date.now(
   if (!subject && first && inMix(s).includes(skills[first[0]].subject) && !recent.includes(first[0])) return make(...first, r, s.seen);
   const lately = recent.map((id) => skills[id].subject);
   const mix = inMix(s), subs = subject ? [subject] : mix.length > 1 ? mix.filter((x) => !lately.slice(-Math.min(8, Math.ceil(mix.length / 2))).includes(x)) : mix;
-  const sub = subs[Math.floor(r() * subs.length)], me = mine(s, sub);
+  // Quick mental maths comes round every few problems, whatever else is in the mix.
+  const quick = !subject && mix.length > 5 && mix.includes('mental') && lately.length > 3 && !lately.slice(-5).includes('mental');
+  const sub = quick ? 'mental' : subs[Math.floor(r() * subs.length)], me = mine(s, sub);
+  // Something you've met that's due again, most overdue first, takes turns with new things.
+  const due = Object.keys(s.skills).filter((id) => skills[id] && (quick || subject ? skills[id].subject === sub : subs.includes(skills[id].subject)) && dueAt(s.skills[id]) <= now && !recent.slice(subject ? -2 : -7).includes(id)).map((id) => [id, (now - dueAt(s.skills[id])) / Math.max(36e5, s.skills[id].gap ?? 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (due.length && r() < 0.55) { const [id] = due[Math.floor(r() * due.length)]; return make(id, rung(id, (s.skills[id].r + mine(s, skills[id].subject)) / 2 + 40), r, s.seen); }
   const list = Object.values(skills).filter((k) => k.subject === sub && !recent.slice(subject ? -2 : -7).includes(k.id)).map((k) => {
     const mineK = s.skills[k.id], at = rung(k.id, mineK ? (mineK.r + me) / 2 + 40 : me + 20), off = Math.abs(k.rungs[at][0] - me - 20);
     const shaky = mineK ? 1 - mineK.last.reduce((a, b) => a + b, 0) / mineK.last.length : 0.45, rested = mineK ? Math.min(1, (now - mineK.t) / 6048e5) : 0.4;
@@ -108,6 +126,7 @@ export function merge(a, b) {
     const x = a?.[part]?.[id], y = b?.[part]?.[id]; out[part][id] = !y || (x && x.t >= y.t) ? x : y;
   }
   for (const d of new Set([...Object.keys(a?.days ?? {}), ...Object.keys(b?.days ?? {})])) out.days[d] = Math.max(a?.days?.[d] ?? 0, b?.days?.[d] ?? 0);
+  out.log = [...new Map([...logOf(a), ...logOf(b)].map((x) => [`${x[0]} ${x[1]}`, x])).values()].sort((x, y) => x[0] - y[0]); if (out.log.length > 4000) out.log = thin(out.log);
   const off = [a?.off, b?.off].filter(Boolean).sort((x, y) => y.t - x.t)[0]; if (off) out.off = off;
   const films = { ...a?.films, ...b?.films }; if (Object.keys(films).length) out.films = films;
   out.seen = [...new Set([...(b?.seen ?? []), ...(a?.seen ?? [])])].slice(-20);

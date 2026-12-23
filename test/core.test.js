@@ -69,6 +69,7 @@ const eqs = (steps) => { for (const s of steps) for (const m of s.replaceAll(','
 test('every typed problem: worked out again from what’s on screen, and each step’s sums hold', () => {
   const met = new Set();
   all('num', 60, (q, at) => {
+    if (q.skill.startsWith('mental/')) return; // has its own test
     const rows = q.ask.rows, s = q.ask; let mine;
     if (q.skill in again) { mine = again[q.skill][at](nums(s)); }
     else mine = hard[q.skill] ? hard[q.skill](s, rows, q) : s.includes('triangle') ? null : calc(s);

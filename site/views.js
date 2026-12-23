@@ -12,7 +12,23 @@ export function h(tag, props, ...kids) {
   el.append(...kids.flat(3).filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 }
-export const matrix = (rows) => h('span', { class: 'mat', role: 'img', style: `--n:${rows[0].length}`, 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, rows.flat().map((x) => h('span', null, fmt(x))));
+export const matrix = (rows) => h('span', { class: 'mat', role: 'img', 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, tex(`$\\begin{pmatrix}${rows.map((r) => r.map((x) => fmt(x).replace('−', '-').replace(/,/g, '{,}')).join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`));
+/** Shrinks a formula on its own line until it fits, so none of it is hidden. */
+const fits = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((all) => { for (const { target: el } of all) { el.style.fontSize = ''; const k = el.firstElementChild, over = k ? k.scrollWidth / el.clientWidth : 0; if (over > 1) el.style.fontSize = `${Math.max(0.5, 0.98 / over)}em`; } });
+const formula = (t) => { const el = h('span', { class: 'shown' }), inner = h('span'); el.append(inner); try { globalThis.katex.render(t, inner, { throwOnError: false, displayMode: true }); } catch { inner.textContent = t; } fits?.observe(el); return el; };
+/** A long problem in three voices: the setup, the main formula on a line of its own, and what's being asked. */
+function spoken(ask) {
+  if (ask.includes('\n')) return tex(ask);
+  const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?:;]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?:;]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
+  const lines = [[]]; for (const b of bits) { if (b) lines.at(-1).push(b); else if (lines.at(-1).length) lines.push([]); }
+  const said = lines.filter((x) => x.length), q = said.findLastIndex((x) => /[?]\s*$/.test(x.at(-1)[1])), want = q >= 0 ? q : said.length - 1;
+  const long = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && long(t) > 11;
+  let shown = 0;
+  return said.map((line, i) => h('span', { class: said.length > 1 && i !== want ? 'setup' : 'want' }, line.map(([math, t], j) => {
+    if (math && big(t) && shown < 2 && (long(t) > 17 || j === line.length - 1 || /^[.,:;?]?\s*$/.test(line[j + 1]?.[1] ?? 'x') && !line[j + 1][0])) { shown++; return formula(t); }
+    return math ? tex(`$${t}$`) : j && line[j - 1][0] && big(line[j - 1][1]) && /^[.,:;]\s*$/.test(t) ? null : t;
+  })));
+}
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
   return String(text).split('$').map((part, i) => { if (!(i % 2)) return part; const el = h('span', { class: 'tex' }); try { globalThis.katex.render(part, el, { throwOnError: false }); } catch { el.textContent = part; } return el; });
@@ -58,9 +74,9 @@ function board(draw, label) {
   const paint = () => {
     const w = el.clientWidth, t = el.clientHeight, d = devicePixelRatio || 1; if (!w) return;
     if (el.width !== Math.round(w * d) || el.height !== Math.round(t * d)) { el.width = Math.round(w * d); el.height = Math.round(t * d); }
-    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, t); g.lineCap = g.lineJoin = 'round'; g.font = '600 15px "Schibsted Grotesk", sans-serif'; draw(g, w, t);
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, t); g.lineCap = g.lineJoin = 'round'; g.font = '17px KaTeX_Main, serif'; draw(g, w, t);
   };
-  const sizes = new ResizeObserver(paint); sizes.observe(el);
+  const sizes = new ResizeObserver(paint); sizes.observe(el); document.fonts?.load('17px KaTeX_Main').then(() => el.isConnected && paint(), () => {});
   const play = (ms, step) => new Promise((done) => {
     cancelAnimationFrame(raf); if (still()) { step(1); paint(); done(); return; }
     let t0 = 0; const tick = (now) => { if (!el.isConnected) return done(); t0 ||= now; const t = Math.min(1, (now - t0) / ms); step(t); paint(); if (t < 1) raf = requestAnimationFrame(tick); else done(); };
@@ -78,8 +94,8 @@ const coarse = () => matchMedia('(pointer: coarse)').matches;
 const parse = (t) => { const s = t.replace(/[,\s%°£]/g, '').replace('−', '-'), f = s.match(/^(-?[\d.]+)\/([\d.]+)$/), n = f ? f[1] / f[2] : Number(s); return s && Number.isFinite(n) ? n : null; };
 function question(q) {
   if (typeof q.ask !== 'string') return h('h1', { class: 'ask' }, matrix(q.ask.rows), q.say ? h('p', null, `${q.say} …`) : null);
-  const plain = q.ask.replace(/\\[a-z]+|[${}\\^_]/gi, ''), size = q.wordy || q.show || plain.length > 26 || q.ask.includes('$') ? (plain.length > 170 ? 'long more' : 'long') : q.ask.length > 11 ? 'mid' : '';
-  return h('h1', { class: `ask ${size}` }, tex(q.ask), q.say ? h('p', null, `${q.say} …`) : null, q.show ? picture(q.show) : null);
+  const plain = q.ask.replace(/\\[a-z]+|[${}\\^_]/gi, ''), size = q.wordy || q.show || plain.length > 26 || (q.ask.includes('$') && !q.big) ? (plain.length > 170 ? 'long more' : 'long') : q.ask.length > 11 ? 'mid' : '';
+  return h('h1', { class: `ask ${size}` }, size.startsWith('long') ? spoken(q.ask) : tex(q.ask), q.say ? h('p', null, tex(`${q.say} …`)) : null, q.show ? picture(q.show) : null);
 }
 function typed(q, { changed, check }, fields) {
   let at = 0; const value = () => { const v = inputs.map((x) => parse(x.value)); return v.includes(null) ? null : v; };
@@ -111,16 +127,17 @@ function plane(q) {
   const b = board((g, w, t) => {
     const u = Math.min(w, t) / 2 / SPAN, P = ([x, y]) => [w / 2 + x * u, t / 2 - y * u], M = now(), n = Math.ceil(Math.max(w, t) / 2 / u);
     for (let i = -n; i <= n; i++) { const c = i ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.5)'; seg(g, P([i, -n]), P([i, n]), c, 1); seg(g, P([-n, i]), P([n, i]), c, 1); }
-    if (s.t) for (let i = -8; i <= 8; i++) { const c = 'rgba(255,207,51,.3)'; seg(g, P(apply(M, [i, -8])), P(apply(M, [i, 8])), c, 1.3); seg(g, P(apply(M, [-8, i])), P(apply(M, [8, i])), c, 1.3); }
+    if (s.t) for (let i = -8; i <= 8; i++) { const c = 'rgba(255,216,102,.3)'; seg(g, P(apply(M, [i, -8])), P(apply(M, [i, 8])), c, 1.3); seg(g, P(apply(M, [-8, i])), P(apply(M, [8, i])), c, 1.3); }
     const names = q.starts.length > 1 ? ['A', 'B'] : [''], gap = Math.max(11, u * 0.42);
-    q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffcf33'); const [x, y] = P(p); word(g, names[i], x + gap + 4, y + gap + 6, '#ffcf33', w); });
+    q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffd866'); const [x, y] = P(p); word(g, names[i], x + gap + 4, y + gap + 6, '#ffd866', w); });
     q.starts.forEach((p, i) => { const [x, y] = P(apply(M, p)); if (s.t) dot(g, P(p), 4, 'rgba(255,255,255,.6)'); dot(g, [x, y], 8, '#fff'); word(g, names[i], x - 20, y - 9, '#fff', w); });
   }, 'A grid with the points to move and where they must land');
   const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(650, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); }); };
   const scrub = (stages) => h('label', null, 'Drag to run it', h('input', { type: 'range', id: 'scrub', min: 0, max: stages.length, step: 0.01, value: stages.length, oninput: (e) => { s.stages = stages; s.t = Number(e.target.value); b.paint(); } }));
   return { ...b, go, scrub };
 }
-const routes = (q) => q.starts.map((p, i) => h('span', { style: 'display:block' }, `${q.starts.length > 1 ? `${'AB'[i]}: ` : ''}(${p.map(fmt).join(', ')}) to (${q.goals[i].map(fmt).join(', ')})`));
+const point = (p) => `(${p.map((x) => fmt(x).replace('−', '-')).join(',\\, ')})`;
+const routes = (q) => q.starts.map((p, i) => h('span', { class: 'route' }, tex(`$${q.starts.length > 1 ? `${'AB'[i]}:\\ ` : ''}${point(p)} \\to ${point(q.goals[i])}$`)));
 function cards(q, { changed }) {
   const b = plane(q), order = [], hand = h('div', { class: 'cards' }), slots = h('div', { class: 'slots' });
   const show = () => {
@@ -150,7 +167,7 @@ function forge(q, { changed }) {
 // ---------- Aim: an angle, and often a distance
 function aim(q, { changed }) {
   let angle = 0, range = 150, given = null, t = 0, after = false;
-  const dark = '#04192a', on = q.eigen ? '#fff' : dark, faint = q.eigen ? 'rgba(255,255,255,.3)' : 'rgba(4,25,42,.25)', yours = q.eigen ? '#ffcf33' : '#c9243a', truth = q.eigen ? '#7be8bd' : '#2743e0';
+  const on = '#f4f3ee', faint = 'rgba(255,255,255,.28)', yours = '#ffd866', truth = '#83c167';
   const far = q.image ? Math.max(q.wall, q.roof ?? 0, Math.abs(q.target[0]), Math.abs(q.target[1])) * 1.12 : q.circle || q.eigen ? 1.3 : 325;
   const b = board((g, w, k) => {
     const u = Math.min(w, k) / 2 / far, P = ([x, y]) => [w / 2 + x * u, k / 2 - y * u], O = P([0, 0]), dir = [Math.cos(rad(angle)), Math.sin(rad(angle))];
@@ -196,12 +213,12 @@ function bet(q, { changed }) {
     const lo = Math.log(20), hi = Math.log(50000), Y = (v) => k - 24 - ((Math.log(Math.max(20, v)) - lo) / (hi - lo)) * (k - 40), X = (i) => 62 + (i / 100) * (w - 70);
     for (const v of [100, 1000, 10000]) { seg(g, [62, Y(v)], [w, Y(v)], v === 1000 ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.22)', 1); g.fillStyle = '#fff'; g.fillText(`£${fmt(v)}`, 0, Y(v) + 5); }
     word(g, '100 bets like this', w - 140, k - 4, '#fff', w);
-    luck.forEach((run) => { let m = 1000; g.beginPath(); g.moveTo(X(0), Y(m)); run.forEach((win, i) => { m = Math.max(1, Math.min(1e9, m * (win ? 1 + q.pays * share : 1 - share))); g.lineTo(X(i + 1), Math.max(2, Y(m))); }); g.strokeStyle = m >= 1000 ? 'rgba(255,207,51,.75)' : 'rgba(255,255,255,.4)'; g.lineWidth = 1.5; g.stroke(); });
+    luck.forEach((run) => { let m = 1000; g.beginPath(); g.moveTo(X(0), Y(m)); run.forEach((win, i) => { m = Math.max(1, Math.min(1e9, m * (win ? 1 + q.pays * share : 1 - share))); g.lineTo(X(i + 1), Math.max(2, Y(m))); }); g.strokeStyle = m >= 1000 ? 'rgba(255,216,102,.75)' : 'rgba(255,255,255,.4)'; g.lineWidth = 1.5; g.stroke(); });
   }, 'Forty possible futures, making this bet 100 times');
   const out = h('b', null, '£0'), why = h('p');
   const say = () => { out.textContent = `£${fmt(share * 1000)}`; if (seen) { const e = growth(q.p, q.pays, share), n = share ? Math.round((Math.exp(e) - 1) * 1000) / 10 : 0; why.textContent = share ? `At ${Math.round(share * 100)}% of your money each time, it ${n > 0 ? 'grows' : n < 0 ? 'shrinks' : 'stays level'}${n ? ` about ${Math.abs(n)}% a bet` : ''} in the long run.` : 'Staking nothing, nothing changes.'; b.paint(); } };
   const slider = h('input', { type: 'range', id: 'stake', min: 0, max: 75, value: 0, 'aria-label': 'Stake', oninput: () => { share = Number(slider.value) / 100; say(); changed(true); } });
-  const head = h('div', { class: 'ask long' }, q.ask + '.', h('p', null, `Win £${pays} for every £100 you stake.`));
+  const head = h('div', { class: 'ask long' }, tex(`${q.ask}.`), h('p', null, `Win £${pays} for every £100 you stake.`));
   const stake = h('div', null, h('p', null, 'You have £1,000. Stake what you’d risk, or leave it at £0 to pass.'), h('div', { class: 'dial', style: 'grid-template-columns:auto 1fr' }, out, slider)), holder = h('div', { style: 'display:contents' }, head);
   return {
     field: holder, panel: [stake], value: () => share, ready: true, check: () => (share ? `Stake £${fmt(share * 1000)}` : 'Pass'),

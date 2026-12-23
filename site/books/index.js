@@ -5,6 +5,6 @@ export const ids = ['calculus', 'linear-algebra', 'probability-book', 'statistic
 const HELD = new Set(['cryptography/which-goals', 'cryptography/27', 'linear-algebra/subspaces']);
 /** Lessons, by "book/chapter number". */
 export const lessons = {};
-export const loadLessons = () => Promise.all(ids.map((id) => import(`../lessons/${id}.js`).then((m) => { for (const [n, x] of Object.entries(m.default)) if (!HELD.has(`${id}/${n}`)) lessons[`${id}/${n}`] = x; }).catch((e) => console.error(id, e))));
+export const loadLessons = () => Promise.all(['mental', ...ids].map((id) => import(`../lessons/${id}.js`).then((m) => { for (const [n, x] of Object.entries(m.default)) if (!HELD.has(`${id}/${n}`)) lessons[`${id}/${n}`] = x; }).catch((e) => console.error(id, e))));
 /** Loads them all and hands each to add(book, subject). A book that fails is left out, not fatal. */
 export const load = (add) => Promise.all(ids.map((id) => import(`./${id}.js`).then((m) => add({ ...m.default, chapters: m.default.chapters.map((ch) => ({ ...ch, skills: ch.skills.filter((k) => !HELD.has(`${id}/${k.id}`)) })) }, HOME[id] ?? id)).catch((e) => console.error(id, e))));
