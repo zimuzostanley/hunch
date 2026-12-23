@@ -1,0 +1,42 @@
+// Chapter 40, deeper pass. Statements are tried on many numbers, products are multiplied out coefficient by coefficient.
+import { get } from './kit.js';
+import { firstBad, flawIs, near, only, val } from './dkit.js';
+
+const num = Number, range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+/** Turns TeX with roots, bars and simple fractions into a plain function of the named letters. */
+const J = (t, ...v) => { let s = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, 'S($1)').replace(/\|([^|]*)\|/g, 'A($1)').replace(/\\cdot|\\times/g, '*').replace(/\^\{([^{}]*)\}/g, '**($1)').replace(/\^(\w)/g, '**$1').replace(/\s+/g, ''); s = s.replace(/([\da-z)])(?=[a-zSA(])/g, '$1*').replace(/(^|[(=,])-(?=[a-z(])/g, '$10-'); return new Function(...v, `const A = Math.abs, S = Math.sqrt; return ${s}`); };
+/** Coefficients of a polynomial in x given by its values, from exact differences. */
+const mult = (a, b) => { const o = Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { o[i + j] += x * y; })); return o; }, power = (p, n) => { let o = [1]; for (let i = 0; i < n; i++) o = mult(o, p); return o; };
+const XS = range(161, (i) => -40 + i / 2 + 0.013), holds = (t) => { const m = t.match(/^(.*?) (<|>|=|\\le|\\ge) (.*)$/), L = J(m[1], 'x'), R = J(m[3], 'x'); return (x) => { const d = L(x) - R(x); return m[2] === '<' ? d < 0 : m[2] === '>' ? d > 0 : m[2] === '=' ? Math.abs(d) < 1e-9 * (1 + Math.abs(L(x))) : m[2] === '\\le' ? d < 1e-9 : d > -1e-9; }; };
+const set = (l) => { let m; if ((m = l.match(/\$x < ([^$]*)\$ or \$x > ([^$]*)\$/))) { const [a, b] = m.slice(1).map((s) => val(s)); return (x) => x < a || x > b; } if ((m = l.match(/\$([^$<]*) < x < ([^$]*)\$/))) { const [a, b] = m.slice(1).map((s) => val(s)); return (x) => x > a && x < b; } return holds(l.match(/\$([^$]*[<>][^$]*)\$\.$/)[1]); };
+
+export default {
+  'identities-at-work': [
+    (q, z) => { const f = J(get(q.ask, /\$(\\frac.*?)\$ is one/)[0].replace(/\^\{(-?)\\frac\{(-?\d+)\}\{(\d+)\}\}/g, '^{$1$2/$3}').replace(/\\sqrt\[(\d)\]\{x\^\{(-?\d+)\}\}/, 'x^{$2/$1}').replace(/\\sqrt\{x\^\{(-?\d+)\}\}/, 'x^{$1/2}').replace(/\\sqrt\[(\d)\]\{x\}/, 'x^{1/$1}').replace(/^\\frac\{(.*)\}\{(x\^\{[^{}]*\})\}$/, '($1)/($2)'), 'x'); return near(Math.log(f(1.7)) / Math.log(1.7), z[0], 1e-9); },
+    (q, z) => { const [s, p] = get(q.ask, /sum \$(-?\d+)\$ and the product \$(-?\d+)\$/).map(num); /* power sums by the recursion s(n) = s s(n-1) - p s(n-2) */ const S = [2, s]; for (let i = 2; i < 4; i++) S.push(s * S[i - 1] - p * S[i - 2]); return S[2] === z[0] && S[3] === z[1]; },
+    (q, z) => { const [p, d] = get(q.ask, /= (\d+)\$ and \$a - b = (\d+)\$/).map(num), a = z[1], b = a - d; return b >= 0 && near(Math.sqrt(a) - Math.sqrt(b), p, 1e-9) && near(Math.sqrt(a) + Math.sqrt(b), z[0], 1e-9); },
+    (q, z) => { const f = J(get(q.ask, /is \$(.*?)\$ smallest/)[0], 'x', 'y'); return f(z[0], z[1]) === z[2] && range(24, (i) => f(z[0] + 0.1 * Math.cos(i), z[1] + 0.1 * Math.sin(i))).every((v) => v > z[2]); },
+    (q, z) => { const f = J(get(q.ask, /^\$(.*?)\$ is never/)[0], 'x'), c = mult([z[1], z[0], 1], [z[1], -z[0], 1]); return z[0] > 0 && z[0] ** 2 < 4 * z[1] && [0, 1, 2, 3, -1.5].every((x) => near(f(x), c.reduce((s, a, i) => s + a * x ** i, 0), 1e-9)); },
+  ],
+  'near-and-far': [
+    (q, z) => { const [p, r, m] = get(q.ask, /between \$(-?\d+)\$ and \$(-?\d+)\$ .* \$\|(\d+)x/).map(num); return XS.every((x) => (x > p && x < r) === Math.abs(m * x - z[0]) < z[1]) && near((z[0] + z[1]) / m, r) && near((z[0] - z[1]) / m, p); },
+    (q) => { const H = holds(get(q.ask, /is \$(.*?)\$ true/)[0]), G = [...XS, 0, -500, 500, ...[-1, 0, 1].map((d) => num(q.ask.match(/[-+] (\d+)/)[1]) + d), 7, -7]; return only(q, (o) => { const m = o.match(/x (=|\\ge|\\le) (\d+)/), T = (x) => !m || (m[1] === '=' ? x === num(m[2]) : m[1] === '\\ge' ? x >= num(m[2]) : x <= num(m[2])); return G.every((x) => H(x) === T(x)); }); },
+    (q, z) => { const [t, c] = get(q.ask, /of \$(.*) = (\d+)\$/), f = J(t, 'x'); return z[0] < z[1] && z.every((x) => near(f(x), num(c))); },
+    (q, z) => { const [a, s, b, t] = get(q.ask, /\|x ([+-] \d+)\| \\le (\d+)\$ and \$\|y ([+-] \d+)\| \\le (\d+)/).map((x) => num(x.replace(' ', ''))); let lo = 1e9, hi = 0; for (let x = -a - s; x <= -a + s; x += 0.5) for (let y = -b - t; y <= -b + t; y += 0.5) { lo = Math.min(lo, Math.abs(x - y)); hi = Math.max(hi, Math.abs(x - y)); } return lo === z[0] && hi === z[1]; },
+    (q) => { const S = holds(get(q.claim, /Solve \$(.*?)\$\.$/)[0]), bad = firstBad(q, (l) => { const T = set(l); return XS.every((x) => S(x) === T(x)); }); return flawIs(q, bad, [/factor may be negative/, /did not reach/, /negative number turns/, /Outside the two zeros/][bad]); },
+    (q, z) => { const [a, s, b, t, p] = get(q.ask, /as (\d+), with an error of at most ([\d.]*\d)\. .* as (\d+), with an error of at most ([\d.]*\d)\. .* about (\d+)\./).map(num); return a * b === p && near(Math.max(...[-1, 1].flatMap((i) => [-1, 1].map((j) => Math.abs((a + i * s) * (b + j * t) - p)))), z[0], 1e-9); },
+  ],
+  'shapes-of-proof': [
+    (q) => { const [d, a, b, t] = get(q.claim, /by (\d+) leaves (\d+), .* leaves (\d+)\. .* leaves (\d+)\./).map(num), [L] = get(q.lines[1], /mn = (.*?)\$/), [R] = get(q.lines[2], /mn = (.*?)\$/), f = J(L.replace(/jk/g, 'j k'), 'j', 'k'), g = J(R.replace(/jk/g, 'j k'), 'j', 'k'); return [[0, 0], [1, 2], [5, 3]].every(([j, k]) => { const x = (d * j + a) * (d * k + b); return x % d === t && f(j, k) === x && g(j, k) === x; }) && [/^Write/, /^Multiply out/, /^Take out/, /^The bracket/].every((x, i) => x.test(q.lines[i])); },
+    (q) => { const [p] = get(q.claim, /\\sqrt\{(\d+)\}/).map(num); return range(p - 2, (i) => i + 2).every((x) => p % x) && [/^Suppose it is/, /^Square it/, /^So \d+ divides \$m\^2/, /^Put that in/, /^So \d+ divides both/].every((x, i) => x.test(q.lines[i])) && q.lines[3].includes(`$${p * p}k^2 = ${p}n^2$`); },
+    (q) => { const [t, F] = get(q.claim, /Adding \$(.*?)\$ for .* gives \$(.*?)\$ for/), a = J(t, 'i'), f = J(F, 'n'), sum = (n) => range(n, (i) => a(i + 1)).reduce((x, y) => x + y, 0), e = f(1) - a(1); const bad = firstBad(q, (l) => { if (/^\$n = 1/.test(l)) { const [u, v] = get(l, /is \$(-?\d+)\$, .* gives \$(-?\d+)\$/).map(num); return a(1) === u && f(1) === v; } if (/^Suppose/.test(l)) return /one \$k/.test(l) && [1, 4].every((k) => J(get(l, /up to \$(.*?)\$/)[0], 'k')(k) === f(k)); if (/^The next/.test(l)) { const [n, s] = get(l, /term is \$(.*?)\$\. .* up to \$(.*?)\$/).map((x) => J(x, 'k')); return [1, 2, 5].every((k) => n(k) === a(k + 1) && s(k) === sum(k + 1) + e); } if (/^Multiplied/.test(l)) return [1, 2, 5].every((k) => f(k + 1) === f(k) + a(k + 1)); return /whole number/.test(l); }); return flawIs(q, bad, [/first case is false/, /supposes the very thing/, /not the next one/, null, /whole numbers/][bad]) && (bad === 0) === (e !== 0); },
+    (q, z) => { const [s, a, b] = get(q.ask, /\$n = (\d+)\$.*P\(k \+ (\d+)\)\$ and \$P\(k \+ (\d+)\)/).map(num), ok = new Set([s]); for (let n = s; n < 400; n++) if (ok.has(n)) { ok.add(n + a); ok.add(n + b); } let top = 0; for (let n = 1; n < 400; n++) if (!ok.has(n)) top = n; return top === z[0]; },
+    (q, z) => { const m = q.ask.match(/^\$(?:(\d+)\\cdot )?(\d+)\^n \+ cn \+ d\$ is a multiple of (\d+)/), e = BigInt(m[1] ?? 1), a = BigInt(m[2]), M = BigInt(m[3]), [c, d] = z.map(BigInt), works = (c, d) => range(30, (n) => BigInt(n)).every((n) => (e * a ** n + c * n + d) % M === 0n); return c >= 0n && c < M && d >= 0n && d < M && works(c, d); },
+  ],
+  'counting-in-brackets': [
+    (q, z) => { const [k, a, n, c] = get(q.ask, /\\frac\{(\d*)\((-?\d+) \+ h\)\^(\d+) - \(?(-?\d+)\)?\}/), p = power([num(a), 1], num(n)).map((x) => x * (k === '' ? 1 : num(k))); return p[0] === num(c) && p[1] === z[0] && p[2] === z[1]; },
+    (q, z) => { const [C, b, n] = get(q.ask, /\$(\d+) \\times ([\d.]+)\^\{(\d+)\}\$/).map(num); let v = C; for (let i = 0; i < n; i++) v *= b; return Math.abs(v - z[0]) <= 0.00501; },
+    (q, z) => { const [t, n] = get(q.ask, /^\$\((.*?)\)\^(\d+)\$/), f = J(t, 'x'), c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2, p = power([c, b, a], num(n)); return p.reduce((x, y) => x + y, 0) === z[0] && p.filter((_, i) => i % 2 === 0).reduce((x, y) => x + y, 0) === z[1]; },
+    (q, z) => { const [t, n] = get(q.ask, /^\$\((.*?)\)\^\{(\d+)\}\$/), f = J(t, 'x'), p = power([f(0), f(1) - f(0)], num(n)), top = Math.max(...p); return p.indexOf(top) === z[0]; },
+  ],
+};

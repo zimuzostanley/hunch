@@ -1,0 +1,31 @@
+// Chapter 13, deeper pass. Motions are simulated: a point is pushed along its curve, ladders slide, ships sail, a snowball melts step by step.
+import { diff, fun, get } from './kit.js';
+import { assert, firstBad, flawIs, near, only, val } from './dkit.js';
+
+const starts = (q, w) => w.every((s, i) => q.lines[i].includes(s)), num = (s) => Number(s);
+/** The y near y0 with F(x, y) = c, by Newton. */
+const yOn = (F, c, x, y0) => { let y = y0; for (let i = 0; i < 40; i++) y -= (F(x, y) - c) / ((F(x, y + 1e-6) - F(x, y - 1e-6)) / 2e-6); return y; };
+const slopeOn = (F, c, x, y) => (yOn(F, c, x + 1e-5, y) - yOn(F, c, x - 1e-5, y)) / 2e-5;
+
+export default {
+  'staying-on-the-curve': [
+    (q) => { const [f, c, x, y, w, v] = get(q.ask, /curve \$(.*?) = (-?\d+)\$\. As it passes \$\((-?\d+), (-?\d+)\)\$, its \$x\$ is (growing|shrinking) at (\d+)/), F = (X, Y) => val(f, { x: X, y: Y }); assert.ok(near(F(num(x), num(y)), num(c))); return { near: slopeOn(F, num(c), num(x), num(y)) * (w === 'growing' ? 1 : -1) * v, tol: 1e-4 }; },
+    (q) => { const [f, c, x, y] = get(q.claim, /slope of \$(.*?) = (-?\d+)\$ at \$\((-?\d+), (-?\d+)\)/), F = (X, Y) => val(f, { x: X, y: Y }), [C, X, Y] = [c, x, y].map(num), D = slopeOn(F, C, X, Y), h = [0.1, -0.1, 0.02, -0.02].find((d) => { const y = yOn(F, C, X + d, Y); return Math.abs(y - Y) < 1 && near(F(X + d, y), C); }), P = [[X, Y, D], [X + h, yOn(F, C, X + h, Y), 0]]; assert.ok(h); P[1][2] = slopeOn(F, C, P[1][0], P[1][1]); assert.ok(near(F(X, Y), C));
+      const bad = firstBad(q, (l, i) => { if (i === 3) return near(val(get(l, /slope is \$(.*?)\$/)[0]), D, 1e-4); const m = l.match(/: \$(.*?) = (.*?)\$\.$/); return P.every(([a, b, d]) => near(val(m[1].replace(/y'/g, ' D'), { x: a, y: b, D: d }), val(m[2], { x: a, y: b, D: d }), 1e-3)); });
+      return flawIs(q, bad, bad < 0 ? null : bad === 0 ? (/xy'/.test(q.lines[0]) ? /factor by factor/ : /as if \$y\$ were/) : bad === 1 ? /kept its sign/ : /wrong places/); },
+    (q, [x, y]) => { const [f, c, w] = get(q.ask, /curve \$(.*?) = (\d+)\$ .* its (highest|lowest)/), F = (X, Y) => val(f, { x: X, y: Y }), s = w === 'highest' ? 1 : -1; return near(F(x, y), num(c)) && [-0.5, -0.01, 0, 0.01, 0.5].every((d) => F(x + d, y + s * 1e-3) > num(c)) && Array.from({ length: 200 }, (_, i) => x - 30 + i * 0.3).every((X) => F(X, y + s * 0.01) > num(c)); },
+    (q, m) => { const [f, g] = get(q.ask, /curve \$(.*?) = (.*?)\$ crosses/), F = (X, Y) => val(`${f} - (${g})`, { x: X, y: Y }); return m.every((s) => { const x = 1e-7; return F(x, (s - 1e-3) * x) * F(x, (s + 1e-3) * x) < 0 && F(-x, -(s - 1e-3) * x) * F(-x, -(s + 1e-3) * x) < 0; }) && m[0] < m[1]; },
+  ],
+  'rates-in-shapes': [
+    (q) => { const [Q, a] = get(q.ask, /at (\d+) cm³ a second.* area (\d+) cm²/).map(num); if (!/balloon/.test(q.ask)) return { near: Q / a, tol: 1e-6 }; const R = Math.sqrt(a / (4 * Math.PI)), dt = 1e-5; return { near: (Math.cbrt(R ** 3 + (3 * Q * dt) / (4 * Math.PI)) - R) / dt, tol: 1e-3 }; },
+    (q) => { const [H, p, w, v] = get(q.ask, /lamp is ([\d.]+) m .* Someone ([\d.]+) m tall walks straight (towards|away from) it at ([\d.]+)/), V = (w === 'towards' ? -1 : 1) * v, tip = (t) => { const x = 10 + V * t; return x + (p * x) / (H - p); }, len = (t) => tip(t) - (10 + V * t); return { near: [Math.abs(len(1) - len(0)), Math.abs(tip(1) - tip(0))], tol: 1e-3 }; },
+    (q) => { const [d, v, h] = get(q.ask, /stands (\d+) m .* at (\d+) m\/s.* is (\d+) m up/).map(num), th = (t) => Math.atan2(h + v * t, d); return { near: diff(th, 0, 1e-4), tol: 1e-5 }; },
+    (q) => { if (/ladder/.test(q.claim)) { const [L, x, v] = get(q.claim, /A (\d+) m ladder.* foot is (\d+) m .* at (\d+) m/).map(num), y = Math.sqrt(L * L - x * x), r = diff((t) => Math.sqrt(L * L - (x + v * t) ** 2), 0, 1e-5); const bad = firstBad(q, (l) => { let m; if (/so the equation to differentiate/.test(l)) return false; if ((m = l.match(/: \$(.*?) = 0\$/))) return near(val(m[1].replace(/\\frac\{dx\}\{dt\}/g, ' (P)').replace(/\\frac\{dy\}\{dt\}/g, ' (Q)'), { x, y, P: v, Q: r }), 0, 1e-4); if ((m = l.match(/moves at \$(.*?)\$/))) return near(val(m[1]), r, 1e-4); return true; }); return flawIs(q, bad, bad < 0 ? null : bad === 0 ? /only for an instant/ : /- 2y/.test(q.lines[1]) ? /into a difference/ : /needs its own rate/); }
+      const [H, R, Q, h] = get(q.claim, /down, (\d+) m deep and (\d+) m .* at (\d+) m³ .* depth (\d+) m/).map(num), V = (z) => (Math.PI * ((R * z) / H) ** 2 * z) / 3, r = Q / diff(V, h); const bad = firstBad(q, (l) => { let m; if ((m = l.match(/surface has radius \$(.*?)\$ when/))) return near(val(m[1], { h }), (R * h) / H); if (/The radius is now/.test(l)) return false; if ((m = l.match(/\$V = (.*?)\$/))) return near(val(m[1], { h }), V(h), 1e-6); if ((m = l.match(/dV\}\{dt\} = (.*?)\\,/))) return near(val(m[1], { h }), diff(V, h), 1e-5); if ((m = l.match(/rises at \$(.*?)\$/))) return near(val(m[1]), r, 1e-5); return true; }); return flawIs(q, bad, bad < 0 ? null : [/upside down/, /treated as fixed/, /3 that comes down/][bad]); },
+  ],
+  'rates-with-a-twist': [
+    (q) => { const [f, c, p, s, a, b] = get(q.claim, /along \$(.*?) = (-?\d+)\$, .* at \$\((-?\d+), (-?\d+)\)\$ satisfy \$\(?(-?\d+)\)?\\frac.*? \+ \(?(-?\d+)\)?\\frac/), F = (x, y) => val(f, { x, y }), [P, S] = [num(p), num(s)]; return near(F(P, S), num(c)) && near(diff((x) => F(x, S), P), num(a), 1e-5) && near(diff((y) => F(P, y), S), num(b), 1e-5) && starts(q, ['At every moment', 'never changes', 'chain and product', 'Only now']); },
+    (q) => { const [X, e, Y, n, d1, u, d2, w] = get(q.ask, /A is (\d+) km (east|west) and (\d+) km (north|south) of ship B\. A sails (east|west) at (\d+) km\/h and B sails (north|south) at (\d+)/), g = (d) => (d === 'east' || d === 'north' ? 1 : -1), D = (t) => Math.hypot(g(e) * X + g(d1) * u * t, g(n) * Y - g(d2) * w * t); let lo = 0, hi = 50; for (let i = 0; i < 200; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (D(a) < D(b)) hi = b; else lo = a; } return { near: [lo, D(lo)], tol: 1e-4 }; },
+    (q) => { const [T, a, b] = get(q.ask, /After (\d+) minutes \$\\frac\{(\d+)\}\{(\d+)\}\$/).map(num), run = (k, stop) => { let V = 1, t = 0; const dt = 1e-4; while (V > stop) { V -= k * V ** (2 / 3) * dt; t += dt; } return t; }, k = run(1, a / b); return { near: (T * run(1, 1e-12)) / k, tol: 0.05 }; },
+  ],
+};

@@ -4,7 +4,9 @@ export const fmt = (n) => (Math.round(n * 100) / 100 || 0).toLocaleString('en-GB
 export const exact = (n, near = 1e-9) => { let d = 2; while (d < 6 && Math.abs(Number(n.toFixed(d)) - n) > Math.max(1e-9, near * 0.34)) d++; return (Number(n.toFixed(d)) || 0).toLocaleString('en-GB', { maximumFractionDigits: d }).replace('-', '−'); };
 export const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 export const pick = (r, list) => list[Math.floor(r() * list.length)];
-export const until = (make, ok) => { for (;;) { const x = make(); if (ok(x)) return x; } };
+/** Nothing that fits after a great many tries. The caller moves on, so a page can't freeze. */
+export class Dry extends Error {}
+export const until = (make, ok) => { for (let i = 0; i < 50000; i++) { const x = make(); if (ok(x)) return x; } throw new Dry('nothing fits'); };
 const f = fmt;
 const choose = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i; return Math.round(c); };
 

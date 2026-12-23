@@ -2,7 +2,8 @@ import { addBook, again, exact, fmt, fresh, judge, make, mastered, inMix, merge,
 import { lessons, load, loadLessons } from './books/index.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
-import { h, matrix, picture, tex, views } from './views.js';
+import * as sketch from './sketch.js';
+import { board, h, matrix, picture, tex, views } from './views.js';
 
 // ---------- What's remembered: here at once, and in your account when signed in
 const KEY = 'hunch-2';
@@ -71,6 +72,8 @@ function verdict(q, given, right, ms, slow, helped) {
 const filmsOf = (book, n) => Object.keys(lessons).filter((x) => x.startsWith(`${book}/`) && (n === undefined || x.slice(book.length + 1).split('.')[0] === String(n))).sort((a, b) => { const [p, q] = [a, b].map((x) => x.slice(book.length + 1).split('.').map(Number)); return p[0] - q[0] || (p[1] ?? 0) - (q[1] ?? 0); });
 const bookOf = (k) => (k.subject === 'mental' ? 'mental' : k.id.split('/')[0]);
 const filmOf = (k) => { const book = bookOf(k), own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined || book === 'mental' ? null : filmsOf(book, k.n)[0] ?? null; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
+/** A picture that draws itself. Tap it to see it again. */
+function drawing(p) { let t = 0; const b = board((g, w, k) => sketch.draw(g, w, k, t, p), 'A picture of the sum'), go = () => b.play(sketch.long(p), (x) => { t = x; }); b.el.classList.add('sketch'); b.el.title = 'Play again'; b.el.onclick = go; return { el: b.el, go }; }
 function problem(raw, { drill, retry, then, answered }) {
   const q = typeset(raw);
   const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
@@ -102,6 +105,8 @@ function problem(raw, { drill, retry, then, answered }) {
     // Under a tall question the verdict would be off the screen, so bring it up.
     if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = Math.max(0, panel.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.5);
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
+    // The sum as a picture, under the question. It plays by itself when you missed; otherwise it's there if you want it.
+    const p = sketch.plan(raw); if (p) { const look = () => { const b = drawing(p); v.field.after(b.el); b.go(); return b; }; if (right) more.append(h('button', { type: 'button', class: 'text', onclick: (e) => { e.target.remove(); look(); } }, 'See it')); else look(); }
     const extra = await v.reveal(given, right); if (extra) more.append(extra);
   }
   const was = mastered(s, q.skill);

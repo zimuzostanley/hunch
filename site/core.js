@@ -1,6 +1,6 @@
 // The app's rules: which skills there are, your ratings, and what comes next.
 import { betRight, chance, gap, linear, run, same, trig } from './boards.js';
-import { sums, words } from './easy.js';
+import { Dry, sums, words } from './easy.js';
 import { pools } from './sums.js';
 import { proof } from './proofs.js';
 import { deep } from './deep.js';
@@ -38,7 +38,10 @@ const asked = [];
 export function make(id, at = 0, r = Math.random, seen = []) {
   let tries = 0;
   const [rating, secs, f] = skills[id].rungs[at];
-  for (;;) { const q = f(r, seen); if (!q) continue;
+  let empty = 0;
+  for (;;) { let q = null; try { q = f(r, seen); } catch (e) { if (!(e instanceof Dry)) throw e; empty += 1000; }
+    // A level that can't make anything hands over to an easier one instead of trying for ever.
+    if (!q) { if (++empty < 5000) continue; if (at > 0) return make(id, at - 1, r, seen); throw new Dry(`${id} made nothing`); }
     // Not a sum you've just had, unless this level has nothing else.
     if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
     if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (q.mix.every((x, i) => x === i)); }

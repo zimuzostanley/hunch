@@ -1,0 +1,4441 @@
+{
+ "sources": [
+  "pure-mathematics-curriculum/books/calculus/src/parts/*.tex"
+ ],
+ "sections": {
+  "01-what-calculus-is-about.tex > Two questions that built a subject": {
+   "skills": [
+    "average-to-instant",
+    "speed-graphs"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The first question: how fast, right now?": {
+   "skills": [
+    "average-to-instant",
+    "instant-reasoning"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The second question: how much, in total?": {
+   "skills": [
+    "rectangle-sums",
+    "sum-derivation",
+    "speed-graphs"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The two big ideas, named": {
+   "skills": [
+    "speed-graphs",
+    "instant-reasoning"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The derivative is the slope of a tangent": {
+   "skills": [
+    "average-to-instant",
+    "instant-reasoning"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The integral is the area under a curve": {
+   "skills": [
+    "rectangle-sums",
+    "sum-derivation"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > The central difficulty: the infinitely small and the infinitely many": {
+   "skills": [
+    "instant-reasoning"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > How the pioneers got away with it": {
+   "skip": "history of the two ideas; its one piece of mathematics, never treating h as both zero and nonzero, is exercised under the central difficulty"
+  },
+  "01-what-calculus-is-about.tex > The central duality: differentiation and integration invert each other": {
+   "skills": [
+    "speed-graphs"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-calculus-is-about.tex > Overview of the book": {
+   "skip": "an outline of the chapters to come, nothing to learn yet"
+  },
+  "02-functions-language-of-change.tex > What a Function Is": {
+   "skills": [
+    "function-tests"
+   ]
+  },
+  "02-functions-language-of-change.tex > The domain is part of the function": {
+   "skills": [
+    "natural-domain",
+    "function-families"
+   ]
+  },
+  "02-functions-language-of-change.tex > Graphs: Seeing a Function": {
+   "skills": [
+    "function-tests"
+   ]
+  },
+  "02-functions-language-of-change.tex > Four Ways to Represent a Function": {
+   "skills": [
+    "function-tests",
+    "symmetry-reasoning"
+   ]
+  },
+  "02-functions-language-of-change.tex > Composition: Functions in Series": {
+   "skills": [
+    "undo-and-compose",
+    "function-tests"
+   ]
+  },
+  "02-functions-language-of-change.tex > Inverses: Running the Machine Backwards": {
+   "skills": [
+    "undo-and-compose",
+    "inverse-reasoning"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-functions-language-of-change.tex > The graph of an inverse is a reflection": {
+   "skills": [
+    "inverse-reasoning"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-functions-language-of-change.tex > Symmetry and Monotonicity": {
+   "skills": [
+    "symmetry-reasoning"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-functions-language-of-change.tex > Even and odd: the two symmetries": {
+   "skills": [
+    "symmetry-reasoning"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-functions-language-of-change.tex > Increasing and decreasing": {
+   "skills": [
+    "inverse-reasoning"
+   ]
+  },
+  "02-functions-language-of-change.tex > Families of Functions": {
+   "skills": [
+    "function-families"
+   ]
+  },
+  "02-functions-language-of-change.tex > Polynomials": {
+   "skills": [
+    "function-families"
+   ]
+  },
+  "02-functions-language-of-change.tex > Rational functions": {
+   "skills": [
+    "function-families"
+   ]
+  },
+  "02-functions-language-of-change.tex > Algebraic functions": {
+   "skills": [
+    "function-families",
+    "natural-domain"
+   ]
+  },
+  "02-functions-language-of-change.tex > Transformations: Reshaping a Graph": {
+   "skills": [
+    "transform"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-functions-language-of-change.tex > Why Functions Are the Objects Calculus Acts On": {
+   "skip": "a reflective summary of why calculus acts on functions, with nothing new to practise"
+  },
+  "02-functions-language-of-change.tex > Looking Ahead: Beyond Polynomials": {
+   "skills": [
+    "average-to-instant"
+   ]
+  },
+  "03-exponentials-and-e.tex > What an Exponential Really Is": {
+   "skills": [
+    "exponent-law"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-exponentials-and-e.tex > From repeated multiplication to a smooth curve": {
+   "skills": [
+    "exponent-law"
+   ]
+  },
+  "03-exponentials-and-e.tex > The shape of the graph": {
+   "skills": [
+    "exponent-law",
+    "growth-time"
+   ]
+  },
+  "03-exponentials-and-e.tex > Logarithms: Running the Exponential Backwards": {
+   "skills": [
+    "log-equations",
+    "log-as-exponent-and-area"
+   ]
+  },
+  "03-exponentials-and-e.tex > The question a logarithm answers": {
+   "skills": [
+    "exponent-law",
+    "log-equations"
+   ]
+  },
+  "03-exponentials-and-e.tex > Why logs turn multiplication into addition": {
+   "skills": [
+    "log-as-exponent-and-area",
+    "log-equations"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-exponentials-and-e.tex > The Central Question: A Base That Grows At Its Own Rate": {
+   "skills": [
+    "starting-slope",
+    "faces-of-e"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-exponentials-and-e.tex > Steepness and the starting slope of $a^x$": {
+   "skills": [
+    "starting-slope"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-exponentials-and-e.tex > Cornering the base by measuring starting slopes": {
+   "skills": [
+    "starting-slope"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-exponentials-and-e.tex > Three Faces of e": {
+   "skills": [
+    "faces-of-e"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-exponentials-and-e.tex > First face: the compound-interest limit": {
+   "skills": [
+    "faces-of-e"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-exponentials-and-e.tex > Second face: the base whose derivative is itself": {
+   "skills": [
+    "faces-of-e",
+    "starting-slope"
+   ],
+   "lessons": [
+    "3",
+    "3.1"
+   ]
+  },
+  "03-exponentials-and-e.tex > Third face: the infinite sum $\\sum 1/n!$": {
+   "skills": [
+    "faces-of-e"
+   ]
+  },
+  "03-exponentials-and-e.tex > Why e Is Inevitable, and the Natural Log as Area": {
+   "skills": [
+    "log-as-exponent-and-area"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-exponentials-and-e.tex > The natural logarithm": {
+   "skills": [
+    "log-equations",
+    "growth-time"
+   ]
+  },
+  "03-exponentials-and-e.tex > A preview: the natural log is an area": {
+   "skills": [
+    "log-as-exponent-and-area"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-exponentials-and-e.tex > Worked Examples": {
+   "skills": [
+    "exponent-law",
+    "growth-time",
+    "faces-of-e"
+   ]
+  },
+  "03-exponentials-and-e.tex > Looking Ahead: Periodic Change": {
+   "skip": "a one-paragraph bridge to the next chapter, with nothing to practise"
+  },
+  "04-trigonometric-and-inverse-functions.tex > Angles: What Are We Measuring?": {
+   "skills": [
+    "circle-measure"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Radians: Measuring an Angle by the Arc It Cuts": {
+   "skills": [
+    "circle-measure"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Sine and Cosine as Coordinates on the Unit Circle": {
+   "skills": [
+    "circle-measure",
+    "trig-equations"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Everything That Follows Immediately": {
+   "skills": [
+    "circle-measure",
+    "trig-equations"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > The Other Four: Tangent and Friends": {
+   "skills": [
+    "inverse-branches",
+    "inverse-trig"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Symmetries: Reading Identities Off the Circle": {
+   "skills": [
+    "circle-measure"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > The Addition Formulas": {
+   "skills": [
+    "inverse-trig",
+    "inverse-branches"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > The Graphs: Unrolling the Circle": {
+   "skills": [
+    "circle-measure"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > The Small-Angle Behavior: $\\sin t \\approx t$": {
+   "skills": [
+    "small-angle"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Inverse Trigonometric Functions": {
+   "skills": [
+    "inverse-trig",
+    "inverse-branches"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > The Obstacle: Periodic Functions Are Not One-to-One": {
+   "skills": [
+    "inverse-branches"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Arcsine: Choosing the Principal Branch": {
+   "skills": [
+    "inverse-trig",
+    "inverse-branches"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Arccosine and Arctangent": {
+   "skills": [
+    "inverse-branches",
+    "inverse-trig"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Computing With Inverses: the Triangle Trick": {
+   "skills": [
+    "inverse-trig",
+    "inverse-branches"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Why Radians Make Calculus Clean: The Payoff": {
+   "skills": [
+    "small-angle"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-trigonometric-and-inverse-functions.tex > Looking Ahead: The Limit": {
+   "skip": "a short pointer to the next chapter's limit idea, nothing to practise"
+  },
+  "05-the-idea-and-history-of-limits.tex > A quantity that approaches": {
+   "skills": [
+    "read-limits",
+    "limit-meaning"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > Approaching the undefined point": {
+   "skills": [
+    "limit-meaning"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > A limit that does not need a hole": {
+   "skills": [
+    "limit-meaning",
+    "read-limits"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > When left and right disagree: one-sided limits": {
+   "skills": [
+    "one-sided",
+    "read-limits",
+    "limits-that-fail"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > A more violent disagreement": {
+   "skills": [
+    "limits-that-fail"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > The historical crisis: a triumph built on sand": {
+   "skills": [
+    "limit-meaning"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > What the early masters got right -- and what was missing": {
+   "skills": [
+    "limit-meaning"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > Cauchy and Weierstrass: rebuilding on rock": {
+   "skills": [
+    "largest-delta",
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > Why intuition alone is insufficient": {
+   "skills": [
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > A numerical caution: tables suggest, they do not prove": {
+   "skills": [
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-the-idea-and-history-of-limits.tex > Summary: The Core Concept of a Limit": {
+   "skills": [
+    "limit-meaning",
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > Why intuition alone is not enough": {
+   "skills": [
+    "quantifier-game",
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > The challenge--response game": {
+   "skills": [
+    "quantifier-game",
+    "largest-delta"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > Two pictures: a band and an interval": {
+   "skills": [
+    "largest-delta",
+    "quantifier-game"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > From the game to the definition": {
+   "skills": [
+    "quantifier-game",
+    "epsilon-proofs"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > What it would take to be \\emph{false}": {
+   "skills": [
+    "quantifier-game"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > Worked epsilon--delta proofs: linear functions": {
+   "skills": [
+    "largest-delta",
+    "epsilon-proofs"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > Worked epsilon--delta proofs: a quadratic": {
+   "skills": [
+    "largest-delta",
+    "epsilon-proofs",
+    "error-budget",
+    "limit-law-proofs"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > The limit laws, and why they are theorems": {
+   "skills": [
+    "error-budget",
+    "limit-law-proofs"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > When the game cannot be won: limits that do not exist": {
+   "skills": [
+    "quantifier-game",
+    "limits-that-fail"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > Making the intuition and the formalism agree": {
+   "skills": [
+    "quantifier-game",
+    "epsilon-proofs"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-limits-epsilon-delta.tex > From verification to calculation: looking ahead": {
+   "skip": "a one-paragraph pointer to the techniques of the next chapter"
+  },
+  "07-computing-limits.tex > The Limit Laws: Our License to Compute": {
+   "skills": [
+    "legal-moves",
+    "limit-law-proofs"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "07-computing-limits.tex > Direct Substitution: The First Thing to Try": {
+   "skills": [
+    "substitution-verdict",
+    "legal-moves",
+    "zero-over-zero"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-computing-limits.tex > When Substitution Fails: The 0/0 Form": {
+   "skills": [
+    "substitution-verdict",
+    "legal-moves"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-computing-limits.tex > Technique 1: Factor and Cancel": {
+   "skills": [
+    "zero-over-zero",
+    "substitution-verdict"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-computing-limits.tex > Technique 2: Rationalize": {
+   "skills": [
+    "zero-over-zero",
+    "legal-moves"
+   ]
+  },
+  "07-computing-limits.tex > Technique 3: Clear Complex Fractions": {
+   "skills": [
+    "zero-over-zero",
+    "legal-moves"
+   ]
+  },
+  "07-computing-limits.tex > The Squeeze Theorem": {
+   "skills": [
+    "squeeze-argument"
+   ],
+   "lessons": [
+    "5.1",
+    "4.1"
+   ]
+  },
+  "07-computing-limits.tex > The Fundamental Trig Limit: $\\sin x / x \\to 1$": {
+   "skills": [
+    "trig-limits",
+    "small-angle"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "07-computing-limits.tex > One-Sided Limits": {
+   "skills": [
+    "sides-agree",
+    "one-sided"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-computing-limits.tex > Limits with Absolute Values": {
+   "skills": [
+    "sides-agree",
+    "substitution-verdict"
+   ]
+  },
+  "07-computing-limits.tex > One-Sided Limits and Infinite Blow-Ups": {
+   "skills": [
+    "substitution-verdict"
+   ]
+  },
+  "07-computing-limits.tex > A Preview of Indeterminate Forms": {
+   "skills": [
+    "substitution-verdict",
+    "legal-moves"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-computing-limits.tex > A Strategy, Start to Finish": {
+   "skills": [
+    "substitution-verdict",
+    "legal-moves",
+    "sides-agree",
+    "squeeze-argument"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "08-continuity-and-ivt.tex > From ``no jumps'' to a definition": {
+   "skills": [
+    "classify-break",
+    "mend-breaks"
+   ]
+  },
+  "08-continuity-and-ivt.tex > One-sided continuity and continuity on an interval": {
+   "skills": [
+    "classify-break"
+   ]
+  },
+  "08-continuity-and-ivt.tex > A gallery of discontinuities": {
+   "skills": [
+    "classify-break"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Removable discontinuity: the patchable hole": {
+   "skills": [
+    "classify-break",
+    "mend-breaks"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Jump discontinuity: the cliff": {
+   "skills": [
+    "classify-break",
+    "limits-that-fail"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Infinite discontinuity: the pole": {
+   "skills": [
+    "classify-break",
+    "substitution-verdict"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Oscillatory discontinuity: the blur": {
+   "skills": [
+    "limits-that-fail",
+    "squeeze-argument"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Building continuous functions": {
+   "skills": [
+    "classify-break",
+    "limit-law-proofs"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The atoms": {
+   "skills": [
+    "classify-break",
+    "substitution-verdict"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The combination laws": {
+   "skills": [
+    "limit-law-proofs",
+    "legal-moves"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Composition: the most important law": {
+   "skills": [
+    "classify-break"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The Intermediate Value Theorem": {
+   "skills": [
+    "must-cross",
+    "ivt-proofs"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The necessity of completeness alongside continuity": {
+   "skills": [
+    "ivt-proofs"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Proof by ``the last moment it is still below''": {
+   "skills": [
+    "ivt-proofs"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Root-finding: using the IVT to locate solutions": {
+   "skills": [
+    "must-cross",
+    "ivt-proofs"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Fixed points: where a function meets the diagonal": {
+   "skills": [
+    "ivt-proofs",
+    "must-cross"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The Extreme Value Theorem": {
+   "skills": [
+    "extremes-attained"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Why every hypothesis is necessary": {
+   "skills": [
+    "extremes-attained"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-continuity-and-ivt.tex > The shape of the argument": {
+   "skills": [
+    "extremes-attained"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-continuity-and-ivt.tex > Why continuity is the right notion of ``no jumps''": {
+   "skills": [
+    "ivt-proofs",
+    "extremes-attained"
+   ],
+   "lessons": [
+    "8",
+    "8.1"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > What ``Limit at Infinity'' Means": {
+   "skills": [
+    "far-out-proofs",
+    "asymptotes"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Infinite limits: when the output runs away": {
+   "skills": [
+    "substitution-verdict",
+    "graph-from-asymptotes"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Horizontal Asymptotes": {
+   "skills": [
+    "graph-from-asymptotes",
+    "far-out-proofs"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Two asymptotes, one curve: the inverse tangent and the logistic": {
+   "skills": [
+    "limits-at-infinity",
+    "exponential-ends",
+    "graph-from-asymptotes"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Vertical Asymptotes": {
+   "skills": [
+    "graph-from-asymptotes",
+    "classify-break"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Dominant-Term Reasoning for Rational Functions": {
+   "skills": [
+    "graph-from-asymptotes",
+    "limits-at-infinity",
+    "far-out-proofs"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Roots and other non-polynomial tops": {
+   "skills": [
+    "limits-at-infinity",
+    "far-out-proofs",
+    "graph-from-asymptotes"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Slant (Oblique) Asymptotes": {
+   "skills": [
+    "asymptotes",
+    "graph-from-asymptotes"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Growth Rates Revisited: Who Wins the Long Race?": {
+   "skills": [
+    "growth-race",
+    "exponential-ends"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-limits-at-infinity-asymptotes.tex > Reading a Graph From Its Asymptotes": {
+   "skills": [
+    "graph-from-asymptotes",
+    "asymptotes"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "10-the-derivative.tex > The problem of the instant": {
+   "skills": [
+    "first-principles",
+    "average-to-instant"
+   ],
+   "lessons": [
+    "1",
+    "10"
+   ]
+  },
+  "10-the-derivative.tex > The same picture, drawn: secants closing in on a tangent": {
+   "skills": [
+    "first-principles",
+    "tangent-lines"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-the-derivative.tex > The definition of the derivative": {
+   "skills": [
+    "first-principles",
+    "tangent-lines",
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-the-derivative.tex > Computing derivatives from first principles": {
+   "skills": [
+    "first-principles",
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-the-derivative.tex > The derivative as a function": {
+   "skills": [
+    "slopes-from-graphs"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "10-the-derivative.tex > The third meaning: best linear approximation": {
+   "skills": [
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-the-derivative.tex > Notation: Leibniz, Lagrange, and what $\\dv{y}{x}$ means": {
+   "skills": [
+    "first-principles",
+    "slopes-from-graphs"
+   ]
+  },
+  "10-the-derivative.tex > Differentiability versus continuity": {
+   "skills": [
+    "where-smooth",
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-the-derivative.tex > Rates of change everywhere": {
+   "skills": [
+    "first-principles",
+    "average-to-instant"
+   ]
+  },
+  "10-the-derivative.tex > What to carry forward": {
+   "skills": [
+    "first-principles",
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "10",
+    "10.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The Building Blocks: Two Derivatives We Already Know": {
+   "skills": [
+    "slips-with-rules",
+    "first-principles"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The derivative of a constant is zero": {
+   "skills": [
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The derivative of $x$ is one": {
+   "skills": [
+    "first-principles"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Constant Multiples and Sums: Differentiation is Linear": {
+   "skills": [
+    "rules-from-data",
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The constant-multiple rule": {
+   "skills": [
+    "rules-from-data",
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The sum rule": {
+   "skills": [
+    "rules-from-data",
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The Power Rule": {
+   "skills": [
+    "slips-with-rules",
+    "what-has-a-slope",
+    "why-the-rules-hold"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Warm-up: $x^2$ and $x^3$ by hand": {
+   "skills": [
+    "first-principles",
+    "what-has-a-slope"
+   ]
+  },
+  "11-rules-of-differentiation.tex > All positive integers at once: the binomial theorem": {
+   "skills": [
+    "what-has-a-slope"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Why it survives to negative and fractional exponents": {
+   "skills": [
+    "why-the-rules-hold",
+    "first-principles"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Polynomials: linearity plus the power rule": {
+   "skills": [
+    "slips-with-rules",
+    "tangent-lines"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The Product Rule": {
+   "skills": [
+    "slips-with-rules",
+    "rules-from-data",
+    "hidden-derivatives"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The picture: a growing rectangle": {
+   "skills": [
+    "slips-with-rules",
+    "why-the-rules-hold"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The Quotient Rule": {
+   "skills": [
+    "rules-from-data",
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Deriving it from the product rule": {
+   "skills": [
+    "why-the-rules-hold",
+    "slips-with-rules"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The Chain Rule": {
+   "skills": [
+    "chain-powers",
+    "hidden-derivatives"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > The intuition: rates multiply": {
+   "skills": [
+    "hidden-derivatives",
+    "rules-from-data"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Stating it in function notation": {
+   "skills": [
+    "rules-from-data",
+    "hidden-derivatives"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Why the naive proof almost works -- and how to fix it": {
+   "skills": [
+    "why-the-rules-hold"
+   ]
+  },
+  "11-rules-of-differentiation.tex > A rigorous proof": {
+   "skills": [
+    "why-the-rules-hold"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Using it: differentiating from the outside in": {
+   "skills": [
+    "chain-powers",
+    "slips-with-rules"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > Combining all the rules": {
+   "skills": [
+    "slips-with-rules",
+    "chain-powers",
+    "hidden-derivatives"
+   ]
+  },
+  "11-rules-of-differentiation.tex > A Summary You Can Trust": {
+   "skills": [
+    "slips-with-rules",
+    "rules-from-data",
+    "chain-powers"
+   ],
+   "lessons": [
+    "11",
+    "11.1"
+   ]
+  },
+  "11-rules-of-differentiation.tex > What the Rules Do Not Tell You": {
+   "skip": "a paragraph on what later chapters add, with nothing to practise"
+  },
+  "12-derivatives-exp-log-trig.tex > The Exponential: a Function Equal to Its Own Slope": {
+   "skills": [
+    "growth-and-slope",
+    "inverse-slopes-proved"
+   ],
+   "lessons": [
+    "3",
+    "12.1"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > The starting slope and the definition of $e$": {
+   "skills": [
+    "growth-and-slope"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Defining $e$ as the base that makes $m(b)=1$": {
+   "skills": [
+    "growth-and-slope",
+    "inverse-slopes-proved"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > The Natural Logarithm by Inverse Reasoning": {
+   "skills": [
+    "growth-and-slope",
+    "inverse-slopes-proved"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Derivative of $\\ln x$ by implicit differentiation": {
+   "skills": [
+    "inverse-slopes-proved",
+    "growth-and-slope"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > The same result straight from the limit": {
+   "skills": [
+    "inverse-slopes-proved"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > General Bases: $a^x$ and $\\log_a x$": {
+   "skills": [
+    "growth-and-slope",
+    "inverse-slopes-proved"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Derivative of $a^x$": {
+   "skills": [
+    "growth-and-slope",
+    "inverse-slopes-proved"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Derivative of $\\log_a x$": {
+   "skills": [
+    "growth-and-slope"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Logarithmic Differentiation": {
+   "skills": [
+    "log-differentiation",
+    "growth-and-slope",
+    "round-the-circle"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Sine and Cosine: the Two Limits That Decide Everything": {
+   "skills": [
+    "round-the-circle",
+    "trig-limits"
+   ],
+   "lessons": [
+    "12",
+    "4.1"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Differentiating sine": {
+   "skills": [
+    "round-the-circle"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > The rest of the trig functions": {
+   "skills": [
+    "round-the-circle",
+    "slopes-of-transcendentals"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Derivatives of the Inverse Trig Functions": {
+   "skills": [
+    "round-the-circle",
+    "inverse-slopes-proved"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Arcsine": {
+   "skills": [
+    "round-the-circle"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Arctangent": {
+   "skills": [
+    "slopes-of-transcendentals",
+    "inverse-slopes-proved"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > A Gallery of Worked Examples": {
+   "skills": [
+    "slopes-of-transcendentals",
+    "log-differentiation",
+    "round-the-circle"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > Summary": {
+   "skills": [
+    "growth-and-slope",
+    "round-the-circle",
+    "inverse-slopes-proved"
+   ],
+   "lessons": [
+    "12",
+    "12.1"
+   ]
+  },
+  "12-derivatives-exp-log-trig.tex > What These Derivatives Make Possible": {
+   "skills": [
+    "round-the-circle",
+    "growth-and-slope"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Curves That Are Not Functions": {
+   "skills": [
+    "staying-on-the-curve",
+    "implicit-slope"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Implicit Differentiation: the Chain Rule on Level Curves": {
+   "skills": [
+    "staying-on-the-curve",
+    "implicit-slope"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > A clean recipe": {
+   "skills": [
+    "staying-on-the-curve",
+    "implicit-slope"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > The folium of Descartes": {
+   "skills": [
+    "staying-on-the-curve"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Tangent Lines and Higher Derivatives": {
+   "skills": [
+    "staying-on-the-curve",
+    "implicit-slope"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Second derivatives implicitly": {
+   "skills": [
+    "implicit-slope",
+    "staying-on-the-curve"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Related Rates: When One Rate Drives Another": {
+   "skills": [
+    "rates-in-shapes",
+    "related-rates",
+    "rates-with-a-twist"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > A modeling method that always works": {
+   "skills": [
+    "rates-in-shapes",
+    "rates-with-a-twist"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > The sliding ladder": {
+   "skills": [
+    "rates-in-shapes"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > The inflating balloon": {
+   "skills": [
+    "rates-in-shapes",
+    "rates-with-a-twist"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > The walking shadow": {
+   "skills": [
+    "rates-in-shapes"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > An angle that changes: the rising balloon": {
+   "skills": [
+    "rates-in-shapes"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Two moving pieces: ships on the sea": {
+   "skills": [
+    "related-rates",
+    "rates-with-a-twist"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > What Ties It All Together": {
+   "skills": [
+    "rates-with-a-twist",
+    "staying-on-the-curve"
+   ],
+   "lessons": [
+    "13",
+    "13.1"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > The Geometry and Horizons of Implicit Curves": {
+   "skills": [
+    "staying-on-the-curve"
+   ]
+  },
+  "13-implicit-and-related-rates.tex > Looking Ahead: The Tangent Line as a Microscope": {
+   "skills": [
+    "staying-on-the-curve",
+    "tangent-estimates",
+    "how-wrong-is-the-line"
+   ],
+   "lessons": [
+    "13.1",
+    "14"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > Zooming In: Why Smooth Means Straight": {
+   "skills": [
+    "what-has-a-slope",
+    "how-wrong-is-the-line"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > The Tangent Line as the Best Linear Approximation": {
+   "skills": [
+    "line-versus-line",
+    "tangent-estimates"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > In what sense is it ``best''?": {
+   "skills": [
+    "line-versus-line",
+    "what-has-a-slope"
+   ],
+   "lessons": [
+    "14",
+    "10.1"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > A first worked example": {
+   "skills": [
+    "tangent-estimates",
+    "how-wrong-is-the-line"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > What the Differentials \\texorpdfstring{$\\dd y$}{dy} and \\texorpdfstring{$\\dd x$}{dx} Mean": {
+   "skills": [
+    "differentials-at-work"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > Differentials as a notation for approximation": {
+   "skills": [
+    "differentials-at-work",
+    "tangent-estimates"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > Linearization and Error: How Wrong Are You?": {
+   "skills": [
+    "how-wrong-is-the-line",
+    "tangent-estimates"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > Propagation of Error: Differentials in Practice": {
+   "skills": [
+    "error-spread",
+    "differentials-at-work"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > The Newton Step: Linear Approximation in Reverse": {
+   "skills": [
+    "line-versus-line",
+    "differentials-at-work"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > The Seed of All of Calculus": {
+   "skills": [
+    "line-versus-line",
+    "differentials-at-work",
+    "how-wrong-is-the-line"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-linear-approximation-differentials.tex > Limits of the Tangent Line, and the Bridge to Chapter~15": {
+   "skills": [
+    "how-wrong-is-the-line"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > The Picture Behind the Theorem": {
+   "skills": [
+    "mvt-point",
+    "when-mvt-applies"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Rolle's theorem: the flat special case": {
+   "skills": [
+    "when-mvt-applies",
+    "mvt-arguments"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Why it has to be true": {
+   "skills": [
+    "mvt-arguments",
+    "when-mvt-applies"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Tilting Rolle into the Mean Value Theorem": {
+   "skills": [
+    "mvt-arguments",
+    "when-mvt-applies"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Reading the theorem carefully": {
+   "skills": [
+    "when-mvt-applies",
+    "mvt-point",
+    "mvt-arguments"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Consequences of the Mean Value Theorem": {
+   "skills": [
+    "slopes-to-values",
+    "mvt-arguments"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Zero derivative means constant": {
+   "skills": [
+    "slopes-to-values"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Two antiderivatives differ by a constant": {
+   "skills": [
+    "slopes-to-values"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > The increasing/decreasing test": {
+   "skills": [
+    "mvt-arguments",
+    "slope-signs"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Error bounds: the MVT as a ruler": {
+   "skills": [
+    "slopes-to-values",
+    "derivative-bounds"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Proving inequalities without a single graph": {
+   "skills": [
+    "mvt-arguments"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > The Cauchy Mean Value Theorem": {
+   "skills": [
+    "mvt-point",
+    "mvt-arguments"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > A glance ahead: the MVT seeds Taylor's theorem": {
+   "skills": [
+    "how-wrong-is-the-line"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "15-the-mean-value-theorem.tex > Where the Mean Value Theorem leads": {
+   "skills": [
+    "slopes-to-values",
+    "mvt-arguments"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "16-maxima-minima-shape.tex > The top of the hill is level": {
+   "skills": [
+    "why-the-tests-work",
+    "slope-signs"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Fermat's theorem: where to look": {
+   "skills": [
+    "false-alarms",
+    "why-the-tests-work"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Critical points: candidate extrema": {
+   "skills": [
+    "false-alarms",
+    "slope-signs"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-maxima-minima-shape.tex > The first-derivative test: reading the sign of the slope": {
+   "skills": [
+    "slope-signs",
+    "false-alarms",
+    "shape-from-slope-graph"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Concavity: which way the curve bends": {
+   "skills": [
+    "inflections",
+    "why-the-tests-work",
+    "shape-from-slope-graph"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Inflection points: where the bend reverses": {
+   "skills": [
+    "inflections",
+    "shape-from-slope-graph",
+    "why-the-tests-work"
+   ]
+  },
+  "16-maxima-minima-shape.tex > The second-derivative test: curvature as a shortcut": {
+   "skills": [
+    "why-the-tests-work",
+    "false-alarms"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Reading $f$, $f'$, and $f''$ together: curve sketching": {
+   "skills": [
+    "shape-from-slope-graph",
+    "slope-signs",
+    "why-the-tests-work"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-maxima-minima-shape.tex > Finding the global extremes on an interval": {
+   "skills": [
+    "global-extremes",
+    "why-the-tests-work",
+    "shape-from-slope-graph"
+   ]
+  },
+  "16-maxima-minima-shape.tex > What we built": {
+   "skills": [
+    "false-alarms",
+    "slope-signs",
+    "inflections",
+    "global-extremes"
+   ]
+  },
+  "17-optimization.tex > What an optimization problem asks": {
+   "skills": [
+    "set-up-the-objective",
+    "best-shape"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-optimization.tex > A method you can trust": {
+   "skills": [
+    "set-up-the-objective",
+    "best-shape",
+    "best-path"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-optimization.tex > The closed-interval method: making the answer certain": {
+   "skills": [
+    "does-a-best-exist",
+    "global-extremes"
+   ]
+  },
+  "17-optimization.tex > Worked example: the open-top box": {
+   "skills": [
+    "set-up-the-objective",
+    "best-shape"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-optimization.tex > Worked example: the cheapest can": {
+   "skills": [
+    "best-proportions",
+    "set-up-the-objective"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-optimization.tex > Worked example: the fence with a free side": {
+   "skills": [
+    "best-shape",
+    "set-up-the-objective",
+    "does-a-best-exist"
+   ]
+  },
+  "17-optimization.tex > Worked example: the closest point": {
+   "skills": [
+    "best-path",
+    "best-proportions",
+    "does-a-best-exist"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-optimization.tex > A profit example: optimization beyond geometry": {
+   "skills": [
+    "does-a-best-exist"
+   ]
+  },
+  "17-optimization.tex > When the candidate is not the answer: pitfalls and checks": {
+   "skills": [
+    "does-a-best-exist",
+    "why-the-tests-work"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-optimization.tex > A fully general template, worked symbolically": {
+   "skills": [
+    "best-shape",
+    "best-proportions"
+   ]
+  },
+  "17-optimization.tex > Summary: the shape of every solution": {
+   "skills": [
+    "set-up-the-objective",
+    "does-a-best-exist"
+   ]
+  },
+  "17-optimization.tex > Optimization and Its Limits": {
+   "skills": [
+    "set-up-the-objective",
+    "does-a-best-exist",
+    "best-proportions"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > What ``indeterminate'' means": {
+   "skills": [
+    "open-forms"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > The ratio-of-rates idea": {
+   "skills": [
+    "open-forms",
+    "why-lhopital-works"
+   ],
+   "lessons": [
+    "18",
+    "18.1"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > L'Hopital's rule, stated precisely": {
+   "skills": [
+    "why-lhopital-works",
+    "open-forms"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > Worked examples on the two ratio forms": {
+   "skills": [
+    "lhopital-ratios",
+    "open-forms"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > Forcing the other forms into a fraction": {
+   "skills": [
+    "products-and-gaps"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > The product form $0\\cdot\\infty$": {
+   "skills": [
+    "products-and-gaps"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > The difference form $\\infty-\\infty$": {
+   "skills": [
+    "products-and-gaps"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > The power forms $1^{\\infty}$, $0^{0}$, $\\infty^{0}$": {
+   "skills": [
+    "power-forms"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > How the rule gets misused": {
+   "skills": [
+    "open-forms",
+    "why-lhopital-works"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > Growth rates, settled once and for all": {
+   "skills": [
+    "products-and-gaps"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > L'Hopital and Taylor series": {
+   "skills": [
+    "open-forms",
+    "lhopital-ratios",
+    "products-and-gaps"
+   ]
+  },
+  "18-lhopital-indeterminate-forms.tex > What the rule can and cannot do": {
+   "skills": [
+    "why-lhopital-works",
+    "open-forms"
+   ]
+  },
+  "19-newtons-method.tex > The idea: replace the curve with its tangent": {
+   "skills": [
+    "newton-fate",
+    "line-versus-line"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-newtons-method.tex > Deriving the iteration formula": {
+   "skills": [
+    "newton-steps",
+    "feeding-back"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-newtons-method.tex > A first worked example: square roots by hand": {
+   "skills": [
+    "newton-steps",
+    "feeding-back"
+   ]
+  },
+  "19-newtons-method.tex > Watching convergence in pictures": {
+   "skills": [
+    "newton-fate"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-newtons-method.tex > When it works -- and when it fails": {
+   "skills": [
+    "newton-fate",
+    "newton-trouble"
+   ]
+  },
+  "19-newtons-method.tex > The happy case: a good start near a simple root": {
+   "skills": [
+    "newton-fate",
+    "newton-steps"
+   ]
+  },
+  "19-newtons-method.tex > Failure 1: the derivative vanishes -- a flat spot": {
+   "skills": [
+    "newton-fate",
+    "newton-trouble"
+   ]
+  },
+  "19-newtons-method.tex > Failure 2: a bad start -- running off to infinity": {
+   "skills": [
+    "newton-fate",
+    "newton-trouble"
+   ]
+  },
+  "19-newtons-method.tex > Failure 3: a cycle that never lands": {
+   "skills": [
+    "newton-fate",
+    "differentials-at-work"
+   ]
+  },
+  "19-newtons-method.tex > Failure 4: a double root slows everything to a crawl": {
+   "skills": [
+    "newton-fate",
+    "newton-trouble"
+   ]
+  },
+  "19-newtons-method.tex > Why it is so fast: quadratic convergence": {
+   "skills": [
+    "feeding-back",
+    "newton-fate",
+    "newton-steps"
+   ]
+  },
+  "19-newtons-method.tex > Newton's method as fixed-point iteration": {
+   "skills": [
+    "feeding-back"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-newtons-method.tex > Newton's method in real computation": {
+   "skills": [
+    "newton-fate",
+    "feeding-back"
+   ]
+  },
+  "19-newtons-method.tex > A fully worked, non-algebraic example": {
+   "skills": [
+    "newton-steps",
+    "newton-fate"
+   ]
+  },
+  "19-newtons-method.tex > Convergence, chaos, and algorithmic roots": {
+   "skills": [
+    "newton-fate",
+    "feeding-back"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Two ancient problems, one idea": {
+   "skills": [
+    "sums-that-trap"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > The area problem": {
+   "skills": [
+    "sums-that-trap",
+    "riemann-sums"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > The accumulation problem": {
+   "skills": [
+    "running-total"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Riemann sums: making the idea precise": {
+   "skills": [
+    "sums-that-trap",
+    "riemann-sums"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Partitioning the interval": {
+   "skills": [
+    "riemann-sums",
+    "sums-that-trap"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Sampling a height on each piece": {
+   "skills": [
+    "riemann-sums",
+    "sums-that-trap"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Left, right, and midpoint sums": {
+   "skills": [
+    "sums-that-trap",
+    "riemann-sums"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > The definite integral as a limit": {
+   "skills": [
+    "sums-that-trap",
+    "riemann-sums"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Decoding the notation": {
+   "skills": [
+    "running-total",
+    "integral-properties"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Computing an integral from the definition": {
+   "skills": [
+    "riemann-sums"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Signed area: when the curve dips below the axis": {
+   "skills": [
+    "without-computing",
+    "integral-properties"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Properties of the integral": {
+   "skills": [
+    "integral-properties",
+    "without-computing",
+    "running-total"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > The average value of a function": {
+   "skills": [
+    "without-computing"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Accumulation: the integral as a running total": {
+   "skills": [
+    "running-total"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > Looking back, and looking ahead": {
+   "skills": [
+    "riemann-sums",
+    "without-computing",
+    "running-total"
+   ]
+  },
+  "20-the-integral-area-accumulation.tex > The Scope of Accumulation and the Bridge Ahead": {
+   "skills": [
+    "running-total",
+    "riemann-sums"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > What we are bridging": {
+   "skills": [
+    "ftc-proofs"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > The integral, briefly recalled": {
+   "skills": [
+    "riemann-sums",
+    "sums-that-trap"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > The derivative, briefly recalled": {
+   "skills": [
+    "first-principles"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > The area-so-far function": {
+   "skills": [
+    "running-total",
+    "accumulation"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Part 1: differentiating the area gives back the curve": {
+   "skills": [
+    "ftc-proofs"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > The infinitesimal-strip picture": {
+   "skills": [
+    "ftc-proofs",
+    "running-total"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Making it a real proof": {
+   "skills": [
+    "ftc-proofs"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > The chain-rule version (variable in the limits)": {
+   "skills": [
+    "moving-limits"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Part 1 says: every continuous function has an antiderivative": {
+   "skills": [
+    "trusting-ftc",
+    "moving-limits"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Part 2: evaluating an integral with any antiderivative": {
+   "skills": [
+    "trusting-ftc",
+    "ftc-proofs"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Why differentiation and integration are inverse": {
+   "skills": [
+    "trusting-ftc",
+    "ftc-proofs"
+   ],
+   "lessons": [
+    "21",
+    "21.1"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Antiderivatives and the $+C$": {
+   "skills": [
+    "trusting-ftc"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Worked evaluations": {
+   "skills": [
+    "trusting-ftc",
+    "ftc-proofs",
+    "accumulation"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > A short history of the bridge": {
+   "skip": "history of the theorem, with nothing to practise beyond the proofs already covered"
+  },
+  "21-fundamental-theorem-of-calculus.tex > The two parts, side by side": {
+   "skills": [
+    "ftc-proofs",
+    "trusting-ftc"
+   ],
+   "lessons": [
+    "21",
+    "21.1"
+   ]
+  },
+  "21-fundamental-theorem-of-calculus.tex > Reach of the Fundamental Theorem and the Liouville Barrier": {
+   "skills": [
+    "trusting-ftc",
+    "moving-limits"
+   ]
+  },
+  "22-substitution.tex > The pattern that starts it all": {
+   "skills": [
+    "choose-u",
+    "substitute"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-substitution.tex > Naming the inside": {
+   "skills": [
+    "choose-u"
+   ]
+  },
+  "22-substitution.tex > The theorem, with proof": {
+   "skills": [
+    "choose-u"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-substitution.tex > What $\\dd x$ is doing": {
+   "skills": [
+    "choose-u"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-substitution.tex > How to choose $u$": {
+   "skills": [
+    "choose-u"
+   ]
+  },
+  "22-substitution.tex > Worked examples, from plain to subtle": {
+   "skills": [
+    "substitute",
+    "leftovers"
+   ]
+  },
+  "22-substitution.tex > The clean cases": {
+   "skills": [
+    "substitute",
+    "choose-u"
+   ]
+  },
+  "22-substitution.tex > When the substitution must be rearranged": {
+   "skills": [
+    "leftovers",
+    "choose-u"
+   ]
+  },
+  "22-substitution.tex > The sneaky ones": {
+   "skills": [
+    "leftovers",
+    "substitute"
+   ]
+  },
+  "22-substitution.tex > Definite integrals: carry the limits": {
+   "skills": [
+    "choose-u",
+    "substitute"
+   ]
+  },
+  "22-substitution.tex > A symmetry payoff": {
+   "skills": [
+    "folds-and-mirrors",
+    "symmetry"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-substitution.tex > What the symbol-shuffling means": {
+   "skills": [
+    "folds-and-mirrors",
+    "choose-u"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-substitution.tex > A compact procedure": {
+   "skills": [
+    "choose-u",
+    "leftovers",
+    "substitute"
+   ]
+  },
+  "22-substitution.tex > Limitations and next steps": {
+   "skills": [
+    "choose-u"
+   ]
+  },
+  "23-integration-by-parts.tex > The Product Rule, Run Backwards": {
+   "skills": [
+    "move-the-derivative"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-integration-by-parts.tex > The Picture: Slicing a Rectangle Two Ways": {
+   "skills": [
+    "move-the-derivative"
+   ],
+   "lessons": [
+    "23",
+    "23.1"
+   ]
+  },
+  "23-integration-by-parts.tex > Choosing \\texorpdfstring{$u$}{u} and \\texorpdfstring{$dv$}{dv}": {
+   "skills": [
+    "move-the-derivative"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-integration-by-parts.tex > First Worked Examples": {
+   "skills": [
+    "parts",
+    "move-the-derivative"
+   ]
+  },
+  "23-integration-by-parts.tex > Reduction Formulas: Parts as a Machine": {
+   "skills": [
+    "reduction",
+    "parts-machines"
+   ]
+  },
+  "23-integration-by-parts.tex > The Recurring-Integral Trick": {
+   "skills": [
+    "parts",
+    "move-the-derivative"
+   ]
+  },
+  "23-integration-by-parts.tex > Tabular Integration: Parts on Autopilot": {
+   "skills": [
+    "parts-machines"
+   ]
+  },
+  "23-integration-by-parts.tex > Putting It All Together: A Harder Example": {
+   "skills": [
+    "parts-machines",
+    "parts"
+   ]
+  },
+  "23-integration-by-parts.tex > Why It Works, One More Time": {
+   "skills": [
+    "move-the-derivative"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-integration-by-parts.tex > Limitations and next steps": {
+   "skills": [
+    "move-the-derivative"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > The Unifying Idea: Reshaping Into Known Forms": {
+   "skills": [
+    "fractions-by-insight",
+    "triangles"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Rational Functions and the Promise of Partial Fractions": {
+   "skills": [
+    "fractions-by-insight",
+    "partial-fractions"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Finding the constants": {
+   "skills": [
+    "partial-fractions",
+    "fractions-by-insight"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Why the decomposition must exist": {
+   "skills": [
+    "fractions-by-insight"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > The Four Cases of Partial Fractions": {
+   "skills": [
+    "fractions-by-insight",
+    "partial-fractions"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Why a quadratic factor gets a linear numerator": {
+   "skills": [
+    "fractions-by-insight",
+    "partial-fractions"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Worked example: a repeated linear factor": {
+   "skills": [
+    "fractions-by-insight"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Worked example: an irreducible quadratic": {
+   "skills": [
+    "partial-fractions",
+    "fractions-by-insight"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Worked example: improper, needing division first": {
+   "skills": [
+    "fractions-by-insight",
+    "partial-fractions"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > The shape of the picture": {
+   "skills": [
+    "fractions-by-insight"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Trigonometric Integrals: Powers and Products": {
+   "skills": [
+    "trig-integrals",
+    "waves"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Odd powers: peel off one factor": {
+   "skills": [
+    "trig-integrals"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Even powers: the half-angle identities": {
+   "skills": [
+    "waves",
+    "trig-integrals"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Products of different frequencies": {
+   "skills": [
+    "waves",
+    "trig-integrals"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Completing the Square: Taming Any Quadratic": {
+   "skills": [
+    "triangles",
+    "leftovers"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Trigonometric Substitution: Algebra Becomes Geometry": {
+   "skills": [
+    "triangles"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > The idea on a triangle": {
+   "skills": [
+    "triangles"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Worked example: the area of a circle, recovered": {
+   "skills": [
+    "triangles"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Worked example: a secant integral via the tangent triangle": {
+   "skills": [
+    "triangles"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > When the root hides inside a shifted quadratic": {
+   "skills": [
+    "triangles"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > One Worldview, Several Tools": {
+   "skills": [
+    "fractions-by-insight",
+    "triangles",
+    "waves"
+   ]
+  },
+  "24-partial-fractions-trig-integrals.tex > Limitations and next steps": {
+   "skills": [
+    "fractions-by-insight"
+   ]
+  },
+  "25-improper-integrals.tex > Two ways an integral can be improper": {
+   "skills": [
+    "does-it-converge",
+    "improper-values"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-improper-integrals.tex > Infinite intervals: the first kind": {
+   "skills": [
+    "improper-values",
+    "tails-and-ends"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-improper-integrals.tex > The canonical example: two curves that look almost identical": {
+   "skills": [
+    "does-it-converge"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-improper-integrals.tex > The $p$-test": {
+   "skills": [
+    "does-it-converge"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-improper-integrals.tex > Exponential tails and rapid decay": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > Both ends infinite: split, don't straddle": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > Unbounded integrands: the second kind": {
+   "skills": [
+    "improper-values",
+    "does-it-converge"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-improper-integrals.tex > A $p$-test for spikes, with the inequality reversed": {
+   "skills": [
+    "does-it-converge"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-improper-integrals.tex > When you cannot find an antiderivative: comparison": {
+   "skills": [
+    "does-it-converge"
+   ]
+  },
+  "25-improper-integrals.tex > Limit comparison: comparing long-run behavior": {
+   "skills": [
+    "does-it-converge",
+    "convergence-range"
+   ]
+  },
+  "25-improper-integrals.tex > The famous surprises": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > Finite area, infinite length": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > Gabriel's Horn: finite volume, infinite surface": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > Hidden singularities and other traps": {
+   "skills": [
+    "trusting-ftc",
+    "does-it-converge"
+   ]
+  },
+  "25-improper-integrals.tex > When the sign keeps changing: absolute convergence": {
+   "skills": [
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > A gallery of fully worked examples": {
+   "skills": [
+    "improper-values",
+    "tails-and-ends"
+   ]
+  },
+  "25-improper-integrals.tex > What we built": {
+   "skills": [
+    "does-it-converge",
+    "tails-and-ends"
+   ],
+   "lessons": [
+    "25",
+    "25.1"
+   ]
+  },
+  "25-improper-integrals.tex > Applications and next steps": {
+   "skills": [
+    "improper-values",
+    "tails-and-ends"
+   ]
+  },
+  "26-applications-of-integration.tex > The One Move: Slice, Measure, Sum": {
+   "skills": [
+    "one-slice"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-applications-of-integration.tex > Area Between Curves": {
+   "skills": [
+    "areas-volumes"
+   ]
+  },
+  "26-applications-of-integration.tex > Slicing the other way": {
+   "skills": [
+    "areas-volumes",
+    "sums-that-trap"
+   ]
+  },
+  "26-applications-of-integration.tex > Volumes by Slicing": {
+   "skills": [
+    "one-slice",
+    "areas-volumes"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-applications-of-integration.tex > Solids of revolution: the disk method": {
+   "skills": [
+    "one-slice",
+    "areas-volumes"
+   ]
+  },
+  "26-applications-of-integration.tex > Hollow solids: the washer method": {
+   "skills": [
+    "one-slice",
+    "areas-volumes"
+   ]
+  },
+  "26-applications-of-integration.tex > The shell method: slicing parallel to the axis": {
+   "skills": [
+    "one-slice",
+    "moving-the-axis"
+   ],
+   "lessons": [
+    "26.2"
+   ]
+  },
+  "26-applications-of-integration.tex > The Pappus--Guldin Theorems: Revolution via Centroids": {
+   "skills": [
+    "moving-the-axis"
+   ],
+   "lessons": [
+    "26.2"
+   ]
+  },
+  "26-applications-of-integration.tex > Arc Length: Accumulating Distance": {
+   "skills": [
+    "lengths-and-chances"
+   ]
+  },
+  "26-applications-of-integration.tex > Surface Area of Revolution": {
+   "skills": [
+    "lengths-and-chances"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-applications-of-integration.tex > Work: Accumulating Force Over Distance": {
+   "skills": [
+    "one-slice"
+   ]
+  },
+  "26-applications-of-integration.tex > Pumping problems: when the slices are layers of fluid": {
+   "skills": [
+    "one-slice"
+   ]
+  },
+  "26-applications-of-integration.tex > Average Value of a Function": {
+   "skills": [
+    "length-work",
+    "sums-that-trap"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "26-applications-of-integration.tex > A Preview of Probability Density": {
+   "skills": [
+    "lengths-and-chances"
+   ]
+  },
+  "26-applications-of-integration.tex > The Common Thread": {
+   "skills": [
+    "one-slice",
+    "moving-the-axis"
+   ]
+  },
+  "26-applications-of-integration.tex > Limitations and next steps": {
+   "skills": [
+    "lengths-and-chances"
+   ]
+  },
+  "27-numerical-integration.tex > When the Antiderivative Will Not Come": {
+   "skills": [
+    "trusting-ftc",
+    "simpson-table"
+   ]
+  },
+  "27-numerical-integration.tex > The Crudest Defensible Estimate: Rectangles": {
+   "skills": [
+    "which-way-it-misses",
+    "riemann-sums"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-numerical-integration.tex > The Trapezoidal Rule: Let the Tops Slope": {
+   "skills": [
+    "simpson-table",
+    "which-way-it-misses"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-numerical-integration.tex > How Wrong Is the Trapezoidal Rule? The Error Comes From Curvature": {
+   "skills": [
+    "which-way-it-misses",
+    "strips-needed"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-numerical-integration.tex > Simpson's Rule: Let the Tops Be Parabolas": {
+   "skills": [
+    "simpson-table",
+    "design-a-rule"
+   ],
+   "lessons": [
+    "27",
+    "27.1"
+   ]
+  },
+  "27-numerical-integration.tex > Cubic Exactness and Fourth-Order Convergence": {
+   "skills": [
+    "design-a-rule",
+    "which-way-it-misses"
+   ]
+  },
+  "27-numerical-integration.tex > A Fuller Worked Example with Both Rules": {
+   "skills": [
+    "simpson-table",
+    "which-way-it-misses"
+   ]
+  },
+  "27-numerical-integration.tex > How Computers Actually Integrate": {
+   "skills": [
+    "which-way-it-misses",
+    "design-a-rule",
+    "simpson-table"
+   ]
+  },
+  "27-numerical-integration.tex > Summary: The Logic of the Whole Subject": {
+   "skills": [
+    "which-way-it-misses",
+    "design-a-rule"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-numerical-integration.tex > Limitations and next steps": {
+   "skills": [
+    "which-way-it-misses"
+   ]
+  },
+  "27-numerical-integration.tex > From Continuous Integrals to Discrete Lists: The Bridge to Chapter~28": {
+   "skills": [
+    "which-way-it-misses"
+   ]
+  },
+  "28-sequences.tex > What a sequence is": {
+   "skills": [
+    "where-it-heads"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-sequences.tex > Convergence: the destination of a list": {
+   "skills": [
+    "limit-game",
+    "epsilon-n",
+    "where-it-heads"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-sequences.tex > The limit laws, and why they transfer": {
+   "skills": [
+    "limit-game",
+    "where-it-heads"
+   ]
+  },
+  "28-sequences.tex > The squeeze theorem for sequences": {
+   "skills": [
+    "where-it-heads"
+   ]
+  },
+  "28-sequences.tex > A short table of limits worth memorizing": {
+   "skills": [
+    "where-it-heads"
+   ]
+  },
+  "28-sequences.tex > Monotone bounded sequences converge": {
+   "skills": [
+    "limit-game"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-sequences.tex > Recursive sequences and fixed points": {
+   "skills": [
+    "fate-of-iterations",
+    "recursive-limits",
+    "limit-game"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-sequences.tex > From sequences to series: a preview": {
+   "skills": [
+    "where-it-heads",
+    "limit-game"
+   ]
+  },
+  "28-sequences.tex > Summary and Non-Constructive Limits": {
+   "skills": [
+    "limit-game",
+    "fate-of-iterations"
+   ]
+  },
+  "29-infinite-series-convergence.tex > What It Means to Add Infinitely Many Things": {
+   "skills": [
+    "sums-as-limits"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-infinite-series-convergence.tex > The Geometric Series: The One You Can Sum Exactly": {
+   "skills": [
+    "sums-as-limits",
+    "exact-sums"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Telescoping Series: When the Middle Cancels": {
+   "skills": [
+    "sums-as-limits",
+    "exact-sums"
+   ]
+  },
+  "29-infinite-series-convergence.tex > The First Thing to Check: The $n$th-Term Test": {
+   "skills": [
+    "fast-enough",
+    "sums-as-limits"
+   ]
+  },
+  "29-infinite-series-convergence.tex > The Harmonic Series: A Genuine Surprise": {
+   "skills": [
+    "fast-enough"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-infinite-series-convergence.tex > The Integral Test: Series as Areas": {
+   "skills": [
+    "convergence-tests",
+    "fast-enough"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Comparison Tests: Lean on a Series You Already Understand": {
+   "skills": [
+    "fast-enough",
+    "convergence-tests",
+    "sums-as-limits"
+   ]
+  },
+  "29-infinite-series-convergence.tex > The Ratio and Root Tests: Asymptotically Geometric Series": {
+   "skills": [
+    "fast-enough",
+    "convergence-tests"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Alternating Series and the Sign That Saves You": {
+   "skills": [
+    "fast-enough"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Absolute vs.\\ Conditional Convergence: A Subtle Hierarchy": {
+   "skills": [
+    "fast-enough",
+    "sums-as-limits"
+   ],
+   "lessons": [
+    "29.2"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Choosing a Test: A Systematic Strategy": {
+   "skills": [
+    "fast-enough",
+    "convergence-tests"
+   ]
+  },
+  "29-infinite-series-convergence.tex > Scope and Limits of Convergence Tests": {
+   "skills": [
+    "fast-enough",
+    "sums-as-limits"
+   ]
+  },
+  "30-power-and-taylor-series.tex > What a Power Series Is": {
+   "skills": [
+    "window-of-convergence",
+    "interval-of-convergence"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Where does a power series live? Radius of convergence": {
+   "skills": [
+    "window-of-convergence",
+    "interval-of-convergence",
+    "series-at-work"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Finding the radius with the ratio test": {
+   "skills": [
+    "interval-of-convergence",
+    "window-of-convergence"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Building Functions from the Geometric Series": {
+   "skills": [
+    "window-of-convergence",
+    "series-at-work"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Taylor and Maclaurin Series: the Universal Recipe": {
+   "skills": [
+    "series-coefficients",
+    "series-at-work"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-power-and-taylor-series.tex > The three basic Maclaurin series": {
+   "skills": [
+    "series-coefficients",
+    "series-at-work"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Watching the Polynomials Close In": {
+   "skills": [
+    "series-coefficients"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Manipulating Series: an Algebra of Infinite Polynomials": {
+   "skills": [
+    "series-at-work",
+    "series-coefficients",
+    "window-of-convergence"
+   ]
+  },
+  "30-power-and-taylor-series.tex > The Catch: When Does the Series Equal the Function?": {
+   "skills": [
+    "window-of-convergence"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{What $e$ to an Imaginary Power Means}{What e to an Imaginary Power Means}": {
+   "skills": [
+    "complex-turns"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Complex numbers are points in the plane": {
+   "skills": [
+    "complex-turns"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Multiplying by \\texorpdfstring{$i$}{i} is a quarter turn": {
+   "skills": [
+    "complex-turns"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Multiplying complex numbers multiplies lengths and adds angles": {
+   "skills": [
+    "complex-turns"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{Why $e^{it}$ must travel around the unit circle}{Why e to the it must travel around the unit circle}": {
+   "skills": [
+    "complex-turns"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-power-and-taylor-series.tex > The series agrees: even terms build cosine, odd terms build sine": {
+   "skills": [
+    "complex-turns",
+    "series-at-work"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{Half a turn: $e^{i\\pi} = -1$}{Half a turn: e to the i pi = -1}": {
+   "skills": [
+    "complex-turns"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{Multiplying by $e^{i\\varphi}$ rotates}{Multiplying by e to the i phi rotates}": {
+   "skills": [
+    "complex-turns"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{Spinning points and waves: $e^{i\\omega t}$}{Spinning points and waves: e to the i omega t}": {
+   "skills": [
+    "complex-turns"
+   ]
+  },
+  "30-power-and-taylor-series.tex > \\texorpdfstring{Growth and turning together: $e^{(a+ib)t}$ is a spiral}{Growth and turning together: the spiral}": {
+   "skills": [
+    "complex-turns"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-power-and-taylor-series.tex > A Table to Carry With You": {
+   "skills": [
+    "series-at-work"
+   ]
+  },
+  "30-power-and-taylor-series.tex > Scope of Power Series and the Complex Plane": {
+   "skills": [
+    "window-of-convergence"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > From a line to a polynomial: matching derivatives": {
+   "skills": [
+    "how-far-to-trust",
+    "leading-terms"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > A first picture: parabola beats line": {
+   "skills": [
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > The remainder: naming the gap exactly": {
+   "skills": [
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Taylor's theorem with the Lagrange remainder": {
+   "skills": [
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Why it is true: the idea before the proof": {
+   "skills": [
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > The proof": {
+   "skills": [
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Using the remainder to bound error": {
+   "skills": [
+    "taylor-error",
+    "how-far-to-trust"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > When does the series converge to the function?": {
+   "skills": [
+    "how-far-to-trust",
+    "taylor-error"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Where convergence stops: the geometric warning": {
+   "skills": [
+    "complex-radius",
+    "window-of-convergence"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > A counterexample: smooth but not analytic": {
+   "skills": [
+    "leading-terms"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Physics lives in the first two terms": {
+   "skills": [
+    "leading-terms"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > The small-angle approximation": {
+   "skills": [
+    "taylor-error",
+    "leading-terms"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Worked examples, start to finish": {
+   "skills": [
+    "taylor-error",
+    "how-far-to-trust",
+    "leading-terms"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > What to carry away": {
+   "skills": [
+    "how-far-to-trust",
+    "leading-terms"
+   ]
+  },
+  "31-taylors-theorem-approximation.tex > Looking forward: multivariable calculus": {
+   "skip": "a paragraph on what the next chapter adds, with nothing to practise"
+  },
+  "32-several-variables-partial-derivatives.tex > Functions of Two and Three Variables": {
+   "skills": [
+    "reading-a-map"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-several-variables-partial-derivatives.tex > Graphs, Level Curves, and Surfaces": {
+   "skills": [
+    "reading-a-map"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-several-variables-partial-derivatives.tex > Limits and Continuity in Several Variables": {
+   "skills": [
+    "limits-from-all-sides",
+    "path-limits"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-several-variables-partial-derivatives.tex > Partial Derivatives: Slopes in the Coordinate Directions": {
+   "skills": [
+    "partials",
+    "slopes-and-planes",
+    "reading-a-map"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-several-variables-partial-derivatives.tex > Higher Partial Derivatives and Clairaut's Theorem": {
+   "skills": [
+    "slopes-and-planes",
+    "reading-a-map"
+   ],
+   "lessons": [
+    "32.2"
+   ]
+  },
+  "32-several-variables-partial-derivatives.tex > Tangent Planes": {
+   "skills": [
+    "slopes-and-planes",
+    "partials"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Walking in an Arbitrary Direction": {
+   "skills": [
+    "gradient-geometry",
+    "directional"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > A formula instead of a limit": {
+   "skills": [
+    "gradient-geometry",
+    "directional"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The Gradient Vector": {
+   "skills": [
+    "gradient-geometry",
+    "directional"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The direction of steepest ascent": {
+   "skills": [
+    "gradient-geometry",
+    "directional"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Why the Gradient Is Perpendicular to Level Curves": {
+   "skills": [
+    "gradient-geometry"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The Multivariable Chain Rule": {
+   "skills": [
+    "rates-add-over-paths",
+    "chain-several"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > One inner parameter: a path through a surface": {
+   "skills": [
+    "rates-add-over-paths",
+    "chain-several"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Several inner variables: the general chain rule": {
+   "skills": [
+    "rates-add-over-paths"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Linear Approximation in Several Variables: the Tangent Plane": {
+   "skills": [
+    "slopes-and-planes",
+    "reading-a-map"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Gradient Descent: How Machines Learn": {
+   "skills": [
+    "downhill-steps"
+   ],
+   "lessons": [
+    "33.2"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Finding and Classifying Critical Points: the Hessian": {
+   "skills": [
+    "bowl-dome-pass",
+    "classify-critical"
+   ],
+   "lessons": [
+    "33.3"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The second-derivative test, intuitively": {
+   "skills": [
+    "bowl-dome-pass",
+    "classify-critical"
+   ],
+   "lessons": [
+    "33.3"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Constrained Optimization and Lagrange Multipliers": {
+   "skills": [
+    "best-on-a-curve"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The Geometry of Tangent Contours": {
+   "skills": [
+    "best-on-a-curve"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > The Physical Meaning of \\texorpdfstring{$\\lambda$}{lambda}: Shadow Price and Sensitivity": {
+   "skills": [
+    "best-on-a-curve"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "33-gradient-directional-chain-rule.tex > Two Complete Worked Examples": {
+   "skills": [
+    "best-on-a-curve"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "34-multiple-integrals.tex > The double integral as volume and as accumulation": {
+   "skills": [
+    "sweeping-a-region",
+    "double-integrals"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > Two readings of the same sum": {
+   "skills": [
+    "sweeping-a-region"
+   ]
+  },
+  "34-multiple-integrals.tex > The Riemann sum, from scratch": {
+   "skills": [
+    "sweeping-a-region"
+   ]
+  },
+  "34-multiple-integrals.tex > Regions that are not rectangles": {
+   "skills": [
+    "sweeping-a-region",
+    "stretched-tiles"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > Iterated integrals and Fubini's theorem": {
+   "skills": [
+    "sweeping-a-region",
+    "double-integrals"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > The idea: volume by slices": {
+   "skills": [
+    "double-integrals",
+    "sweeping-a-region"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > A first computation": {
+   "skills": [
+    "double-integrals",
+    "sweeping-a-region"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > Non-rectangular regions: variable bounds": {
+   "skills": [
+    "sweeping-a-region",
+    "double-integrals"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > Changing the order of integration": {
+   "skills": [
+    "sweeping-a-region",
+    "double-integrals"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-multiple-integrals.tex > Polar coordinates and the Gaussian integral": {
+   "skills": [
+    "stretched-tiles",
+    "polar-and-jacobian"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-multiple-integrals.tex > Why the polar area element carries an extra factor of $r$": {
+   "skills": [
+    "stretched-tiles",
+    "polar-and-jacobian"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-multiple-integrals.tex > The Gaussian integral: evaluating $\\int_{-\\infty}^\\infty e^{-x^2}\\,\\dd x$": {
+   "skills": [
+    "stretched-tiles"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-multiple-integrals.tex > Triple integrals": {
+   "skills": [
+    "solids-that-fit",
+    "polar-and-jacobian"
+   ]
+  },
+  "34-multiple-integrals.tex > What it measures": {
+   "skills": [
+    "solids-that-fit",
+    "polar-and-jacobian"
+   ]
+  },
+  "34-multiple-integrals.tex > Cylindrical and spherical coordinates": {
+   "skills": [
+    "solids-that-fit"
+   ],
+   "lessons": [
+    "34.3"
+   ]
+  },
+  "34-multiple-integrals.tex > The Jacobian: change of variables as area scaling": {
+   "skills": [
+    "stretched-tiles",
+    "polar-and-jacobian"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-multiple-integrals.tex > The one-variable rehearsal": {
+   "skills": [
+    "stretched-tiles"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-multiple-integrals.tex > Why a determinant: linearization": {
+   "skills": [
+    "stretched-tiles",
+    "polar-and-jacobian"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-multiple-integrals.tex > Polar coordinates, re-derived without pictures": {
+   "skills": [
+    "stretched-tiles"
+   ],
+   "lessons": [
+    "34",
+    "34.2"
+   ]
+  },
+  "35-vector-calculus.tex > Vector fields: assigning vectors to points": {
+   "skills": [
+    "spin-and-spread"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-vector-calculus.tex > Line integrals: adding a field along a path": {
+   "skills": [
+    "work-and-paths",
+    "line-integrals"
+   ]
+  },
+  "35-vector-calculus.tex > Work, and why we multiply force by displacement": {
+   "skills": [
+    "work-and-paths",
+    "line-integrals"
+   ]
+  },
+  "35-vector-calculus.tex > A worked line integral, step by step": {
+   "skills": [
+    "line-integrals",
+    "work-and-paths"
+   ]
+  },
+  "35-vector-calculus.tex > Conservative fields: when the path does not matter": {
+   "skills": [
+    "work-and-paths",
+    "line-integrals"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-vector-calculus.tex > How to test for, and find, a potential": {
+   "skills": [
+    "work-and-paths",
+    "line-integrals"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-vector-calculus.tex > Green's theorem: interior curl equals boundary circulation": {
+   "skills": [
+    "work-and-paths",
+    "big-theorems"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-vector-calculus.tex > Computing area with Green's theorem": {
+   "skills": [
+    "work-and-paths"
+   ]
+  },
+  "35-vector-calculus.tex > Curl and divergence: spin and spread, made local": {
+   "skills": [
+    "spin-and-spread"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-vector-calculus.tex > Divergence: how much a point is a source": {
+   "skills": [
+    "spin-and-spread"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-vector-calculus.tex > Curl: how much a point is a whirlpool": {
+   "skills": [
+    "spin-and-spread"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-vector-calculus.tex > Where the formulas come from: one tiny rectangle": {
+   "skills": [
+    "spin-and-spread"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-vector-calculus.tex > Flux and the divergence theorem: the boundary skin": {
+   "skills": [
+    "skins-and-rims",
+    "big-theorems"
+   ]
+  },
+  "35-vector-calculus.tex > Flux across a surface": {
+   "skills": [
+    "skins-and-rims"
+   ]
+  },
+  "35-vector-calculus.tex > The divergence theorem": {
+   "skills": [
+    "skins-and-rims",
+    "big-theorems"
+   ]
+  },
+  "35-vector-calculus.tex > Stokes' theorem: the boundary loop of a surface": {
+   "skills": [
+    "skins-and-rims",
+    "big-theorems"
+   ]
+  },
+  "35-vector-calculus.tex > One theorem, four faces": {
+   "skills": [
+    "work-and-paths",
+    "skins-and-rims",
+    "big-theorems"
+   ],
+   "lessons": [
+    "35",
+    "35.1"
+   ]
+  },
+  "35-vector-calculus.tex > The Bridge to Complex Analysis: Analytic Functions, Cauchy--Riemann, and Contour Integrals": {
+   "skills": [
+    "complex-loops"
+   ],
+   "lessons": [
+    "35.3"
+   ]
+  },
+  "35-vector-calculus.tex > Complex Differentiability and the Amplitwist": {
+   "skills": [
+    "complex-loops"
+   ]
+  },
+  "35-vector-calculus.tex > The Geometric View: Pure Rotation and Scaling": {
+   "skills": [
+    "complex-loops"
+   ]
+  },
+  "35-vector-calculus.tex > Cauchy's Integral Theorem in Three Lines via Green's Theorem": {
+   "skills": [
+    "complex-loops"
+   ],
+   "lessons": [
+    "35.3"
+   ]
+  },
+  "35-vector-calculus.tex > The Single Punctured Exception: \\texorpdfstring{$\\oint_{\\abs{z}=R} \\frac{1}{z}\\,\\dd z = 2\\pi i$}{The Contour Integral of 1/z}": {
+   "skills": [
+    "complex-loops",
+    "work-and-paths"
+   ],
+   "lessons": [
+    "35.3"
+   ]
+  },
+  "35-vector-calculus.tex > Cauchy's Residue Theorem and Signal Processing": {
+   "skills": [
+    "complex-loops"
+   ]
+  },
+  "35-vector-calculus.tex > Looking forward: from static vector fields to differential equations": {
+   "skills": [
+    "spin-and-spread"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > A law about change": {
+   "skills": [
+    "law-from-words",
+    "fit-solution"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > The general shape": {
+   "skills": [
+    "law-from-words",
+    "reading-ahead"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > What it means to solve one": {
+   "skills": [
+    "fit-solution",
+    "law-from-words"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Initial conditions: pinning down one curve": {
+   "skills": [
+    "fit-solution",
+    "one-start-one-curve"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Why we expect exactly one": {
+   "skills": [
+    "one-start-one-curve"
+   ],
+   "lessons": [
+    "36.1",
+    "36.2"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Order and linearity: classifying equations": {
+   "skills": [
+    "law-from-words",
+    "one-start-one-curve"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > The slope field: seeing solutions before solving": {
+   "skills": [
+    "slope-fields",
+    "reading-ahead"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Reading a field with a \\texorpdfstring{$t$}{t}-dependent slope": {
+   "skills": [
+    "slope-fields",
+    "reading-ahead"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > A field we cannot solve, but can read: the logistic law": {
+   "skills": [
+    "reading-ahead",
+    "law-from-words"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Existence and uniqueness, intuitively": {
+   "skills": [
+    "one-start-one-curve",
+    "reading-ahead"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > When uniqueness fails -- and why that is not a paradox": {
+   "skills": [
+    "one-start-one-curve"
+   ],
+   "lessons": [
+    "36.2"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Why differential equations exist: modeling": {
+   "skills": [
+    "law-from-words"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Population growth": {
+   "skills": [
+    "law-from-words"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Newton's law of cooling": {
+   "skills": [
+    "law-from-words"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Motion under a force": {
+   "skills": [
+    "one-start-one-curve",
+    "law-from-words"
+   ]
+  },
+  "36-what-a-differential-equation-is.tex > Looking ahead": {
+   "skip": "a paragraph on what the next chapters add, with nothing to practise"
+  },
+  "37-first-order-odes.tex > The Picture First: Slope Fields": {
+   "skills": [
+    "reading-ahead",
+    "slope-fields"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "37-first-order-odes.tex > Separable Equations": {
+   "skills": [
+    "separate-with-care",
+    "separable-linear"
+   ]
+  },
+  "37-first-order-odes.tex > A First Worked Example": {
+   "skills": [
+    "separable-linear",
+    "separate-with-care"
+   ]
+  },
+  "37-first-order-odes.tex > Why an Initial Condition Pins Down One Curve": {
+   "skills": [
+    "separate-with-care",
+    "one-start-one-curve"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "37-first-order-odes.tex > Exponential Growth and Decay": {
+   "skills": [
+    "gaps-and-factors"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-first-order-odes.tex > Newton's Law of Cooling": {
+   "skills": [
+    "gaps-and-factors"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-first-order-odes.tex > First-Order Linear Equations and the Integrating Factor": {
+   "skills": [
+    "factor-that-folds",
+    "separate-with-care"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-first-order-odes.tex > The Idea: Make the Left Side a Single Derivative": {
+   "skills": [
+    "factor-that-folds"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-first-order-odes.tex > The Full Recipe, Derived": {
+   "skills": [
+    "factor-that-folds",
+    "separable-linear"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-first-order-odes.tex > Worked Example with the Integrating Factor": {
+   "skills": [
+    "factor-that-folds",
+    "separable-linear"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-first-order-odes.tex > Autonomous Equations, Equilibria, and Stability": {
+   "skills": [
+    "phase-line",
+    "rate-models"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-first-order-odes.tex > Equilibria: Where Nothing Changes": {
+   "skills": [
+    "phase-line",
+    "rate-models"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-first-order-odes.tex > The Phase Line": {
+   "skills": [
+    "phase-line",
+    "rate-models"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-first-order-odes.tex > Logistic Growth": {
+   "skills": [
+    "phase-line",
+    "law-from-words"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-first-order-odes.tex > The Phase Line of the Logistic": {
+   "skills": [
+    "phase-line"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-first-order-odes.tex > Solving the Logistic Equation": {
+   "skills": [
+    "phase-line"
+   ]
+  },
+  "37-first-order-odes.tex > Existence, Uniqueness, and the Limits of Formulas": {
+   "skills": [
+    "separate-with-care",
+    "one-start-one-curve"
+   ],
+   "lessons": [
+    "36.2"
+   ]
+  },
+  "37-first-order-odes.tex > Looking Ahead: The Leap to Second Order": {
+   "skip": "a paragraph on what the next chapter adds, with nothing to practise"
+  },
+  "38-second-order-linear-odes.tex > What a Second-Order Linear Equation Is": {
+   "skills": [
+    "law-from-words",
+    "roots-and-motion"
+   ]
+  },
+  "38-second-order-linear-odes.tex > The Harmonic Oscillator: Our Running Example": {
+   "skills": [
+    "roots-and-motion"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Superposition: Why Linearity Is Everything": {
+   "skills": [
+    "what-linear-gives"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Solving the Homogeneous Equation: Why \\texorpdfstring{$e^{rt}$}{e\\textasciicircum(rt)}?": {
+   "skills": [
+    "characteristic",
+    "roots-and-motion",
+    "what-linear-gives"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Case 1: Two Distinct Real Roots \\texorpdfstring{($\\Delta > 0$)}{(Delta > 0)}": {
+   "skills": [
+    "characteristic",
+    "roots-and-motion"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Case 3: Complex Roots \\texorpdfstring{($\\Delta < 0$)}{(Delta < 0)} -- Oscillation": {
+   "skills": [
+    "roots-and-motion"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Case 2: A Repeated Real Root \\texorpdfstring{($\\Delta = 0$)}{(Delta = 0)}": {
+   "skills": [
+    "characteristic",
+    "what-linear-gives"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-second-order-linear-odes.tex > When Are Two Solutions Independent? The Wronskian": {
+   "skills": [
+    "what-linear-gives"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Forcing the System: Inhomogeneous Equations": {
+   "skills": [
+    "what-linear-gives",
+    "forcing"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Undetermined Coefficients: Guessing \\texorpdfstring{$y_p$}{y\\_p} Intelligently": {
+   "skills": [
+    "the-right-guess",
+    "forcing"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Resonance: When Forcing Hits the Natural Frequency": {
+   "skills": [
+    "pushing-a-spring",
+    "the-right-guess"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-second-order-linear-odes.tex > A Unified Worked Lab": {
+   "skills": [
+    "forcing",
+    "pushing-a-spring"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-second-order-linear-odes.tex > Summary": {
+   "skills": [
+    "the-right-guess",
+    "roots-and-motion"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "39-systems-and-beyond.tex > What a System Is, and Why You Already Have One": {
+   "skills": [
+    "a-state-that-moves"
+   ],
+   "lessons": [
+    "39",
+    "39.1"
+   ]
+  },
+  "39-systems-and-beyond.tex > A first concrete example": {
+   "skills": [
+    "a-state-that-moves"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-systems-and-beyond.tex > Reducing Higher-Order Equations to First-Order Systems": {
+   "skills": [
+    "a-state-that-moves"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-systems-and-beyond.tex > The Matrix Form \\texorpdfstring{$\\vec{u}' = A\\vec{u}$}{u' = Au}": {
+   "skills": [
+    "a-state-that-moves",
+    "eigen-solutions"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-systems-and-beyond.tex > Recipe: eigenvalues and eigenvectors": {
+   "skills": [
+    "a-state-that-moves",
+    "eigen-solutions",
+    "trace-decides"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-systems-and-beyond.tex > A Fully Worked \\texorpdfstring{$2\\times2$}{2x2} System": {
+   "skills": [
+    "eigen-solutions",
+    "a-state-that-moves"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-systems-and-beyond.tex > Phase Portraits: Drawing the Flow": {
+   "skills": [
+    "trace-decides",
+    "phase-portraits",
+    "a-state-that-moves"
+   ],
+   "lessons": [
+    "39",
+    "39.2"
+   ]
+  },
+  "39-systems-and-beyond.tex > The classification: trace and determinant decide everything": {
+   "skills": [
+    "trace-decides",
+    "phase-portraits"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-systems-and-beyond.tex > A spiral, drawn": {
+   "skills": [
+    "trace-decides",
+    "eigen-solutions"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-systems-and-beyond.tex > A stable node, drawn": {
+   "skills": [
+    "a-state-that-moves",
+    "trace-decides"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-systems-and-beyond.tex > Stability: When Does the System Settle?": {
+   "skills": [
+    "trace-decides"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-systems-and-beyond.tex > A Glimpse Beyond the Linear World": {
+   "skills": [
+    "far-from-rest",
+    "phase-portraits"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "39-systems-and-beyond.tex > Linearization: zoom in and the curve looks straight": {
+   "skills": [
+    "phase-portraits",
+    "far-from-rest"
+   ]
+  },
+  "39-systems-and-beyond.tex > What linearization cannot see: limit cycles and chaos": {
+   "skills": [
+    "far-from-rest"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "39-systems-and-beyond.tex > Where to Go Next": {
+   "skills": [
+    "eigen-solutions",
+    "a-state-that-moves"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Numbers, and the Ground We Stand On": {
+   "skills": [
+    "shapes-of-proof",
+    "near-and-far"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Algebraic Manipulation: Expanding and Factoring": {
+   "skills": [
+    "identities-at-work"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Multiplying out": {
+   "skills": [
+    "identities-at-work",
+    "algebra-tools",
+    "counting-in-brackets"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Factoring: running the machine backwards": {
+   "skills": [
+    "identities-at-work",
+    "algebra-tools",
+    "zero-over-zero"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > The quadratic formula, and completing the square": {
+   "skills": [
+    "identities-at-work"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Exponents and Their Laws": {
+   "skills": [
+    "identities-at-work",
+    "exponent-law"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Where the laws come from": {
+   "skills": [
+    "exponent-law",
+    "identities-at-work"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Extending to zero, negatives, and fractions": {
+   "skills": [
+    "identities-at-work"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Inequalities": {
+   "skills": [
+    "near-and-far",
+    "algebra-tools"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Absolute Value: Distance Made Algebraic": {
+   "skills": [
+    "near-and-far"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Functions: The Facts Calculus Leans On": {
+   "skills": [
+    "inverse-reasoning",
+    "symmetry-reasoning",
+    "undo-and-compose",
+    "natural-domain"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > What a Proof Is, and Three Reliable Shapes": {
+   "skills": [
+    "shapes-of-proof"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Direct proof": {
+   "skills": [
+    "shapes-of-proof"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Proof by contradiction": {
+   "skills": [
+    "shapes-of-proof"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Proof by induction": {
+   "skills": [
+    "shapes-of-proof",
+    "induction"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > The Binomial Theorem: Algebra and Counting Together": {
+   "skills": [
+    "counting-in-brackets",
+    "algebra-tools"
+   ],
+   "lessons": [
+    "40.3"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > Putting It Together: A Worked Gauntlet": {
+   "skills": [
+    "counting-in-brackets",
+    "zero-over-zero"
+   ]
+  },
+  "40-appendix-algebra-functions-proof.tex > The Scope and Limits of Finite Algebra": {
+   "skills": [
+    "near-and-far",
+    "shapes-of-proof"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > A gap in the rationals": {
+   "skills": [
+    "without-completeness",
+    "closing-in"
+   ],
+   "lessons": [
+    "41",
+    "41.2"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > Upper bounds, suprema, and the language of ceilings": {
+   "skills": [
+    "what-sup-promises",
+    "sup-inf"
+   ],
+   "lessons": [
+    "41.1"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > The completeness axiom": {
+   "skills": [
+    "without-completeness",
+    "what-sup-promises"
+   ],
+   "lessons": [
+    "41.2"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > Why calculus needs completeness": {
+   "skills": [
+    "without-completeness",
+    "closing-in",
+    "archimedes-nesting"
+   ],
+   "lessons": [
+    "41",
+    "41.2"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > The Archimedean property: no infinities hiding": {
+   "skills": [
+    "archimedes-nesting",
+    "closing-in"
+   ],
+   "lessons": [
+    "41.2"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > A worked tour of suprema and infima": {
+   "skills": [
+    "sup-inf",
+    "what-sup-promises"
+   ],
+   "lessons": [
+    "41.1"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > The shape of the whole idea": {
+   "skills": [
+    "without-completeness",
+    "closing-in"
+   ]
+  },
+  "41-appendix-real-numbers-completeness.tex > The continuum: what completeness gives, what it costs, and what comes next": {
+   "skills": [
+    "without-completeness",
+    "closing-in"
+   ]
+  }
+ }
+}

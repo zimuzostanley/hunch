@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../site/core.js';
 import * as b from '../site/boards.js';
+import { until } from '../site/easy.js';
 import { FLAWS, NEXTS, ORDERS } from '../site/proofs.js';
 
 const all = (kind, n, f) => { for (const k of Object.values(c.skills)) k.rungs.forEach((_, at) => { if (c.make(k.id, at).kind === kind) for (let i = 0; i < n; i++) f(c.make(k.id, at), at); }); };
@@ -128,4 +129,9 @@ test('text answers: spacing is free except between numbers', () => {
   const ok = (answer, given) => c.judge({ kind: 'text', answer }, given);
   for (const [a, g] of [['11 2', '11, 2'], ['3 1 2', '312'], ['0011 1010', '00111010'], ['1000', '1,000'], ['a b', 'AB'], ['3 -1', '3, −1'], ['O(n log n)', 'o(nlogn)'], ['F♯', 'f#']]) assert.ok(ok(a, g), `${a} | ${g}`);
   for (const [a, g] of [['11 2', '1 12'], ['11 2', '112'], ['12 3 45', '1 23 45'], ['0011 1010', '001 11010']]) assert.ok(!ok(a, g), `${a} | ${g}`);
+});
+
+test('a level that never makes anything hands over to an easier one, and never hangs', () => {
+  c.skills.dud = { id: 'dud', subject: 'mental', name: 'Dud', rungs: [[1000, 10, () => ({ kind: 'num', ask: '1 + 1', answer: 2, steps: [] })], [1500, 10, () => null], [1800, 10, () => until(() => 1, () => false)]] };
+  try { assert.equal(c.make('dud', 1).rating, 1000); assert.equal(c.make('dud', 2).rating, 1000); c.skills.dud.rungs.shift(); assert.throws(() => c.make('dud', 0), /made nothing/); } finally { delete c.skills.dud; }
 });

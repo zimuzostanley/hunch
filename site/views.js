@@ -89,7 +89,7 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rad = (d) => (d * Math.PI) / 180;
 
 /** A canvas that redraws itself at its own size. draw(g, w, h). */
-function board(draw, label) {
+export function board(draw, label) {
   const el = h('canvas', { role: 'img', 'aria-label': label }), g = el.getContext('2d'); let raf = 0;
   const paint = () => {
     const w = el.clientWidth, t = el.clientHeight, d = devicePixelRatio || 1; if (!w) return;

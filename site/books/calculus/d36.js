@@ -1,0 +1,89 @@
+// Chapter 36, deeper: from a sentence to a law, reading ahead without solving, and when one start gives one curve.
+import { fr, int, nonzero, nums, num, pick, plus, ratio, red, round, sample, term } from './lib.js';
+import { flawQ, orderQ, pickQ } from './dk.js';
+
+const N = (x) => round(x, 6), par = (x) => (x < 0 ? `(${x})` : `${x}`), K = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`), off = (v, a) => (a === 0 ? v : a > 0 ? `(${v}-${a})` : `(${v}+${-a})`);
+
+export default {
+  36: [
+    { id: 'law-from-words', name: 'From a sentence to a law', rungs: [
+      [1200, 55, (r) => {
+        const t = int(r, 0, 4), a = int(r, 2, 9), b = int(r, 2, 40), c = int(r, 2, 9), V = 10 * int(r, 5, 50);
+        const [ask, good, bad, st] = [
+          () => [`A tank holds ${V} litres of salt water. Each minute ${a} litres with ${c} grams of salt per litre flow in, and ${a} litres of the mixture flow out. Which law holds for the salt $S$ in grams?`, `$S' = ${a * c} - \\frac{${a}}{${V}}S$`, [`$S' = ${a * c} - ${a}S$`, `$S' = ${c} - \\frac{${a}}{${V}}S$`, `$S' = ${a * c} - ${a}$`], [`In: ${a} litres with ${c} grams each, so ${a * c} grams a minute.`, `Out: ${a} of the ${V} litres leave, and they carry that share of the salt: $\\frac{${a}}{${V}}S$.`, 'The rate is what comes in minus what goes out.']],
+          () => [`A cup at the temperature $T$ stands in a room at ${b} degrees. Each minute it loses ${a}% of its lead over the room, as a rate. Which law is this?`, `$T' = -${N(a / 100)}(T - ${b})$`, [`$T' = -${N(a / 100)}T$`, `$T' = ${N(a / 100)}(T - ${b})$`, `$T' = -${N(a / 100)}T - ${b}$`], [`The lead over the room is $T - ${b}$.`, `The rate is ${N(a / 100)} times this, and it brings $T$ down when $T$ is above ${b}.`, `A check: at $T = ${b}$ nothing should change, and $T' = 0$ there.`]],
+          () => [`A body of ${a} kg falls. Gravity pulls it with ${10 * a} newtons, and the air holds it back with ${c} newtons for each m/s of speed. Which law holds for the downward speed $v$?`, `$${a}v' = ${10 * a} - ${c}v$`, [`$${a}v' = ${10 * a} + ${c}v$`, `$v' = ${10 * a} - ${c}v$`, `$${a}v = ${10 * a} - ${c}v$`], ['Mass times acceleration is the sum of the forces.', `The acceleration is $v'$. Down pulls ${10 * a}, up pushes $${c}v$.`, `So $${a}v' = ${10 * a} - ${c}v$. The speed settles where the right side is 0.`]],
+          () => [`In a town of ${V} people a rumour spreads. The rate is ${N(c / 1000)} times the number who know it times the number who do not. Which law holds for the number $y$ who know it?`, `$y' = ${N(c / 1000)}\\,y(${V} - y)$`, [`$y' = ${N(c / 1000)}(${V} - y)$`, `$y' = ${N(c / 1000)}\\,y$`, `$y' = ${N(c / 1000)}\\,y(y - ${V})$`], [`If $y$ know it, then $${V} - y$ do not.`, 'The rate is the constant times both numbers. New people learn it only where the two groups meet.', 'So it is slow at the start and slow at the end.']],
+          () => [`An account of $B$ pounds earns ${a}% interest a year, paid all the time, and ${100 * b} pounds a year are taken out, spread evenly. Which law holds?`, `$B' = ${N(a / 100)}B - ${100 * b}$`, [`$B' = ${a}B - ${100 * b}$`, `$B' = ${N(a / 100)}(B - ${100 * b})$`, `$B' = ${N(a / 100)}B + ${100 * b}$`], [`The interest comes at the rate $${N(a / 100)}B$.`, `The withdrawals do not depend on $B$: ${100 * b} a year.`, `So $B' = ${N(a / 100)}B - ${100 * b}$. The balance stays level where both are equal.`]],
+        ][t]();
+        return pickQ(r, ask, good, bad, st);
+      }],
+      [1300, 55, (r) => {
+        const o = int(r, 1, 3), lin = r() < 0.5, a = int(r, 2, 9), b = int(r, 2, 9), k = int(r, 2, 6), D = ["", "y'", "y''", "y'''"], rhs = pick(r, ['0', '\\cos t', 'e^t', 't^3', '\\ln t', `${b}t`]), lead = pick(r, [D[o], `t^${k}${D[o]}`, `e^t${D[o]}`]);
+        const mid = lin ? pick(r, [`+ ${a}y`, `- t^${k}y`, `+ (\\sin t)\\,y`, ...(o > 1 ? [`+ ${a}y' + t^${k}y`, `- t^${k}y' + ${a}y`, `+ (\\cos t)\\,y' - ${a}y`] : [])]) : pick(r, [`+ ${a}y^${k}`, `- ${a}\\sin y`, `+ t^${k}e^y`, ...(o > 1 ? [`+ ${a}y\\,y'`, `- ${a}(y')^${k}`] : [])]), opt = (l, n) => `${l ? 'linear' : 'not linear'}, ${n} starting value${n > 1 ? 's' : ''}`, kk = Number((mid.match(/\^(\d)/) || [0, 0])[1]);
+        const w = [opt(!lin, o), opt(lin, o === 3 ? 2 : o + 1), opt(!lin, o === 3 ? 2 : o + 1), ...(kk > 3 ? [opt(lin, kk)] : [])];
+        return pickQ(r, `Is $${lead} ${mid} = ${rhs}$ linear in the unknown $y$, and how many starting values at one moment does a solution need?`, opt(lin, o), w.slice(-3), [`The highest derivative is $${D[o]}$. So it takes ${o} integration${o > 1 ? 's' : ''} to get back to $y$, and ${o === 1 ? 'one constant has' : `${o} constants have`} to be fixed.`, lin ? 'Powers and functions of $t$ do no harm. The unknown $y$ and its derivatives stand alone, to the first power. So it is linear.' : `The part $${mid.replace(/^[+-] /, '')}$ is not a multiple of $y$ or of a derivative by a function of $t$. So it is not linear.`]);
+      }],
+      [1450, 60, (r) => {
+        const M = 20 * int(r, 2, 90), D = pick(r, [10, 20, 25, 40, 50, 80, 100, 125, 160, 200, 250, 400, 500, 800, 1000]), top = (M * M) / 4 / D; if (Math.abs(top * 10 - Math.round(top * 10)) > 1e-9 || top > 20000) return null;
+        return nums(`Fish in a lake follow $P' = \\frac{P(${M} - P)}{${D}}$. A few fish are put in. At what number does the population level off? How large is it when it grows fastest, and how fast does it grow then?`, [['levels off at', M], ['fastest at', M / 2], ['rate then', N(top)]], [`The rate is 0 at $P = 0$ and at $P = ${M}$. In between it is positive. So the population climbs towards ${M}.`, `The rate is a parabola in $P$ with these two zeros. So its top is half-way, at $P = ${M / 2}$.`, `There $P' = \\frac{${M / 2} \\times ${M / 2}}{${D}} = ${N(top)}$. No solving was needed.`]);
+      }],
+      [1600, 80, (r) => {
+        const m = nonzero(r, -6, 6), b = int(r, -9, 9), k = nonzero(r, -6, 6);
+        return nums(`All the curves $y = ${plus(term(m, 't'), term(b))} + Ce^{${K(k)}t}$ are solutions of one law $y' = Ay + Bt + D$. Find $A$, $B$ and $D$.`, [['$A$', k], ['$B$', -k * m], ['$D$', m - k * b]], [`$y' = ${m} ${k < 0 ? '-' : '+'} ${K(Math.abs(k))}Ce^{${K(k)}t}$. The law may not contain $C$, so replace $Ce^{${K(k)}t}$ by $y ${m < 0 ? '+' : '-'} ${K(Math.abs(m))}t${b ? ` ${b < 0 ? '+' : '-'} ${Math.abs(b)}` : ''}$.`, `$y' = ${m} ${k < 0 ? '-' : '+'} ${K(Math.abs(k)) || ''}(y ${m < 0 ? '+' : '-'} ${K(Math.abs(m))}t${b ? ` ${b < 0 ? '+' : '-'} ${Math.abs(b)}` : ''})$.`, `Multiply out: $A = ${k}$, $B = ${-k * m}$, $D = ${m - k * b}$.`]);
+      }],
+    ] },
+    { id: 'reading-ahead', name: 'Reading ahead without solving', lesson: '36.1', rungs: [
+      [1300, 50, (r) => {
+        const a = nonzero(r, -6, 6), b = nonzero(r, -6, 6), t = int(r, -6, 8), y = int(r, -9, 9), c = -a * t - b * y;
+        return num(`A solution of $y' = ${plus(term(a, 't'), term(b, 'y'), term(c))}$ has its ${a > 0 ? 'lowest' : 'highest'} point at $t = ${t}$. How high is it there?`, y, ['At such a point the curve runs level. So the law must give the slope 0 there.', `$${plus(term(b, 'y'), term(a * t + c))} = 0$ at $t = ${t}$.`, `So $y = ${y}$. All points where solutions run level lie on one line, and we just read off that line.`]);
+      }],
+      [1400, 60, (r) => {
+        const a = nonzero(r, -6, 6), b = nonzero(r, -5, 5), t = int(r, -4, 5), y = int(r, -6, 6), sq = r() < 0.4, s = sq ? a * t + b * y * y : a * t + b * y, dd = sq ? a + 2 * b * y * s : a + b * s; if (!s) return null;
+        return nums(`A solution of $y' = ${plus(term(a, 't'), term(b, sq ? 'y^2' : 'y'))}$ passes through $(t, y) = (${t}, ${y})$. Find $y'$ and $y''$ at that point.`, [["$y'$", s], ["$y''$", dd]], [`The slope is what the law says: $y' = ${s}$.`, `The law holds at every $t$. So both sides may be differentiated: $y'' = ${sq ? plus(term(a), term(2 * b, "y\\,y'")) : plus(term(a), term(b, "y'"))}$.`, `$y'' = ${sq ? `${a} ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)} \\times ${par(y)} \\times ${par(s)}` : `${a} ${b < 0 ? '-' : '+'} ${Math.abs(b)} \\times ${par(s)}`} = ${dd}$. So the curve ${dd > 0 ? 'bends upwards' : dd < 0 ? 'bends downwards' : 'has no bend'} there.`]);
+      }],
+      [1500, 60, (r) => {
+        const [a, b, c] = sample(r, [-9, -7, -5, -3, -1, 0, 2, 4, 6, 8, 10, 12], 3).sort((x, y) => x - y), s = r() < 0.3 ? 1 : -1, k = int(r, 1, 6), lim = (y) => (s > 0 ? (y > a && y < c ? b : null) : y < b ? a : y > b ? c : b), u = int(r, a - 3, c), v = int(r, a, c + 3), good = [u, v].every((y) => ![a, b, c].includes(y) && lim(y) !== null); if (!good || u === v) return null;
+        const f = `${s * k === 1 ? '' : K(s * k)}${[a, b, c].map((x) => off('y', x)).join('')}`;
+        return nums(`Follow two solutions of $y' = ${f}$ as $t \\to \\infty$: one starts at $y(0) = ${u}$, the other at $y(0) = ${v}$. To which values do they tend?`, [['from the first start', lim(u)], ['from the second start', lim(v)]], [`The slope is 0 at $${a}$, $${b}$ and $${c}$. These three heights are solutions themselves, and no other solution can cross them.`, `At $y = ${u}$ the slope is ${lim(u) > u ? 'positive' : 'negative'}. So that solution moves ${lim(u) > u ? 'up' : 'down'}, towards $${lim(u)}$.`, `At $y = ${v}$ the slope is ${lim(v) > v ? 'positive' : 'negative'}. So that one goes ${lim(v) > v ? 'up' : 'down'}, towards $${lim(v)}$.`]);
+      }],
+      [1650, 75, (r) => {
+        const y = [int(r, 1, 9)]; let d = int(r, 1, 4); for (let i = 1; i < 7; i++) { y.push(y[i - 1] + d); d += int(r, 1, 5); } const i = int(r, 1, 4), n = int(r, 1, 6 - i), s = int(r, 1, 30), when = r() < 0.5; if (s === i) return null;
+        return num(`$y' = f(y)$, where $f$ is not known. One solution was measured, see the table. A second solution has the value ${y[i]} at $t = ${s}$. ${when ? `At what time does it reach ${y[i + n]}?` : `What is its value at $t = ${s + n}$?`}`, when ? s + n : y[i + n], ['The clock does not appear in the law. The slope depends only on the height.', `So two solutions at the same height do the same from then on. The second one is a copy of the first, moved ${Math.abs(s - i)} to the ${s > i ? 'right' : 'left'}.`, `The first one goes from ${y[i]} to ${y[i + n]} between $t = ${i}$ and $t = ${i + n}$. That takes ${n}.`, when ? `The second one takes as long: $${s} + ${n} = ${s + n}$.` : `So the second one is at ${y[i + n]} by $t = ${s + n}$.`], { show: { table: { head: ['t', ...y.map((_, j) => `${j}`)], rows: [['y', ...y.map(String)]] } } });
+      }],
+      [1750, 90, (r) => {
+        const k = int(r, 2, 9), M = int(r, 3, 60), a = int(r, 1, M - 1), F = `${k}y(${M} - y)`, L = [`$y = ${M}$ for all $t$ is a solution too, because $${k} \\cdot ${M}(${M} - ${M}) = 0$.`, `The right side and its derivative in $y$, $${k * M} - ${2 * k}y$, are continuous. So only one solution passes through each point.`, `Suppose $y$ reached ${M} at a time $T$. Then $y$ and the constant solution both pass through $(T, ${M})$.`, `So they are the same solution. But at $t = 0$ one is ${a} and the other ${M}. So $y$ never reaches ${M}.`];
+        return flawQ(r, { claim: `Let $y' = ${F}$ and $y(0) = ${a}$. Does $y$ ever reach ${M}?`, lines: L, sound: 0.15, decoys: ['A constant function cannot solve a differential equation', `The start value ${a} is too small for this argument`, 'Two solutions of one equation always have different slopes', 'The law must be solved before anything can be said'], faults: [
+          { at: 1, line: 'The right side is continuous. That alone makes sure that only one solution passes through each point.', why: 'A continuous right side gives a solution, but not that it is the only one', fix: `Its derivative in $y$ has to be looked at too. For $y' = \\sqrt{|y|}$ it fails. Here it is $${k * M} - ${2 * k}y$, and all is well.` },
+          { at: 3, line: `So from the time $T$ on both are equal to ${M}. The solution $y$ arrives at ${M} and stays there.`, then: [], why: 'Two solutions that share one point are equal at all times, also before', fix: `At $t = 0$ they are ${a} and ${M}, not equal. So there is no such $T$.` },
+          { at: 0, line: `$y = ${M}$ is not a solution, because it never changes and the law is about change.`, then: [`The slope is positive below ${M}, so $y$ keeps rising.`, `Something that keeps rising must pass every height. So $y$ reaches ${M}.`], why: 'A constant is a solution when the law gives the slope 0 there', fix: `At $y = ${M}$ the law gives $${k} \\cdot ${M} \\cdot 0 = 0$. That is just the slope of a constant.` }] });
+      }],
+      [1950, 100, (r) => {
+        const k = int(r, 1, 6), m = int(r, 1, 6), A = int(r, 1, 20), c = r() < 0.4 ? 0 : int(r, 1, 12), [n, d] = red(A * k + c * (k + m), k * (k + m));
+        return ratio(`Almost all solutions of $y' = ${K(k)}y - ${K(A)}e^{-${K(m)}t}${c ? ` - ${c}` : ''}$ run off to $\\infty$ or $-\\infty$ as $t \\to \\infty$. Just one stays bounded. What is its value at $t = 0$?`, n, d, [`Two solutions differ by a multiple of $e^{${K(k)}t}$, because their difference follows $y' = ${K(k)}y$. So at most one can stay bounded.`, `Try one that copies the right side: $y = ae^{-${K(m)}t}${c ? ' + b' : ''}$. Then $-${K(m)}a = ${K(k)}a - ${A}$, so $a = ${fr(A, k + m)}$.`, ...(c ? [`For the constants $0 = ${K(k)}b - ${c}$, so $b = ${fr(c, k)}$.`] : []), `It is bounded, so it is the one. At $t = 0$ it is $${fr(n, d)}$.`]);
+      }],
+    ] },
+    { id: 'one-start-one-curve', name: 'One start, one curve?', lesson: '36.2', rungs: [
+      [1250, 70, (r) => {
+        const a = nonzero(r, -4, 4), b = nonzero(r, -3, 3), h = pick(r, [0.5, 0.5, 1]), t0 = int(r, 0, 3), y0 = int(r, -6, 6), n = 2 + (r() < 0.5 ? 1 : 0), s = [[t0, y0]]; for (let i = 0; i < n; i++) { const [t, y] = s[i]; s.push([N(t + h), N(y + h * (a * t + b * y))]); } if (s.some((x) => Math.abs(x[1]) > 200)) return null;
+        return num(`Walk along $y' = ${plus(term(a, 't'), term(b, 'y'))}$ from $(${t0}, ${y0})$ in ${n} straight steps of width ${h}. Each step takes the slope from the point where it starts. At what height do you end?`, s[n][1], [...Array.from({ length: n }, (_, i) => `At $(${s[i][0]}, ${s[i][1]})$ the slope is $${N(a * s[i][0] + b * s[i][1])}$. So the step leads to $${s[i][1]} + ${h} \\times ${par(N(a * s[i][0] + b * s[i][1]))} = ${s[i + 1][1]}$.`), `You had no choice at any step. With smaller and smaller steps this path tends to the solution through $(${t0}, ${y0})$.`]);
+      }],
+      [1450, 80, (r) => {
+        const v = int(r, 5, 45), x0 = int(r, 0, 60), t1 = int(r, 1, 3), t2 = t1 + int(r, 1, 3), x = (t) => x0 + v * t - 5 * t * t; if (x(t2) < 0) return null;
+        return nums(`A stone moves straight up and down with $x'' = -10$ (metres and seconds). It is at the height ${x(t1)} at $t = ${t1}$ and at the height ${x(t2)} at $t = ${t2}$. Find its height and its upward speed at $t = 0$.`, [['height', x0], ['speed', v]], ['Integrate twice: $x = -5t^2 + vt + h$. There are two constants, so two facts are needed.', `The facts are: $${t1 === 1 ? '' : t1}v + h = ${x(t1) + 5 * t1 * t1}$ and $${t2}v + h = ${x(t2) + 5 * t2 * t2}$.`, `Subtract: $${t2 - t1 === 1 ? '' : t2 - t1}v = ${v * (t2 - t1)}$, so $v = ${v}$ and $h = ${x0}$.`]);
+      }],
+      [1650, 80, (r) => {
+        const a = int(r, -5, 9), D = nonzero(r, -5, 5), Y1 = int(r, -20, 40), E = Math.sign(D) * int(r, 1, 9), m = pick(r, [-3, -2, -1, 2, 3, 4, 5]), T = int(r, 2, 9), b = a + D, Y2 = Y1 + E, c = a + m * D;
+        return num(`$y' + p(t)y = q(t)$, with $p$ and $q$ not known. The solution with $y(0) = ${a}$ has $y(${T}) = ${Y1}$, and the one with $y(0) = ${b}$ has $y(${T}) = ${Y2}$. What is $y(${T})$ for the solution with $y(0) = ${c}$?`, Y1 + m * E, ['Take the difference $d$ of two solutions. The unknown $q$ cancels, and $d\' + p(t)d = 0$.', 'This law is linear with the right side 0. So if the start of $d$ is multiplied by a number, all of $d$ is.', `The first two start $${D}$ apart and end $${E}$ apart.`, `The third starts $${m * D}$ from the first, which is $${m}$ times as much. So it ends $${m * E}$ from it: $${Y1} + ${par(m * E)} = ${Y1 + m * E}$.`]);
+      }],
+      [1700, 90, (r) => {
+        const k = nonzero(r, -9, 9), c = nonzero(r, -40, 40), e = `e^{${K(-k)}t}`;
+        return orderQ(`The only solution of $y' = ${K(k)}y$ with $y(0) = ${c}$ is $y = ${K(c)}e^{${K(k)}t}$.`, [`Let $y$ be any solution at all with $y(0) = ${c}$. Look at $g = y\\,${e}$.`, `By the product rule $g' = y'\\,${e} ${k > 0 ? '-' : '+'} ${K(Math.abs(k))}y\\,${e}$.`, `The law says $y' = ${K(k)}y$. Put this in: $g' = 0$ for every $t$.`, `So $g$ is constant, and it has its value at $t = 0$, which is $${c}$.`, `So $y\\,${e} = ${c}$. Multiply by $e^{${K(k)}t}$: $y = ${K(c)}e^{${K(k)}t}$.`], ['Checking that the formula is a solution is not enough. We must show that nothing else can be one. So the proof starts from an unknown solution.', 'It divides the expected growth out and shows that nothing is left to change.']);
+      }],
+      [1750, 85, (r) => {
+        const m = int(r, 1, 8), q = int(r, 1, 7), a = int(r, 0, 14), T = a + q, p3 = r() < 0.4 && m * q <= 20, H = p3 ? (m * q) ** 3 : (m * q) ** 2;
+        return num(`$y' = ${p3 ? `${3 * m}\\,y^{2/3}` : `${2 * m}\\sqrt{|y|}`}$ and $y(0) = 0$. This start has many solutions: each can wait at 0 as long as it likes and then rise. One of them passes through $(${T}, ${H})$. When did it leave 0?`, a, [`Above 0 the law says that $${p3 ? 'y^{1/3}' : '\\sqrt y'}$ grows at the steady rate $${p3 ? `\\frac13 y^{-2/3}y' = ${m}` : `\\frac{y'}{2\\sqrt y} = ${m}`}$.`, `So $y = ${m === 1 ? '(t - a)' : `(${m}(t - a))`}^${p3 ? 3 : 2}$ after leaving 0 at the time $a$.`, `At $t = ${T}$: $${m === 1 ? `${T} - a` : `${m}(${T} - a)`} = ${m * q}$, so $a = ${a}$.`, 'The slope changes infinitely fast with $y$ at 0. That is why the start does not settle the curve.']);
+      }],
+    ] },
+  ],
+};

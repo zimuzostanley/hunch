@@ -1,0 +1,100 @@
+// Chapter 38, deeper: roots and motion, what linearity gives, the right guess, and pushing a spring.
+import { fr, int, nonzero, nums, num, pick, plus, round, term } from './lib.js';
+import { flawQ, orderQ, pickQ, plotOf } from './dk.js';
+
+const N = (x) => round(x, 6), par = (x) => (x < 0 ? `(${x})` : `${x}`), K = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`), ex = (r) => (r === 0 ? '' : `e^{${K(r)}t}`), sg = (x) => (x < 0 ? '-' : '+');
+/** The left side y'' + by' + cy. */
+const L = (b, c, y = 'y', m = 1) => plus(term(m, `${y}''`), term(b, `${y}'`), term(c, y));
+const TR = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25], [20, 21, 29], [21, 20, 29]];
+
+export default {
+  38: [
+    { id: 'roots-and-motion', name: 'What the roots say about the motion', lesson: '38', rungs: [
+      [1250, 50, (r) => {
+        const u = int(r, 1, 9), s = int(r, 1, 9), t = int(r, 1, 20), m = u * s * s, k = u * t * t, b = 2 * u * s * t, w = r() < 0.5; if (m > 250 || k > 2500) return null;
+        return num(w ? `A block of ${m} kg hangs on a spring with the constant ${k}: $${L(0, k, 'y', m).replace('+', " + by' + ")} = 0$. What is the smallest $b$ for which it comes to rest without swinging?` : `A block of ${m} kg on a spring follows $${plus(term(m, "y''"), term(b, "y'"))} + ky = 0$. For the stiffest spring that does not make it swing, what is $k$?`, w ? b : k, ['It swings when the roots of the quadratic are not real. So the border is where the quadratic has one double root.', `That is $b^2 = 4mk$${w ? `: $b^2 = 4 \\times ${m} \\times ${k} = ${b * b}$.` : `: $${b * b} = 4 \\times ${m} \\times k$.`}`, w ? `$b = ${b}$. With less friction it swings.` : `$k = ${k}$. With a stiffer spring it swings.`]);
+      }],
+      [1350, 55, (r) => {
+        const i = int(r, 0, 3), a = int(r, 5, 25) / 10, w = int(r, 10, 40) / 10, ph = r() * 6, k = int(r, 8, 25) / 100, p = int(r, 30, 90) / 100, q = int(r, 30, 90) / 100, m = int(r, 25, 55) / 10, s = r() < 0.5 ? 1 : -1, T = 10;
+        const f = i === 3 ? (t) => s * a * (Math.exp(-p * t) + Math.exp(q * (t - 2 * m)) * 1.5) : (t) => a * Math.exp([0, -k, k][i] * t) * Math.cos(w * t + ph), H = i === 3 ? 1.3 * a : a * (i === 2 ? Math.exp(k * T) : 1) * 1.1, W = ['$b = 0$ and $c > 0$', '$b > 0$ and $c > 0$', '$b < 0$ and $c > 0$', '$c < 0$'];
+        if (i === 3) { let lo = 1; for (let t = 1; t < T; t++) if (Math.abs(f(t)) < Math.abs(f(lo))) lo = t; if (lo < 2 || lo > 8 || Math.abs(f(lo)) < 0.12 * H || Math.abs(f(lo)) > 0.6 * H) return null; }
+        return pickQ(r, "The curve is a solution of $y'' + by' + cy = 0$. What does it tell you about $b$ and $c$?", W[i], W.filter((_, j) => j !== i), i === 3 ? [`Look at the point where the curve is nearest to the axis. There $y' = 0$, so $y'' = -cy$.`, `The curve turns away from the axis there: $y''$ and $y$ have the same sign. So $-c$ is positive.`, 'With $c > 0$ every level point is a turn back towards the axis.'] : ['It swings, so the roots are not real, and $c$ must be positive.', ["The swings keep their height, so nothing takes energy out or puts it in: $b = 0$.", "The swings shrink like $e^{-bt/2}$. So $b$ is positive.", "The swings grow like $e^{-bt/2}$. So $b$ is negative: the term pushes along instead of holding back."][i]], { show: plotOf([f], [0, T], [-H, H], [], 160), data: { i, k, w } });
+      }],
+      [1400, 60, (r) => {
+        const t = int(r, 0, 2), p = nonzero(r, -8, 8), q = t === 0 ? nonzero(r, -8, 8) : int(r, 1, 9), A = nonzero(r, -9, 9), B = nonzero(r, -9, 9); if (t === 0 && p === q) return null; const [b, c, y] = t === 0 ? [-(p + q), p * q, plus(term(A, ex(p)), term(B, ex(q)))] : t === 1 ? [-2 * p, p * p, `(${plus(term(A), term(B, 't'))})${ex(p)}`] : [-2 * p, p * p + q * q, `${K(A)}${ex(p)}\\${r() < 0.5 ? 'cos' : 'sin'} ${K(q)}t`];
+        return nums(`$y = ${y}$ is a solution of $y'' + by' + cy = 0$. Find $b$ and $c$.`, [['$b$', b], ['$c$', c]], [t === 0 ? `The exponents $${p}$ and $${q}$ must be the roots of $r^2 + br + c$.` : t === 1 ? `The factor $t$ appears only when $${p}$ is a double root.` : `A wave with the frequency ${q} inside $${ex(p)}$ comes from the roots $${p} \\pm ${K(q)}i$.`, `The sum of the roots is $-b$, and their product is $c$.`, t === 2 ? `Sum $${2 * p}$, product $${par(p)}^2 + ${q}^2 = ${c}$. So $b = ${b}$, $c = ${c}$.` : `Sum $${t ? 2 * p : p + q}$, product $${c}$. So $b = ${b}$, $c = ${c}$.`]);
+      }],
+      [1500, 65, (r) => {
+        const T = pick(r, TR), s = int(r, 1, 5), w = int(r, 2, 12), [a, b, A] = T.map((x) => x * s), y0 = (r() < 0.5 ? -1 : 1) * a, v0 = (r() < 0.5 ? -1 : 1) * b * w;
+        return nums(`A weight on a spring follows $y'' + ${w * w}y = 0$. At time 0 it is at $y = ${y0}$ and moves with $y' = ${v0}$. How far from the middle does it get, and what is its greatest speed?`, [['distance', A], ['speed', A * w]], [`The motion is $C\\cos ${w}t + D\\sin ${w}t$ with $C = ${y0}$ and $${w}D = ${v0}$, so $D = ${v0 / w}$.`, `This is one wave with the height $\\sqrt{C^2 + D^2} = \\sqrt{${a * a} + ${b * b}} = ${A}$.`, `Its slope is a wave of the height $${w} \\times ${A} = ${A * w}$. It moves fastest in the middle.`]);
+      }],
+      [1550, 75, (r) => {
+        const w = pick(r, [1, 2, 4, 5, 8, 10]), a = int(r, 1, 40) / 2, m = int(r, 1, 12), T = 2 / w;
+        return nums(`$${L(N(2 * a * m), N((a * a + w * w) * m), 'y', m)} = 0$. The solutions swing and die out. The time from one top to the next is $T\\pi$, and each top is $e^{-k\\pi}$ times as high as the one before. Find $T$ and $k$.`, [['$T$', N(T)], ['$k$', N(a * T)]], [`${m > 1 ? `Divide by ${m}: ` : ''}$r^2 + ${N(2 * a)}r + ${N(a * a + w * w)} = 0$ has the roots $-${N(a)} \\pm ${K(w)}i$.`, `The imaginary part ${w} is the frequency. One full swing takes $\\frac{2\\pi}{${w}}$, so $T = ${N(T)}$.`, `The real part shrinks everything like $e^{-${N(a)}t}$. Over the time $${N(T)}\\pi$ this is $e^{-${N(a * T)}\\pi}$, so $k = ${N(a * T)}$.`]);
+      }],
+      [1650, 75, (r) => {
+        const p = int(r, 1, 9), q = int(r, 1, 9), a = nonzero(r, -20, 20), b = q - p, c = -p * q;
+        return num(`$${L(b, c)} = 0$ and $y(0) = ${a}$. For almost every starting slope the solution runs off to infinity. For which $y'(0)$ does it tend to 0 instead?`, -q * a, [`$r^2 ${sg(b)} ${b ? `${K(Math.abs(b))}r - ` : ''}${b ? '' : ''}${p * q} = 0$`.replace(/\+ (\d+) = 0/, '- $1 = 0') + ` has the roots ${p} and $-${q}$. So $y = Ae^{${K(p)}t} + Be^{${K(-q)}t}$.`, 'The first part grows. So $y$ tends to 0 only if $A = 0$.', `Then $y = ${a}e^{${K(-q)}t}$, and its slope at the start is $${-q} \\times ${par(a)} = ${-q * a}$.`]);
+      }],
+      [1800, 95, (r) => {
+        const p = int(r, 1, 9), q = r() < 0.2 ? p : int(r, p, 12), a = int(r, 1, 30);
+        return num(`A door with a closer follows $${L(p + q, p * q)} = 0$, where $y$ is the opening in degrees. It stands open at ${a} and is pushed towards $y = 0$. What is the greatest starting speed at which it never swings past 0?`, q * a, p === q ? [`The quadratic has the double root $-${p}$. So $y = (${a} + Bt)${ex(-p)}$.`, `It passes 0 at a time $t > 0$ just when $B$ is negative.`, `At the start $y' = B - ${K(p)}\\cdot ${a}$. With $B = 0$ the speed is $${p} \\times ${a} = ${q * a}$. Any faster, and $B$ is negative.`] : [`The roots are $-${p}$ and $-${q}$. So $y = A${ex(-p)} + B${ex(-q)}$ with $A + B = ${a}$.`, `Multiply by $e^{${K(q)}t}$: $y = 0$ means $Ae^{${K(q - p)}t} = -B$. In the long run the slow part $A$ decides the sign.`, `So $y$ passes 0 at a time $t > 0$ just when $A$ is negative.`, `At the border $A = 0$ and $y = ${a}${ex(-q)}$. Its starting speed is $${q} \\times ${a} = ${q * a}$, set by the faster root.`]);
+      }],
+    ] },
+    { id: 'what-linear-gives', name: 'What linearity gives you', lesson: '38.2', rungs: [
+      [1450, 70, (r) => {
+        const b = int(r, -5, 5), c = nonzero(r, -9, 9), P = (x) => x * x + b * x + c, p = nonzero(r, -3, 4), q = nonzero(r, -3, 4), C = nonzero(r, -6, 6), D = nonzero(r, -6, 6); if (p === q || !P(p) || !P(q)) return null;
+        return nums(`$y = Ce^{${K(p)}t} + De^{${K(q)}t}$ is one solution of $${L(b, c)} = ${plus(term(C * P(p), ex(p)), term(D * P(q), ex(q)))}$. Find $C$ and $D$.`, [['$C$', C], ['$D$', D]], ['The left side is linear. So the two parts of the right side can be treated one at a time, and the answers added.', `Put $e^{rt}$ into the left side: it comes back multiplied by $r^2 ${sg(b)} ${Math.abs(b)}r ${sg(c)} ${Math.abs(c)}$.`, `At $r = ${p}$ this is $${P(p)}$, so $C = \\frac{${C * P(p)}}{${P(p)}} = ${C}$. At $r = ${q}$ it is $${P(q)}$, so $D = \\frac{${D * P(q)}}{${P(q)}} = ${D}$.`]);
+      }],
+      [1550, 90, (r) => {
+        const k = nonzero(r, -7, 7), a = nonzero(r, -9, 9), v = int(r, -15, 15); if (k * a === v) return null; const F = `(A + Bt)${ex(k)}`, l0 = (s) => `Try $e^{rt}$: $r^2 ${sg(-2 * k)} ${2 * Math.abs(k)}r + ${k * k} = 0$. So $r = ${s * k}$, twice.`;
+        return flawQ(r, { claim: `Solve $${L(-2 * k, k * k)} = 0$ with $y(0) = ${a}$, $y'(0) = ${v}$.`, lines: [l0(1), `The solutions are $y = ${F}$.`, `$y(0) = ${a}$ gives $A = ${a}$.`, `$y'(0) = B ${sg(k)} ${K(Math.abs(k))}A = ${v}$, so $B = ${v - k * a}$.`], sound: 0.12, decoys: ['A double root means that the solutions swing', '$e^{rt}$ may only be tried when both roots are different', 'The second condition is not needed for a double root', 'The factor $t$ must stand in the exponent'], faults: [
+          { at: 0, line: l0(-1), then: [`The solutions are $y = (A + Bt)${ex(-k)}$.`, `$y(0) = ${a}$ gives $A = ${a}$.`, `$y'(0) = B ${sg(-k)} ${K(Math.abs(k))}A = ${v}$, so $B = ${v + k * a}$.`], why: 'The root has the wrong sign', fix: `$r^2 ${sg(-2 * k)} ${2 * Math.abs(k)}r + ${k * k} = (r ${sg(-k)} ${Math.abs(k)})^2$, so $r = ${k}$.` },
+          { at: 1, line: `The solutions are $y = A${ex(k)} + B${ex(k)}$.`, then: [`$y(0) = ${a}$ gives $A + B = ${a}$.`, `$y'(0) = ${K(k)}(A + B)$ would be $${k * a}$ and not $${v}$. So there is no solution.`], why: 'Both parts are the same function, so this is one solution and not two', fix: `The missing one is $t${ex(k)}$. A double root always brings it.` },
+          { at: 3, line: `$y'(0) = B = ${v}$.`, why: 'The derivative of a product has two parts', fix: `$y' = (B + ${K(k)}(A + Bt))${ex(k)}$`.replace('+ -', '- ') + `. So $B = ${v} - ${par(k * a)} = ${v - k * a}$.` }] });
+      }],
+      [1600, 95, (r) => {
+        const p = nonzero(r, -6, 6), q = nonzero(r, -6, 6), m = nonzero(r, -5, 5), n = int(r, -7, 7), b = -(p + q), c = p * q; if (p === q || !b) return null; const g = plus(term(m, 't'), term(n)), f = plus(term(c * m, 't'), term(b * m + c * n));
+        return orderQ(`Every solution of $${L(b, c)} = ${f}$ has the form $y = ${g} + Ae^{${K(p)}t} + Be^{${K(q)}t}$.`, [`Take $p = ${g}$. Then $p'' = 0$, $p' = ${m}$, and $${b === 1 ? '' : `${b} \\cdot `}${b === 1 ? m : par(m)} ${sg(c)} ${K(Math.abs(c))}(${g}) = ${f}$. So $p$ is one solution.`, 'Let $y$ be any other solution, and put $d = y - p$.', `Subtract the equation for $p$ from the one for $y$. The right sides cancel: $${L(b, c, 'd')} = 0$.`, `The quadratic $${plus('r^2', term(b, 'r'), term(c))}$ has the roots $${p}$ and $${q}$. So $d = Ae^{${K(p)}t} + Be^{${K(q)}t}$.`, 'Since $y = p + d$, it has the form we wanted.'], ['One solution is found first. It does not matter which.', 'Any other solution differs from it by a solution of the equation without a right side. And these are all known.']);
+      }],
+      [1700, 80, (r) => {
+        const b = nonzero(r, -9, 9), c = int(r, 1, 30), Y = [int(r, -6, 6), int(r, -6, 6), int(r, -6, 6), int(r, -6, 6)], W = Y[0] * Y[3] - Y[2] * Y[1]; if (!W) return null;
+        return nums(`Two solutions of $${L(b, c)} = 0$ start with the values in the table. Then $y_1\\,y_2' - y_2\\,y_1' = Ke^{mt}$ at every time $t$. Find $K$ and $m$.`, [['$K$', W], ['$m$', -b]], [`At $t = 0$: $K = ${Y[0]} \\times ${par(Y[3])} - ${par(Y[2])} \\times ${par(Y[1])} = ${W}$.`, `Differentiate $W = y_1\\,y_2' - y_2\\,y_1'$. The parts $y_1'\\,y_2'$ cancel, and $W' = y_1\\,y_2'' - y_2\\,y_1''$ is left.`, `Put in $y'' = -${par(b)}y' - ${c}y$. The parts with ${c} cancel too: $W' = ${K(-b)}W$.`.replace('--', '+').replace('= -(-', '= -(-'), `So $m = ${-b}$. It is never 0, so the two solutions stay different for ever, and every solution is a mixture of them.`], { show: { table: { head: ['', 'y(0)', "y'(0)"], rows: [['first', `${Y[0]}`, `${Y[1]}`], ['second', `${Y[2]}`, `${Y[3]}`]] } } });
+      }],
+    ] },
+    { id: 'the-right-guess', name: 'The right guess', lesson: '38.2', rungs: [
+      [1450, 75, (r) => {
+        const b = int(r, -4, 4), c = nonzero(r, -5, 5), A = nonzero(r, -4, 4), B = int(r, -5, 5), C = int(r, -6, 6), f = plus(term(c * A, 't^2'), term(c * B + 2 * b * A, 't'), term(c * C + b * B + 2 * A));
+        return nums(`$y = At^2 + Bt + C$ solves $${L(b, c)} = ${f}$. Find $A$, $B$ and $C$.`, [['$A$', A], ['$B$', B], ['$C$', C]], [`Put it in. Derivatives lower the degree, so $t^2$ comes only from $${K(c)}y$: $${K(c)}A = ${c * A}$${c === 1 ? '' : `, $A = ${A}$`}.`, `The $t$ terms: $${K(c)}B${b ? ` ${sg(b)} ${2 * Math.abs(b)}A` : ''} = ${c * B + 2 * b * A}$, so $B = ${B}$.`, `The numbers: $${K(c)}C${b ? ` ${sg(b)} ${K(Math.abs(b))}B` : ''} + 2A = ${c * C + b * B + 2 * A}$, so $C = ${C}$.`]);
+      }],
+      [1550, 55, (r) => {
+        const osc = r() < 0.4, F = int(r, 2, 20);
+        if (osc) { const w = int(r, 1, 9), res = r() < 0.6, b = res ? 0 : int(r, 1, 6), c = res ? w * w : nonzero(r, 1, 20), a = `${K(w)}t`, right = res ? `$t(C\\cos ${a} + D\\sin ${a})$` : `$C\\cos ${a} + D\\sin ${a}$`; return pickQ(r, `Which form surely contains a solution of $${L(b, c)} = ${F}\\cos ${a}$?`, right, [res ? `$C\\cos ${a} + D\\sin ${a}$` : `$t(C\\cos ${a} + D\\sin ${a})$`, `$C\\cos ${a}$`, `$Ct\\cos ${a}$`], res ? [`Without the right side the spring swings with the frequency ${w} all by itself. So $C\\cos ${a} + D\\sin ${a}$ gives 0 on the left.`, 'The usual cure is a factor $t$. Both waves are needed, because derivatives turn one into the other.'] : [`The left side turns waves of the frequency ${w} into waves of the frequency ${w}.`, `But $${b === 1 ? '' : b}y'$ turns a cosine into a sine. So both are needed. A factor $t$ is not, since friction leaves no free swing that lasts.`]); }
+        const k = nonzero(r, -6, 6), t = int(r, 0, 2), q = t === 2 ? k : nonzero(r, -6, 6), p = t === 0 ? nonzero(r, -6, 6) : k; if ((t < 2 && q === k) || p + q === 0 || (t === 0 && p === k)) return null; const O = [`$C${ex(k)}$`, `$Ct${ex(k)}$`, `$Ct^2${ex(k)}$`, `$C${ex(-k)}$`];
+        return pickQ(r, `Which form surely contains a solution of $${L(-(p + q), p * q)} = ${F}${ex(k)}$?`, O[t], O.filter((_, i) => i !== t), [`Look at the roots of $${plus('r^2', term(-(p + q), 'r'), term(p * q))}$ first: ${p === q ? `$${p}$, twice` : `$${p}$ and $${q}$`}.`, ['So the exponent on the right is not a root. Then the plain guess works.', 'The exponent on the right is one of them. So the plain guess gives 0 on the left, and it needs a factor $t$.', 'The exponent on the right is the double root. So both the plain guess and the one with $t$ give 0, and $t^2$ is needed.'][t]]);
+      }],
+      [1700, 80, (r) => {
+        const k = nonzero(r, -8, 8), dbl = r() < 0.25, q = dbl ? k : nonzero(r, -8, 8), C = nonzero(r, -9, 9), F = dbl ? 2 * C : C * (k - q); if (!dbl && q === k) return null; const b = -(k + q), c = k * q;
+        return num(`$y = Ct^${dbl ? 2 : 1}${ex(k)}$ is a solution of $${L(b, c)} = ${plus(term(F, ex(k)))}$. Find $C$.`.replace('t^1', 't'), C, dbl ? [`Write $y = u${ex(k)}$. Since $${k}$ is a double root, the left side becomes just $u''${ex(k)}$.`, `With $u = Ct^2$ this is $2C${ex(k)}$.`, `$2C = ${F}$, so $C = ${C}$.`] : [`Write $y = u${ex(k)}$. The left side becomes $(u'' ${sg(k - q)} ${K(Math.abs(k - q))}u')${ex(k)}$. There is no $u$ alone, because $${k}$ is a root.`, `The factor of $u'$ is the distance between the roots, $${k} - ${par(q)} = ${k - q}$.`, `With $u = Ct$: $${K(k - q)}C = ${F}$, so $C = ${C}$.`]);
+      }],
+    ] },
+    { id: 'pushing-a-spring', name: 'Pushing a spring', lesson: '38.1', rungs: [
+      [1450, 65, (r) => {
+        const w = int(r, 2, 7), p = int(r, 1, 9), q = int(r, 1, 9), F = int(r, 1, 200), A = F / (w * w - p * p), B = F / (w * w - q * q); if (p === q || p === w || q === w || Math.abs(A * 100 - Math.round(A * 100)) > 1e-9 || Math.abs(B * 100 - Math.round(B * 100)) > 1e-9) return null;
+        return nums(`A spring follows $y'' + ${w * w}y = F(t)$. For $F = ${F}\\cos ${K(p)}t$ one motion is $C\\cos ${K(p)}t$. For $F = ${F}\\cos ${K(q)}t$ one is $D\\cos ${K(q)}t$. Find $C$ and $D$.`, [['$C$', N(A)], ['$D$', N(B)]], [`Put in $C\\cos ${K(p)}t$: $(${w * w} - ${p * p})C = ${F}$, so $C = ${N(A)}$.`, `In the same way $(${w * w} - ${q * q})D = ${F}$, so $D = ${N(B)}$.`, `The spring alone swings with the frequency ${w}. Pushed more slowly than that it goes along with the push. Pushed faster it goes against it, and that is the minus sign.`]);
+      }],
+      [1600, 75, (r) => {
+        const w = int(r, 1, 12), F = int(r, 1, 12), T = int(r, 2, 60), H = (F * T) / (2 * w); if (H % 1) return null;
+        return num(`A spring at rest is pushed in its own rhythm: $y'' + ${w * w > 1 ? w * w : ''}y = ${K(F)}\\cos ${K(w)}t$. Its swings lie between two straight lines that open up from 0. At what time do these lines reach $${H}$ and $-${H}$?`, T, [`The plain guess fails, so take $y = t(A\\cos ${K(w)}t + B\\sin ${K(w)}t)$.`, `On the left everything with a factor $t$ cancels. $${2 * w}B\\cos ${K(w)}t - ${2 * w}A\\sin ${K(w)}t$ is left.`, `So $A = 0$ and $B = ${fr(F, 2 * w)}$. The motion is $${fr(F, 2 * w)}t\\sin ${K(w)}t$, and the lines are $\\pm${fr(F, 2 * w)}t$.`.replace(/\\pm1t/, '\\pm t').replace('$1t\\sin', '$t\\sin'), `$${fr(F, 2 * w)}t = ${H}$ at $t = ${T}$.`.replace('$1t', '$t')]);
+      }],
+      [1850, 110, (r) => {
+        const b = int(r, 1, 12), k = int(r, Math.ceil((b * b) / 2) + 1, Math.ceil((b * b) / 2) + 40), F = int(r, 1, 20);
+        return nums(`$${L(b, k)} = ${K(F)}\\cos \\omega t$. The push has a fixed strength, but its frequency can be chosen. For which $\\omega^2$ is the lasting swing largest? And from which value of $b^2$ on would a slower push always give a larger swing?`, [['$\\omega^2$', N(k - (b * b) / 2)], ['$b^2$', 2 * k]], [`Think of arrows of the length $A$ times something. $y'' + ${K(k)}y$ gives $(${k} - \\omega^2)A$, and $${K(b)}y'$ gives $${K(b)}\\omega A$ at right angles to it.`, `So $A^2 \\left((${k} - \\omega^2)^2 + ${K(b * b)}\\omega^2\\right) = ${F * F}$. The bracket must be as small as possible.`, `With $s = \\omega^2$ it is $s^2 - (${2 * k} - ${b * b})s + ${k * k}$. The lowest point is at $s = ${k} - \\frac{${b * b}}{2} = ${N(k - (b * b) / 2)}$.`, `In general it is at $${k} - \\frac{b^2}{2}$. From $b^2 = ${2 * k}$ on this is not positive, and there is no peak left.`]);
+      }],
+      [2000, 130, (r) => {
+        const w = int(r, 3, 24), d = pick(r, [1, 2, 4, 5, 8]) * (r() < 0.5 ? 1 : -1), p = w + d, D = Math.abs(w * w - p * p), H = int(r, 1, 15), F = (H * D) / 2; if (Math.abs(d) * 3 > w || F % 1 || F > 999) return null;
+        return nums(`A spring at rest is pushed slightly out of its rhythm: $y'' + ${w * w > 1 ? w * w : ''}y = ${F}\\cos ${K(p)}t$. The swings grow, fade and grow again inside one slow wave. How high is that wave, and at what time $K\\pi$ is it back at 0 for the first time?`, [['height', H], ['$K$', N(2 / Math.abs(d))]], [`$C\\cos ${K(p)}t$ is one motion, with $C = \\frac{${F}}{${w * w} - ${p * p}} = ${fr(F, w * w - p * p)}$. To start at rest, take $C(\\cos ${K(p)}t - \\cos ${K(w)}t)$.`, `A difference of cosines is a product: $2C\\sin\\frac{(${w} - ${p})t}{2}\\,\\sin\\frac{(${w} + ${p})t}{2}$.`, `The second sine is fast. The first is slow and sets how high the swings go: up to $2 \\times ${fr(F, D)} = ${H}$.`, `It is 0 again when $\\frac{${Math.abs(d)}t}{2} = \\pi$, so at $t = ${N(2 / Math.abs(d))}\\pi$. The nearer the two rhythms, the longer and higher the swell.`]);
+      }],
+    ] },
+  ],
+};
