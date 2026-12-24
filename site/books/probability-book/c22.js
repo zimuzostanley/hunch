@@ -29,7 +29,7 @@ const how = [
       `Let $T$ count the $n$ with $|X_n| \\ge ${e}$. Its mean is the sum of those probabilities, so $E[T]$ is finite.`,
       'A count with a finite mean is infinite with probability 0, so $T$ is finite with probability 1.',
       `If $T$ is finite there is a last $n$ with $|X_n| \\ge ${e}$, and after it $|X_n| < ${e}$ always.`,
-    ], ['One bound for each $n$, then add the bounds, then turn a finite expected count into a finite count.', 'If this works for every tolerance, $X_n \\to 0$ almost surely. Bounds that can be added up are what separate this from convergence in probability.'], { data: { p, a, c, e, K } });
+    ], ['One bound for each $n$, then add the bounds, then turn a finite expected count into a finite count.', 'If this works for every tolerance, $X_n \\to 0$ almost surely. Bounds that can be added up are what separate this from convergence in probability.'], { needs: [[], [0], [0, 1], [2], [2]], data: { p, a, c, e, K } });
   }],
   [2000, 130, (r) => {
     const c = int(r, 1, 20), k = int(r, 1, 30), s = int(r, 1, 9), e = int(r, 1, 40) / 10, v = int(r, 1, 60), a = pick(r, [1, 2, 3, 4]);

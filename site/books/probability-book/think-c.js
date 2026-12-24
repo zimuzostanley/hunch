@@ -39,7 +39,7 @@ export default {
     const a = pick(r, [-4, -3, -2, 2, 3, 4, 5]), c = pick(r, [-5, -4, -3, -2, 2, 3, 4]), b = int(r, 1, 9) * pick(r, [-1, 1]), d = int(r, 1, 9) * pick(r, [-1, 1]), k = int(r, 2, 12) * pick(r, [-1, 1]);
     return proof(`If $\\operatorname{Cov}(X, Y) = ${k}$, then $\\operatorname{Cov}(${co(a)}X ${plus(b)},\\; ${co(c)}Y ${plus(d)}) = ${a * c * k}$. Here $\\mu$ and $\\nu$ are the means of $X$ and $Y$.`, [
       `$${co(a)}X ${plus(b)}$ has mean $${co(a)}\\mu ${plus(b)}$, so it lies $${co(a)}(X - \\mu)$ from its mean.`,
-      `Likewise $${co(c)}Y ${plus(d)}$ lies $${co(c)}(Y - \\nu)$ from its mean.`,
+      `And $${co(c)}Y ${plus(d)}$ lies $${co(c)}(Y - \\nu)$ from its mean.`,
       `The product of these two deviations is $${a * c}(X - \\mu)(Y - \\nu)$.`,
       `Take means: the covariance is $${a * c}\\,E[(X - \\mu)(Y - \\nu)]$.`,
       `The last mean is $\\operatorname{Cov}(X, Y) = ${k}$, so the result is $${a * c * k}$.`,

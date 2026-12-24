@@ -132,7 +132,7 @@ const bowl = [
       `So $g(x) \\ge ${G[1]} ${Number(G[2]) < 0 ? '-' : '+'} ${Math.abs(Number(G[2]))}(x - ${m})$ for ${G[3]}, with equality only at $x = ${m}$.`,
       `Put $x = ${nm}$ and average both sides. The last term averages to 0, because $E[${nm}] = ${m}$: this gives $E[g(${nm})] \\ge ${G[1]}$.`,
       `Since the variance is ${s2} and not 0, $${nm}$ is not always ${m}, so the inequality is strict.`,
-    ], ['Tangent first, then the average: the slope term disappears exactly because the tangent was taken at the mean.', 'This proves Jensen’s inequality without knowing the distribution.'], { data: { m, s2, c, kind, g: G[1] } });
+    ], ['Tangent first, then the average: the slope term disappears exactly because the tangent was taken at the mean.', 'This proves Jensen’s inequality without knowing the distribution.'], { needs: [[], [], [0, 1], [2], [3]], data: { m, s2, c, kind, g: G[1] } });
   }],
 ];
 

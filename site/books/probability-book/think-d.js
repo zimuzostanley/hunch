@@ -145,7 +145,7 @@ export default {
       'Stop it at the first tie on the way back, or else at $k = 1$. This rule is bounded, so the mean of the stopped value is the starting value.',
       `If ${A} was always ahead, the stopped value is $M_1 = 1$. If not, there was a tie, and it is 0.`,
       `So the mean of the stopped value is the chance that ${A} was always ahead: $${T(Q(a - b, n))}$.`,
-    ], ['The lead itself is not fair when it runs backwards, but the lead per vote is.', 'Stopping turns the question into a value that is only 0 or 1. Its mean is the chance.'], { needs: [[], [0], [1], [2], [], [3, 4]], data: { a, b } });
+    ], ['The lead itself is not fair when it runs backwards, but the lead per vote is.', 'Stopping turns the question into a value that is only 0 or 1. Its mean is the chance.'], { needs: [[], [0], [1], [2], [3], [3, 4]], data: { a, b } });
   } },
   // ---------- Chapter 29
   brownian: { 1: (r) => {
@@ -335,7 +335,7 @@ export default {
   'best-allowed-guess': { 2: (r) => {
     const h = int(r, 5, 60), d = int(r, 3, 40), g = h + d, y = g + int(r, 2, 40), m = int(r, 1, 30) * pick(r, [-1, 1]), [A, B] = sample(r, ['Ann', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay', 'Gil', 'Ivy'], 2);
     return proof(`$Y$ has mean ${m} and variance ${y}. ${B} knows all that ${A} knows, and more. $H$ and $G$ are the means of $Y$ given what ${A} and ${B} know, with variances ${h} and ${g}. Then $E[(G - H)^2] = ${d}$.`, [
-      `${A} knows less, so averaging ${B}’s guess over what ${A} can’t see gives ${A}’s guess: $E[G \\mid ${A[0]}] = H$.`,
+      `${A} knows less, so averaging ${B}’s guess over what ${A} can’t see gives ${A}’s guess: $E[G \\mid \\mathcal F] = H$, where $\\mathcal F$ is all that ${A} knows.`,
       `So $G - H$ has mean 0 given ${A}’s knowledge.`,
       `$H$ is known to ${A}, so it can be taken out: $E[(G - H)H] = 0$. The two are uncorrelated.`,
       'So in $G = H + (G - H)$ the variances add: $\\operatorname{Var}(G) = \\operatorname{Var}(H) + E[(G - H)^2]$.',

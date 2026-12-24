@@ -1,5 +1,5 @@
 // Chapters 24 to 27: ideas that questions asked for and no lesson showed.
-import { C, clamp, fix, knob, memo, mix, pct, pool, range, stage, total } from './draw.js';
+import { C, Phi, clamp, fix, knob, memo, mix, pct, pool, range, stage, total } from './draw.js';
 
 const step = (d, P) => P[0].map((_, j) => total(d.map((x, i) => x * P[i][j])));
 const run = memo((seed, a, b, n) => { const u = pool(seed); let s = 0; const out = [0]; for (let i = 1; i <= n; i++) { s = s ? (u[i] < b ? 0 : 1) : u[i] < a ? 1 : 0; out.push(s); } return out; });
@@ -13,10 +13,10 @@ export default {
   '24.4': {
     title: 'Rare states are long awaited',
     beats: [
-      { say: 'A machine works or is broken. In the long run it is broken $\\frac16$ of the time: $\\pi = \\frac16$. How long from one breakdown to the next?' },
-      { say: 'Here’s one long run. Count the broken hours, and cut the time at the moments when it breaks or stays broken.' },
-      { say: 'In $n$ hours there are about $n\\pi$ visits. They cut the time into as many pieces. So one piece is $\\frac{n}{n\\pi} = \\frac1\\pi$ long, on average 6 hours.' },
-      { say: 'This is the rule for every chain that can get everywhere: the mean return time to state $i$ is $\\frac{1}{\\pi_i}$.' },
+      { say: 'A machine works or is broken. In the long run it is broken $\\frac16$ of the time: $\\pi = \\frac16$. How long from one broken hour to the next?' },
+      { say: 'Here’s one long run. Mark every broken hour, and cut the time there. Two broken hours in a row are 1 hour apart.' },
+      { say: 'In $n$ hours there are about $n\\pi$ broken ones. They cut the time into as many pieces. So one piece is $\\frac{n}{n\\pi} = \\frac1\\pi$ long, on average 6 hours.' },
+      { say: 'This is the rule for every chain that can get everywhere: the mean return time to state $i$ is $\\frac{1}{\\pi_i}$. From one new breakdown to the next takes longer: $\\frac{1}{0.1} + \\frac{1}{0.5} = 12$ hours.' },
       { say: 'Notice the two readings of $\\pi$. A share of time along one run: that holds always. The chance to be there at one late moment: that needs a chain without a beat.' },
       { say: 'Move the two chances and compare counted pieces with $\\frac1\\pi$.' },
     ],
@@ -25,7 +25,7 @@ export default {
       const s = stage(g), end = at(5), a = end > 0 ? v.a : 0.1, b = end > 0 ? v.b : 0.5, pi = a / (a + b), R = run(244, a, b, 2000), hits = range(1, 119).filter((i) => R[i]), full = total(R), W = 45, lit = Math.max(at(1), end), shown = end > 0 ? 40 + 80 * end : at(0) * 120;
       node(s, [110, 46], 'works', 'green', 1, 26); node(s, [290, 46], 'broken', 'red', 1, 26); link(s, [110, 46], [290, 46], 'red', 1, -14, 26); link(s, [290, 46], [110, 46], 'green', 1, -14, 26); s.say(fix(a), 200, 18, 1, 'red', 13, 'center'); s.say(fix(b), 200, 76, 1, 'green', 13, 'center');
       range(0, 119).forEach((i) => { if (i > shown) return; const x = 24 + (i % 40) * 8.8, y = 104 + Math.floor(i / 40) * 28; s.bar(x, y + 18, 7.6, 18, R[i] ? 'red' : 'green', 1, R[i] ? 0.9 : 0.3); }); if (lit > 0) hits.forEach((h) => { const x = 24 + (h % 40) * 8.8, y = 104 + Math.floor(h / 40) * 28; s.line([[x + 3.8, y - 4], [x + 3.8, y + 22]], 'yellow', lit, 1.5); });
-      const p = Math.max(at(2), end); s.say(`${full} visits in 2000 hours`, 24, 206, p, 'red', 14); s.say(`one piece: ${fix(2000 / full, 2)} hours`, 24, 230, p, 'yellow', 15, 'left', true); s.say(`1/π = ${fix(1 / pi, 2)}`, 250, 230, Math.max(at(3), end), 'ink', 15, 'left', true); s.say(`share of time ${fix(full / 2000, 3)}, π = ${fix(pi, 3)}`, 24, 264, Math.max(at(4), end), 'soft', 14);
+      const p = Math.max(at(2), end); s.say(`${full} broken hours in 2000`, 24, 206, p, 'red', 14); s.say(`one piece: ${fix(2000 / full, 2)} hours`, 24, 230, p, 'yellow', 15, 'left', true); s.say(`1/π = ${fix(1 / pi, 2)}`, 250, 230, Math.max(at(3), end), 'ink', 15, 'left', true); s.say(`share of time ${fix(full / 2000, 3)}, π = ${fix(pi, 3)}`, 24, 264, Math.max(at(4), end), 'soft', 14);
     },
   },
   '24.5': {
@@ -86,15 +86,15 @@ export default {
       { say: 'Two laws on the same states. How different are they? Take the bars’ gaps, add the sizes, and halve: the total variation distance.' },
       { say: 'No event’s chance differs by more between the two laws. The largest gap belongs to the event “where blue is higher”.' },
       { say: 'Now shuffle: 40 coins lie in a row, all heads. In each step one of them, picked at random, is tossed afresh. For long the row is plainly not mixed.' },
-      { say: 'Then within a short stretch the distance falls from almost 1 to almost 0. That’s a cut-off: before it, unmixed, after it, done.' },
-      { say: 'For $n$ coins the fall sits near $\\frac12 n\\ln n$ steps, for a pack of 52 cards at about 7 riffle shuffles. The mixing time is the first step with distance below $\\frac14$.' },
-      { say: 'Move the number of coins. The fall comes later, and it gets steeper compared with the wait before it.' },
+      { say: 'Then the distance falls, around $\\frac12 n\\ln n = 74$ steps. The mixing time is the first step with distance below $\\frac14$. (A pack of 52 cards gets there with 8 riffle shuffles.)' },
+      { say: 'With 40 coins the fall is still gentle. But measure time in units of $\\frac12 n\\ln n$ and take more coins: the fall gets steeper and steeper. This is called a cut-off.' },
+      { say: 'Move the number of coins. Compared with the wait before it, the fall gets shorter, though slowly.' },
     ],
-    controls: [{ id: 'n', label: 'coins', min: 10, max: 80, step: 10, value: 40 }],
+    controls: [{ id: 'n', label: 'coins', min: 0, max: 4, step: 1, value: 1, format: (k) => ['10', '40', '100', '1,000', '1 million'][k] }],
     draw(g, at, v) {
       const s = stage(g), end = at(5), two = (1 - at(2)) * (1 - end), tv = Math.max(at(2), end);
       if (two > 0) { const p = [0.1, 0.35, 0.3, 0.15, 0.1], q = [0.25, 0.2, 0.15, 0.2, 0.2], B = 200; s.axis(40, 360, B, range(0, 4).map((k) => [76 + k * 62, 'ABCDE'[k]]), two); p.forEach((x, k) => { const X0 = 52 + k * 62, a = x > q[k]; s.bar(X0, B, 22, x * 340 * at(0), 'blue', two); s.bar(X0 + 24, B, 22, q[k] * 340 * at(0), 'pink', two); s.box(a ? X0 : X0 + 24, B - Math.max(x, q[k]) * 340, 22, Math.abs(x - q[k]) * 340, a ? 'yellow' : 'soft', two * at(0) * (at(1) > 0 && !a ? 0.3 : 1), a && at(1) > 0 ? 0.7 : 0.05, 2); s.say(fix(Math.abs(x - q[k])), X0 + 23, 30, two * clamp(at(0) * 7 - k), a ? 'yellow' : 'soft', 13, 'center'); }); s.say('½ (0.15 + 0.15 + 0.15 + 0.05 + 0.10) = 0.30', 200, 246, two * at(0), 'yellow', 14, 'center', true); s.say('event “B or C”: 0.65 against 0.35', 200, 274, two * at(1), 'blue', 14, 'center'); }
-      if (tv > 0) { const n = end > 0 ? Math.round(knob(end, v.n, 80, 40)) : 40, T = COINS(n), top = Math.ceil(n * Math.log(n) * 1.1), X = (t) => 50 + (t / top) * 326, Y = (y) => 226 - y * 170, c = 0.5 * n * Math.log(n), mixT = T.findIndex((x) => x < 0.25); s.axis(50, 384, 226, [[X(0), '0'], [X(Math.round(c)), String(Math.round(c))], [X(top), String(top)]], tv); s.up(50, 226, 44, [[Y(0), '0'], [Y(1), '1']], tv); s.line(range(0, 160).map((i) => { const t = Math.round((i / 160) * top); return [X(t), Y(T[t])]; }), 'blue', tv, 3, { upto: end > 0 ? 1 : mix(0.3 * at(2), 1, at(3)) }); s.dash([[X(c), 226], [X(c), 44]], 'yellow', Math.max(at(3), end), 1.5); s.say('½ n ln n', X(c) - 6, 60, Math.max(at(4), end), 'yellow', 14, 'right'); s.dash([[50, Y(0.25)], [384, Y(0.25)]], 'green', Math.max(at(4), end), 1.2); s.say(`mixing time ${mixT}`, 384, Y(0.25) - 12, Math.max(at(4), end), 'green', 14, 'right'); s.say(`${n} coins: distance from mixed`, 384, 26, tv, 'blue', 14, 'right'); s.say('steps', 384, 256, tv, 'soft', 12, 'right'); }
+      if (tv > 0) { const n = end > 0 ? [10, 40, 100, 1000, 1e6][Math.round(v.n)] : 40, name = n === 1e6 ? '1 million' : n.toLocaleString('en-GB'), X = (t) => 50 + t * 150, Y = (y) => 226 - y * 170, unit = 0.5 * n * Math.log(n), P = FALL(n), more = at(4) * (1 - end), path = (m) => FALL(m).map(([t, y]) => [X(t), Y(y)]), tm = P.find((p) => p[1] < 0.25)[0], seen = Math.max(at(3), end); s.axis(50, 384, 226, [[X(0), '0'], [X(1), '½ n ln n'], [X(2), 'n ln n']], tv); s.up(50, 226, 44, [[Y(0), '0'], [Y(1), '1']], tv); s.line(path(n), 'blue', tv, 3, { upto: end > 0 ? 1 : mix(0.3 * at(2), 1, at(3)) }); s.line(path(1000), 'pink', more, 2.5); s.line(path(1e6), 'yellow', more, 2.5); s.say('1,000', X(1.62), 170, more, 'pink', 14); s.say('1 million', X(1.62), 150, more, 'yellow', 14); s.dash([[X(1), 226], [X(1), 44]], 'soft', seen, 1.5); s.dash([[50, Y(0.25)], [384, Y(0.25)]], 'green', seen * (1 - more), 1.2); s.say('¼', 388, Y(0.25), seen * (1 - more), 'green', 14); const mixT = n < 81 ? COINS(n).findIndex((x) => x < 0.25) : Math.round(tm * unit); s.say(`mixing time ${n < 81 ? mixT : `about ${Number(mixT.toPrecision(3)).toLocaleString('en-GB')}`} steps`, 384, 284, seen * (1 - more), 'green', 14, 'right'); s.say(`${name} coins: distance from mixed`, 384, 26, tv, 'blue', 14, 'right'); s.say('steps', 384, 260, tv, 'soft', 12, 'right'); }
     },
   },
   '24.9': {
@@ -296,4 +296,6 @@ const MEET = memo(() => {
   let d = [1, 0, 0, 0, 0]; const gap = []; for (let n = 0; n <= 30; n++) { gap.push(total(d.map((x, i) => Math.abs(x - pi[i]))) / 2); d = step(d, P); } return { show, apart: apart.map((x) => x / 400), gap };
 });
 /** Distance from mixed when one of n coins is tossed afresh at every step, started from all heads: the number of heads carries it all. */
+/** The distance from mixed against time in units of ½ n ln n. Few coins: exactly. Many: each coin is still untouched with chance 1/n^(t/2), and the count of heads is close to normal. */
+const FALL = memo((n) => { const T = n < 81 ? COINS(n) : null, unit = 0.5 * n * Math.log(n); return range(0, 176).map((i) => { const t = i / 80; return [t, T ? mix(T[Math.min(T.length - 1, Math.floor(t * unit))], T[Math.min(T.length - 1, Math.floor(t * unit) + 1)], (t * unit) % 1) : 2 * Phi(Math.min(8, n ** ((1 - t) / 2) / 2)) - 1]; }); });
 const COINS = memo((n) => { let d = Array(n + 1).fill(0); d[n] = 1; const w = range(0, n).map((k) => C(n, k) / 2 ** n), out = [], T = Math.ceil(n * Math.log(n) * 1.1) + 1; for (let t = 0; t <= T; t++) { let s = 0; for (let k = 0; k <= n; k++) s += Math.abs(d[k] - w[k]); out.push(s / 2); const e = Array(n + 1).fill(0); for (let k = 0; k <= n; k++) { const x = d[k]; if (!x) continue; if (k) e[k - 1] += (x * k) / (2 * n); if (k < n) e[k + 1] += (x * (n - k)) / (2 * n); e[k] += x / 2; } d = e; } return out; });

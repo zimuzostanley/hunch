@@ -9,7 +9,7 @@ const sameMoments = S('same-moments', 'Equal moments, different laws', [
     const n = int(r, 2, 4), N = 40, d = range(0, n).map((k) => (-1) ** k * choose(n, k)), e = pick(r, [1, -1]), a = range(0, n).map(() => int(r, 1, 14)), rest = N - tot(a); a[int(r, 0, n)] += rest; if (a.some((x) => x < 0)) return null; const b = a.map((x, i) => x + e * d[i]); if (b.some((x) => x < 0)) return null;
     const x0 = int(r, -3, 6), h = int(r, 1, 3), at = range(0, n).map((i) => x0 + h * i), M = (w, k) => tot(w.map((y, i) => y * at[i] ** k)) / N, gap = M(a, n) - M(b, n), w = (y) => `$\\frac{${y}}{${N}}$`;
     return nums('The table shows the laws of $X$ and $Y$. Up to which power $m$ do their moments agree, that is, $E[X^k] = E[Y^k]$ for all $k = 1, \\dots, m$? And how large is $E[X^{m+1}] - E[Y^{m+1}]$?', [['m', n - 1], ['Difference', gap]], [
-      `The differences of the probabilities are $${d.map((y) => e * y).join(',\\ ')}$, each over ${N}.`, `These are the numbers $\\binom{${n}}{k}$ with changing signs. They give 0 against every power up to ${n - 1}.`, `At the power ${n} the sum is $${tidy(gap)}$.`, `So ${n - 1} equal moment${n === 2 ? '' : 's'} don’t make the laws equal.`,
+      `The probabilities of $X$ less those of $Y$ are $${d.map((y) => -e * y).join(',\\ ')}$, each over ${N}.`, `These are the numbers $\\binom{${n}}{k}$ with changing signs. They give 0 against every power up to ${n - 1}.`, `At the power ${n} the sum is $${tidy(gap)}$.`, n === 2 ? 'So one equal moment doesn’t make the laws equal.' : `So ${n - 1} equal moments don’t make the laws equal.`,
     ], { data: { a, b, at }, show: { table: { head: ['Value', ...at.map((y) => `$${y}$`)], rows: [['$X$', ...a.map(w)], ['$Y$', ...b.map(w)]] } } });
   }],
   [1800, 120, (r) => {

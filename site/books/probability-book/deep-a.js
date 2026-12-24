@@ -40,7 +40,7 @@ const rules = S('forced-by-rules', 'What three rules force', [
       `So by the rule its probability is $${p.join(' + ')} + P(\\varnothing) + P(\\varnothing) + \\cdots$`,
       'A probability is finite, and an endless sum of equal terms is finite only if each is 0.',
       `So $P(\\varnothing) = 0$, and what is left is $${p.join(' + ')} = ${tidy(s / 100)}$.`,
-    ], ['The impossible event is there to fill up the list.', 'That it has probability 0 is not a rule of its own. It follows.'], { data: { w } });
+    ], ['The impossible event is there to fill up the list.', 'That it has probability 0 is not a rule of its own. It follows.'], { needs: [[], [0], [1], [], [2, 3]], data: { w } });
   }],
 ], '3.5');
 

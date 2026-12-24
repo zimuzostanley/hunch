@@ -56,7 +56,7 @@ const sight = [
       `Two strips are smaller copies of the whole, on scales $${T(Q(s, a))}$ and $${T(Q(b - T1, b))}$. So $P(X < ${s}) = ${T(pA)}$ and $P(Y > ${T1}) = ${T(pB)}$.`,
       `If $X$ and $Y$ were independent, both would happen with probability $${T(pA)} \\times ${T(pB)}$, which is not 0.`,
       `But if $X < ${s}$ then $Y < ${T(t)}${val(t) === T1 ? '' : ` < ${T1}`}$, so both together have probability 0. They are dependent.`,
-    ], ['The density is flat, and still the variables are tied: the shape of the region does it.', 'Any region that is not a rectangle along the axes can be caught this way: find two strips that each hold probability but do not meet.'], { data: { a, b, s, T1, pA: val(pA), pB: val(pB) } });
+    ], ['The density is flat, and still the variables are tied: the shape of the region does it.', 'Any region that is not a rectangle along the axes can be caught this way: find two strips that each hold probability but do not meet.'], { needs: [[], [], [1], [0, 2]], data: { a, b, s, T1, pA: val(pA), pB: val(pB) } });
   }],
   [1750, 120, (r) => {
     const b = int(r, 2, 40), c = int(r, 1, 8), n = int(r, 1, 3), m = int(r, 1, 3), tri = `the triangle $0 < y < ${co(c)}x$, $x < ${b}$`, X = n === 1 ? 'x' : `x^{${n}}`, Y = m === 1 ? 'y' : `y^{${m}}`, x0 = int(r, 1, b - 1);

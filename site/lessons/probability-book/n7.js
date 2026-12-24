@@ -171,7 +171,7 @@ export default {
       { say: 'Most equations $dX = a(X)\\,dt + b(X)\\,dB$ can’t be solved on paper. But one can walk along them in small steps $h$.' },
       { say: 'Euler and Maruyama: $X_{\\text{new}} = X + a(X)\\,h + b(X)\\sqrt h\\,Z$, with a fresh standard normal $Z$ each time.' },
       { say: 'The noise gets $\\sqrt h$, not $h$: variances add over time, so a step of length $h$ has variance $h$. With $h$ instead, the noise would vanish on a fine grid.' },
-      { say: 'Here $dX = -2X\\,dt + dB$ with the same noise, coarse and fine. The path error shrinks like $\\sqrt h$ in general: 4 times as many steps halve it. For averages it shrinks like $h$.' },
+      { say: 'Here $dX = -2X\\,dt + dB$ with the same noise, coarse and fine. Twice as many steps halve the path error. If the noise depends on $X$, it shrinks only like $\\sqrt h$: then it takes 4 times as many.' },
       { say: 'If $h$ is too large, the pull overshoots: $X(1 - 2h)$ grows when $h > 1$. So small steps are also a matter of staying stable.' },
       { say: 'Move the step length and compare with the fine path.' },
     ],

@@ -117,8 +117,9 @@ export default {
       [`The message “${W[j]}” goes to spam.`, base * f(j) > 1, `${line(j)} The odds start at $${T(Q(...pr))}$.`, ['msg', [j]]],
       [`The message “${W[i]} ${W[j]}” goes to spam.`, base * f(i) * f(j) > 1, `The odds are $${T(Q(...pr))} \\cdot ${T(Q(S[i] + 1, H[i] + 1))} \\cdot ${T(Q(S[j] + 1, H[j] + 1))}$.`, ['msg', [i, j]]],
       either(r, `“${W[i]}”`, `“${W[j]}”`, 'speaks for spam more strongly than', Math.sign(f(i) - f(j)), `Compare $${T(Q(S[i] + 1, H[i] + 1))}$ with $${T(Q(S[j] + 1, H[j] + 1))}$.`, ['more', i, j]),
-      [`Without the added 1, one “${W[i]}” would rule out ham, whatever else a message says.`, H[i] === 0 && S[i] > 0, H[i] === 0 ? (S[i] ? 'It was never seen in ham, so ham would get probability 0.' : 'It was never seen in spam either.') : 'It has been seen in ham.', ['veto', i]],
-    ], 4);
+      // not asked of a word that neither pile has seen: it would rule out both
+      H[i] + S[i] > 0 && [`Without the added 1, one “${W[i]}” would rule out ham, whatever else a message says.`, H[i] === 0, H[i] === 0 ? 'It was never seen in ham, so ham would get probability 0.' : 'It has been seen in ham.', ['veto', i]],
+    ].filter(Boolean), 4);
     return truths(r, `Spam to ham is ${pr[0]} to ${pr[1]}. Among ${n} words of spam, ${list(W.map((w, i) => `“${w}” came ${S[i]}`))} times. Among ${n} words of ham it was ${list(H)}. The vocabulary has ${V} words. Naive Bayes adds 1 to every word count. Which statements are true?`, items, { end: 'Equal totals below the line cancel, so each word just multiplies the odds by the ratio of its two counts.', data: { S, H, n, V, pr, items: items.map((x) => x[3]) } });
   } },
   'training-as-climbing': {

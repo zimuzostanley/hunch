@@ -90,7 +90,7 @@ const lotus = [
       'So $P(Y = y)$ is the sum of $P(X = x)$ over that group, and $E[Y] = \\sum_y y \\sum_{x \\text{ in group } y} P(X = x)$.',
       'Inside a group every $x$ has $g(x) = y$, so $y$ can be taken inside and written as $g(x)$.',
       'Every $x$ is in exactly one group, so the double sum runs once over each $x$: it is $\\sum_x g(x)P(X = x)$.',
-      `The values of $g(x)$ add up to $${xs.map(g).join(' + ')} = ${xs.reduce((s, x) => s + g(x), 0)}$, and a share $\\frac{1}{${n}}$ of that is $${T(m)}$.`,
+      `Each $P(X = x)$ is $\\frac{1}{${n}}$, so that last sum is $\\frac{1}{${n}}(${xs.map(g).join(' + ')}) = \\frac{${xs.reduce((s, x) => s + g(x), 0)}}{${n}}${T(m) === `\\frac{${xs.reduce((s, x) => s + g(x), 0)}}{${n}}` ? '' : ` = ${T(m)}`}$.`,
     ], ['Start from the definition for $Y$, split its probabilities by $x$, then regroup.', 'Values of $x$ that share a value of $g$ are handled by the grouping. That is the only place where one-to-one could have mattered.'], { data: { a, b, c, d } });
   }],
 ];

@@ -95,8 +95,8 @@ export function claims(r, ask, cands, more = {}) {
   });
   return truths(r, ask, items, { ...more, data: { ...more.data, claims: items.map((x) => x[3]) } });
 }
-/** A proof to put in order. `needs` lists, for each line, the lines it must follow; without it only the given order counts. */
-export const proof = (claim, lines, steps, more = {}) => ({ kind: 'order', ask: more.ask ?? 'Put the lines of this proof in order.', claim, lines, steps, ...(more.needs ? { needs: more.needs } : {}), ...(more.data ? { data: more.data } : {}) });
+/** A proof to put in order. `needs` lists, for each line, the lines it uses, and every order they allow counts. Without it each line uses the one before: a chain. */
+export const proof = (claim, lines, steps, more = {}) => ({ kind: 'order', ask: more.ask ?? 'Put the lines of this proof in order.', claim, lines, steps, needs: more.needs ?? lines.map((_, i) => (i ? [i - 1] : [])), ...(more.data ? { data: more.data } : {}) });
 /** Drops a last step that only repeats the end of the one before. */
 export const neat = (make, once = slips(make)) => (r) => { const q = once(r); if (!q) return q; const p = polish(q), bare = (t) => t.replace(/[$\s]/g, ''), last = bare(p.steps.at(-1)).replace(/^=/, ''), before = p.steps.at(-2); return before && last.length < 40 && bare(before).endsWith(last) && !/[\d.\-({]$/.test(bare(before).slice(0, -last.length)) ? { ...p, steps: p.steps.slice(0, -1) } : p; };
 /** A skill. `lesson` is the lesson that teaches it. */
