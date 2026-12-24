@@ -19,7 +19,7 @@ export const audit = (r) => {
 };
 
 export default [
-  { id: 'all-samples', name: 'Every possible sample', lesson: '5', rungs: [
+  { id: 'all-samples', name: 'Every possible sample', lesson: '6.3', rungs: [
     [1250, 60, (r) => {
       const N = pick(r, [5, 6]), x = asc(some(r, N, 5, 60)), [who, what] = pick(r, WHO); if (!clean(mean(x), 1)) return null;
       return nums(`A group of ${N} ${who} has ${what}: ${list(x)}. A simple random sample of 2 is drawn. How many different samples are possible, and what is the average of all their sample means?`, [['Samples', (N * (N - 1)) / 2], ['Average of the means', mean(x)]],
@@ -36,7 +36,7 @@ export default [
         [`There are $\\binom{5}{3} = 10$ samples. The median of a sample is its middle value, so count how often each value is the middle one.`, `${x[1]} is the middle when the one smaller value and one of the three larger are drawn: 3 samples. ${x[2]}: $2 \\times 2 = 4$. ${x[3]}: 3. The extremes never are.`, `Average: $(3 \\times ${x[1]} + 4 \\times ${x[2]} + 3 \\times ${x[3]})/10 = ${X(E)}$. The population mean is ${P(mu)}, so the bias is ${P(E - mu)}.`, `The sample was random, yet the estimate is biased: the median never sees how large ${x[4]} is. Unbiasedness belongs to the pair (sampling method, statistic), not to randomness alone.`]);
     }],
   ] },
-  { id: 'parameter-or-statistic', name: 'Parameter or statistic', rungs: [
+  { id: 'parameter-or-statistic', name: 'Parameter or statistic', lesson: '5.3', rungs: [
     [1100, 35, (r) => {
       const whole = r() < 0.5, q = int(r, 0, 3), N = 100 * int(r, 30, 900), n = 10 * int(r, 4, 60), v = [int(r, 28, 52), int(r, 2, 15), int(r, 40, 400), int(r, 8, 40)][q], SYM = [['$\\mu$', '$\\bar x$'], ['$p$', '$\\hat p$'], ['$\\sigma$', '$s$'], ['$\\beta$', '$b$']];
       const text = [whole ? `The mean age of all ${fmt(N)} employees on the HR roster is ${v}.` : `In a random sample of ${n} of a firm's ${fmt(N)} employees, the mean age is ${v}.`, whole ? `Of all ${fmt(N)} sessions recorded last month, ${v}% ended in a crash.` : `Of ${n} sessions chosen at random from last month's ${fmt(N)}, ${v}% ended in a crash.`, whole ? `Across every one of the ${fmt(N)} parcels shipped last year, the standard deviation of weight was ${v} g.` : `In a random sample of ${n} of last year's ${fmt(N)} parcels, the standard deviation of weight was ${v} g.`, whole ? `A line fitted to all ${fmt(N)} house sales in the land register gives a price rise of ${v} thousand pounds per extra bedroom.` : `A line fitted to a random sample of ${n} of the register's ${fmt(N)} house sales gives a price rise of ${v} thousand pounds per extra bedroom.`][q];
@@ -45,7 +45,7 @@ export default [
         [whole ? `Every unit in the population was measured, so ${v} describes the population itself: a parameter, written with a Greek letter (or plain $p$ for a proportion).` : `Only ${n} of the ${fmt(N)} were measured, so ${v} describes the sample: a statistic. Another sample would give another value.`, `Here that is ${right}. Greek letters for parameters, Latin letters and hats for statistics.`], { data: { whole, q } });
     }],
   ] },
-  { id: 'sampling-designs', name: 'Sampling designs', lesson: '5.1', rungs: [
+  { id: 'sampling-designs', name: 'Sampling designs', lesson: '5.4', rungs: [
     [1250, 40, (r) => {
       const at = int(r, 0, 4), N = 100 * int(r, 20, 900), n = int(r, 30, 900), k = int(r, 3, 12), K = k * int(r, 4, 12), s = 10 * int(r, 2, 40), pc = pick(r, [1, 2, 5, 10]);
       const text = pick(r, [[`A database lists ${fmt(N)} users. A random number generator picks ${n} of them, every set of ${n} being equally likely.`, `${n} invoices are drawn by lottery from the full list of ${fmt(N)}.`, `Each of ${fmt(N)} parts has a serial number. Software shuffles the list and takes the first ${n}.`],
@@ -116,7 +116,7 @@ export default [
         [`Even with no effect, the adopters would do better because more of them are heavy users: their baseline is ${a - b} points richer in heavy users, each worth $${h} - ${l} = ${h - l}$ points.`, `Pre-existing difference: $${X((a - b) / 100)} \\times ${h - l} = ${X(((a - b) * (h - l)) / 100)}$ points.`, `Effect: $${X(gap)} - ${X(((a - b) * (h - l)) / 100)} = ${e}$ points. This rescue worked only because the confounder was known and measured. Randomising handles the ones nobody thought of.`], { near: 0.06, unit: 'points' });
     }],
   ] },
-  { id: 'what-design-licenses', name: 'Generalise, or claim cause', lesson: '5.2', rungs: [
+  { id: 'what-design-licenses', name: 'Generalise, or claim cause', lesson: '5.9', rungs: [
     [1350, 45, (r) => {
       const samp = r() < 0.5, assign = r() < 0.5, n = 100 * int(r, 3, 60), ctx = int(r, 0, 3);
       const who = [[`${fmt(n)} customers chosen at random from all customers`, `${fmt(n)} customers who answered an advert for testers`], [`${fmt(n)} employees drawn at random from the whole payroll`, `${fmt(n)} employees who volunteered`], [`${fmt(n)} households sampled at random from the census list`, `${fmt(n)} households recruited through a parenting forum`], [`${fmt(n)} patients drawn at random from the national register`, `${fmt(n)} patients who signed up at one clinic`]][ctx][samp ? 0 : 1];
@@ -135,7 +135,7 @@ export default [
         [`$n = ${big(nA + nB)}$, so the SD of the difference is $\\sqrt{${nA + nB}} = ${X(Math.sqrt(nA + nB), 1)}$.`, `Observed difference: ${fmt(nA - nB)}, which is $${nA - nB}/${X(Math.sqrt(nA + nB), 1)} = ${X((nA - nB) / Math.sqrt(nA + nB), 2)}$ SDs.`, (nA - nB) / Math.sqrt(nA + nB) > 3 ? 'Far beyond chance. Something removed users from one arm, and whatever did it was not a coin: check the pipeline before reading any metric.' : (nA - nB) / Math.sqrt(nA + nB) > 2 ? 'Unusual but not damning on its own. Worth a look at the pipeline.' : 'Well within what a fair coin does. A raw gap in the hundreds can still be nothing.'], { near: 0.06 });
     }],
   ] },
-  { id: 'paired-design', name: 'Matched pairs', rungs: [
+  { id: 'paired-design', name: 'Matched pairs', lesson: '5.7', rungs: [
     [1400, 100, (r) => {
       const n = pick(r, [5, 6]), base = range(n, () => 5 * int(r, 14, 45)), d = range(n, () => int(r, 1, 14)), [who, what] = pick(r, [['servers', 'mean latency (ms) under the old and new kernel setting'], ['drivers', 'fuel used (litres) with the old and new tyres'], ['typists', 'words per ten minutes with the old and new keyboard'], ['machines', 'scrap per shift (kg) before and after recalibration']]); if (!clean(mean(d), 0) || new Set(d).size < 3) return null;
       return nums(`${n} ${who}, each measured under both conditions in random order: ${what}. Find the mean of the ${n} differences (old minus new) and their standard deviation, to 2 decimal places.`, [['Mean difference', mean(d)], ['SD of differences', sd(d), 0.006]],
@@ -147,7 +147,7 @@ export default [
         [`The variance of a difference is $s_1^2 + s_2^2 - 2 r s_1 s_2 = ${s1 * s1} + ${s2 * s2} - 2 \\times ${rho} \\times ${s1} \\times ${s2} = ${X(sdD * sdD, 2)}$, so the SD is ${P(sdD, 2)}.`, `With unrelated ${who}, $r = 0$ and the SD is $\\sqrt{${s1 * s1} + ${s2 * s2}} = ${X(un, 2)}$.`, `Ratio: ${P((100 * sdD) / un, 1)}%. Pairing pays exactly when the two measurements on one unit are strongly correlated: the shared part cancels in the difference.`]);
     }],
   ] },
-  { id: 'silent-failures', name: 'Logs that drop their failures', rungs: [
+  { id: 'silent-failures', name: 'Logs that drop their failures', lesson: '5.6', rungs: [
     [1500, 80, (r) => {
       const H = 100 * int(r, 2, 9), C = 100 * int(r, 5, 20), a = int(r, 30, 60), b = int(r, 3, 12), left = pick(r, [25, 40, 50, 60, 75, 80]), C2 = (C * (100 - left)) / 100, before = (H * a + C * b) / (H + C), after = (H * a + C2 * b) / (H + C2);
       return nums(`A product has ${H} heavy users averaging ${a} minutes a day and ${fmt(C)} casual users averaging ${b}. After a redesign, ${left}% of the casual users stop coming; nobody else changes. Find "average minutes per active user" before and after, to 1 decimal place, and the change in total minutes per day.`, [['Before', before, 0.06], ['After', after, 0.06], ['Change in total minutes', -(C - C2) * b]],
@@ -159,7 +159,7 @@ export default [
         [`Of every 100 requests, ${100 - f} are logged, and they are the fastest ${100 - f}.`, `The true p${p} has ${p} of every 100 requests below it. All ${p} are logged, so in the log it has $${p}/${100 - f} = ${X(p / (100 - f), 4)}$ of the records below it.`, `That is the logged p${P((100 * p) / (100 - f), 2)}. Read the other way: the dashboard's p${p} is faster than the true p${p}, and any true percentile above ${100 - f} is at least ${fmt(T)} ms while the log shows it under that.`], { near: 0.006 });
     }],
   ] },
-  { id: 'leakage', name: 'Data leakage', rungs: [
+  { id: 'leakage', name: 'Data leakage', lesson: '15.8', rungs: [
     [1550, 50, (r) => {
       const D = int(r, 25, 300), h = pick(r, [7, 14, 30, 60, 90]), w = [int(r, 7, 30), int(r, 7, 30), int(r, 7, 30)], late = int(r, 2, 9), names = sample(r, ['Support tickets', 'Logins', 'Refund requests', 'Failed payments', 'Pages viewed', 'Complaints filed'], 3), bad = int(r, 0, 2);
       const opts = names.map((nm, i) => `${nm} from day ${D - w[i]} to day ${i === bad ? D + late : D}`), tier = `Plan tier recorded on day ${D - int(r, 1, 20)}`;

@@ -28,7 +28,7 @@ export default [
       ], table(['Score c', 'c or more, guessing', `c or more, ${pc(q)} skill`], range(5, (i) => k - 2 + i).map((c) => [c, t(c, 0.5).toFixed(4), t(c, q).toFixed(4)])));
     }],
   ] },
-  { id: 'which-null', name: 'Stating the hypotheses', lesson: '9', rungs: [
+  { id: 'which-null', name: 'Stating the hypotheses', lesson: '9.3', rungs: [
     [1200, 50, (r) => {
       const [what, unit, things] = pick(r, WHAT), m = int(r, 20, 200), n = int(r, 2, 20) * 5, x = m + int(r, 2, 9) * pick(r, [-1, 1]), at = int(r, 0, 2), S = ['\\ne', '>', '<'][at], H = (a, b) => `$H_0: ${a}$, $H_1: ${b}$`;
       const why = [`You want to know whether the mean ${what} is still ${m} ${unit}, and a change either way matters`, `A rise in mean ${what} above ${m} ${unit} would call for action; a fall would be treated just like no change`, `Only a fall in mean ${what} below ${m} ${unit} would lead you to act; a rise would be treated like no change`][at];
@@ -39,7 +39,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'one-side-or-two', name: 'One side or two', rungs: [
+  { id: 'one-side-or-two', name: 'One side or two', lesson: '9.3', rungs: [
     [1400, 80, (r) => {
       const [what, unit, things] = pick(r, WHAT), m = int(r, 40, 200), n = pick(r, [16, 25, 36, 49, 64, 100]), se = pick(r, [1, 2, 2.5, 4, 5]), s = se * Math.sqrt(n), z = pick(r, [-2.4, -2.1, -1.8, -1.5, -1.2, -0.8, 0.6, 0.9, 1.1, 1.4, 1.6, 1.7, 1.8, 2, 2.2, 2.5]), x = round(m + z * se, 2), f = Phi(Math.abs(z)), one = 1 - Phi(z);
       return nums(`${cap(what)} has long had mean ${m} ${unit} and SD ${P(s)}. After a change, ${n} ${things} average ${P(x)}. Find the $z$ statistic, the one-sided p-value for "the mean has risen", and the two-sided p-value. Use $\\Phi(${P(Math.abs(z))}) = ${X(f, 4)}$.`, [['z', z, 0.006], ['One-sided p', one, 0.0011], ['Two-sided p', 2 * (1 - f), 0.0011]], [
@@ -65,18 +65,19 @@ export default [
       ]);
     }],
   ] },
-  { id: 'not-significant', name: 'What "not significant" means', lesson: '9.2', rungs: [
+  { id: 'not-significant', name: 'What "not significant" means', lesson: '9.5', rungs: [
     [1350, 60, (r) => {
       const n = int(r, 10, 70), k = Math.round(n * (0.55 + 0.1 * r())), p = Math.min(1, 2 * (1 - binomUpTo(n, k - 1, 0.5))), [who, un] = pick(r, CLAIMS), up = round(Math.min(0.95, k / n + 1.96 * Math.sqrt(0.24 / n)), 2);
       if (p < 0.1 || k * 2 <= n) return null;
       return verdict(r, `${who}. In ${n} ${un} the score is ${k} right, two-sided $p = ${X(p, 2)}$. Which conclusion is justified?`, [
         [`${gb(n)} ${un} are too few to tell guessing from a fair amount of skill`, true, `The data fit a true rate of a half. They also fit a rate of ${pc(k / n, 0)}, and rates well above it. Failing to rule out one value does not single it out.`],
         ['The data are compatible with guessing, and with many other rates', true, 'A test that fails to reject has only failed to rule one value out. An interval would show how many other values are left standing.'],
-        [`The score is just what guessing predicts, so there is no skill`, false, 'Absence of evidence is not evidence of absence. A real but modest skill would often give this same score.'],
+        [`A true rate of ${pc(k / n, 0)} would fit these results better than guessing does`, true, 'The observed share is the rate that fits best of all. The test only says that a half fits well enough not to be ruled out.'],
+        ['The score is close enough to what guessing gives, so there is no skill behind it', false, 'Absence of evidence is not evidence of absence. A real but modest skill would often give this same score.'],
         [`There is a ${pc(p, 0)} chance that it is all guesswork`, false, 'The p-value assumes guessing. It cannot also be the probability of guessing.'],
-        [`Guessing is accepted at the 5% level`, false, 'Tests reject or fail to reject. If this score "accepted" 50%, it would equally accept 60%.'],
+        ['Guessing is accepted at the 5% level, so a half is the rate to use from now on', false, 'Tests reject or fail to reject. If this score "accepted" 50%, it would equally accept 60%.'],
         [`The study shows that any skill is at most ${pc(k / n, 0)}`, false, `${pc(k / n, 0)} is the estimate, not a ceiling. Rates up to around ${pc(up, 0)} are still in play.`],
-      ]);
+      ], { flip: true });
     }],
     [1600, 70, (r) => {
       const n = int(r, 20, 90), k = int(r, Math.ceil(n * 0.3), Math.floor(n * 0.7)), t = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], up = (q) => 1 - binomUpTo(n, k - 1, q), dn = (q) => binomUpTo(n, k, q), pv = (q) => Math.min(1, 2 * Math.min(up(q), dn(q))), a = pick(r, [0.05, 0.1, 0.01]);
@@ -90,7 +91,7 @@ export default [
       ], table(['Candidate rate', 'Two-sided p'], row.map((q) => [q, pv(q) < 0.0001 ? 'under 0.0001' : pv(q).toFixed(4)])));
     }],
   ] },
-  { id: 'shuffle-by-design', name: 'Shuffling to fit the design', lesson: '9', rungs: [
+  { id: 'shuffle-by-design', name: 'Shuffling to fit the design', lesson: '8.8', rungs: [
     [1450, 70, (r) => {
       const a = int(r, 2, 16), al = pick(r, [0.1, 0.08, 0.05, 0.04, 0.03, 0.025, 0.02, 0.015, 0.01, 0.0075, 0.005, 0.004, 0.003, 0.002, 0.001]), [l, things] = pick(r, DEAL), s = 1; let b = 1; while (s / choose(a + b, a) > al) b++;
       if (b > 60) return null;
@@ -104,7 +105,7 @@ export default [
       const n = int(r, 6, 30), m = int(r, 3, 12), [l, things] = pick(r, DEAL), k = int(r, 0, 3), [box, inner] = pick(r, [['schools', 'pupils'], ['wards', 'patients'], ['fields', 'plants'], ['servers', 'requests'], ['shops', 'customers']]);
       const text = [`${2 * n} ${things} were split at random between ${l}, ${n} each`, `${n} volunteers each tried both of ${l}, in an order set by a coin`, `${2 * n} ${box} were split at random between ${l}; everyone in a chosen one got the same, and ${m} ${inner} in each were measured`, `Within each of ${n} ${box}, ${2 * m} ${inner} were split at random between ${l}, ${m} each`][k];
       const A = [`Deal the labels afresh over all ${2 * n} ${things}`, 'Swap the two values of a volunteer, or not, by a coin', `Deal the labels afresh over the ${2 * n} ${box}, keeping each one's ${inner} together`, `Deal the labels afresh inside each of the ${box}`][k];
-      const W = [['Swap neighbouring values in pairs', `Draw ${2 * n} values with replacement`, `Shuffle the values inside each group`], [`Deal the labels over all ${2 * n} values at once`, 'Draw volunteers with replacement', 'Shuffle the values inside each treatment'], [`Deal the labels over all ${2 * n * m} ${inner}`, `Deal the labels afresh inside each of the ${box}`, `Draw ${box} with replacement`], [`Deal the labels over all ${2 * n * m} ${inner} at once`, `Give each of the ${box} a single label at random`, `Draw ${inner} with replacement`]][k];
+      const W = [['Swap neighbouring values in pairs', `Draw ${2 * n} values with replacement`, 'Shuffle the values inside each group, keeping the groups apart'], [`Deal the labels afresh over all ${2 * n} values, whoever they came from`, 'Draw volunteers with replacement', 'Shuffle the values inside each treatment'], [`Deal the labels afresh over all ${2 * n * m} ${inner}, whichever of the ${box} each of them belongs to`, `Deal the labels afresh inside each of the ${box}`, `Draw ${box} with replacement`], [`Deal the labels over all ${2 * n * m} ${inner} at once`, `Give each of the ${box} a single label at random`, `Draw ${inner} with replacement`]][k];
       return pickOf(r, `${text}. Null hypothesis: the choice makes no difference to anyone. Which reshuffling shows what luck alone would do?`, A, W, [
         'If the choice makes no difference, each measurement would have been the same under any other assignment, so repeat the lottery that was really held, and only that one.',
         ['Every split of the units was equally likely, so every split is dealt.', 'The coin only chose which value came first for each volunteer. Mixing volunteers would bring back the differences between people that the design removed.', `The lottery was over ${box}. Shuffling single ${inner} pretends there were ${2 * n * m} separate draws, and gives p-values that are far too small.`, `The lottery was held inside each of the ${box}. Shuffling across them would let differences between ${box} pass for luck.`][k],
@@ -115,7 +116,7 @@ export default [
       return order('Put the argument in order.', `${a} and ${b} ${things} were assigned to ${l} at random. The means differ by ${P(d)}. The one-sided p-value is $${k}/${C}$.`, [
         `Suppose the choice between ${l} makes no difference at all.`,
         `Then each of the ${a + b} ${things} would have given the same number under the other label.`,
-        `Only the labels were random, and all $\\binom{${a + b}}{${a}} = ${C}$ ways to deal them were equally likely.`,
+        `So only the labels were random, and all $\\binom{${a + b}}{${a}} = ${C}$ ways to deal them were equally likely.`,
         `So the ${C} differences in means, one for each deal, were equally likely to be the one observed.`,
         `${k} of them ${k === 1 ? 'is' : 'are'} ${P(d)} or more, so a gap this large had probability $${k}/${C}$.`,
       ], [
@@ -133,7 +134,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'which-t-test', name: 'Choosing the t-test', rungs: [
+  { id: 'which-t-test', name: 'Choosing the t-test', lesson: '9.4', rungs: [
     [1450, 50, (r) => {
       const n = int(r, 5, 40), m = int(r, 5, 40), [what, unit, things] = pick(r, WHAT), c = int(r, 20, 200), k = int(r, 0, 3), OP = ['One-sample t-test against the claimed value', 'Paired t-test: a one-sample test on differences', 'Welch two-sample t-test', 'z-test with the known SD'];
       const text = [`A supplier claims a mean ${what} of ${c} ${unit}. You measure ${n} ${things} and work out their mean and SD`, `Mean ${what} is measured on ${n} machines, once under the old setting and once under the new`, `Mean ${what} is compared between ${n} ${things} from one site and ${m} others from another, with visibly different spreads`, `Years of records put the SD of ${what} at ${P(c / 5)} ${unit}. After a change that should shift only the mean from ${c}, you measure ${n} ${things}. Single values are close to Normal`][k];
@@ -151,7 +152,7 @@ export default [
       ], table(['Test', 'p-value'], [['Paired t-test', pa.toFixed(4)], ['Welch t-test', wa.toFixed(4)]]));
     }],
   ] },
-  { id: 'pooling-trap', name: 'When pooling misleads', rungs: [
+  { id: 'pooling-trap', name: 'When pooling misleads', lesson: '9.4', rungs: [
     [1600, 60, (r) => {
       const kind = int(r, 0, 2), a = int(r, 5, 15), b = a * int(r, 3, 8), s = int(r, 1, 9), S = s * int(r, 3, 6), [what, unit] = pick(r, WHAT), [n1, n2, s1, s2] = kind === 0 ? [a, b, S, s] : kind === 1 ? [a, b, s, S] : [b, b, S, s], sw = r() < 0.5, rows = [['A', n1, s1], ['B', n2, s2]], pv = ((n1 - 1) * s1 ** 2 + (n2 - 1) * s2 ** 2) / (n1 + n2 - 2), q = Math.sqrt((s1 ** 2 / n1 + s2 ** 2 / n2) / (pv * (1 / n1 + 1 / n2)));
       return fixed(`Two groups truly have the same mean ${what}, but SDs that differ as shown (${unit}). A pooled t-test, which assumes equal SDs, is run at the 5% level. How often does it give a false alarm?`, ['Far more than 5% of the time', 'Far less than 5% of the time', 'About 5% of the time'], kind, [
@@ -170,7 +171,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'pairing-pays', name: 'What pairing buys', rungs: [
+  { id: 'pairing-pays', name: 'What pairing buys', lesson: '5.7', rungs: [
     [1700, 120, (r) => {
       const n = pick(r, [8, 9, 10, 12, 16, 20, 25]), s = int(r, 4, 20), rr = pick(r, [0.5, 0.6, 0.7, 0.8, 0.9, 0.95]), d = round(s * (0.2 + 0.4 * r()), 1), sd = Math.sqrt(2 * s * s * (1 - rr)), t1 = d / (s * Math.sqrt(2 / n)), t2 = d / (sd / Math.sqrt(n)), who = pick(r, ['machines', 'runners', 'servers', 'patients', 'students', 'routes']);
       return nums(`${n} ${who} were measured before and after a change. Both sets have SD ${s}, their correlation is ${rr}, and the mean change is ${P(d)}. Find $t$ if the link is ignored (standard error $${s}\\sqrt{2/${n}}$), and the paired $t$. Give 2 decimal places.`, [['Ignoring the link', t1, 0.011], ['Paired', t2, 0.011]], [
@@ -217,7 +218,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'users-needed', name: 'How many users for an A/B test', rungs: [
+  { id: 'users-needed', name: 'How many users for an A/B test', lesson: '9.6', rungs: [
     [1600, 100, (r) => {
       const p = int(r, 2, 40), l = pick(r, [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]), pw = pick(r, [[80, 7.85], [90, 10.51]]), q = p + l, v = (p * (100 - p) + q * (100 - q)) / 1e4, n = (pw[1] * v) / (l / 100) ** 2, act = pick(r, ['buy', 'sign up', 'click', 'renew', 'finish the form', 'open the email']);
       if (q > 45) return null;
@@ -267,17 +268,18 @@ export default [
       ]);
     }],
   ] },
-  { id: 'p-value-means', name: 'What a p-value is and is not', lesson: '9', rungs: [
+  { id: 'p-value-means', name: 'What a p-value is and is not', lesson: '9.5', rungs: [
     [1400, 60, (r) => {
       const p = int(r, 1, 48) / 1000, d = int(r, 11, 90) / 10, n = int(r, 3, 60) * 10, [l, things, what, unit] = pick(r, TRIALS);
       return verdict(r, `In a randomised comparison of ${l} on ${n} ${things}, mean ${what} differs by ${P(d)} ${unit}, two-sided $p = ${p}$. Which statement is correct?`, [
         [`If the choice made no difference, a gap of ${P(d)} or more either way would arise in about ${pc(p)} of such studies`, true, 'That is the definition: a probability worked out as if nothing were going on, about data at least this extreme.'],
         [`The data would be surprising in a world where the choice makes no difference`, true, 'The p-value measures surprise in the no-effect world and nothing else.'],
+        ['The p-value alone does not say how likely it is that the choice makes no difference', true, 'For that you would also need to know how plausible an effect was before the study.'],
         [`There is a ${pc(p)} chance that the choice makes no difference`, false, 'That is the probability of the hypothesis given the data. The p-value is about the data given the hypothesis.'],
-        [`There is a ${pc(1 - p)} chance that the difference is real`, false, 'The same mistake turned round. It would need to know how plausible an effect was beforehand.'],
-        [`A repeat of the study has a ${pc(1 - p)} chance of being significant`, false, 'The chance of repeating depends on the true effect. For a result right at 5% it is only about a half.'],
-        [`Since $p$ is small, the difference is large enough to matter`, false, `A tiny difference gives a small p-value if the study is big. Whether ${P(d)} ${unit} matters is a separate question.`],
-      ]);
+        [`There is a ${pc(1 - p)} chance that the difference is real, rather than a product of luck`, false, 'The same mistake turned round. It would need to know how plausible an effect was beforehand.'],
+        [`A repeat of the study with as many ${things} has a ${pc(1 - p)} chance of being significant again`, false, 'The chance of repeating depends on the true effect. For a result right at 5% it is only about a half.'],
+        [`Since $p$ is small, a difference of ${P(d)} ${unit} is large enough to matter in practice`, false, `A tiny difference gives a small p-value if the study is big. Whether ${P(d)} ${unit} matters is a separate question.`],
+      ], { flip: true });
     }],
     [1550, 60, (r) => {
       const N = int(r, 5, 100) * 40, a = int(r, 0, 14) * 5, w = int(r, 1, 6) * 5 / (r() < 0.4 ? 5 : 1), b = a + w, [what] = pick(r, WHAT);
@@ -309,17 +311,18 @@ export default [
       ], { near: 0.06, unit: '%' });
     }],
   ] },
-  { id: 't-assumptions', name: 'Which assumptions matter', rungs: [
+  { id: 't-assumptions', name: 'Which assumptions matter', lesson: '9.7', rungs: [
     [1550, 60, (r) => {
       const n = r() < 0.5 ? int(r, 8, 20) : int(r, 10, 80) * 100, m = int(r, 20, 200), small = n < 100, [what, unit, things] = pick(r, WHAT), ag = int(r, 5, 15);
       return verdict(r, `A t-test asks whether mean ${what} is ${m} ${unit}, using ${gb(n)} ${things}. The values have a long tail to the right. Which statement is true?`, [
         [small ? `With only ${n} values and strong skew, the false-alarm rate can be well above 5%` : `With ${gb(n)} independent values the sample mean is close to Normal, so the skew does little harm`, true, small ? 'The mean of a few skewed values is still skewed, and the estimated SD tends to be small exactly when the mean is low.' : 'What must be near Normal is the mean, not the single values, and averaging thousands takes care of it.'],
         [`If the ${gb(n)} come from only ${ag > n / 2 ? Math.max(2, Math.floor(n / 4)) : ag} sources, the standard error is probably too small`, true, 'Values from one source are alike, so there is less information than the count suggests. No sample size repairs this.'],
+        [`What has to be close to Normal is the sample mean, not the single ${things}`, true, 'The test rests on how the mean varies from one sample to the next. Single values may have any shape, if there are enough of them.'],
         ['A larger sample would cure any dependence between the values', false, 'Dependence stays however many are collected in the same way. It has to be handled in the design or the analysis.'],
         [`The test needs the ${things} themselves to be Normal, whatever their number`, false, 'The test needs the sample mean to be near Normal. The central limit theorem supplies that when $n$ is large.'],
         ['The same test can be read as a test of the median', false, 'With a long tail the mean and the median differ. For a median use order statistics, a bootstrap, or a permutation test.'],
         [small ? `A Normality test that does not reject on ${n} values shows the t-test is safe` : `The t-test is invalid, because the values fail a Normality test`, false, small ? `With ${n} values such a test has little power, so passing it shows little.` : `With ${gb(n)} values a Normality test rejects for tiny departures that do the t-test no harm.`],
-      ]);
+      ], { flip: true });
     }],
     [1900, 110, (r) => {
       const m = int(r, 2, 16), u = int(r, 30, 150), rho = pick(r, [1, 1, 0.5, 0.25, 0.2, 0.1, 0.05]), k = 1 + (m - 1) * rho, g = round(1.96 / Math.sqrt(k), 3), [who, what] = pick(r, [['users', 'sessions'], ['patients', 'readings'], ['schools', 'pupils'], ['sensors', 'readings'], ['drivers', 'trips']]);

@@ -12,7 +12,7 @@ const meanOfExp = (n, t, x) => (x <= 0 ? 0 : Math.exp((n - 1) * Math.log(x) - (x
 export const film = { 'standard-error': '6', 'sample-mean-odds': '6.1', 'variance-rules': '6' };
 
 export default [
-  { id: 'combining-variables', name: 'Variance rules at work', lesson: '6', rungs: [
+  { id: 'combining-variables', name: 'Variance rules at work', lesson: '16.2', rungs: [
     [1200, 60, (r) => {
       const s = int(r, 2, 9), a = int(r, 2, 6), b = int(r, 1, 20), w = int(r, 2, 40);
       return nums(`$\\operatorname{Var}(X) = ${s * s}$. Find the variance and the standard deviation of $${a}X + ${b}$. Then, for $Y$ independent of $X$ with $\\operatorname{Var}(Y) = ${w}$, find $\\operatorname{Var}(X - Y)$.`, [[`Var(${a}X + ${b})`, a * a * s * s], [`SD(${a}X + ${b})`, a * s], ['Var(X − Y)', s * s + w]], [
@@ -51,7 +51,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'sampling-by-hand', name: 'A sampling distribution in full', lesson: '6', rungs: [
+  { id: 'sampling-by-hand', name: 'A sampling distribution in full', lesson: '6.3', rungs: [
     [1250, 100, (r) => {
       const v = asc(sample(r, range(45, (i) => i + 1), 3)), mu = mean(v), s2 = sum(v.map((x) => (x - mu) ** 2)) / 3;
       if (!clean(mu, 0)) return null;
@@ -79,7 +79,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'sd-or-se', name: 'Standard deviation or standard error', lesson: '6.1', rungs: [
+  { id: 'sd-or-se', name: 'Standard deviation or standard error', lesson: '7.6', rungs: [
     [1300, 45, (r) => {
       const n = pick(r, SQUARES), s = int(r, 4, 40), [what, unit, things] = pick(r, WHAT), m = int(r, 3, 9) * s / 2, kind = int(r, 0, 3), q = Math.sqrt(n);
       const asks = [`roughly how far is one new ${things.slice(0, -1)} likely to be from ${P(m)}`, `roughly how far is this sample mean likely to be from the true mean`, `roughly how much would the mean of another sample of ${n} differ from the true mean`, `roughly how far does a typical single ${things.slice(0, -1)} in the sample sit from the sample mean`][kind], single = kind === 0 || kind === 3;
@@ -143,7 +143,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'proportion-se', name: 'The standard error of a proportion', rungs: [
+  { id: 'proportion-se', name: 'The standard error of a proportion', lesson: '6.5', rungs: [
     [1250, 50, (r) => {
       const p = int(r, 4, 60), n = pick(r, [100, 150, 200, 250, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500]), se = Math.sqrt((p * (100 - p)) / n), [thing, who] = pick(r, [['convert', 'visitors'], ['use the feature', 'users'], ['renew', 'subscribers'], ['click', 'recipients']]);
       return num(`Suppose ${p}% of all ${who} ${thing}. In a random sample of ${fmt(n)} ${who}, what is the standard error of the sample percentage? Give percentage points to 2 decimal places.`, se, [
@@ -217,7 +217,7 @@ export default [
       ], table(['Team', 'Population', 'n'], rows));
     }],
   ] },
-  { id: 'se-of-difference', name: 'The standard error of a difference', rungs: [
+  { id: 'se-of-difference', name: 'The standard error of a difference', lesson: '7.3', rungs: [
     [1300, 50, (r) => {
       const a = int(r, 3, 30) / 10, b = int(r, 3, 30) / 10, d = Math.sqrt(a * a + b * b);
       return nums(`Two independent estimates have standard errors ${P(a)} and ${P(b)}. Find the standard error of their difference, and the answer the commonest mistake gives. Give 2 decimal places.`, [['SE of the difference', d, 0.006], ['The mistake', a + b, 0.006]], [
@@ -286,7 +286,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'finite-population', name: 'Sampling a large share', rungs: [
+  { id: 'finite-population', name: 'Sampling a large share', lesson: '6.6', rungs: [
     [1500, 90, (r) => {
       const n = int(r, 6, 40) * 50, N1 = n * pick(r, [2, 3, 4, 5, 8, 10]), N2 = pick(r, [5, 10, 20, 60, 80, 120, 300]) * 1e6, f = (N) => (50 / Math.sqrt(n)) * Math.sqrt((N - n) / (N - 1));
       return nums(`A poll samples ${fmt(n)} people without replacement, and opinion is split near 50%, so one answer has SD 50 points. Find the standard error of the sample percentage if the population is a town of ${fmt(N1)}, and if it is a country of ${fmt(N2)}. Use the finite population correction. Give 3 decimal places.`, [['Town', f(N1), 0.0011], ['Country', f(N2), 0.0011]], [
@@ -305,7 +305,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'estimated-se', name: 'The standard error from the sample', rungs: [
+  { id: 'estimated-se', name: 'The standard error from the sample', lesson: '6.5', rungs: [
     [1250, 90, (r) => {
       const n = int(r, 4, 6), x = range(n, () => int(r, 2, 30)), m = mean(x), S = ss(x);
       if (!clean(m, 0) || S === 0) return null;
@@ -326,7 +326,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'which-se', name: 'Which standard error fits', rungs: [
+  { id: 'which-se', name: 'Which standard error fits', lesson: '6.7', rungs: [
     [1400, 45, (r) => {
       const n = int(r, 4, 90) * 10, n2 = int(r, 4, 90) * 10, [what, unit, things] = pick(r, WHAT), g = int(r, 0, 4), k = int(r, 0, 2);
       const text = [
@@ -372,7 +372,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'se-claims', name: 'Audit a benchmark write-up', rungs: [
+  { id: 'se-claims', name: 'Audit a benchmark write-up', lesson: '7.3', rungs: [
     [1850, 120, (r) => {
       const nA = pick(r, [25, 36, 64, 100]), nB = pick(r, [49, 81, 144, 400]), sA = int(r, 2, 9) * 6, sB = int(r, 2, 9) * 7, eA = sA / Math.sqrt(nA), eB = sB / Math.sqrt(nB), d = Math.sqrt(eA * eA + eB * eB), gap = round(d * pick(r, [1.5, 2.5, 3, 3.5]), 1);
       return flawed(r, 'Which line is the first that does not hold up? If every line is sound, say so.', `Benchmark: ${nA} runs of build A (SD ${sA} s) and ${nB} separate runs of build B (SD ${sB} s). A was ${P(gap)} s faster on average.`, [

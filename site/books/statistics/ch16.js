@@ -19,7 +19,7 @@ export default [
       return pickOf(r, `${scene(r, a)}. The plan was: ${T[a].toLowerCase().replace(/^welch/, 'Welch').replace(/^mann-whitney/, 'Mann-Whitney').replace('anova', 'ANOVA')}. Which test would fit if ${q}?`, T[b], [...new Set([a, ...NEAR[b], ...NEAR[a]])].filter((v) => v !== b).slice(0, 3).map((v) => T[v]), [WHY[b], `Before the change it was another matter. ${WHY[a]}`]);
     }],
   ] },
-  { id: 'name-that-number', name: 'Which number is which', rungs: [
+  { id: 'name-that-number', name: 'Which number is which', lesson: '16.6', rungs: [
     [1200, 60, (r) => {
       const [what, unit, things] = pick(r, WHAT), n = int(r, 4, 30) ** 2, s = int(r, 5, 40), se = s / Math.sqrt(n), m = int(r, 50, 300), E = 1.96 * se, k = int(r, 0, 5), al = pick(r, [1, 5, 10]), pw = pick(r, [80, 85, 90]);
       const F = [['the standard error', P(se, 2), `It is the SD of the mean over repeated samples: $${s}/\\sqrt{${n}}$. The number after it is 1.96 times as large.`], ['the margin of error', P(E, 2), 'It is half the width of the interval: 1.96 standard errors.'], ['a statistic that estimates $\\mu$', String(m), 'The sample mean is computed from the data and estimates the population mean.'], ['the probability of a Type I error', `${al}%`, 'That is the level: the chance of rejecting $H_0$ when it is true, chosen in advance.'], ['an estimate of how much single values vary', String(s), `The SD describes single ${things}. It does not shrink as more are collected.`], ['the chance of finding an effect of the planned size', `${pw}%`, 'That is the power: how often the test rejects when the planned effect is real.']], ask = F[k];
@@ -27,7 +27,7 @@ export default [
       return pickOf(r, text, ask[1], [P(se, 2), P(E, 2), String(m), String(s), `${al}%`, `${pw}%`].filter((v) => v !== ask[1]).filter((_, i) => i !== (k + 2) % 5).slice(0, 4), [ask[2], 'Spread of values, spread of an estimate, and half-width of an interval are three different sizes. Reports often leave out which one they mean.']);
     }],
   ] },
-  { id: 'fill-the-report', name: 'Checking a report\'s arithmetic', rungs: [
+  { id: 'fill-the-report', name: 'Checking a report\'s arithmetic', lesson: '16.6', rungs: [
     [1500, 100, (r) => {
       const se = int(r, 5, 60) / 10, b = round(se * (int(r, 8, 45) / 10) * pick(r, [1, 1, -1]), 1), names = pick(r, [['Price', 'Sales'], ['Load', 'Latency'], ['Rain', 'Yield'], ['Age', 'Income'], ['Dose', 'Response'], ['Speed', 'Wear']]);
       return nums(`One line of a large-sample regression output for ${names[1].toLowerCase()} is shown, with two entries lost. The interval is 95%, estimate ± 1.96 standard errors. Find the standard error and the $t$ statistic. Give 2 decimal places.`, [['Standard error', se, 0.02], ['t', b / se, 0.03]], [
@@ -52,7 +52,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'degrees-of-freedom', name: 'Counting degrees of freedom', rungs: [
+  { id: 'degrees-of-freedom', name: 'Counting degrees of freedom', lesson: '16.4', rungs: [
     [1400, 60, (r) => {
       const n = int(r, 8, 60), m = int(r, 8, 60), k = int(r, 3, 6), c = int(r, 3, 6), [what, , things] = pick(r, WHAT), p = int(r, 2, 6), at = int(r, 0, 7);
       const [text, a, wrong, why] = [
@@ -68,7 +68,7 @@ export default [
       return pickOf(r, `How many degrees of freedom belong to ${text}?`, String(a), [...new Set(wrong)].filter((v) => v !== a && v > 0).map(String), [why, `So ${a}. Degrees of freedom count the pieces of information left after estimating what the test needs.`]);
     }],
   ] },
-  { id: 'critical-tables', name: 'Reading a table of critical values', rungs: [
+  { id: 'critical-tables', name: 'Reading a table of critical values', lesson: '16.4', rungs: [
     [1350, 60, (r) => {
       const n = int(r, 5, 31), [what, unit, things] = pick(r, WHAT), i = int(r, 0, 2), L = [90, 95, 99], q = [0.95, 0.975, 0.995], v = (df, j) => tInv(q[j], df).toFixed(3), m = int(r, 30, 200), se = int(r, 5, 50) / 10;
       return pickOf(r, `${n} ${things} have mean ${what} ${m} ${unit} and estimated standard error ${P(se)}. The table gives two-sided critical values of $t$. Which multiplier goes into the ${L[i]}% interval for the mean?`, v(n - 1, i), [v(n, i), v(n - 1, (i + 1) % 3), v(n - 1, (i + 2) % 3), v(n - 2, i)], [
@@ -87,7 +87,7 @@ export default [
       ], table(['Level', '0.10', '0.05', '0.01'], [['Critical', ...cr.map((c) => c.toFixed(3))]]));
     }],
   ] },
-  { id: 'statistics-code', name: 'What the code really does', rungs: [
+  { id: 'statistics-code', name: 'What the code really does', lesson: '16.5', rungs: [
     [1350, 80, (r) => {
       const n = int(r, 4, 5), x = range(n, () => int(r, 2, 40)), v = ss(x), k = int(r, 0, 2), call = ['np.std(x)', 'x.std(ddof=1)', 'stats.sem(x)'][k], V = [Math.sqrt(v / n), Math.sqrt(v / (n - 1)), Math.sqrt(v / (n - 1) / n)];
       if (new Set(x).size < 3) return null;
@@ -110,7 +110,7 @@ export default [
       ], code([`n = len(x)`, `m = x.mean()`, `se = ${sc}`, `z = stats.norm.ppf(${q})`, 'print(m - z*se, m + z*se)']));
     }],
   ] },
-  { id: 'variance-toolkit', name: 'Squares, links and mixtures', rungs: [
+  { id: 'variance-toolkit', name: 'Squares, links and mixtures', lesson: '16.2', rungs: [
     [1350, 80, (r) => {
       const m = int(r, 3, 40), s = int(r, 2, 15), k = pick(r, [1, 1, 2, 3, 5, 10]), [thing, cost] = pick(r, [['The side of a square tile', 'area'], ['The error of a forecast', 'penalty, the error squared'], ['The current in a wire', 'heating, the current squared'], ['The speed of a car', 'energy, the speed squared']]), v = k * (m * m + s * s);
       return pickOf(r, `${thing} varies, with mean ${m} and SD ${s}. What is the mean ${cost}${k > 1 ? `, times ${k}` : ''}?`, gb(v), [k * m * m, k * (m + s) ** 2, k * k * (m * m + s * s), k * (m * m - s * s), k * s * s].filter((w) => w > 0 && w !== v).map((w) => gb(w)), [
@@ -137,7 +137,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'which-model', name: 'Recognising the standard models', rungs: [
+  { id: 'which-model', name: 'Recognising the standard models', lesson: '16.3', rungs: [
     [1400, 60, (r) => {
       const k = int(r, 0, 5), l = int(r, 2, 9), t = int(r, 2, 8), n = int(r, 10, 80), p = int(r, 1, 9) / 10, B = (a, b) => `Binomial, $n = ${a}$, $p = ${X(b)}$`, Po = (a) => `Poisson, mean ${P(a)}`, G = (a) => `Geometric, $p = ${X(a)}$`, E = (a) => `Exponential, mean ${P(a, 3)}`, U = (a, b) => `Uniform from ${a} to ${b}`, thing = pick(r, ['Calls', 'Faults', 'Orders', 'Alarms', 'Emails', 'Requests']), act = pick(r, ['is returned', 'passes', 'is late', 'fails', 'is opened', 'is faulty']), per = pick(r, ['hour', 'minute', 'day']);
       const [q, a, w, why] = [
@@ -159,7 +159,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'plan-a-study', name: 'Planning the size of a study', rungs: [
+  { id: 'plan-a-study', name: 'Planning the size of a study', lesson: '9.6', rungs: [
     [1650, 100, (r) => {
       const [what, unit] = pick(r, WHAT), s = int(r, 5, 50), E = Math.max(1, Math.round(s * (0.12 + 0.3 * r()))), k = int(r, 0, 1), a = Math.ceil((1.96 * s / E) ** 2 - 1e-9), b = Math.ceil((2 * 2.802 ** 2 * s * s) / (E * E) - 1e-9), one = Math.ceil((2.802 * s / E) ** 2), ans = k ? b : a;
       return pickOf(r, `${what[0].toUpperCase()}${what.slice(1)} has SD ${s} ${unit}. ${k ? `Two groups are to be compared. A true difference of ${E} should be found with 80% power at the two-sided 5% level (2.802 standard errors). How many per group?` : `One group is to be measured so that its mean is known to within ±${E}, with 95% confidence. How many are needed?`}`, gb(ans), [a, b, one, Math.ceil(2 * (1.96 * s / E) ** 2), Math.ceil(ans / 4), ans * 2].filter((v) => v !== ans).slice(0, 4).map((v) => gb(v)), k ? [

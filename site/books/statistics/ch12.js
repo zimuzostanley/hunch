@@ -104,7 +104,7 @@ export default [
         `Square and add over all ${n}: SST = SSR + SSE $+ 2\\sum(\\hat y_i - ${B})e_i$.`,
         `The line passes through $(${A}, ${B})$, so $\\hat y_i - ${B} = b_1(x_i - ${A})$, and the last sum is $b_1(\\sum x_ie_i - ${A}\\sum e_i)$.`,
         'Both of those sums are zero by the normal equations, which proves the first claim.',
-        `The same form of $\\hat y_i - ${B}$ gives SSR $= b_1^2S_{xx} = S_{xy}^2/S_{xx}$.`,
+        `Now the second claim. That form of $\\hat y_i - ${B}$ gives SSR $= b_1^2S_{xx} = S_{xy}^2/S_{xx}$.`,
         'Divide by SST $= S_{yy}$: $R^2 = S_{xy}^2/(S_{xx}S_{yy}) = r^2$.',
       ], [
         'The cross term is the whole difficulty. It vanishes only because the line is the least squares one, with an intercept.',
@@ -112,7 +112,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'slope-in-words', name: 'Saying what a line means', lesson: '12', rungs: [
+  { id: 'slope-in-words', name: 'Saying what a line means', lesson: '12.7', rungs: [
     [1300, 60, (r) => {
       const [xn, xu, yn, yu, things] = pick(r, SEEN), b0 = int(r, 5, 60), b1 = int(r, 4, 60) / 10, lo = int(r, 5, 15), hi = lo + int(r, 10, 40), k = int(r, 2, 6), n = int(r, 3, 30) * 10;
       return verdict(r, `From ${n} ${things} picked as they came, with ${xn} from ${lo} to ${hi} ${xu}, the fitted line for ${yn} (${yu}) is $${line(b0, b1)}$. Which statement is justified?`, [
@@ -169,6 +169,7 @@ export default [
       return verdict(r, low ? `A line for ${yn} on ${xn}, from ${gb(n)} ${things}, has $R^2 = ${q}$. Which statement is right?` : `A line for ${yn} on ${xn}, from ${gb(n)} ${things}, has $R^2 = ${Q}$. Which statement is right?`, low ? [
         [`The slope may still be known precisely and matter in practice`, true, `With ${gb(n)} cases even a modest slope stands many standard errors from zero. $R^2$ is about how much single cases scatter.`],
         [`Sampling a ${k} times wider range of ${xn} would probably raise $R^2$`, true, 'More spread in $x$ means more spread in $y$ that the line accounts for, while the noise about the line stays as it was.'],
+        [`The line leaves most of the variation in ${yn} unaccounted for`, true, `$1 - R^2 = ${X(1 - q)}$ of the squared variation is still in the residuals.`],
         [`The slope cannot be told from zero`, false, `$t = r\\sqrt{n-2}/\\sqrt{1-r^2}$, which is about ${P(Math.sqrt((q * (n - 2)) / (1 - q)), 0)} here.`],
         [`A straight line must be the wrong shape`, false, 'Wide scatter about a perfectly straight trend also gives a low $R^2$. Shape is judged from a residual plot.'],
         [`Doubling the number of ${things} would raise $R^2$ a good deal`, false, 'More cases steady the estimate of $R^2$. They do not reduce the scatter it measures.'],
@@ -176,11 +177,12 @@ export default [
       ] : [
         ['The true relationship may still be curved', true, 'A line can follow a gentle curve closely enough to give a high $R^2$, while the residuals show a clear U.'],
         [`The same line over a narrower range of ${xn} would have a lower $R^2$`, true, 'Less spread in $x$ leaves less for the line to explain, while the noise is unchanged.'],
+        [`The line removes most of the squared error made by always guessing the average ${yn}`, true, 'That is the definition of $R^2$: the share of the squared error about the average that the line takes away.'],
         [`The model has passed its checks`, false, '$R^2$ is not a grade. A curve, a fan or one extreme point can all hide behind a high value.'],
         [`Raising ${xn} by one ${xu.replace(/s$/, '')} would raise ${yn}`, false, 'That is a claim about cause. A confounder can produce a high $R^2$ just as well.'],
         [`About ${P(100 * Q)}% of predictions will be correct`, false, '$R^2$ is a share of squared error removed, not a rate of correct guesses.'],
         [`Predictions far outside the observed range will be about ${P(100 * Q)}% accurate`, false, 'Nothing in the fit describes what happens beyond the data.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
   { id: 'two-lines', name: 'Two lines for one cloud', lesson: '12.1', rungs: [
@@ -209,7 +211,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'residual-plots', name: 'Reading a residual plot', rungs: [
+  { id: 'residual-plots', name: 'Reading a residual plot', lesson: '12.5', rungs: [
     [1350, 45, (r) => {
       const kind = int(r, 0, 3), n = 26, u = range(n, (i) => (i + 0.2 + 0.6 * r()) / n), s = int(r, 4, 30) / 10, sg = r() < 0.5 ? 1 : -1, at = int(r, 9, 16), noise = range(n, (i) => (i % 2 ? 1 : -1) * (0.15 + 0.85 * r())), wide = sum(noise.slice(-9).map(Math.abs)) / sum(noise.slice(0, 9).map(Math.abs));
       if (kind === 0 && (wide > 1.3 || wide < 0.75)) return null;
@@ -265,6 +267,7 @@ export default [
       return verdict(r, `In a line for ${yn} on ${xn}, fitted to ${n} ${things}, one case has Cook's distance ${P(D, 3)}. Which conclusion is right?`, big ? [
         ['Leaving this case out would move the fitted values a good deal', true, 'That is what the number measures: how far all the fitted values move, taken together, when the case is deleted.'],
         ['The case deserves a look: how did it arise, and is it like the rest?', true, 'Values near or above 1 are worth looking into. They mark cases on which the whole line depends.'],
+        ['The number alone does not say whether the case is a mistake', true, 'A slip, a case of another kind and an honest extreme can all have the same influence. Only the source of the data can tell them apart.'],
         ['The case is a recording slip', false, 'It may be a slip, a different kind of case, or the most informative one of all. The number cannot say which.'],
         ['The case should be deleted before the line is reported', false, 'Influence is no reason to delete. Find out why the case differs, and report the fit with and without it.'],
         ['The case must have the largest residual of all', false, 'A point far out in $x$ pulls the line towards itself, so an influential case may have quite a small residual.'],
@@ -272,11 +275,12 @@ export default [
       ] : [
         ['Leaving this case out would hardly move the fitted values', true, 'Cook\'s distance measures how far all the fitted values move when the case is deleted.'],
         ['The case may still lie well off the line', true, `Near the average ${xn} a point has little lever, so it can miss the line widely and barely move it.`],
+        ['Without this case the slope and the intercept would come out much the same', true, 'If no fitted value moves much, the line has not moved much.'],
         ['The case must lie almost exactly on the line', false, 'A case near the middle can have a large residual and still have little influence.'],
         ['The case must be close to the average of $x$', false, 'A point far out that agrees with the trend of the others also changes little when it goes.'],
         [`The leverage of the case is ${P(D, 3)}`, false, `With an intercept no leverage is below $1/n$, here ${P(1 / n, 3)}.`],
         ['A straight line is the right shape for these data', false, 'The number is about one case. A bend shows in a plot of all the residuals.'],
-      ]);
+      ], { flip: true });
     }],
     [1700, 90, (r) => {
       // At x = 1 to 5, dropping case i moves the fits in proportion to its row of the hat matrix, and by no more than its share of SSE allows.
@@ -290,7 +294,7 @@ export default [
       ], table(['Case', 'Fitted, all cases', `Fitted, without ${who}`], x.map((_, i) => ['ABCDE'[i], one[i], two[i]])));
     }],
   ] },
-  { id: 'slope-precision', name: 'How well the slope is known', lesson: '12.3', rungs: [
+  { id: 'slope-precision', name: 'How well the slope is known', lesson: '12.9', rungs: [
     [1500, 55, (r) => {
       const [xn, xu, yn] = pick(r, XY), lo = int(r, 1, 10), w = int(r, 5, 20) * 4, hi = lo + w, n = pick(r, [12, 16, 20, 24, 28, 32]), mid = lo + w / 2;
       return pickOf(r, `You may choose ${n} values of ${xn} between ${lo} and ${hi} ${xu}, then measure ${yn} at each. You are sure the relation is a straight line with even noise. Which choice pins down the slope best?`, `${n / 2} at ${lo} and ${n / 2} at ${hi}`, [`${n} spread evenly from ${lo} to ${hi}`, `All ${n} close to ${mid}`, `${n / 2} at ${lo} and ${n / 2} at ${mid}`], [
@@ -356,7 +360,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'line-assumptions', name: 'The four assumptions', rungs: [
+  { id: 'line-assumptions', name: 'The four assumptions', lesson: '12.5', rungs: [
     [1450, 50, (r) => {
       const [xn, , yn, , things] = pick(r, XY), n = int(r, 4, 40) * 10, k = int(r, 0, 3), m = int(r, 3, 12);
       const text = [`${yn} rises steeply at first and then levels off as ${xn} grows`, `the ${n} ${things} come from only ${m} sources, and those from one source tend to miss the line on the same side`, `at large ${xn} the values of ${yn} are scattered far more widely than at small ${xn}`, `the residuals have mean zero and an even spread, but a long tail to the right`][k];
@@ -370,14 +374,15 @@ export default [
       return verdict(r, `A line for ${yn} on ${xn} is fitted to ${gb(n)} independent ${things}. The average is a straight line and the spread is even, but the errors have ${sk}. Which statement is true?`, [
         ['The 95% interval for the slope is about right', true, 'The slope is a weighted sum of many errors, so the central limit theorem makes it nearly Normal.'],
         ['The 95% prediction interval for one new case may be badly placed', true, 'A single new case brings one raw error, and nothing averages its shape away.'],
+        ['The least squares slope is right on average, whatever shape the errors have', true, 'That needs only errors that average zero at every $x$, which a straight average guarantees here.'],
         ['The least squares slope is biased', false, 'Being right on average needs only errors with mean zero. Their shape does not matter.'],
         [`A larger sample would make the errors themselves Normal`, false, 'More data make averages Normal, never the single errors.'],
         ['The slope should be tested only after deleting cases until the errors look Normal', false, 'That throws away real data to please a diagnostic, and makes the noise look smaller than it is.'],
         ['The interval for the average response is useless', false, 'The height of the line is a weighted average of the data, so it is nearly Normal here, like the slope.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'log-scales', name: 'Lines on log scales', rungs: [
+  { id: 'log-scales', name: 'Lines on log scales', lesson: '12.8', rungs: [
     [1500, 60, (r) => {
       const k = int(r, 0, 2), [xn, , yn] = pick(r, XY), b = k === 0 ? int(r, 3, 24) / 10 : k === 1 ? pick(r, [-1, 1]) * int(r, 2, 9) / 100 : int(r, 2, 60), a = int(r, 1, 9) / 2;
       if (k === 0) return pickOf(r, `A fit gives $\\ln\\hat y = ${X(a)} + ${X(b)}\\ln x$ for ${yn} and ${xn}. If $x$ is 1% larger, how does the predicted $y$ differ?`, `About ${P(b)}% larger`, [`About ${P(b)} units larger`, `About ${P(100 * b)}% larger`, `About ${P(100 * (Math.exp(b) - 1), 0)}% larger`, '1% larger'].filter((v) => b !== 1 || v !== '1% larger'), [`$\\hat y$ is a constant times $x^{${X(b)}}$. Multiplying $x$ by 1.01 multiplies $\\hat y$ by $1.01^{${X(b)}} = ${X(1.01 ** b, 4)}$.`, 'With logs on both sides the slope is an elasticity: percent for percent.', 'Units have disappeared. The slope would be the same in any units of $x$ and $y$.']);
@@ -412,7 +417,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'extrapolation', name: 'Beyond the data', rungs: [
+  { id: 'extrapolation', name: 'Beyond the data', lesson: '12.7', rungs: [
     [1450, 60, (r) => {
       const [xn, xu, yn, yu, things] = pick(r, XY), lo = int(r, 1, 10), hi = lo + int(r, 8, 40), k = int(r, 3, 6), x0 = hi * k, n = int(r, 10, 90), b0 = int(r, 5, 40), b1 = int(r, 5, 50) / 10, q = int(r, 88, 98) / 100, w = int(r, 4, 20);
       return verdict(r, `A line fitted to ${n} ${things} with ${xn} between ${lo} and ${hi} ${xu} has $R^2 = ${q}$. At ${xn} ${x0} it predicts ${P(b0 + b1 * x0)} ${yu}, with a 95% prediction interval of ± ${w}. Which statement is right?`, [
@@ -449,7 +454,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'likelihood-line', name: 'Why squares: the likelihood view', rungs: [
+  { id: 'likelihood-line', name: 'Why squares: the likelihood view', lesson: '14.4', rungs: [
     [1700, 60, (r) => {
       const [xn, , yn, , things] = pick(r, XY), k = int(r, 0, 3), n = int(r, 20, 400), s = int(r, 2, 30), ALL = ['The sum of squared residuals', 'The sum of absolute residuals', 'The sum of squared residuals, each divided by its own case\'s variance', 'The log loss: $-\\log p$ for each yes and $-\\log(1-p)$ for each no'];
       // With one SD for all, dividing by it changes nothing, so that option would be right as well.

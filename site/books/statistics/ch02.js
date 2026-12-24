@@ -7,7 +7,7 @@ const mad = (a) => { const m = median(a); return median(a.map((x) => Math.abs(x 
 const WHAT = ['salaries (thousands)', 'house prices (thousands)', 'latencies (ms)', 'order values (pounds)', 'commute times (minutes)', 'claim sizes (hundreds)', 'file sizes (MB)'];
 
 export default [
-  { id: 'balance-point', name: 'The mean as a balance point', lesson: '2', rungs: [
+  { id: 'balance-point', name: 'The mean as a balance point', lesson: '2.3', rungs: [
     [1100, 40, (r) => {
       const x = some(r, 5, 4, 60), m = mean(x), hid = int(r, 0, 4); if (!clean(m, 0)) return null; const shown = x.filter((_, i) => i !== hid);
       return num(`Five equal weights sit on a ruler that balances at ${m}. Four of them are at ${list(shown)}. Where is the fifth?`, x[hid],
@@ -45,7 +45,7 @@ export default [
         [`The nine total ${S}, so the mean of ten is $(${S} + v)/10$.`, `It must exceed the largest of the nine, ${x[8]}: $${S} + v > ${10 * x[8]}$, so $v > ${10 * x[8] - S}$ and the smallest whole value is ${v}.`, `The founder is the largest of the ten, so the middle pair is still ${x[4]} and ${x[5]}: median ${P(md)}, whatever $v$ is. The mean follows one value without limit; the median does not move.`]);
     }],
   ] },
-  { id: 'breakdown-point', name: 'How much bad data a summary survives', rungs: [
+  { id: 'breakdown-point', name: 'How much bad data a summary survives', lesson: '2.4', rungs: [
     [1350, 60, (r) => {
       const n = int(r, 8, 90), a = pick(r, [5, 10, 20, 25]), g = Math.floor((a * n) / 100); if (!g) return null;
       const thing = pick(r, THINGS)[0].toLowerCase();
@@ -59,7 +59,7 @@ export default [
         [`The mean fails with a single bad value. The trimmed mean deletes $\\lfloor ${X((a * n) / 100)} \\rfloor = ${g}$ from each end, so it survives up to ${g} bad values. The median survives as long as fewer than half are bad: up to ${Math.ceil(n / 2) - 1} here.`, `With up to ${c} bad: ${['both robust summaries are safe.', `the trimmed mean can be reached (${c} is more than ${g}), the median cannot.`, 'even the middle value can be bad.'][zone]}`], { data: { n, c, a } });
     }],
   ] },
-  { id: 'robust-spread', name: 'IQR, MAD and masked outliers', rungs: [
+  { id: 'robust-spread', name: 'IQR, MAD and masked outliers', lesson: '2.5', rungs: [
     [1250, 80, (r) => {
       const x = shuffle(r, [...some(r, 8, 10, 40), int(r, 70, 160)]), s = asc(x), m = s[4], dev = asc(s.map((v) => Math.abs(v - m))), [thing, unit] = pick(r, THINGS);
       return nums(`${thing} (${unit}): ${list(x)}. Find the interquartile range, taking $Q_1$ and $Q_3$ as the 3rd and 7th of the nine sorted values, and the MAD, the median distance from the median.`, [['IQR', s[6] - s[2]], ['MAD', dev[4]]],
@@ -117,7 +117,7 @@ export default [
         [`Move $c$ right by a small $\\delta$. Each value above $c$ saves $${a}\\delta$; each value below costs $${b}\\delta$ more. So it pays to keep moving while $${a} \\times \\#\\text{above} > ${b} \\times \\#\\text{below}$.`, `Sorted: ${list(x)}. Just past the ${ord(k - 1)} value: $${a} \\times ${n - k + 1} = ${a * (n - k + 1)}$ against $${b} \\times ${k - 1} = ${b * (k - 1)}$, still worth moving. Just past the ${ord(k)}: $${a * (n - k)}$ against $${b * k}$, not worth it.`, `The best $c$ is the ${ord(k)} value, ${x[k - 1]}. It is the $${a}/(${a} + ${b}) = ${X(a / (a + b), 3)}$ quantile: an unequal absolute loss (pinball loss) is minimised by a quantile, just as the equal one is by the median.`]);
     }],
   ] },
-  { id: 'z-scores', name: 'z-scores and the 68-95-99.7 rule', rungs: [
+  { id: 'z-scores', name: 'z-scores and the 68-95-99.7 rule', lesson: '2.7', rungs: [
     [1100, 45, (r) => {
       const s1 = pick(r, [4, 5, 8, 10]), s2 = pick(r, [4, 5, 8, 10, 20]), m1 = int(r, 50, 75), m2 = int(r, 50, 75), z1 = pick(r, [0.5, 1, 1.25, 1.5, 2, 2.5, -0.5, -1]), z2 = pick(r, [0.75, 1, 1.5, 2, 2.25, -0.25, -1.5]); if (z1 === z2 || (m1 + z1 * s1 - m2 - z2 * s2) * (z1 - z2) >= 0) return null;
       return nums(`One person scores ${P(m1 + z1 * s1)} on an exam with mean ${m1} and SD ${s1}. Another scores ${P(m2 + z2 * s2)} on a different exam with mean ${m2} and SD ${s2}. Give each z-score.`, [['First', z1], ['Second', z2]],
@@ -163,7 +163,7 @@ export default [
       ], ['Name the count of far values, bound what each one costs, add the costs, and compare with the fixed total $n\\sigma^2$.', 'The proof never uses the shape of the data: only that squared distances are never negative and that their total is fixed.']);
     }],
   ] },
-  { id: 'linear-transform', name: 'Shifting and scaling data', rungs: [
+  { id: 'linear-transform', name: 'Shifting and scaling data', lesson: '2.8', rungs: [
     [1250, 60, (r) => {
       const [a, b, how] = pick(r, [[32, 1.8, 'converted from Celsius to Fahrenheit, $F = 32 + 1.8C$'], [0, 1.2, 'raised by 20% for tax'], [5, 1, 'raised by a flat 5'], [100, -2, 'replaced by $100 - 2x$'], [50, -1, 'replaced by $50 - x$'], [-10, 0.5, 'halved and then reduced by 10'], [3, 2.5, 'replaced by $3 + 2.5x$']]), m = int(r, 10, 40), s = pick(r, [2, 3, 4, 5, 6, 8]);
       return nums(`A set of readings has mean ${m} and SD ${s}. Every reading is ${how}. Find the new mean, SD and variance.`, [['Mean', a + b * m], ['SD', Math.abs(b) * s], ['Variance', b * b * s * s]],
@@ -180,7 +180,7 @@ export default [
         [`The logs are ${list(e)}. Their mean is $${sum(e)}/5 = ${X(m)}$ and their median is ${e[2]}.`, `The median commutes with any increasing map, because ranks are kept: $\\log_{10} ${x[2]} = ${e[2]}$.`, `The mean does not: $\\log_{10}$ of the mean is ${P(Math.log10(mean(x)), 2)}, not ${P(m)}. The shift-and-scale rules hold for linear maps only.`]);
     }],
   ] },
-  { id: 'grouped-data', name: 'Summaries from a frequency table', rungs: [
+  { id: 'grouped-data', name: 'Summaries from a frequency table', lesson: '2.3', rungs: [
     [1250, 70, (r) => {
       const w = [pick(r, [10, 20]), pick(r, [10, 20]), pick(r, [20, 40])], s = 10 * int(r, 0, 4), e = [s, s + w[0], s + w[0] + w[1], s + sum(w)], f = range(3, () => int(r, 2, 14)), n = sum(f), mid = range(3, (i) => (e[i] + e[i + 1]) / 2), m = sum(f.map((k, i) => k * mid[i])) / n, [thing, unit] = pick(r, THINGS); if (!clean(m, 1) || ![10, 20, 25, 40, 50].includes(n)) return null;
       return num(`${thing} (${unit}) are known only from this table. Estimate their mean by placing every value at the midpoint of its bin.`, m,

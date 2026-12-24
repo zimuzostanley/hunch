@@ -43,10 +43,14 @@ export const pickOf = (r, ask, right, wrongs, steps, more = {}) => { const c = c
 /** A choice among options that keep their order (up, down, the same). */
 export const fixed = (ask, options, right, steps, more = {}) => ({ kind: 'pick', ask, options, right, steps, ...more });
 export const MOVES = ['It gets larger', 'It gets smaller', 'It stays the same'];
-/** Statements to judge: items are [text, true or false, why]. One of the wanted kind is shown among three of the other. */
-export function verdict(r, ask, items, more = {}, want = true) {
+/** How long an option looks, a formula counting as five letters. */
+const wide = (s) => s.replace(/\$[^$]*\$/g, 'xxxxx').length;
+/** Statements to judge: items are [text, true or false, why]. One of the wanted kind is shown among three of the other. The right one is the longest only now and then, so length gives nothing away. With `flip` about half the draws ask for the wrong statement, so a sentence cannot be learned as the answer: true turns the last question into "Which statement is wrong?", and a string is used as it stands. */
+export function verdict(r, ask, items, { flip, ...more } = {}, want = true) {
+  if (flip && items.filter((x) => x[1]).length > 2 && r() < 0.45) { want = false; ask = ask.replace(/Which [^.?]*\?$/, () => (flip === true ? 'Which statement is wrong?' : flip)); }
   const a = items.filter((x) => x[1] === want), b = items.filter((x) => x[1] !== want); if (!a.length || b.length < 3) return null;
-  const one = pick(r, a), rest = sample(r, b, 3), options = shuffle(r, [one, ...rest]).map((x) => x[0]); if (new Set(options).size < 4) return null;
+  let one, rest; for (let i = 0; i < 9; i++) { one = pick(r, a); rest = sample(r, b, 3); if (rest.some((x) => wide(x[0]) >= wide(one[0])) || r() < 0.2) break; }
+  const options = shuffle(r, [one, ...rest]).map((x) => x[0]); if (new Set(options).size < 4) return null;
   return { kind: 'pick', ask, options, right: options.indexOf(one[0]), steps: [...new Set([one, ...rest].map((x) => x[2]))].filter(Boolean), ...more };
 }
 export const order = (ask, claim, lines, steps, more = {}) => ({ kind: 'order', ask, claim, lines, steps, ...more });

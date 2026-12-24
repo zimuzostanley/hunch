@@ -132,11 +132,12 @@ export default [
       return verdict(r, `${x === n ? 'All' : x || 'None'} of ${n} ${things} ${did}. The Wald interval is $\\hat p \\pm 1.96\\sqrt{\\hat p(1 - \\hat p)/n}$. Which statement is right?`, [
         [`The Wald interval is ${pc(p - h)} to ${pc(p + h)}, and that alone shows it is unfit here`, true, x === 0 || x === n ? `With $\\hat p = ${X(p)}$ the plug-in SE is zero, so Wald claims perfect certainty after ${n} tries. The Wilson interval is ${pc(lo)} to ${pc(hi)}.` : `Wald runs below zero, which no rate can do. The Wilson interval, ${pc(lo)} to ${pc(hi)}, stays inside 0 to 100%.`],
         [`A 95% Wilson interval runs from ${pc(lo)} to ${pc(hi)}`, true, `Wilson keeps every rate $p$ whose own standard error $\\sqrt{p(1 - p)/${n}}$ puts it within 1.96 of the data: ${pc(lo)} to ${pc(hi)}.`],
+        ['The Normal shape behind the Wald interval needs at least 10 cases of each outcome, and there are fewer', true, `There are ${x} and ${n - x}. With so few the estimate has a lopsided distribution, or none at all.`],
         [`The data show that the true rate is ${x === 0 ? 'zero' : x === n ? '100%' : pc(p)}`, false, `${n} tries cannot settle a rate exactly. Rates anywhere from ${pc(lo)} to ${pc(hi)} are compatible with them.`],
         ['No interval can be given, because the count is too extreme', false, `Extreme counts are informative. They rule out rates ${x > n / 2 ? 'below' : 'above'} about ${pc(x > n / 2 ? lo : hi)}.`],
         ['The Wald interval is safe here, because the trials are independent', false, `Independence is not enough. The Normal shape needs at least 10 of each outcome, and here there are ${x} and ${n - x}.`],
         [`Using $t$ in place of 1.96 would repair the Wald interval`, false, 'The fault is the plug-in standard error and the lopsided shape, not the critical value. A larger multiple of a wrong SE is still wrong.'],
-      ].filter((v) => p - h < 0 || x === 0 || x === n || !/^The Wald interval is \S+ to/.test(v[0])));
+      ].filter((v) => p - h < 0 || x === 0 || x === n || !/^The Wald interval is \S+ to/.test(v[0])), { flip: true });
     }],
     [1650, 80, (r) => {
       const n0 = int(r, 4, 120) / 10, [lv, z2] = pick(r, [[90, 2.706], [95, 3.8416], [99, 6.635]]), need = Math.ceil((z2 * (100 - n0)) / n0 - 1e-9), [things, did] = pick(r, RATES);
@@ -158,7 +159,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'planning-precision', name: 'Planning for a margin of error', rungs: [
+  { id: 'planning-precision', name: 'Planning for a margin of error', lesson: '7.4', rungs: [
     [1400, 50, (r) => {
       const lv = pick(r, [90, 95, 99]), s = int(r, 5, 60), E = pick(r, [1, 1.5, 2, 2.5, 3, 4, 5, 6]), raw = ((zc(lv) * s) / E) ** 2, [what, unit, things] = pick(r, WHAT);
       if (raw < 25 || raw > 20000) return null;
@@ -177,8 +178,10 @@ export default [
         [`The lead of ${lead} has margin ±${P(E, 1)}, so it ${lead > E ? 'is more than sampling luck' : 'could be sampling luck'}`, false, `±${P(E, 1)} belongs to one share. The lead is a difference of two shares that move in opposite directions, so its margin is about double.`],
         [`The lead's margin is ±${P(E * Math.SQRT2, 1)}, by adding two independent variances`, false, `The two shares come from the same voters and are strongly negatively correlated. That makes the lead noisier than two independent polls would.`],
         [`A poll of ${gb(2 * n)} would halve the margin on the lead`, false, `Halving any margin takes four times the sample, ${gb(4 * n)}.`],
+        [`The stated margin of ±${P(E, 1)} is about one share at a time, not about the gap between two`, true, 'A margin of error in a poll is worked out for a single share, usually one near a half.'],
+        [`To halve every margin, the poll would need about ${gb(4 * n)} voters`, true, 'Margins shrink like one over the square root of the sample size, so half the margin takes four times the people.'],
         ['The margin also allows for people who refused to answer', false, 'A margin of error covers random sampling only. Refusals, wording and lies are biases, and no margin includes them.'],
-      ]);
+      ], { flip: true });
     }],
     [1800, 90, (r) => {
       const s = int(r, 4, 30), k = pick(r, [2, 3, 4, 5]), [what, unit] = pick(r, WHAT), E = pick(r, [1, 2, 3, 4]), good = Math.ceil(((1.96 * s) / E) ** 2 - 1e-9), real = 1 + k / 10, needs = real * real;
@@ -224,7 +227,7 @@ export default [
       ], ['Two intervals can only be compared when their widths differ.', 'The standard error of a difference is smaller than either standard error.']);
     }],
   ] },
-  { id: 'comparing-by-interval', name: 'Intervals for a difference', lesson: '7.3', rungs: [
+  { id: 'comparing-by-interval', name: 'Intervals for a difference', lesson: '7.7', rungs: [
     [1500, 100, (r) => {
       const n = 6, b = range(n, () => int(r, 40, 99)), d = range(n, () => int(r, -2, 9)), a = b.map((x, i) => x - d[i]), md = mean(d), t = tc(95, n - 1), e = sd(d) / Math.sqrt(n), W = Math.sqrt((sd(a) ** 2 + sd(b) ** 2) / n);
       if (sd(d) < 1 || md < 1 || W < 2.2 * e) return null;
@@ -250,14 +253,15 @@ export default [
       return verdict(r, `In a randomised test the ${act} rate was ${base}% on the old version. The 95% interval for the rise on the new one is ${iv(a, b)} percentage points. Which reading is right?`, [
         [`Relative rises from about ${rel(a)} to about ${rel(b)} are all compatible with the data`, true, `Divide by the old rate: $${X(a)}/${base}$ and $${X(b)}/${base}$. The direction is fairly clear and the size is not.`],
         [`A rise of ${P((a + b) / 2, 2)} points fits the data best, but ${P(a * 1.1, 2)} is not ruled out`, true, `The estimate is the middle of the interval. Every value inside it, including ${P(a * 1.1, 2)}, survives a 5% test.`],
+        [`A rise of ${P(b * 1.4, 2)} points would be rejected at the 5% level, though the best guess would not`, true, 'The 95% interval holds the values that a two-sided 5% test does not reject. This one lies beyond the upper end.'],
         [`About 95% of ${who} raised their own rate by ${iv(a, b)} points`, false, `The interval is about the average effect. It says nothing about how the effect varies between ${who}.`],
         [`The rise is at least ${P((a + b) / 2, 2)} points with 95% confidence`, false, `That is the middle of the interval, not its floor. The data allow a rise as small as ${P(a, 2)}.`],
         [`Since the interval is ${P(b - a, 2)} points wide, the result is not significant`, false, 'Significance depends on whether zero is inside, not on the width. Zero lies below the lower end.'],
         [`The new rate is between ${rel(a)} and ${rel(b)}`, false, `Those are relative rises. The new rate itself is roughly ${P(base + a, 2)}% to ${P(base + b, 2)}%.`],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'one-sided-bounds', name: 'One-sided bounds', rungs: [
+  { id: 'one-sided-bounds', name: 'One-sided bounds', lesson: '7.5', rungs: [
     [1450, 60, (r) => {
       const n = pick(r, [5, 6, 7, 8, 9, 10, 11, 16, 21]), df = n - 1, t = tc(90, df), s = int(r, 5, 40), m = int(r, 60, 300), e = s / Math.sqrt(n), u = m + t * e, [what, unit, things] = pick(r, WHAT), up = r() < 0.5;
       const v = up ? u : m - t * e;
@@ -276,7 +280,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'error-bars', name: 'What the error bars mean', rungs: [
+  { id: 'error-bars', name: 'What the error bars mean', lesson: '7.6', rungs: [
     [1400, 60, (r) => {
       const n = pick(r, [9, 10, 16, 20, 25, 36]), s = int(r, 6, 30), m = 5 * int(r, 12, 40), t = tc(95, n - 1), e = s / Math.sqrt(n), hs = [s, e, t * e], names = ['one SD', 'one SE', 'the 95% interval'], perm = sample(r, [0, 1, 2], 3), ask = int(r, 0, 2), [what, unit] = pick(r, WHAT), opts = ['A', 'B', 'C'];
       if (t * e > 0.8 * s) return null;
@@ -291,13 +295,14 @@ export default [
       return verdict(r, `A paper reports a classifier's test accuracy as "${P(acc)} ± ${P(pm)}%". The ± is the SD over ${k} training runs, all scored on the same ${gb(N)} test examples. Which statement is right?`, [
         [`The finite test set alone adds about ±${P(E, 1)} points of uncertainty that this ± leaves out`, true, `Accuracy is a proportion of ${gb(N)} examples: $1.96\\sqrt{${X(acc)} \\times ${X(100 - acc)}/${N}} = ${X(E, 1)}$ points. All runs share the same examples, so rerunning never shows it.`],
         [`The ± describes how much retraining moves the score, not how well the true accuracy is known`, true, 'The SD across runs measures the instability of training. The true accuracy on new data is a different question.'],
+        [`Averaging more runs steadies the average, but leaves in the luck of which ${gb(N)} examples were drawn`, true, 'Every run is scored on the same examples, so the luck in choosing them is shared by all the runs.'],
         [`The true accuracy is within ${P(pm)} points of ${P(acc)}% with 95% confidence`, false, `±${P(pm)} is one SD over reruns. It is neither a 95% margin nor about the sampling of test examples.`],
-        [`Averaging ${4 * k} runs instead would halve the uncertainty in the true accuracy`, false, 'More runs pin down the average over training luck. The error from one shared test set stays exactly where it was.'],
+        [`Averaging ${4 * k} runs instead would halve the uncertainty in the true accuracy, as errors shrink with the square root`, false, 'More runs pin down the average over training luck. The error from one shared test set stays exactly where it was.'],
         [`A rival scoring ${P(acc + 2 * pm)}% on another test set of this size is clearly better`, false, `Two test sets differ by luck with SE about ${P((E / 1.96) * Math.SQRT2, 1)} points. A gap of ${P(2 * pm)} is well within that.`],
-      ].filter((v) => !/rival/.test(v[0]) || 2 * pm < 1.5 * (E / 1.96) * Math.SQRT2));
+      ].filter((v) => !/rival/.test(v[0]) || 2 * pm < 1.5 * (E / 1.96) * Math.SQRT2), { flip: true });
     }],
   ] },
-  { id: 'which-interval', name: 'Which interval fits', rungs: [
+  { id: 'which-interval', name: 'Which interval fits', lesson: '7.7', rungs: [
     [1400, 45, (r) => {
       const n = int(r, 6, 40), m = int(r, 3, 60) * 20, [what, unit, things] = pick(r, WHAT), g = int(r, 0, 5), k = int(r, 0, 1), OPTS = ['One-sample t interval', 'Paired t interval', 'Welch interval for two means', 'Wilson interval', 'Interval for a difference of proportions', 'Bootstrap interval'];
       const text = [

@@ -16,7 +16,7 @@ const signs = (y) => y.map((v) => (v ? '+' : '−')).join(' ');
 const labels = (r, p, n) => shuffle(r, [...Array(p).fill(1), ...Array(n).fill(0)]);
 
 export default [
-  { id: 'read-ml-notation', name: 'Reading machine learning notation', rungs: [
+  { id: 'read-ml-notation', name: 'Reading machine learning notation', lesson: '15.9', rungs: [
     [1200, 45, (r) => {
       const a = int(r, -9, 9), b = int(r, -20, 40), k = int(r, 1, 9), w = r() < 0.5, g = `${k === 1 ? '' : k}(\\theta ${a < 0 ? '+' : '-'} ${Math.abs(a)})^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}`;
       if (!a || !b || a === b) return null;
@@ -52,10 +52,10 @@ export default [
         [`With ten times as many cases, $\\theta^\\star$ would move towards ${h}`, false, 'The star is set by $p$ alone. More data moves only the hat.'],
         [`On new cases, $\\theta = ${h}$ can be expected to do better than $\\theta = ${b}$`, false, `New cases come from $p$, and there ${b} is the best there is.`],
         [`With real data one would simply use $\\theta^\\star$`, false, 'With real data $p$ is unknown, and so is the best value. Only the hat can be computed.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'training-risk', name: 'Training error and the gap', lesson: '15.1', rungs: [
+  { id: 'training-risk', name: 'Training error and the gap', lesson: '15.9', rungs: [
     [1350, 100, (r) => {
       const n = int(r, 4, 5), x = range(n, (i) => i + 1), t = int(r, 1, 6), e = x.map(() => int(r, -3, 3)), y = x.map((v, i) => t * v + e[i]), S = (a) => sum(x.map((v, i) => (y[i] - a * v) ** 2)), xy = sum(x.map((v, i) => v * y[i])), xx = sum(x.map((v) => v * v)), b = xy / xx;
       if (!S(t) || Math.abs(b - t) < 0.02) return null;
@@ -88,17 +88,18 @@ export default [
       ]);
     }],
   ] },
-  { id: 'honest-splits', name: 'Splits that keep a score honest', lesson: '15.5', rungs: [
+  { id: 'honest-splits', name: 'Splits that keep a score honest', lesson: '15.7', rungs: [
     [1350, 50, (r) => {
       const m = int(r, 10, 200), v = int(r, 780, 950) / 10, t = round(v - int(r, 8, 45) / 10, 1), tr = round(v + int(r, 10, 45) / 10, 1), task = pick(r, CLS), n = int(r, 2, 40) * 100;
       return verdict(r, `${m} settings of a model for ${task} were trained on one set and scored on a validation set. The winner scored ${P(tr)}% in training and ${P(v)}% in validation. It was then scored once on ${gb(n)} test cases: ${P(t)}%. Which statement is right?`, [
         [`${P(t)}% is the figure to report for new cases`, true, 'Nothing about the model was chosen by looking at the test set, so only its score is a fair sample of new cases.'],
         [`${P(v)}% is likely to be too high, because it is the best of ${m}`, true, `The winner of ${m} contests was partly lucky on that validation set. The luck does not carry over.`],
+        ['The test score stays honest only if nothing is changed because of it', true, 'As soon as a choice is made by looking at it, the test set has become another validation set.'],
         [`${P(v)}% should be reported, since the model never trained on that set`, false, `It was not fitted there, but it was chosen there. The best of ${m} noisy scores is too good.`],
         [`${P(tr)}% should be reported, since it uses the most data`, false, 'Training accuracy measures how well the model remembers, noise included.'],
         ['Since the test score is lower, go back and pick the setting that does best on the test set', false, 'Then the test set becomes one more validation set, and no honest score is left.'],
         [`The average of the three scores is the fairest summary`, false, 'Two of the three are too high for known reasons. Averaging only hides that.'],
-      ]);
+      ], { flip: true });
     }],
     [1450, 70, (r) => {
       const n = int(r, 4, 60) * 100, k = pick(r, [5, 10, 4, 20]), m = int(r, 3, 40), size = (n * (k - 1)) / k, F = (a, b) => `${gb(a)} fits, each on ${gb(b)} cases`, task = pick(r, TASK);
@@ -129,11 +130,12 @@ export default [
       return verdict(r, `A model for ${task} is scored by ${k}-fold cross-validation on ${gb(n)} cases. The folds give accuracies of ${f.join(', ')}%. Which statement is right?`, [
         [`The estimate is ${P(m, 1)}%, and the SD of the folds over $\\sqrt{${k}}$ is only a rough error for it`, true, `The folds are not independent: any two of the training sets share ${share} of their cases. The usual standard error tends to come out too small.`],
         [`Any two of the ${k} models were trained on sets with ${share} of their cases in common`, true, `Each training set is ${k - 1} folds, and two of them share ${k - 2}. So the ${k} scores are related, and count for less than ${k} separate studies.`],
+        [`The usual last step is to refit the recipe on all ${gb(n)} cases`, true, 'The folds judge the recipe. The model you keep should be fitted to everything you have.'],
         [`The estimate is ${P(Math.max(...f))}%, the best fold`, false, `The best fold was the luckiest one. The estimate is the average, ${P(m, 1)}%.`],
         [`The ${k} scores are independent, since no case is held out twice`, false, 'The held-out sets do not overlap, but the training sets do, heavily.'],
         [`The model from the best fold is the one to use`, false, 'The folds judge the recipe, not one fitted model. Refit the recipe on all the cases.'],
         [`With one fold for every case, only one fit would be needed`, false, `Leaving out one case at a time takes ${gb(n)} fits, one for each case.`],
-      ]);
+      ], { flip: true });
     }],
     [1700, 80, (r) => {
       const [m, c] = pick(r, [[5, 1.16], [10, 1.54], [20, 1.87], [50, 2.25], [100, 2.51], [200, 2.75]]), a = pick(r, [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9]), n = pick(r, [100, 200, 250, 400, 500, 1000, 2500]), se = Math.sqrt((a * (1 - a)) / n), task = pick(r, CLS), S = (x) => pc(x, 1);
@@ -145,7 +147,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'where-is-the-leak', name: 'Finding the leak', rungs: [
+  { id: 'where-is-the-leak', name: 'Finding the leak', lesson: '15.8', rungs: [
     [1500, 60, (r) => {
       const n = int(r, 3, 90) * 100, f = int(r, 1, 50) * 100, k = pick(r, [5, 10]), which = int(r, 0, 7), task = CLS[which], [who, after] = [['customer', 'date the account was closed'], ['card holder', 'refund paid to the card holder'], ['user', 'time spent on the page behind the ad'], ['patient', 'heart drugs prescribed'], ['borrower', 'date passed to debt collectors'], ['machine', 'cost of the repair'], ['field', 'amount of cure sprayed'], ['courier', 'apology sent for the delay']][which], at = int(r, 0, 3), theme = int(r, 0, 5), leak = [
         [`Keep the 20 of ${gb(f)} features that go best with the label over all cases, then cross-validate`, 'Every held-out fold had already voted on which features to keep. With enough noise features this gives high scores on labels that are coin flips.'],
@@ -163,11 +165,12 @@ export default [
       return verdict(r, `To predict ${task}, a team takes ${gb(f)} measurements on ${n} cases, keeps the ${p} that go best with the label, and gets ${acc}% by ${k}-fold cross-validation on those ${p}. Half the labels are "yes". Which statement is right?`, [
         [`The same steps could give a score well above 50% even if every measurement were noise`, true, `Among ${gb(f)} noise features, some match ${n} labels by luck, in every fold at once. Choosing them first hands that luck to the held-out folds.`],
         [`The choice of the ${p} must be repeated inside each fold, without the held-out cases`, true, 'Anything that looks at the labels is part of the training and belongs inside the loop.'],
+        ['Shuffling the labels and repeating every step would show how much of the score is luck', true, 'With shuffled labels there is nothing to learn, so whatever the steps still score above 50% is made by the steps themselves.'],
         [`The score is honest, because each fold was held out while the model was fitted`, false, 'The held-out labels were already used to choose the features. Leaving them out of the last step is too late.'],
-        [`Raising ${k} folds to ${n} would remove the problem`, false, 'More folds do not help, since the features were chosen before any fold was held out.'],
+        [`Raising ${k} folds to ${n}, so that one case is held out at a time, would remove the problem`, false, 'More folds do not help, since the features were chosen before any fold was held out.'],
         [`Standardising the features before the split would have done as much harm`, false, 'Scaling leaks only a mean and an SD, which hardly change. Choosing by the label leaks the label.'],
         [`The score is trustworthy since ${p} features are fewer than ${n} cases`, false, `The search went through ${gb(f)} features, not ${p}. That is the number that counts.`],
-      ]);
+      ], { flip: true });
     }],
   ] },
   { id: 'bias-variance-models', name: 'Bias and variance of a model', lesson: '15.1', rungs: [
@@ -191,7 +194,7 @@ export default [
         `So the error is noise, minus ${P(b)}, minus wobble.`.replace('minus −', 'plus '),
         'Square it: three squares and three cross terms. Then average over new noise and new samples.',
         'Every cross term averages to 0, because noise and wobble each average to 0 and are independent.',
-        `The three squares average to ${s}, ${b * b} and ${v}, which add up to ${s + b * b + v}.`,
+        `That leaves the three squares. They average to ${s}, ${b * b} and ${v}, which add up to ${s + b * b + v}.`,
       ], [
         'Name the parts first, then square, then average. The parts only separate because the noise in a new case knows nothing of the sample used for the fit.',
         `The noise part, ${s}, is a floor that no model gets under.`,
@@ -232,11 +235,12 @@ export default [
       return verdict(r, `A regression for ${task} has two coefficients. Least squares puts them at (${P(a)}, ${P(b)}). ${lap ? 'The lasso' : 'Ridge'} is the same as least squares with a budget: ${lap ? `$|\\beta_1| + |\\beta_2| \\le ${t}$` : `$\\beta_1^2 + \\beta_2^2 \\le ${X(t * t)}$`}. Loss contours are ellipses round the least-squares point, which lies outside the budget. Which is true?`, [
         [lap ? 'The budget is a diamond, and the solution can sit exactly on one of its corners' : 'The budget is a disc, and the solution is almost never exactly on an axis', true, lap ? 'A corner sticks out and lies on an axis, so a growing ellipse often meets it first. There one coefficient is exactly zero.' : 'A disc is smooth all round. For the ellipse to touch it exactly on an axis would be a coincidence.'],
         ['The solution lies on the edge of the budget region, not inside it', true, 'If it were inside, a small step towards the least-squares point would lower the loss and still be allowed.'],
+        ['No point of the budget region lies on a loss contour closer to the least-squares point', true, 'The ellipses grow outwards, and the solution is where they first touch the region.'],
         [`A smaller budget corresponds to a smaller penalty weight $\\lambda$`, false, 'It is the other way round: a dear price and a small budget both hold the coefficients down.'],
         ['The solution is the least-squares point with both coefficients scaled down equally', false, 'That happens only for ridge with round contours. In general the ellipse decides where it touches.'],
         [lap ? 'The lasso always sets at least one coefficient to zero' : 'Ridge sets the smaller coefficient to zero when the budget is small enough', false, lap ? 'With a generous budget the ellipse can touch a flat side of the diamond, and both survive.' : 'Ridge can pass through zero at one particular budget, when the features are correlated. It does not stay there as the budget shrinks further. The lasso does.'],
         ['The solution is the point of the region with the smallest coefficients', false, 'That point is the origin. The solution is the allowed point with the smallest loss.'],
-      ]);
+      ], { flip: true });
     }],
     [1900, 120, (r) => {
       const a = int(r, 4, 30) / 2, b = int(r, 1, 20) / 2, t = int(r, 1, 24) / 2, th = (a + b - t) / 2, s = [a - th, b - th], sol = s[1] < 0 ? [t, 0] : s[0] < 0 ? [0, t] : s, O = (v) => `(${v.map((u) => P(u, 2)).join(', ')})`, tr = (a * t) / (a + b);
@@ -249,7 +253,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'four-counts', name: 'Four counts and what to ask of them', lesson: '15', rungs: [
+  { id: 'four-counts', name: 'Four counts and what to ask of them', lesson: '15.10', rungs: [
     [1200, 60, (r) => {
       const [d, cases, pos, neg] = pick(r, DET), tp = int(r, 20, 90), fn = int(r, 3, 40), fp = int(r, 5, 80), tn = int(r, 200, 900), all = tp + fn + fp + tn, k = int(r, 0, 4), Q = [[`Of the ${cases} it flagged, what share really were ${pos}?`, tp / (tp + fp), 'precision', `${tp} of the ${tp + fp} flagged`], [`Of all the ${pos}, what share did it catch?`, tp / (tp + fn), 'recall', `${tp} of the ${tp + fn} ${pos}`], [`Of the ${neg}, what share was flagged by mistake?`, fp / (fp + tn), 'the false positive rate', `${fp} of the ${gb(fp + tn)} ${neg}`], [`Of the ${neg}, what share was rightly left alone?`, tn / (fp + tn), 'specificity', `${tn} of the ${gb(fp + tn)} ${neg}`], [`What share of all its decisions was right?`, (tp + tn) / all, 'accuracy', `${gb(tp + tn)} of all ${gb(all)}`]], a = pc(Q[k][1]);
       return pickOf(r, `A ${d} was run on ${gb(all)} ${cases}. ${Q[k][0]}`, a, [...new Set(Q.map((q) => pc(q[1])))].filter((v) => v !== a).slice(0, 3), [`The words after "of" choose the bottom of the fraction. Here that is ${Q[k][3]}, so ${a}.`, `This number is called ${Q[k][2]}.`], table(['', 'Flagged', 'Not flagged'], [[pos[0].toUpperCase() + pos.slice(1), tp, fn], [neg[0].toUpperCase() + neg.slice(1), fp, tn]]));
@@ -310,7 +314,7 @@ export default [
         [`Dividing every score by ${k} divides the AUC by ${k}`, false, 'Dividing keeps the order, so nothing changes.'],
         [`Giving every case the same score would give an AUC of 0`, false, 'Every pair would be a tie, and ties count one half: 0.5.'],
         [`If ${pos} became ten times rarer, the AUC would fall`, false, 'It compares one of each kind, so how many there are of each does not matter. Precision would fall.'],
-      ]);
+      ], { flip: true });
     }],
     [1700, 60, (r) => {
       const [d, cases] = pick(r, DET), F = int(r, 8, 80), tp = int(r, 4, F - 2), Pn = tp + int(r, 5, 60), add = r() < 0.5, one = tp / F, two = (tp + (add ? 1 : 0)) / (F + 1);
@@ -343,14 +347,15 @@ export default [
       return verdict(r, `In a test set of ${gb(n)} ${cases}, ${pos} make up ${b}%. Model A gives every case the probability ${b / 100}. Model B has AUC ${a}, but its probabilities are badly overconfident. Which statement is true?`, [
         [`A is calibrated and useless for ranking`, true, `Among cases given ${b / 100}, ${b}% are positive, so A is calibrated. All its scores tie, so its AUC is 0.5.`],
         [`B can be repaired by an increasing rescaling of its scores, and its AUC stays ${a}`, true, 'Rescaling fitted on validation data moves the probabilities and keeps the order. A has no order to keep.'],
+        ['A puts every positive level with every negative, so its AUC is 0.5', true, 'All its scores are equal. Each pair of a positive and a negative is a tie, which counts one half.'],
         [`B must have the lower cross-entropy, as its AUC is higher`, false, 'Cross-entropy punishes confident mistakes. Badly overconfident probabilities can cost more than a flat, honest one.'],
         [`A has the higher AUC, as its probabilities are right`, false, 'AUC looks only at the order of the scores, and A puts all cases level.'],
         [`Raising the threshold would make B calibrated`, false, 'A threshold turns scores into decisions. It does not change what a score of 0.9 is worth.'],
         ['An AUC near 1 guarantees that a score of 0.7 means 70%', false, 'Any increasing change of the scores keeps the AUC, so it cannot vouch for their values.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'metric-error-bars', name: 'Error bars on a test score', rungs: [
+  { id: 'metric-error-bars', name: 'Error bars on a test score', lesson: '15.11', rungs: [
     [1400, 70, (r) => {
       const n = pick(r, [100, 200, 250, 300, 400, 500, 800, 1000, 2000]), k = Math.round(n * (0.6 + 0.35 * r())), a = k / n, se = Math.sqrt((a * (1 - a)) / n), task = pick(r, CLS), I = (h) => `${pc(a - h)} to ${pc(a + h)}`;
       return pickOf(r, `A classifier for ${task} gets ${gb(k)} of ${gb(n)} test cases right. Which is the 95% interval for its accuracy on new cases of the same kind?`, I(1.96 * se), [I(se), I(1.96 * se / 2 / 2), I(1.96 * Math.sqrt(a * (1 - a)) / Math.sqrt(n) * 2)], [
@@ -369,8 +374,8 @@ export default [
     }],
     [1700, 80, (r) => {
       const p = int(r, 20, 90), n = int(r, 20, 300), a = int(r, 70, 90) / 100, d = int(r, 1, 4) / 100, [, cases] = pick(r, DET), B = pick(r, [1000, 2000, 5000]), k = int(r, 0, 1);
-      if (!k) return pickOf(r, `Model A has AUC ${P(a + d)} and model B has ${a}, on the same ${p + n} ${cases}: ${p} positive, ${n} negative. You want a 95% bootstrap interval for the difference. What should each of the ${gb(B)} resamples do?`, 'Draw cases, and score both models on those same cases', ['Draw cases for A, and separately draw cases for B', 'Draw one of the two models by a coin for each case', `Draw ${p + n} values from the two models' pooled scores`], ['Both models were judged on the same cases. A hard case hurts both, and that shared luck cancels in the difference only if both see it.', `Positives and negatives are best drawn separately, ${p} and ${n}, to keep the balance.`, 'Then read off the middle 95% of the differences. If it leaves out zero, the gap is more than resampling noise.']);
-      return pickOf(r, `AUC ${a} was measured on ${p} positive and ${n} negative ${cases}. To find its standard error by the bootstrap, what should be resampled, ${gb(B)} times?`, `${p} positives and ${n} negatives, each with replacement from its own group`, [`The ${p * n} pairs of a positive and a negative, with replacement`, `${p + n} scores, dealt at random between the two groups`, `${p + n} scores, without replacement`], [`The cases were sampled, not the pairs. One case takes part in many pairs, so the ${gb(p * n)} pairs are far from independent, and resampling them gives much too small an error.`, 'Shuffling scores between groups would build a world with no skill at all, which answers another question.', 'AUC has no short formula for its error, which is why the bootstrap is used.']);
+      if (!k) return pickOf(r, `Model A has AUC ${P(a + d)} and model B has ${a}, on the same ${p + n} ${cases}: ${p} positive, ${n} negative. You want a 95% bootstrap interval for the difference. What should each of the ${gb(B)} resamples do?`, 'Draw cases, and score both models on those same cases', ['Draw cases for A, and separately draw another set of cases for B', 'Draw one of the two models by a coin for each case', `Draw ${p + n} values from the two models' pooled scores`], ['Both models were judged on the same cases. A hard case hurts both, and that shared luck cancels in the difference only if both see it.', `Positives and negatives are best drawn separately, ${p} and ${n}, to keep the balance.`, 'Then read off the middle 95% of the differences. If it leaves out zero, the gap is more than resampling noise.']);
+      return pickOf(r, `AUC ${a} was measured on ${p} positive and ${n} negative ${cases}. To find its standard error by the bootstrap, what should be resampled, ${gb(B)} times?`, `${p} positives and ${n} negatives, each with replacement from its own group`, [`The ${p * n} pairs of a positive and a negative, each pair drawn as one unit, with replacement`, `${p + n} scores, dealt at random between the two groups`, `${p + n} scores, without replacement`], [`The cases were sampled, not the pairs. One case takes part in many pairs, so the ${gb(p * n)} pairs are far from independent, and resampling them gives much too small an error.`, 'Shuffling scores between groups would build a world with no skill at all, which answers another question.', 'AUC has no short formula for its error, which is why the bootstrap is used.']);
     }],
     [1800, 100, (r) => {
       const [d, cases] = pick(r, DET), A = int(r, 66, 92) / 100, p = int(r, 25, 120), n = int(r, 25, 120), s = Math.sqrt((A * (1 - A)) * (1 / p + 1 / n) / 2.2), lean = s * 0.12, zs = [-2.326, -1.96, -1.645, 1.645, 1.96, 2.326], q = zs.map((z) => round(Math.min(0.999, A + z * s - lean), 3)), claim = round(A + pick(r, [-1, 1]) * s * pick(r, [1.2, 1.4, 2.6, 3]), 2), lo = q[1], hi = q[4], out = claim < lo || claim > hi, S = (a, b, o) => `${P(a)} to ${P(b)}, which ${o ? 'rules out' : 'does not rule out'} ${claim}`, B = pick(r, [1000, 2000, 5000, 10000]);
@@ -382,7 +387,7 @@ export default [
       ], table(['Share of values below', 'AUC'], [1, 2.5, 5, 95, 97.5, 99].map((x, i) => [`${x}%`, q[i]])));
     }],
   ] },
-  { id: 'same-test-set', name: 'Two models on the same cases', rungs: [
+  { id: 'same-test-set', name: 'Two models on the same cases', lesson: '15.11', rungs: [
     [1500, 80, (r) => {
       const both = int(r, 100, 900), wrong = int(r, 10, 90), b = int(r, 8, 60), c = int(r, 5, 60), x = (b - c) ** 2 / (b + c), rej = x > 3.84, S = (v, y) => `${P(v, 2)}, ${y ? 'a real difference' : 'no clear difference'}`, task = pick(r, CLS);
       if (b === c || Math.abs(x - 3.84) < 0.25 || x < 0.05 || x > 25) return null;
@@ -398,11 +403,12 @@ export default [
       return verdict(r, `On the same ${gb(n)} test cases of ${task}, model A is right on ${pc(a1)} (interval ${pc(a1 - h(a1))} to ${pc(a1 + h(a1))}) and B on ${pc(a2)} (${pc(a2 - h(a2))} to ${pc(a2 + h(a2))}). A alone is right on ${b} cases, B alone on ${c}. Which conclusion is sound?`, [
         [`A split of ${b} to ${c} would be rare for ${b + c} fair coins, so A is probably better`, true, `The disagreements are the evidence, and McNemar's statistic, ${P(x, 2)}, is past 3.84.`],
         ['The intervals overlap, but they ignore that both models saw the same cases', true, 'Each interval includes the luck of which cases were drawn. That luck is shared, and cancels in the comparison.'],
+        ['The cases where both are right or both are wrong do not help to choose between them', true, 'Those cases would come out the same whichever model were better. Only the disagreements carry information.'],
         ['The intervals overlap, so nothing can be said', false, 'Overlap is a poor test even for separate samples, and here the samples are not separate.'],
         [`A is better on ${b} of ${gb(n)} cases only, too few to matter`, false, `The right comparison is ${b} against ${c}. Cases where both succeed or both fail cannot tell them apart.`],
         [`The two scores should be compared as if each came from its own ${gb(n)} cases`, false, 'That counts the shared luck twice as noise and hides a real difference.'],
         [`A is better by exactly ${P(100 * (a1 - a2), 1)} percentage points on new cases`, false, 'That is an estimate, and it has an error bar of its own.'],
-      ]);
+      ], { flip: true });
     }],
     [1900, 120, (r) => {
       const m = int(r, 6, 20), b = int(r, Math.ceil(m / 2) + 1, m), c = m - b, p = 200 * binomUpTo(m, c, 0.5), n = int(r, 1, 30) * 100, task = pick(r, CLS), row = range(Math.min(c + 1, 4), (i) => c - i);
@@ -416,7 +422,7 @@ export default [
       ], { near: 0.011, unit: '%' });
     }],
   ] },
-  { id: 'minibatch', name: 'A gradient from a few examples', lesson: '15.6', rungs: [
+  { id: 'minibatch', name: 'A gradient from a few examples', lesson: '15.15', rungs: [
     [1400, 110, (r) => {
       const x = [1, 2, 3, 4], t = int(r, 1, 4), e = x.map(() => int(r, -4, 6)), y = x.map((v, i) => t * v + e[i]), g = x.map((v, i) => -2 * v * e[i]), pr = asc(sample(r, [0, 1, 2, 3], 2)), G = mean(g), b = (g[pr[0]] + g[pr[1]]) / 2;
       if (y.some((v) => v < 0) || e.filter((v) => v === 0).length > 1 || G === b) return null;
@@ -458,7 +464,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'covariance-matrix', name: 'Covariance matrices and principal components', lesson: '15.3', rungs: [
+  { id: 'covariance-matrix', name: 'Covariance matrices and principal components', lesson: '15.12', rungs: [
     [1450, 60, (r) => {
       const big = pick(r, [4, 9]), sx = r() < 0.5 ? big : 1, sy = sx === 1 ? big : 1, rho = pick(r, [-0.9, -0.85, -0.8, 0.8, 0.85, 0.9]), c = round(rho * Math.sqrt(sx * sy), 1), n = 40, z = () => { const a = range(n, () => gauss(r)), m = mean(a); return a.map((v) => v - m); }, u = z(), w0 = z(), uu = sum(u.map((v) => v * v)), k = sum(u.map((v, i) => v * w0[i])) / uu, w = w0.map((v, i) => v - k * u[i]), N = (a) => { const s = Math.sqrt(sum(a.map((v) => v * v)) / (n - 1)); return a.map((v) => v / s); }, U = N(u), W = N(w), rr = c / Math.sqrt(sx * sy), pts = U.map((v, i) => [round(v * Math.sqrt(sx), 2), round((rr * v + Math.sqrt(1 - rr * rr) * W[i]) * Math.sqrt(sy), 2)]), top = Math.ceil(Math.max(...pts.flat().map(Math.abs)) + 0.5);
       return pickOf(r, `The plot shows 40 cases with two features, both on the same scale. Which is their covariance matrix?`, M2(sx, c, c, sy), [M2(sy, c, c, sx), M2(sx, -c, -c, sy), M2(sx, 0, 0, sy)], [
@@ -568,11 +574,11 @@ export default [
         [`With batches of ${B * k}, the random part of each step would be about ${Math.sqrt(k)} times smaller`, true, `The slope is a sample mean, and its standard error falls like $1/\\sqrt B$. The price is ${k} times the work per step.`],
         ['Letting the learning rate shrink as training goes on would let the path settle', true, 'Small steps at the end average over many minibatches, so their errors cancel. Large steps at the start still cover the ground quickly.'],
         ['At the minimum the full slope is zero, but the slope of a single minibatch usually is not', true, 'So the steps never stop by themselves. Each minibatch has its own idea of where the minimum is.'],
-        ['The jitter shows that minibatch slopes are wrong on average', false, 'They are right on average. The jitter is their variance, not a bias.'],
-        ['A larger learning rate would damp the jitter', false, 'It multiplies every random error in the slope, so the jitter grows.'],
+        ['The jitter shows that minibatch slopes are wrong on average, and pull the path to one side', false, 'They are right on average. The jitter is their variance, not a bias.'],
+        ['A larger learning rate would damp the jitter, because the path would get to the minimum sooner', false, 'It multiplies every random error in the slope, so the jitter grows.'],
         [`Ten times as many examples, still in batches of ${B}, would remove it`, false, 'The standard error of a minibatch slope depends on the size of the batch, not on the size of the data set.'],
         ['Steps on the full training set would jitter just as much', false, 'With all examples in every step there is no sampling error. The path is smooth.'],
-      ]);
+      ], { flip: true });
     }],
     [1900, 110, (r) => {
       const c = pick(r, [1, 2, 3, 4, 5]), h = pick(r, [0.01, 0.02, 0.03, 0.04, 0.05]), f = round(1 - 2 * c * h, 4), d = int(r, 2, 40), e = pick(r, [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]), x = Math.log(e / d) / Math.log(f), k = Math.ceil(x), m = int(r, 1, 30);
@@ -585,7 +591,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'which-yardstick', name: 'Choosing the yardstick for a classifier', lesson: '15', rungs: [
+  { id: 'which-yardstick', name: 'Choosing the yardstick for a classifier', lesson: '15.10', rungs: [
     [1400, 60, (r) => {
       const [d, cases, pos] = pick(r, DET), a = pick(r, [0.1, 0.2, 0.3, 0.5]), b = pick(r, [20, 30, 40, 60]), c = int(r, 2, 90), k = int(r, 0, 3), n = int(r, 5, 90) * 100;
       const [text, why] = [
@@ -604,7 +610,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'scale-then-penalise', name: 'Standardise before you penalise', rungs: [
+  { id: 'scale-then-penalise', name: 'Standardise before you penalise', lesson: '15.13', rungs: [
     [1450, 60, (r) => {
       const [f, big, small, c] = pick(r, [['distance to the station', 'km', 'metres', 1000], ['ceiling height', 'metres', 'cm', 100], ['walk to the shops', 'hours', 'minutes', 60], ['area of the plot', 'hectares', 'square metres', 10000], ['age of the building', 'years', 'months', 12]]), down = r() < 0.5, k = int(r, 0, 3), task = pick(r, ['house prices', 'rents', 'repair costs', 'power use']), l = int(r, 1, 99), [from, to] = down ? [big, small] : [small, big], kind = k < 2 ? 'ridge regression' : k === 2 ? 'ridge regression' : 'ordinary least squares', ans = k < 2 ? (down ? 0 : 1) : 2;
       return fixed(`A model for ${task} is fitted to ${gb(10 * int(r, 5, 200))} buildings by ${kind}${k === 3 ? ', with no penalty' : ` with $\\lambda = ${l}$`}. ${k === 2 ? 'Every feature is standardised to SD 1 before the fit. The' : k === 3 ? 'The' : 'The features are used as they come. The'} ${f}, measured in ${from}, is now recorded in ${to}. What happens to how strongly its effect is shrunk?`, ['It is shrunk less', 'It is shrunk more', 'Nothing changes'], ans, k < 2 ? [

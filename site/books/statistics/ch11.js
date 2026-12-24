@@ -13,10 +13,12 @@ const DO = [['a new checkout page', 'buy'], ['a shorter form', 'sign up'], ['a r
 const LOOKS = [[2, 8.3], [3, 10.7], [4, 12.6], [5, 14.2], [10, 19.3], [20, 24.8], [50, 32]];
 const bhCount = (p, q) => { let k = 0; p.forEach((x, i) => { if (x <= (q * (i + 1)) / p.length + 1e-12) k = i + 1; }); return k; };
 const holmCount = (p, a) => { let k = 0; while (k < p.length && p[k] <= a / (p.length - k) + 1e-12) k++; return k; };
+/** Kinds that the method itself brings about, so that splitting by them hides part of its effect. */
+const LATER = [['Low blood pressure', 'High blood pressure', 'patients', 'who had no stroke', 'method B lowers blood pressure'], ['Dry soil', 'Wet soil', 'plots', 'free of rot', 'method B drains the soil'], ['Short queue', 'Long queue', 'servers', 'that kept to the time limit', 'method B shortens queues'], ['Good sleep', 'Poor sleep', 'people', 'free of headaches', 'method B improves sleep'], ['Regular saver', 'Not a regular saver', 'customers', 'who stayed out of debt', 'method B gets people to save']];
 const SPLIT = [['Small stones', 'Large stones', 'patients', 'cured'], ['Easy cases', 'Hard cases', 'claims', 'settled'], ['Young trees', 'Old trees', 'trees', 'saved'], ['Short routes', 'Long routes', 'parcels', 'on time'], ['Simple repairs', 'Complex repairs', 'phones', 'fixed']];
 
 export default [
-  { id: 'does-it-matter', name: 'Significant, or important?', rungs: [
+  { id: 'does-it-matter', name: 'Significant, or important?', lesson: '11.6', rungs: [
     [1250, 50, (r) => {
       const [t, m] = pick(r, TESTED), kind = int(r, 0, 3), z = int(r, 4, 20) / 4, u = () => r(), [lo, hi] = [[z * (1.15 + 0.4 * u()), z * (2 + 1.5 * u())], [z * (0.08 + 0.2 * u()), z * (0.5 + 0.35 * u())], [-z * (0.2 + 0.5 * u()), z * (0.3 + 0.5 * u())], [-z * (1.2 + 1.5 * u()), z * (1.5 + 2 * u())]][kind].map((x) => round(x, 2));
       return fixed(`${cap(t)} is tested. A change in ${m} of less than ${P(z)}% either way would not be worth acting on. The 95% interval for the change is ${P(lo)}% to ${P(hi)}%. The marks show 0 and ± ${P(z)}. What does the test say?`, ['It helps, by enough to matter', 'It helps, but too little to matter', 'Any effect is too small to matter', 'Nothing useful: too little data'], kind, [
@@ -39,14 +41,15 @@ export default [
       return verdict(r, `${cap(t)} lifts the share of people who ${m} by ${P(d)} points, from ${a}% to ${P(a + d)}%, and in truth that is the whole effect. A trial with ${gb(n)} people per arm is repeated with ${gb(n * k)}. Which statement is right?`, [
         [`The new interval should be about ${s} times narrower`, true, `Its width goes like $1/\\sqrt n$, and $\\sqrt{${k}} = ${s}$.`],
         [`The p-value will probably be far smaller, though the effect is the same`, true, 'The same gap is now many more standard errors from zero. A tiny p-value can come from a tiny effect and a huge sample.'],
+        [`The chance of finding this lift significant is much higher in the larger trial`, true, 'Power grows with the sample size when the effect stays the same.'],
         [`The lift will probably come out about ${s} times larger`, false, 'More data measure the same lift more precisely. They do not make it bigger.'],
         ['A significant result now would show that the lift is worth having', false, `It would show that the lift is not zero. Whether ${P(d)} points are worth the cost is a separate question.`],
         [`The lift relative to the base, about ${P((100 * d) / a, 1)}%, will shrink`, false, 'Size of effect, relative or absolute, has nothing to do with the size of the study.'],
         [`The false-alarm rate of the test falls ${s}-fold`, false, 'It stays at the chosen level, usually 5%, whatever the sample size.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'cohens-d', name: 'Effects measured in SDs', rungs: [
+  { id: 'cohens-d', name: 'Effects measured in SDs', lesson: '11.4', rungs: [
     [1350, 80, (r) => {
       const n = int(r, 10, 80), a = int(r, 40, 120), d = int(r, 2, 14), s = int(r, 6, 20), t = int(r, 6, 20), sp = Math.sqrt((s * s + t * t) / 2), [what, unit] = pick(r, WHAT);
       return nums(`Two groups of ${n} have mean ${what} ${a} and ${a + d} ${unit}, with SDs ${s} and ${t}. Find the pooled SD and Cohen's $d$, the gap between the means in pooled SDs. Give 2 decimal places.`, [['Pooled SD', sp, 0.011], ['Cohen’s d', d / sp, 0.0061]], [
@@ -73,7 +76,7 @@ export default [
       ], table(['Study', 'n per group', 't'], ns.map((n, i) => ['ABC'[i], n, ts[i].toFixed(2)])));
     }],
   ] },
-  { id: 'size-in-words', name: 'Points, percent, risks and odds', rungs: [
+  { id: 'size-in-words', name: 'Points, percent, risks and odds', lesson: '11.5', rungs: [
     [1300, 60, (r) => {
       const a = int(r, 2, 30), b = a + int(r, 1, 12), [c, e] = pick(r, RISK), rr = b / a, o = (b / (100 - b)) / (a / (100 - a));
       return verdict(r, `With ${c}, the rate of ${e} goes from ${a}% to ${b}%. Which description is right?`, [
@@ -131,17 +134,18 @@ export default [
       ], table(['', 'Ill', 'Healthy'], [[cause, a, b], ['Others', c, d]]));
     }],
   ] },
-  { id: 'interval-over-p', name: 'What a p-value leaves out', rungs: [
+  { id: 'interval-over-p', name: 'What a p-value leaves out', lesson: '11.6', rungs: [
     [1400, 70, (r) => {
       const k = pick(r, [5, 10, 20]), z = pick(r, [2.05, 2.1, 2.2, 2.3, 2.5]), e1 = int(r, 20, 120) / 10 * 2, s1 = e1 / z, e2 = round(e1 / k, 2), [lo1, hi1] = [round(e1 - 1.96 * s1, 1), round(e1 + 1.96 * s1, 1)], [lo2, hi2] = [round(e2 - (1.96 * s1) / k, 2), round(e2 + (1.96 * s1) / k, 2)], [t, m] = pick(r, TESTED);
       return verdict(r, `Two studies of ${t} report on ${m}. The small one finds +${P(e1)}%, 95% interval ${P(lo1)} to ${P(hi1)}. The huge one finds +${P(e2)}%, interval ${P(lo2)} to ${P(hi2)}. Both have $p = ${X(2 * (1 - Phi(z)), 3)}$. Which is right?`, [
         [`Only the huge study rules out an effect of ${P(Math.ceil(Math.max(hi2, lo1) + 1))}%`, true, `Its whole interval is below that. The small study allows anything up to ${P(hi1)}%.`],
         [`The small study cannot tell a slight effect from a large one`, true, `Its interval runs from ${P(lo1)} to ${P(hi1)}, all compatible with its data.`],
+        ['Both estimates are the same number of standard errors away from zero', true, 'That is what equal p-values say, and it is all they say.'],
         ['Equal p-values mean that both found equally large effects', false, 'They found effects that are equally many standard errors from zero. The standard errors differ greatly.'],
         [`The true effect is about ${k} times larger in the small study`, false, 'Only its estimate is. The two intervals must be compared, and a small study\'s estimate is known only roughly.'],
         ['The huge study is the stronger proof that there is some effect', false, 'As evidence against "no effect at all" they are the same: that is what equal p-values do say.'],
         ['The p-value is all that is needed to combine the two', false, 'An estimate and its precision are needed. A p-value has mixed the two into one number.'],
-      ]);
+      ], { flip: true });
     }],
     [1550, 80, (r) => {
       const n = pick(r, [25, 40, 50, 80, 100, 150, 200, 400]), a = int(r, 40, 120), d = int(r, 2, 14), s = int(r, 6, 20), t = int(r, 6, 20), [what, unit] = pick(r, WHAT), se = Math.sqrt((s * s + t * t) / n), one = Math.sqrt((s * s + t * t) / 2 / n), say = (h) => `${P(d - h, 2)} to ${P(d + h, 2)}`;
@@ -255,7 +259,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'forking-paths', name: 'Choices made after looking', rungs: [
+  { id: 'forking-paths', name: 'Choices made after looking', lesson: '11.7', rungs: [
     [1300, 60, (r) => {
       const a = int(r, 2, 6), b = int(r, 2, 5), c = int(r, 2, 5), n = a * b * c, al = pick(r, [5, 2, 10, 1]), [t, m] = pick(r, TESTED), f = 1 - (1 - al / 100) ** n;
       return nums(`An analyst of ${t} may treat outliers in ${a} ways, choose among ${b} versions of "${m}", and look at ${c} groups of people. How many analyses is that? If each had a ${al}% chance of a false alarm, independently, what would be the chance that at least one is significant, in percent (1 decimal place)?`, [['Analyses', n], ['Chance, %', 100 * f, 0.06]], [
@@ -265,15 +269,26 @@ export default [
       ]);
     }],
     [1500, 60, (r) => {
-      const n = int(r, 6, 40), p = int(r, 11, 48) / 1000, [t, m] = pick(r, TESTED), [seg, seg2] = pick(r, [['new customers', 'women under 30'], ['weekend visitors', 'left-handed users'], ['people over 60', 'night owls'], ['phone users', 'returning visitors']]), N = int(r, 4, 80) * 50;
-      return verdict(r, `A trial of ${t} with ${gb(N)} people planned to compare ${m}, and found nothing ($p = 0.4$). The team then looked at ${n} groups of people and found a rise among ${seg}, $p = ${p}$. Which statement is fair?`, [
+      const firm = r() < 0.45, n = int(r, 6, 40), p = firm ? pick(r, [1, 2, 3, 4, 5, 6, 8]) / 1e4 : int(r, 11, 48) / 1000, [t, m] = pick(r, TESTED), [seg, seg2] = pick(r, [['new customers', 'women under 30'], ['weekend visitors', 'left-handed users'], ['people over 60', 'night owls'], ['phone users', 'returning visitors']]), N = int(r, 4, 80) * 50;
+      if (firm ? n * p > 0.02 : n * p < 0.4) return null;
+      const ask = `A trial of ${t} with ${gb(N)} people planned to compare ${m}, and found nothing ($p = 0.4$). The team then looked at ${n} groups of people and found a rise among ${seg}, $p = ${p}$. Which statement is fair?`;
+      return verdict(r, ask, firm ? [
+        [`Even with ${n} groups searched, luck alone would seldom give a p-value this small`, true, `If nothing is going on, the chance of one this small somewhere is at most $${n} \\times ${p} = ${X(n * p, 4)}$.`],
+        [`Multiplied by the ${n} groups, the p-value is still below 0.05`, true, `Bonferroni gives $${n} \\times ${p} = ${X(n * p, 4)}$. The search has been paid for, and the finding survives.`],
+        [`The rise among ${seg} is probably somewhat smaller than it looks here`, true, 'It was picked because it stood out, and part of standing out is luck. A new trial would give a fairer figure.'],
+        [`With ${n} groups searched, a p-value this small somewhere is no surprise`, false, `It is a surprise: about $${n} \\times ${p} = ${X(n * p, 4)}$ groups would do as well by luck. That sentence fits a p-value such as 0.03, not this one.`],
+        [`The p-value has to be ignored, as ${seg} were not named beforehand`, false, 'Searching has a price, and the price can be paid by a stricter limit, as long as every group looked at is counted.'],
+        ['The $p = 0.4$ for everyone proves that no group responds', false, 'A failure to reject proves nothing, and an effect in one small group is easily diluted in the whole.'],
+        ['Not mentioning the other groups keeps the report simple and does no harm', false, 'Readers can only judge the p-value if they know how many chances it had.'],
+      ] : [
         [`It is an idea to test in a new trial of ${seg}, planned beforehand`, true, 'The data suggested the hypothesis, so the same data cannot also test it. Fresh data can.'],
         [`With ${n} groups searched, a p-value this small somewhere is no surprise`, true, `If nothing is going on, about $${n} \\times ${p} = ${X(n * p, 2)}$ groups would do as well or better.`],
+        [`The report should say that ${n} groups were looked at, not only this one`, true, 'Readers can only judge the p-value if they know how many chances it had.'],
         [`The p-value of ${p} means what it says, as only one test was significant`, false, 'It was picked for being small. Its meaning depends on all the tests that might have been reported.'],
         [`The effect is real for ${seg}, who should get it at once`, false, 'That is just what a search through noise would also produce.'],
         [`It would be sounder if a reason were found why ${seg} respond`, false, `A story can be found for any group. One would have been found for ${seg2} too.`],
         ['Not mentioning the other groups keeps the report simple and does no harm', false, 'Readers can only judge the p-value if they know how many chances it had.'],
-      ].filter((v) => n * p > 0.4 || !/no surprise/.test(v[0])));
+      ], { flip: true });
     }],
   ] },
   { id: 'peeking', name: 'Stopping when it looks good', lesson: '11.1', rungs: [
@@ -290,11 +305,12 @@ export default [
       return verdict(r, `A trial of ${t} on ${gb(n)} people is checked ${k} times, and will stop as soon as the groups differ in ${m} with $p < 0.05$. If nothing changes, the chance of stopping with a "finding" is about ${P(w, 0)}%. Which statement is right?`, [
         [`It is below ${ind}%, because the looks share data and tend to raise the alarm together`, true, `${ind}% would hold for ${k} separate trials. Here a high $z$ at one look usually means a high $z$ at the next.`],
         ['It could be brought back to 5% by a stricter limit at every look, fixed beforehand', true, 'That is what sequential tests do. Looking is allowed; paying nothing for it is not.'],
+        ['At any one look, taken alone, the chance of a false alarm is still 5%', true, 'Each look is an ordinary 5% test. The higher rate comes from being allowed to stop at whichever look succeeds.'],
         [`It would be 5% if the trial had more people`, false, 'The number of looks matters, not the number of people. The limits must change.'],
         [`Every single look has a false-alarm chance of ${P(w, 0)}%`, false, 'Each look alone has 5%. The trouble is being able to stop at whichever one succeeds.'],
         ['It only affects trials that are stopped early, so full-length ones are sound', false, 'A trial that runs to the end has passed the same looks. The rule as a whole has the higher rate.'],
         [`With endless looks and people it would level off below 50%`, false, 'It would creep up to 100%. A running $z$ sooner or later crosses any fixed limit.'],
-      ]);
+      ], { flip: true });
     }],
     [1700, 80, (r) => {
       const B = [4.56, 3.23, 2.63, 2.28, 2.04], tgt = 1.2 + 2.2 * r(), z = []; let s = 0; for (let i = 1; i <= 5; i++) { s += tgt / Math.sqrt(5) + 1.1 * (r() + r() + r() - 1.5) * 1.3; z.push(round(s / Math.sqrt(i), 2)); }
@@ -331,11 +347,12 @@ export default [
       return verdict(r, `${n} small, honest trials of ${t} were run. The ${k} with a significant rise in ${m} were published, with an average rise of ${P(e)}%. The other ${n - k} were not. Which statement is right?`, [
         [`${P(e)}% is probably too high, even if every published trial was done perfectly`, true, 'They were chosen for being large. The unlucky draws that would balance them are in the drawer.'],
         [`A new trial should be planned for an effect smaller than ${P(e)}%`, true, 'Planned for the inflated figure it would be too small, and would probably miss the real effect.'],
+        [`A fair average would have to include the ${n - k} trials that were not published`, true, 'Only the whole set has high and low draws in their natural proportion.'],
         [`The other ${n - k} trials must have been badly done`, false, 'A sound but small trial often misses a real effect. Missing it is not a sign of carelessness.'],
         [`If a follow-up finds a smaller rise, the effect must have worn off`, false, 'It is more likely that the first figure was inflated by selection.'],
         [`Larger published trials would have been inflated more`, false, 'The larger the trial, the less luck it needs to be significant, so the less it exaggerates.'],
         [`Averaging the ${k} removes the exaggeration`, false, 'Averaging removes noise. All of these err in the same direction, and that stays.'],
-      ]);
+      ], { flip: true });
     }],
     [1850, 100, (r) => {
       const s = int(r, 5, 40) / 10, q = pick(r, [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.4, 1.5, 1.8, 2, 2.2, 2.5, 2.8]), d = round(q * s, 3), c = round(1.96 - q, 2), f = round(bell(c), 4), t = round(1 - Phi(c), 4), m = d + (s * f) / t, [w, me] = pick(r, TESTED);
@@ -346,17 +363,18 @@ export default [
       ], table(['At the line', 'Value'], [['Standard errors above the truth', P(c)], ['Height of the curve', f], ['Area beyond', t]]));
     }],
   ] },
-  { id: 'falling-back', name: 'Chosen for being extreme', rungs: [
+  { id: 'falling-back', name: 'Chosen for being extreme', lesson: '12.1', rungs: [
     [1400, 60, (r) => {
       const [who, m, act, bad] = pick(r, [['junctions', 'crashes', 'speed cameras', 1], ['shops', 'sales', 'new managers', 0], ['pupils', 'test scores', 'extra lessons', 0], ['wards', 'infections', 'new cleaners', 1], ['players', 'points per game', 'a new coach', 0], ['drivers', 'claims', 'a safety course', 1]]), n = int(r, 5, 20), N = n * int(r, 8, 20), p = int(r, 12, 45);
       return verdict(r, `The ${n} ${who} with the ${bad ? 'most' : 'lowest'} ${m} last year, out of ${N}, were given ${act}. This year their ${m} ${bad ? 'fell' : 'rose'} by ${p}% on average. Which statement is fair?`, [
         [`Some of the change would have been expected without ${act}`, true, `They were chosen in a year that was extreme partly by luck, and luck does not repeat.`],
         [`Comparing with ${who} just as extreme that got nothing would show the effect`, true, 'They fall back in the same way, so the difference between the two sets is due to the treatment.'],
+        [`Giving ${act} to a random half of these ${n} would have shown what it does`, true, 'Both halves would drift back alike, so any difference between them would be due to the treatment, apart from luck.'],
         [`${cap(act)} caused the whole ${p}%`, false, 'There is no comparison. Extreme cases drift back towards the average by themselves.'],
         [`Comparing with the average of the other ${N - n} ${who} is a fair test`, false, 'They were not chosen for being extreme, so they have no bad luck to lose.'],
         ['A change this large cannot be chance', false, 'The more extreme the choice and the noisier the measure, the larger the drift back. Its size alone settles nothing.'],
         [`The rest, who got nothing, must have changed by about ${p}% too`, false, 'They start near the average and on the whole have nowhere to drift back to.'],
-      ]);
+      ], { flip: true });
     }],
     [1550, 70, (r) => {
       const [who, m, act] = pick(r, [['junctions', 'crashes a year', 'cameras'], ['wards', 'infections a month', 'new cleaners'], ['branches', 'complaints a week', 'a new manager'], ['machines', 'faults a month', 'a service'], ['patients', 'attacks a month', 'a new drug']]), a = int(r, 16, 34), b = a - int(r, 8, 13), c = a + int(r, -2, 2), d = c - int(r, 2, 6), eff = c - d - (a - b), all = int(r, 3, 9);
@@ -417,13 +435,19 @@ export default [
   ] },
   { id: 'mixed-groups', name: 'When the mix makes the effect', lesson: '4', rungs: [
     [1500, 70, (r) => {
-      const [e, h, things, did] = pick(r, SPLIT), Ae = int(r, 4, 12) * 10, Ah = int(r, 20, 40) * 10, Be = int(r, 20, 40) * 10, Bh = int(r, 4, 12) * 10, pe = int(r, 80, 90), ph = int(r, 50, 65), g = int(r, 3, 8), a1 = Math.round((Ae * (pe + g)) / 100), a2 = Math.round((Ah * (ph + g)) / 100), b1 = Math.round((Be * pe) / 100), b2 = Math.round((Bh * ph) / 100), A = (a1 + a2) / (Ae + Ah), B = (b1 + b2) / (Be + Bh);
-      if (!(B - A > 0.03 && a1 / Ae > b1 / Be + 0.01 && a2 / Ah > b2 / Bh + 0.01)) return null;
-      return pickOf(r, `Two methods were used on ${things}. The table counts those ${did}. The kind was known before a method was chosen, and it influenced the choice. Which reading is best?`, `A does better on both kinds; B just had more ${e.toLowerCase()}`, [`B does better: ${pct(B, 0)} overall against ${pct(A, 0)}`, 'A for each kind, but B when the kind is unknown', 'Neither: the tables contradict each other'], [
+      const after = r() < 0.45, [e, h, things, did, how] = pick(r, after ? LATER : SPLIT), Ae = int(r, 4, 12) * 10, Ah = int(r, 20, 40) * 10, Be = int(r, 20, 40) * 10, Bh = after ? Ae + Ah - Be + pick(r, [-10, 0, 10]) : int(r, 4, 12) * 10, pe = int(r, 80, 90), ph = int(r, 50, 65), g = int(r, 3, 8), a1 = Math.round((Ae * (pe + g)) / 100), a2 = Math.round((Ah * (ph + g)) / 100), b1 = Math.round((Be * pe) / 100), b2 = Math.round((Bh * ph) / 100), A = (a1 + a2) / (Ae + Ah), B = (b1 + b2) / (Be + Bh);
+      if (!(Bh >= 40 && B - A > 0.03 && a1 / Ae > b1 / Be + 0.01 && a2 / Ah > b2 / Bh + 0.01)) return null;
+      const forA = `A does better: it leads on both kinds, and B just had more of the first`, forB = `B does better: ${pct(B, 0)} overall against ${pct(A, 0)}, and that is a fair comparison`, no = ['A when the kind of a case is known beforehand, but B when nobody has recorded it', 'Neither: the parts and the total contradict each other'], tab = table(['Kind', 'Method A', 'Method B'], [[e, `${a1} of ${Ae}`, `${b1} of ${Be}`], [h, `${a2} of ${Ah}`, `${b2} of ${Bh}`]]);
+      if (after) return pickOf(r, `A coin decided which of two methods each of the ${things} got. The table counts those ${did}. The kind was recorded a month later, and ${how}. Which reading is best?`, forB, [forA, ...no], [
+        `A coin made the two groups alike at the start, so the overall rates compare the methods fairly: ${pct(B, 0)} against ${pct(A, 0)}.`,
+        `The kind is not a confounder here, because it came after. Moving cases to "${e.toLowerCase()}" is part of what B does for them, and splitting by it takes that benefit away.`,
+        'So the same table can call for either reading. What decides is whether the kind came before the method and influenced the choice, or came after it as a result.',
+      ], tab);
+      return pickOf(r, `Two methods were used on ${things}. The table counts those ${did}. The kind was known before a method was chosen, and it influenced the choice. Which reading is best?`, forA, [forB, ...no], [
         `${e}: ${pct(a1 / Ae, 0)} for A, ${pct(b1 / Be, 0)} for B. ${h}: ${pct(a2 / Ah, 0)} for A, ${pct(b2 / Bh, 0)} for B. A leads in both.`,
         `Overall B leads because ${pct(Be / (Be + Bh), 0)} of its ${things} were ${e.toLowerCase()}, against ${pct(Ae / (Ae + Ah), 0)} for A.`,
         'If A is better whichever kind it is, it is better when the kind is unknown too. The overall figures compare mixes, not methods.',
-      ], table(['Kind', 'Method A', 'Method B'], [[e, `${a1} of ${Ae}`, `${b1} of ${Be}`], [h, `${a2} of ${Ah}`, `${b2} of ${Bh}`]]));
+      ], tab);
     }],
     [1750, 110, (r) => {
       const [e, h, things, did] = pick(r, SPLIT), pA = [int(r, 80, 95), int(r, 55, 75)], pB = pA.map((x) => x - int(r, 3, 12)), n = [int(r, 2, 9) * 100, int(r, 2, 9) * 100], sh = n[0] / (n[0] + n[1]), f = (p) => p[0] * sh + p[1] * (1 - sh);
@@ -435,7 +459,7 @@ export default [
       ], table(['Kind', 'Method A, %', 'Method B, %'], [[e, pA[0], pB[0]], [h, pA[1], pB[1]]]));
     }],
   ] },
-  { id: 'who-is-missing', name: 'Survivors only', rungs: [
+  { id: 'who-is-missing', name: 'Survivors only', lesson: '5.6', rungs: [
     [1300, 50, (r) => {
       const n = int(r, 20, 95), y = int(r, 3, 15), S = [
         [`A database lists funds trading today. Over ${y} years they returned ${P(n / 10)}% a year on average. As an estimate for all funds that existed then, this is probably`, 'too high', 'Funds that did badly were closed and dropped out'],
@@ -446,7 +470,7 @@ export default [
         [`${n} patients who finished a ${y}-week course improved by 40%. As a guide for all who start the course, this is probably`, 'too high', 'People it did not help are more likely to give up'],
         [`Of ${n * 3} marathon entrants, those who finished took ${y * 10 + 200} minutes on average. As a guide to how fast entrants in general run, this looks`, 'too fast', 'The slowest were more likely to drop out'],
       ], k = int(r, 0, S.length - 1), [text, way, why] = S[k], rev = { 'too high': 'too low', 'too low': 'too high', 'too good': 'too bad', 'too large': 'too small', 'too fast': 'too slow' }[way];
-      return pickOf(r, `${text} ...`, `${cap(way)}: ${why[0].toLowerCase() + why.slice(1)}`, [`${cap(rev)}: ${why[0].toLowerCase() + why.slice(1)}`, 'About right: the sample is large', 'Wrong, but there is no telling in which direction'], [
+      return pickOf(r, `${text} ...`, `${cap(way)}: ${why[0].toLowerCase() + why.slice(1)}`, [`${cap(rev)}: ${why[0].toLowerCase() + why.slice(1)}`, 'About right: with this many cases, whatever is missing averages out', 'Wrong, but there is no telling in which direction'], [
         `${why}, and that is linked to the very thing being measured.`,
         'Ask what filter decided which cases you get to see, and whether it has anything to do with the outcome. More data through the same filter do not help.',
       ]);
@@ -460,7 +484,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'read-a-claim', name: 'Questions to ask of a claim', rungs: [
+  { id: 'read-a-claim', name: 'Questions to ask of a claim', lesson: '11.8', rungs: [
     [1500, 60, (r) => {
       const [t, m] = pick(r, TESTED), [u, act] = pick(r, DO), p = int(r, 11, 49) / 1000, l = int(r, 12, 60), n = int(r, 5, 40), N = int(r, 2, 60) * 50, Q = ['How many measures were tested?', 'Was the stopping time fixed in advance?', 'What is the rate without it?', 'How were they chosen, and compared with whom?', 'What happened to those who dropped out?', 'Is the effect large enough to matter?'];
       const k = int(r, 0, 5), text = [
@@ -510,11 +534,12 @@ export default [
       return verdict(r, `A trial of ${t} is watched with an always-valid p-value for ${m}. After ${gb(n)} people it falls to ${p} for the first time, and the team stops, having promised to stop below 0.05. Which statement is right?`, [
         ['The false-alarm chance of this way of working is at most 5%, however often they looked', true, 'It is built so that, when nothing is going on, the chance of its ever falling below 0.05 is at most 5%.'],
         [`An ordinary p-value from the same ${gb(n)} people would most likely be smaller`, true, 'Permission to look at any time has a price: at any given moment more evidence is needed.'],
+        ['The effect measured at this moment is probably somewhat larger than the real one', true, 'The trial stopped at a high point, and part of a high point is luck.'],
         [`The result would count only if ${gb(n)} had been fixed in advance`, false, 'That is true of an ordinary p-value. This kind allows the stopping time to depend on the data.'],
-        ['The estimated effect at this moment is free of exaggeration', false, 'Stopping at a high point still flatters the estimate. The false-alarm rate is protected, the size of the effect is not.'],
-        ['An ordinary p-value checked after every person would have done as well', false, 'Checked without end, it falls below 0.05 sooner or later even when nothing is going on.'],
+        ['The estimated effect at this moment is free of exaggeration, since the method is valid', false, 'Stopping at a high point still flatters the estimate. The false-alarm rate is protected, the size of the effect is not.'],
+        ['An ordinary p-value, checked after every single person, would have done the job as well', false, 'Checked without end, it falls below 0.05 sooner or later even when nothing is going on.'],
         [`It amounts to Pocock's rule with ${k} looks`, false, `Pocock's limit is computed for a number of looks fixed in advance. After ${k} looks its budget is spent.`],
-      ]);
+      ], { flip: true });
     }],
   ] },
 ];

@@ -11,7 +11,7 @@ const SHAPE = ['Close to normal', 'Heavier tails than normal', 'Lighter tails th
 const kdeAt = (data, h, x) => sum(data.map((d) => bell((x - d) / h))) / (data.length * h);
 
 export default [
-  { id: 'quantile-methods', name: 'Other quantile rules', lesson: '3', rungs: [
+  { id: 'quantile-methods', name: 'Other quantile rules', lesson: '3.3', rungs: [
     [1450, 80, (r) => {
       const rule = pick(r, ['weibull', 'hazen']), n = int(r, 7, 11), s = asc(some(r, n, 5, 99)), p = pick(r, [0.1, 0.25, 0.5, 0.75, 0.9]), h = RULES[rule](n, p), k = Math.floor(h + 1e-9); if (h < 1 || h > n || k >= n || clean(h, 0)) return null;
       return num(`Sorted data: ${list(s)}. The ${rule} rule puts the $i$th value at position $${rule === 'weibull' ? 'i/(n+1)' : '(i - 0.5)/n'}$, so its fractional rank for the $p$-quantile is $h = ${rule === 'weibull' ? '(n+1)p' : 'np + 0.5'}$. Find the ${P(p * 100)}th percentile by this rule, to 2 decimal places.`, atRank(s, h),
@@ -29,7 +29,7 @@ export default [
         [`Linear: $h = ${X(h[0])}$, giving ${P(vals[0], 2)}. Weibull: $h = ${X(h[1])}$, giving ${P(vals[1], 2)}. Hazen: $h = ${X(h[2])}$, giving ${P(vals[2], 2)}.`, `Inverted CDF: $${n} \\times ${p} = ${X(n * p)}$, so the ${Math.ceil(n * p - 1e-9)}th value, ${vals[3]}.`, `The tool used ${names[at]}. The rules agree in the middle of the data and part company in the tail, where the gap up to ${s[n - 1]} is.`], { data: { vals } });
     }],
   ] },
-  { id: 'read-box-plot', name: 'Reading box plots', rungs: [
+  { id: 'read-box-plot', name: 'Reading box plots', lesson: '3.4', rungs: [
     [1150, 60, (r) => {
       const u = pick(r, [1, 2, 5, 10]), q1 = int(r, 2, 4), md = q1 + int(r, 1, 2), q3 = md + int(r, 1, 3), lo = q1 - int(r, 1, 2), iqr = q3 - q1, hi = Math.min(Math.floor(q3 + 1.5 * iqr), q3 + int(r, 1, 3)), out = Math.floor(q3 + 1.5 * iqr) + int(r, 1, 2), [thing, unit] = pick(r, THINGS); if (out > 10) return null;
       return nums(`A box plot of ${thing.toLowerCase()} (${unit}), drawn with the 1.5 IQR rule. Read off the interquartile range, and work out where the upper fence is.`, [['IQR', iqr * 10 * u], ['Upper fence', (q3 + 1.5 * iqr) * 10 * u]],
@@ -48,7 +48,7 @@ export default [
         [['A typical request is the median, the line inside the box.', 'Predictability of the middle half is the length of the box, the IQR.', 'Right skew shows as a median near the left end of its box and a long upper whisker: the upper half of the data is stretched.', 'Consistency of the middle half is a short box, a small IQR.'][kind], `Region ${want + 1}: median ${b[2]}, box from ${b[1]} to ${b[3]}, whiskers to ${b[0]} and ${b[4]}.`, 'Read box plots from the boxes outward: medians, then box lengths, then whiskers. A table of means would hide all three.'], { data: { boxes, kind }, ...plot([0, 180], [0.4, 3.6], boxes.flatMap((bx, i) => boxCurves(bx, i + 1, 0.28))) });
     }],
   ] },
-  { id: 'fence-rates', name: 'How often the fences fire', rungs: [
+  { id: 'fence-rates', name: 'How often the fences fire', lesson: '3.4', rungs: [
     [1600, 90, (r) => {
       const m = 5 * int(r, 2, 120), svc = pick(r, SERVICES), f = Math.log(4) + 1.5 * Math.log(3);
       return num(`Latency on the ${svc} service is exponential with mean ${m} ms: $F(x) = 1 - e^{-x/${m}}$. Where is the upper fence of its box plot? Use $\\ln 3 = 1.0986$ and $\\ln 4 = 1.3863$, and answer to the nearest ms.`, m * f,
@@ -60,7 +60,7 @@ export default [
         [bellish ? 'For a normal curve the quartiles sit at $\\pm 0.674\\sigma$, so the fences are at $\\pm 2.70\\sigma$, with about 0.35% beyond each.' : 'For an exponential curve $Q_3 + 1.5\\,\\text{IQR}$ is $\\ln 4 + 1.5\\ln 3 \\approx 3.03$ means, and $e^{-3.03} \\approx 4.8\\%$ of values lie beyond it.', `Expected above the upper fence: about ${expect}% of ${n.toLocaleString('en-GB')}, roughly ${Math.round((n * expect) / 100).toLocaleString('en-GB')}. Flagged: ${k.toLocaleString('en-GB')}.`, '"Outlier" on a box plot means "beyond the fence", not "error". Whether a count is surprising depends on the shape.'], { data: { bellish, pc } });
     }],
   ] },
-  { id: 'ecdf', name: 'The empirical CDF', rungs: [
+  { id: 'ecdf', name: 'The empirical CDF', lesson: '3.5', rungs: [
     [1150, 40, (r) => {
       const n = pick(r, [8, 10, 12, 16, 20]), x = range(n, () => int(r, 10, 60)), t = int(r, 15, 55), k = x.filter((v) => v <= t).length; if (k < 2 || k > n - 2) return null; const [thing, unit] = pick(r, THINGS);
       return num(`${thing} (${unit}): ${list(x)}. Find $\\hat F(${t})$, the value of the empirical CDF at ${t}. Give a decimal.`, k / n,
@@ -80,7 +80,7 @@ export default [
         [['Go across at height 0.5: the curve met further right has the larger median.', 'The IQR is the horizontal distance between heights 0.25 and 0.75: the flatter curve has the wider spread.', 'Go across at height 0.9: the curve met further right has the larger p90. A flatter curve can overtake at the top even from a lower median.', `Go up from ${T}: the curve that is higher there has more of its requests at or below ${T}.`][kind], `A: ${['median', 'IQR', 'p90', 'share'][kind]} about ${P(a, kind === 3 ? 2 : 0)}. B: about ${P(b, kind === 3 ? 2 : 0)}.`], { data: { mA, sA, mB, sB, kind, T }, ...plot([10, 110], [0, 1], [curve(mA, sA), curve(mB, sB)], [[mA + 0.8416 * sA, 0.8, 'A'], [mB - 0.8416 * sB, 0.2, 'B']]) });
     }],
   ] },
-  { id: 'quantile-function', name: 'The CDF read backwards', lesson: '3', rungs: [
+  { id: 'quantile-function', name: 'The CDF read backwards', lesson: '3.5', rungs: [
     [1350, 60, (r) => {
       const m = 5 * int(r, 2, 40), [p, name, tex, val] = pick(r, [[0.5, 'median', '\\ln 2', Math.log(2)], [0.9, 'p90', '\\ln 10', Math.log(10)], [0.99, 'p99', '2\\ln 10', 2 * Math.log(10)], [0.999, 'p99.9', '3\\ln 10', 3 * Math.log(10)], [0.75, 'upper quartile', '2\\ln 2', 2 * Math.log(2)]]), svc = pick(r, SERVICES);
       return num(`Latency on the ${svc} service is exponential with mean ${m} ms, so $F(x) = 1 - e^{-x/${m}}$. Find its ${name}, to the nearest ms. Use $\\ln 2 = 0.693$ and $\\ln 10 = 2.303$.`, m * val,
@@ -99,7 +99,7 @@ export default [
         [`For an exponential time with mean $m$, $Q(p) = -m\\ln(1 - p)$, so p90 is $m\\ln 10$ and p99 is $2m\\ln 10$. The fixed time shifts every quantile by the same amount.`, `The shift cancels in the difference: $${X(b)} - ${X(a)} = ${X(b - a, 1)} = m\\ln 10$, so $m = ${X((b - a) / L, 1)}$.`, `Network time: $${X(a)} - ${m} \\times 2.303 = ${X(a - m * L, 1)}$. Quantiles pass straight through a shift; each extra nine costs $m\\ln 10$.`]);
     }],
   ] },
-  { id: 'slow-path', name: 'What a slow path does to each summary', rungs: [
+  { id: 'slow-path', name: 'What a slow path does to each summary', lesson: '3.6', rungs: [
     [1350, 70, (r) => {
       const m = int(r, 20, 45), f = pick(r, [2, 3, 4, 5, 8]), T = 100 * int(r, 2, 9), svc = pick(r, SERVICES), top = m + int(r, 25, 50);
       return nums(`Requests to the ${svc} service have mean ${m} ms and all finish within ${top} ms. Then ${f}% of requests, chosen at random, start taking exactly ${T} ms. By how much does the mean rise? And what is the p99 now?`, [['Rise in mean (ms)', (f * (T - m)) / 100], ['New p99 (ms)', T]],
@@ -111,7 +111,7 @@ export default [
         [`Each request that moves from the usual ${m} ms to ${T} ms adds $${T} - ${m} = ${T - m}$ ms to the total.`, `Share needed: $${X(up)} / ${T - m} = ${X(f / 100)}$, which is ${f}%.`, f < 1 ? 'Under 1%: even the p99 would not show it. A mean can hide a slow 1% entirely.' : `A steady median with a drifting mean is the signature of a tail: look at the p99, which now sits at about ${T} ms.`], { unit: '%' });
     }],
   ] },
-  { id: 'merging-percentiles', name: 'Percentiles do not average', rungs: [
+  { id: 'merging-percentiles', name: 'Percentiles do not average', lesson: '3.7', rungs: [
     [1400, 70, (r) => {
       const a = asc(some(r, pick(r, [1, 3]), 1, 30)), b = asc(some(r, pick(r, [3, 5]), 25, 99)), all = asc([...a, ...b]), avg = (median(a) + median(b)) / 2; if (a.length === b.length || Math.abs(avg - median(all)) < 3) return null;
       return nums(`Server A served requests of ${list(a)} ms. Server B served ${list(b)} ms. Find the average of the two servers' medians, and the median of all ${all.length} requests.`, [['Average of medians', avg], ['Median of all', median(all)]],
@@ -124,7 +124,7 @@ export default [
         [`The fleet has ${((na + nb) * k).toLocaleString('en-GB')} requests, so its slowest 1% is ${(((na + nb) * k) / 100).toLocaleString('en-GB')} requests.`, `Those are all on B, where they are the slowest $${((na + nb) * k) / 100} / ${nb * k} = ${X((na + nb) / 1000)}\\%$. So the fleet p99 is B's p${lvl}: ${vals[tab.indexOf(lvl)]} ms.`, `Averaging the two p99s gives ${P(naive)} ms, which is not the fleet's p99.`], { unit: 'ms', ...table(['B percentile', 'ms'], tab.map((t, i) => [`p${t}`, vals[i]])) });
     }],
   ] },
-  { id: 'skewness', name: 'Skewness and kurtosis', rungs: [
+  { id: 'skewness', name: 'Skewness and kurtosis', lesson: '3.8', rungs: [
     [1350, 45, (r) => {
       const g = round((0.4 + 2.4 * r()) * pick(r, [1, -1]), 2), e = r() < 0.5 ? round(-1.25 + r(), 2) : round(0.6 + 8 * r(), 2), [thing] = pick(r, THINGS), n = 100 * int(r, 3, 90); if (Math.abs(e) < 0.3 || e < g * g - 1.9) return null; // no data have excess kurtosis below the squared skewness minus 2
       return fixed(`${n.toLocaleString('en-GB')} ${thing.toLowerCase()} have skewness $g_1 = ${g}$ and excess kurtosis ${P(e)}. Which description fits?`, ['Long tail to the right; extreme values more common than for a normal curve', 'Long tail to the right; extreme values rarer than for a normal curve', 'Long tail to the left; extreme values more common than for a normal curve', 'Long tail to the left; extreme values rarer than for a normal curve'], (g > 0 ? 0 : 2) + (e > 0 ? 0 : 1),
@@ -146,7 +146,7 @@ export default [
         [`Skewness ignores shift and scale, so use ${n - 1} values at 0 and one at 1. The mean is $1/${n}$.`, `Deviations: one of $${n - 1}/${n}$ and ${n - 1} of $-1/${n}$. So $m_2 = \\frac{${n - 1}}{${n}^2}$ and $m_3 = \\frac{${n - 1}(${n} - 2)}{${n}^3}$.`, `$g_1 = \\frac{n - 2}{\\sqrt{n - 1}} = ${n - 2}/${root} = ${X((n - 2) / root, 3)}$.`, `How far out the slow request is does not matter: ${far} ms and a million ms give the same $g_1$. One point decides it, which is why skewness of a small sample describes the data in hand and little more.`], { near: 0.011 });
     }],
   ] },
-  { id: 'log-transform', name: 'Logs, ratios and the geometric mean', rungs: [
+  { id: 'log-transform', name: 'Logs, ratios and the geometric mean', lesson: '3.9', rungs: [
     [1300, 70, (r) => {
       const e = some(r, 3, 0, 5), s = pick(r, [1, 2, 3, 4, 5, 6, 7, 8]), x = e.map((k) => s * 10 ** k), [thing, unit] = pick(r, THINGS); if (sum(e) % 3) return null;
       return nums(`${thing} (${unit}): ${x.map((v) => v.toLocaleString('en-GB')).join('; ')}. Find their geometric mean (10 to the power of the mean of their $\\log_{10}$ values) and their ordinary mean.`, [['Geometric mean', s * 10 ** (sum(e) / 3)], ['Ordinary mean', mean(x), 0.006]],
@@ -202,7 +202,7 @@ export default [
         [['The curve has a spike for nearly every cluster of two or three dots. Another sample would put the spikes elsewhere: low bias, high variance.', 'The curve shows two humps, matching the two groups of dots, and no finer detail that a new sample would contradict.', 'The dots plainly form two groups, yet the curve shows one hump: the bumps are so wide that the gap between the groups has been filled in. Stable, and systematically wrong.'][at], `Silverman's rule, $1.06\\,s\\,n^{-1/5}$, gives about ${P(1.06 * sd(data) * (n1 + n2) ** -0.2, 1)} here, and it tends to oversmooth data with two groups. Always try a smaller and a larger bandwidth and see which features survive.`], { data: { at }, ...plot([xs[0], xs[140]], [0, top * 1.1], [xs.map((x, i) => [round(x, 2), round(ys[i], 5)])], data.map((v) => [v, 0])) });
     }],
   ] },
-  { id: 'choose-display', name: 'Choosing a picture', rungs: [
+  { id: 'choose-display', name: 'Choosing a picture', lesson: '3.10', rungs: [
     [1400, 45, (r) => {
       const SHOW = ['Side-by-side box plots', 'An ECDF', 'A normal QQ plot', 'A KDE or violin plot', 'A dot plot'], at = int(r, 0, 4), n = 10 * int(r, 4, 90), k = int(r, 6, 20), t = 10 * int(r, 3, 40), svc = pick(r, SERVICES);
       const ask = [`Latencies for ${k} regions, ${n} requests each, must be compared at a glance on one axis: medians, spreads and tails.`, `For ${n} requests to the ${svc} service, readers must be able to read off the share under ${t} ms, and any percentile they like, with no bin width chosen for them.`, `You need to judge whether ${n} residuals from a regression on ${k} predictors are consistent with a normal distribution, including in the tails.`, `You suspect the ${n + 200} reaction times in one group, which range from ${t} to ${t + 10 * k} ms, come from two kinds of user, and want a display that would show two clusters if they exist.`, `There are only ${int(r, 6, 14)} measurements, to the nearest ${pick(r, [1, 5, 10])} ms, and each should appear as its own mark, with ties stacked.`][at];

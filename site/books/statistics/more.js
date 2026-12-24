@@ -10,7 +10,7 @@ const CASES = [
   [(n, k) => `The habits of ${n} firms that have lasted ${k} years are listed as the secret of lasting`, (n, k) => `Reliability is judged from ${n} machines still running after ${k} years`, (n, k) => `Fund returns over ${k} years are averaged over the ${n} funds that still exist`, (n, k) => `Old houses are said to be better built, going by the ${n} standing after ${k + 60} years`],
   [(n, k) => `${n} adults drawn at random are asked by an interviewer how much they drink, and all of them answer`, (n, k) => `${n} users drawn at random are asked, "Don't you agree the new design is cleaner?" All of them reply`, (n, k) => `${n} randomly chosen people all answer how many hours they watched television ${k} days ago`, (n, k) => `${n} randomly chosen adults all say whether they voted ${k % 5 + 1} years ago. More say yes than the records show`],
 ];
-const FIX = [['Draw at random from a list of the whole population', 'Send the same form to more people from the same place', 'Reword the question more neutrally', 'Chase the people who did not reply'], ['Chase those who did not reply, and report the response rate', 'Draw a larger random sample and send the same form', 'Reword the question more neutrally', 'Weight every reply equally'], ['Start from everyone who was there at the beginning, gone or not', 'Study more of those still there', 'Chase the people who did not reply', 'Ask those still there more careful questions'], ['Use neutral wording, or a record of what people did', 'Ask more people the same question', 'Chase the people who did not reply', 'Draw the sample from a better list']];
+const FIX = [['Draw at random from a list of the whole population', 'Send the same form to more people from the same place', 'Reword the question more neutrally', 'Chase the people who did not reply'], ['Chase those who did not reply, and report the response rate', 'Draw a larger random sample and send it the same form in the same way', 'Reword the question more neutrally', 'Weight every reply equally'], ['Start from everyone who was there at the beginning, gone or not', 'Study many more of those still there, over a longer time than before', 'Chase the people who did not reply', 'Ask those still there more careful questions'], ['Use neutral wording, or a record of what people did', 'Ask many more people the same question in the same words', 'Chase the people who did not reply', 'Draw the sample from a better list']];
 const CONF = [
   { c: 'People who carry lighters have more lung cancer', yes: 'Lighter', no: 'No lighter', z: 'Smoking', lv: ['Smokers', 'Non-smokers'], w: 'Sex', wl: ['Men', 'Women'], how: 'smokers carry lighters, and smoking causes the cancer', x: 'a lighter', out: 'got lung cancer', by: 'person' },
   { c: 'Fires attended by more engines do more damage', yes: 'Many engines', no: 'Few engines', z: 'Size of the fire', lv: ['Large fires', 'Small fires'], w: 'Day', wl: ['Weekends', 'Weekdays'], how: 'large fires call out more engines and do more damage', x: 'extra engines', out: 'ended in heavy damage', by: 'fire' },
@@ -24,7 +24,7 @@ const CONF = [
 
 export const extra = {
   5: [
-    { id: 'name-the-bias', name: 'Naming the bias, and the cure', lesson: '5', rungs: [
+    { id: 'name-the-bias', name: 'Naming the bias, and the cure', lesson: '5.5', rungs: [
       [1150, 45, (r) => { const k = int(r, 0, 3), n = int(r, 4, 90) * 10, d = int(r, 11, 45); return pickOf(r, `${pick(r, CASES[k])(n, d)}. Which name fits the main worry most exactly?`, BIAS[k], BIAS.filter((_, i) => i !== k), [BWHY[k], 'Follow a unit from the population to the final table and ask where it could be lost or changed: on the way in, by not replying, by not lasting, or in the answer itself.']); }],
       [1350, 50, (r) => { const k = int(r, 0, 3), n = int(r, 4, 90) * 10, d = int(r, 11, 45); return pickOf(r, `${pick(r, CASES[k])(n, d)}. What would do most to reduce the bias?`, FIX[k][0], FIX[k].slice(1), [`This is ${BIAS[k].toLowerCase()}. ${BWHY[k]}`, 'More of the same data repeats the same mistake with greater confidence. The cure has to act at the point where the bias comes in.']); }],
     ] },
@@ -40,7 +40,13 @@ export const extra = {
       }],
       [1450, 55, (r) => {
         const S = pick(r, CONF.filter((s) => s.x && s.by !== 'day' && s.by !== 'fire')), n = int(r, 4, 99) * 100, a = int(r, 20, 60), b = a - int(r, 4, 15);
-        return pickOf(r, `${S.c}: in ${gb(n)} records, ${a}% of those with ${S.x} ${S.out}, against ${b}% of the rest. Setting cost and ethics aside, which study would best show whether ${S.x} ${/patrols/.test(S.x) ? 'are' : 'is'} the cause?`, `Decide by coin toss who gets ${S.x}, then compare`, [`Collect ${gb(n * 10)} more records of the same kind`, `Study only those who already have ${S.x}`, `Match the two groups in size: ${gb(n / 2)} of each`], [
+        const start = `${S.c}: in ${gb(n)} records, ${a}% of those with ${S.x} ${S.out}, against ${b}% of the rest.`, is = /patrols/.test(S.x) ? 'are' : 'is', W = [`Collect ${gb(n * 10)} more records of the same kind, to be surer of the gap`, `Compare only records that are alike in this: ${S.w.toLowerCase()}`, `Match the two groups in size, with ${gb(n / 2)} records in each`];
+        if (r() < 0.45) return pickOf(r, `${start} Nobody may be given ${S.x} or refused it, so only the records are left. Which use of them would best show whether ${S.x} ${is} the cause?`, `Compare only records that are alike in this: ${S.z[0].toLowerCase() + S.z.slice(1)}`, [...W, 'Toss a coin for each record, and compare the heads with the tails'], [
+          `The likely confounder is ${S.z.toLowerCase()}: ${S.how}. Among records that agree on it, it can no longer make a difference.`,
+          'More records sharpen the same misleading gap. Equal sizes do not make the groups alike. A coin tossed after the event assigns nothing: it only splits the records into two piles that mean nothing.',
+          `This removes one confounder, the one that was named. A coin toss before the event would have dealt with them all.`,
+        ]);
+        return pickOf(r, `${start} Setting cost and ethics aside, which study would best show whether ${S.x} ${is} the cause?`, `Decide by coin toss who gets ${S.x}, then compare`, W, [
           `The likely confounder is ${S.z.toLowerCase()}: ${S.how}. A coin takes no notice of it, so both groups get the same mix.`,
           'More records sharpen the same misleading comparison, and equal group sizes do not make the groups alike. Only assignment by chance breaks the link with everything else, including what nobody thought of.',
           'When a coin toss is impossible, compare cases that agree on the confounder, and see whether the link remains.',
@@ -55,7 +61,7 @@ export const extra = {
         ]);
       }],
     ] },
-    { id: 'experiment-parts', name: 'What an experiment is missing', lesson: '5.2', rungs: [
+    { id: 'experiment-parts', name: 'What an experiment is missing', lesson: '5.8', rungs: [
       [1300, 50, (r) => {
         const n = int(r, 4, 60) * 10, w = int(r, 5, 40), k = int(r, 0, 4), [t, o] = pick(r, [['a new headache pill', 'how much pain they report'], ['a sleep app', 'how well they say they slept'], ['a new breakfast', 'how alert they feel'], ['a memory drink', 'how sharp they feel'], ['a posture belt', 'how much their back hurts']]);
         const [text, right, why] = [
@@ -68,7 +74,7 @@ export const extra = {
         return pickOf(r, `${text}. What is the main thing missing?`, right, ['A control group', 'Random assignment', 'Replication', 'A placebo, so that people do not know what they got', 'Blinding of the person who rates them'].filter((v) => v !== right && !(k === 0 && /placebo|Random|Blinding/.test(v)) && !(k === 1 && /placebo|Blinding/.test(v)) && !(k === 2 && /Blinding|placebo/.test(v))).concat(k < 3 ? ['A larger list of outcomes', 'A more precise clock'] : []), [why, 'The parts in order: something to compare with, a coin toss to make it fair, enough units, and nobody\'s expectations in the way.']);
       }],
     ] },
-    { id: 'blocking', name: 'Blocking', lesson: '5.1', rungs: [
+    { id: 'blocking', name: 'Blocking', lesson: '5.7', rungs: [
       [1400, 60, (r) => {
         const a = int(r, 12, 30), b = int(r, 2, 8), n = int(r, 5, 60) * 20, [x, y, z] = pick(r, [['phone type', 'the weekday they signed up', 'their user number'], ['age group', 'the first letter of their name', 'their screen brightness'], ['country', 'whether their birthday is even', 'their user number'], ['past spending', 'the weekday they signed up', 'the length of their email address']]);
         return pickOf(r, `${gb(n)} users join an experiment on conversion. Rates differ between levels of ${x} from ${b}% to ${a}%; they are the same whatever ${y} or ${z}. What is the best design?`, `Split users by ${x}, then toss coins inside each part`, [`Split users by ${y}, then toss coins inside each part`, `Give A to one level of ${x} and B to the others`, `Toss coins for everyone, then swap users until A looks right`], [
@@ -87,7 +93,7 @@ export const extra = {
         ]);
       }],
     ] },
-    { id: 'hidden-selection', name: 'Selection hiding in product data', rungs: [
+    { id: 'hidden-selection', name: 'Selection hiding in product data', lesson: '5.6', rungs: [
       [1450, 60, (r) => {
         const k = int(r, 0, 4), n = int(r, 2, 90), g = int(r, 5, 30);
         const [text, right, why] = [

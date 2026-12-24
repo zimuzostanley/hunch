@@ -68,18 +68,21 @@ export default [
       ]);
     }],
   ] },
-  { id: 'consistent-or-not', name: 'Does more data lead to the truth?', rungs: [
+  { id: 'consistent-or-not', name: 'Does more data lead to the truth?', lesson: '14.6', rungs: [
     [1450, 60, (r) => {
       const a = int(r, 2, 40), k = int(r, 5, 50), c = int(r, 1, 9) / 10, [what, unit] = pick(r, WHAT), q = int(r, 5, 25), n0 = int(r, 60, 400);
       return verdict(r, `The mean ${what} $\\mu$ is estimated from $n$ independent values of a skewed population with finite variance. So far $n = ${n0}$. Which estimator is consistent, closing in on $\\mu$ as $n$ grows without limit?`, [
         [`$\\bar X + ${a}/n$`, true, `The bias of $\\bar X + ${a}/n$ shrinks to 0, and so does its variance. An estimator can be biased at every $n$ and still be consistent.`],
         [`The sum of the values divided by $n + ${a}$`, true, `Dividing by $n + ${a}$ multiplies $\\bar X$ by $n/(n + ${a})$, which tends to 1. Bias and variance both vanish.`],
+        ['The mean of the second half of the values', true, 'Half of $n$ also grows without limit, so this mean settles too. It is only less precise than it could be.'],
+        [`The sum of the values divided by ${n0 + a}, whatever $n$ is`, false, `The sum grows with $n$ and the divisor does not, so this grows without limit. Dividing by $n + ${a}$ would have worked.`],
+        [`$\\bar X + ${a}n/(n + 1)$`, false, `Here the added part tends to ${a}, not to 0. The estimate settles ${a} ${unit} too high.`],
         [`The mean of the first ${k} values`, false, `With only the first ${k} values used, the variance stops falling. It is unbiased, but it never settles.`],
         [`$\\bar X + ${c}$`, false, `$\\bar X + ${c}$ settles down, but ${c} ${unit} away from $\\mu$. More data make it more certain of the wrong value.`],
         ['The first value alone', false, 'The first value is unbiased, but its scatter is the same however many others are collected.'],
         ['The sample median', false, 'In a skewed population the sample median closes in on the population median, which is not $\\mu$.'],
         [`The mean with the top ${q}% of values left out`, false, `Always leaving out the top ${q}% closes in on the mean of the rest of the population, which is below $\\mu$.`],
-      ]);
+      ], { flip: 'Which estimator is not consistent, so that it does not close in on $\\mu$ as $n$ grows without limit?' });
     }],
     [1650, 80, (r) => {
       const va = int(r, 4, 40), vb = va + int(r, 4, 60), b = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2]), cross = (vb - va) / (b * b), n1 = pick(r, [5, 10, 20, 50]), n2 = n1 * pick(r, [10, 20, 40, 100]), better = (n) => (va / n + b * b < vb / n ? 'A' : 'B'), one = better(n1), two = better(n2), at = one === 'A' ? (two === 'A' ? 0 : 2) : 1, [what] = pick(r, WHAT), e = (n) => [va / n + b * b, vb / n];
@@ -91,7 +94,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'moments-or-likelihood', name: 'Matching the mean, or maximum likelihood', rungs: [
+  { id: 'moments-or-likelihood', name: 'Matching the mean, or maximum likelihood', lesson: '14.7', rungs: [
     [1450, 80, (r) => {
       const n = int(r, 4, 6), top = int(r, 40, 200) / 10, x = range(n, () => round(top * (0.05 + 0.95 * r()), 1)), m = Math.max(...x), [w, u] = pick(r, RUNS);
       if (new Set(x).size < n) return null;
@@ -151,11 +154,12 @@ export default [
       return verdict(r, `${k} of ${n} ${things} ${did}. The likelihood $L(p)$ of the rate $p$ is ${sig(g)} times larger at ${P(ph, 3)} than at ${p0}. Which statement is correct?`, [
         [`These results are ${sig(g)} times more probable if the rate is ${P(ph, 3)} than if it is ${p0}`, true, 'The likelihood is the probability of the data, worked out for each candidate rate. A ratio of two values compares how well two rates predict what was seen.'],
         [`No other rate makes these results more probable than ${P(ph, 3)}`, true, `The likelihood of ${k} successes in ${n} peaks at the observed share, $${k}/${n}$.`],
+        [`Nothing here says how plausible ${p0} was before the results came in`, true, 'The likelihood only looks at how well each rate predicts the results. Prior plausibility is a separate ingredient.'],
         [`The rate is ${sig(g)} times more likely to be ${P(ph, 3)} than ${p0}`, false, 'That is a statement about the probability of a rate. It needs a prior, which says how plausible each rate was beforehand.'],
         [`The rate is ${P(ph, 3)} with probability $L(${X(ph, 3)})$`, false, 'The value of $L$ is the probability of the results, not of the rate.'],
         ['The area under $L(p)$ from 0 to 1 is 1', false, 'As a function of $p$ the likelihood is not a probability density. Its area can be any number, and here it is tiny.'],
         [`With ten times the data at the same share, $L$ at its peak would be larger`, false, 'More results mean more factors below 1, so the peak value falls. What grows is the contrast between the peak and the other rates.'],
-      ]);
+      ], { flip: true });
     }],
     [1600, 60, (r) => {
       const n = pick(r, [10, 15, 20, 20, 25, 30, 40]), sh = pick(r, [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9]), k = Math.round(n * sh), big = n * pick(r, [3, 4, 5, 6, 7, 8, 9, 10]), kb = Math.round(big * sh), [things, did] = pick(r, EVENTS), up = r() < 0.5, [N, K] = up ? [big, kb] : [n, k], [n2, k2] = up ? [n, k] : [big, kb], rel = (kk, nn, p) => Math.exp(loglik(kk, nn, p) - loglik(kk, nn, kk / nn)), at = sh < 0.5 ? round(sh + 0.15, 2) : round(sh - 0.15, 2);
@@ -226,7 +230,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'normal-likelihood', name: 'Maximum likelihood for a bell curve', lesson: '14', rungs: [
+  { id: 'normal-likelihood', name: 'Maximum likelihood for a bell curve', lesson: '14.8', rungs: [
     [1300, 80, (r) => {
       const n = int(r, 4, 6), x = range(n, () => int(r, 1, 30)), m = mean(x), S = ss(x), [what, unit] = pick(r, WHAT);
       if (!Number.isInteger(m) || S === 0) return null;
@@ -337,7 +341,7 @@ export default [
       const a = int(r, 2, 15), b = int(r, 2, 15), n = int(r, 6, 40), k = int(r, 1, n - 1), [things, did] = pick(r, EVENTS);
       return order('Put the argument in order.', `A rate $p$ has prior $\\text{Beta}(${a}, ${b})$, and ${k} of ${n} ${things} ${did}. The posterior is $\\text{Beta}(${a + k}, ${b + n - k})$.`, [
         `By Bayes' rule the posterior is proportional to prior times likelihood.`,
-        `The prior is proportional to $p^{${a - 1}}(1-p)^{${b - 1}}$, the likelihood to $p^{${k}}(1-p)^{${n - k}}$.`,
+        `Fill in these two factors. The prior is proportional to $p^{${a - 1}}(1-p)^{${b - 1}}$, the likelihood to $p^{${k}}(1-p)^{${n - k}}$.`,
         `Multiply, adding the powers: $p^{${a + k - 1}}(1-p)^{${b + n - k - 1}}$.`,
         `Up to a constant this is the density of $\\text{Beta}(${a + k}, ${b + n - k})$.`,
         'Both densities have area 1, so the constants must agree too.',
@@ -382,11 +386,12 @@ export default [
       return verdict(r, `${k} of ${n} ${things} ${did}. One report gives a 95% confidence interval for the rate, another a 95% credible interval from a stated prior. Both come out at ${lo} to ${hi}. Which reading is correct?`, [
         [`Credible: given the prior and the model, the rate is in ${lo} to ${hi} with probability 95%`, true, 'A credible interval holds 95% of the posterior probability. The probability describes what is known about the rate, and it rests on the prior.'],
         ['Confidence: intervals made this way catch the true rate in about 95% of studies', true, 'For a confidence interval the probability belongs to the method, over many repeated studies.'],
+        ['Credible: with another prior the interval would come out differently', true, 'The posterior is the prior reshaped by the data, so the prior always has a say. With much data it is a small one.'],
         [`Confidence: the rate is in ${lo} to ${hi} with probability 95%`, false, 'The confidence method treats the rate as fixed. This one interval either holds it or not, and no prior was stated to give a probability.'],
         [`Credible: 95% of ${things} have a rate between ${lo} and ${hi}`, false, 'Both intervals are about one unknown rate, not about how single cases vary.'],
         ['Since the numbers agree, the two intervals mean the same', false, 'With enough data and a weak prior the numbers often agree. What may be said about them still differs.'],
         ['The credible interval needs no assumptions, as it uses only the data', false, 'It uses a prior and a model. Another prior gives another interval.'],
-      ]);
+      ], { flip: true });
     }],
     [1550, 80, (r) => {
       const c = range(4, () => { const s = pick(r, [2, 4, 10, 20, 40]), n = pick(r, [10, 20, 50, 100, 1000]), k = Math.round(n * pick(r, [0.1, 0.2, 0.3, 0.7, 0.8, 0.9])); return [s, k, n]; }), gap = c.map(([s, k, n]) => Math.abs((s / 2 + k) / (s + n) - k / n)), o = asc(gap), best = gap.indexOf(o[3]), [things, did] = pick(r, EVENTS);
@@ -429,7 +434,7 @@ export default [
         'The most probable coefficients make prior times likelihood as large as possible.',
         'Take minus the logarithm: now make minus the log-likelihood plus minus the log-prior as small as possible.',
         `With Normal noise the first part is $\\sum e_i^2/${2 * s * s}$ plus a constant, where $e_i$ are the errors.`,
-        `The prior makes the second part $${pen}$ plus a constant.`,
+        `That leaves the second part. The prior makes it $${pen}$ plus a constant.`,
         `Multiply by ${2 * s * s} and drop the constants: $\\sum e_i^2 + ${lap ? X((2 * s * s) / t) : X((s * s) / (t * t))}\\sum ${lap ? '|\\beta_j|' : '\\beta_j^2'}$.`,
       ], [
         'The logarithm turns a product of beliefs into a sum of costs: a loss for missing the data and a penalty for straying from the prior.',
@@ -451,11 +456,12 @@ export default [
       return verdict(r, `A rate has prior $\\text{Beta}(${a}, ${b})$. ${k} of ${n} ${things} ${did}, so the posterior is $\\text{Beta}(${A}, ${B})$. It peaks at $${A - 1}/${A + B - 2} = ${X(mode, 3)}$, the MAP estimate. Which statement is true?`, [
         [`With a flat prior the MAP estimate would have been $${k}/${n}$`, true, 'A flat prior adds a constant, so the posterior peaks where the likelihood does.'],
         ['The posterior for the logarithm of the rate peaks at a different rate', true, 'Changing the scale stretches some parts of a density more than others, and moves its peak. The MAP estimate depends on how the parameter is written.'],
+        ['The estimate lies between the share observed and the peak of the prior', true, `The prior peaks at $${a - 1}/${a + b - 2} = ${X((a - 1) / (a + b - 2), 3)}$ and the share is ${P(f, 3)}. The posterior peak is a weighted average of the two.`],
         [`The rate is ${P(mode, 3)} with the highest probability, so an interval is not needed`, false, 'A peak says nothing about width. The posterior may still give plenty of weight to rates far from it.'],
         [`The MAP estimate is always the posterior mean`, false, `The mean is $${A}/${A + B} = ${X(A / (A + B), 3)}$. Peak and mean agree only for a symmetric posterior.`],
         [`Taking logs of the rate would change the posterior probability that it exceeds ${P(mode, 2)}`, false, 'Probabilities of events do not depend on the scale: the log of the rate exceeds the log of the bound in exactly the same cases.'],
         ['The prior matters more as further data arrive', false, `The prior has the fixed weight of ${a + b} observations, so its share shrinks as real data are added.`],
-      ]);
+      ], { flip: true });
     }],
     [2000, 120, (r) => {
       const n = int(r, 3, 40), s = int(r, 2, 20), x = int(r, 6, 60) / 2, q = pick(r, [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9]), m = round(x * q, 2), l = (n * (x - m)) / m, tau = s / Math.sqrt(l), [what, unit] = pick(r, WHAT);
@@ -513,7 +519,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'shrink-groups', name: 'Many small groups, one shared mean', lesson: '14.2', rungs: [
+  { id: 'shrink-groups', name: 'Many small groups, one shared mean', lesson: '14.9', rungs: [
     [1450, 80, (r) => {
       const m = pick(r, [0.2, 0.25, 0.3, 0.4, 0.5, 0.6]), S = 20 * int(r, 1, 6), a = Math.round(m * S), n1 = int(r, 4, 12), k1 = int(r, 0, n1), n2 = int(r, 20, 90) * 10, k2 = Math.round(n2 * (0.1 + 0.8 * r())), f = (k, n) => (a + k) / (S + n), [who, things, did] = pick(r, PLACES);
       if (Math.abs(k1 / n1 - m) < 0.15 || Math.abs(k2 / n2 - m) < 0.08) return null;
@@ -543,7 +549,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'coin-derivation', name: 'Deriving the estimate and its error', lesson: '14.3', rungs: [
+  { id: 'coin-derivation', name: 'Deriving the estimate and its error', lesson: '14.8', rungs: [
     [1350, 60, (r) => {
       const d = pick(r, [0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.001]), n = int(r, 2, 90) * 10, e = -n * Math.log10(d), s = n * Math.log(d), under = e > 324, S = (a, b) => `Product ${a}, sum of logs ${b}`, E = `about $10^{-${Math.round(e)}}$`, [what] = pick(r, WHAT);
       if (e < 12 || (e > 280 && e < 345)) return null;

@@ -116,15 +116,16 @@ export default {
       { say: 'How steep is the penalty? By $\\lambda = \\sigma^2/\\tau^2$: noise variance over belief variance. With noise SD 2 it is $4/1 = 4$.' },
       { say: 'Hold the belief more loosely, $\\tau = 2$. Now $\\lambda = 4/4 = 1$. The red bowl flattens, and the best guess moves up to 4.8.', move: 3.4 },
       { say: 'Give the belief a sharp peak instead. The penalty becomes a V, as in the lasso, and pulls by a fixed amount: here from 6 to 5.', move: 3.4 },
+      { say: 'If the data only average 0.8, that fixed pull carries the guess to exactly 0, and holds it there. A bowl would shrink it, but never quite to 0.', move: 3.4 },
       { say: 'Back to bells. Set the noise and the belief. When do the data win, and when does the belief?' },
     ],
     controls: [{ id: 's', label: 'noise SD, σ', min: 0.5, max: 4, step: 0.5, value: 3 }, { id: 't', label: 'belief SD, τ', min: 0.5, max: 4, step: 0.5, value: 1 }],
     draw(g, at, v) {
-      g.view(PIX, true); const e = at(7), sg = mix(2, v.s, e), tau = mix(mix(1, 2, at(5)), v.t, e), lam = (sg * sg) / (tau * tau), vee = at(6) * (1 - e), turn = at(2), X = to(-1.5, 8, 30, 384), Y = to(0, 170, 240, 36), M = range(0, 190).map((i) => -1.5 + i / 20), data = (m) => 4 * (m - 6) ** 2, pen = (m) => mix(lam * m * m, 8 * Math.abs(m), vee), curve = (f) => M.filter((m) => f(m) <= 172).map((m) => [X(m), Y(f(m))]);
+      g.view(PIX, true); const e = at(8), cen = mix(mix(6, 0.8, at(7)), 6, e), sg = mix(2, v.s, e), tau = mix(mix(1, 2, at(5)), v.t, e), lam = (sg * sg) / (tau * tau), vee = at(6) * (1 - e), turn = at(2), X = to(-1.5, 8, 30, 384), Y = to(0, 170, 240, 36), M = range(0, 190).map((i) => -1.5 + i / 20), data = (m) => 4 * (m - cen) ** 2, pen = (m) => mix(lam * m * m, 8 * Math.abs(m), vee), curve = (f) => M.filter((m) => f(m) <= 172).map((m) => [X(m), Y(f(m))]);
       ruler(g, X, 240, [0, 2, 4, 6, 8]); g.text('guess', [384, 270], { size: 12, c: 'soft', align: 'right' });
-      g.line(curve(data), { c: 'blue', w: 2.5, upto: at(0) }); g.dot([X(6), 240], { c: 'blue', r: 4.5, o: at(0) }); g.text('data', [X(6), 226], { size: 12, c: 'blue', o: at(0) * (1 - at(3)) });
+      g.line(curve(data), { c: 'blue', w: 2.5, upto: at(0) }); g.dot([X(cen), 240], { c: 'blue', r: 4.5, o: at(0) }); g.text('data', [X(6), 226], { size: 12, c: 'blue', o: at(0) * (1 - at(3)) });
       const bellAt = (m) => 240 - 90 * Math.exp((-m * m) / 2), red = M.filter((m) => mix(0, pen(m), turn) <= 172).map((m) => [X(m), mix(bellAt(m), Y(pen(m)), turn)]); g.line(red, { c: 'red', w: 2.5, upto: at(1) }); g.text(turn > 0.5 ? 'penalty' : 'belief', [X(0), 256 + 14], { size: 12, c: 'red', o: at(1) });
-      const sum = (m) => data(m) + pen(m), best = mix((4 * 6) / (4 + lam), 5, vee), up = at(3); g.line(curve((m) => data(m) + up * pen(m)), { c: 'yellow', w: 3, o: during(up, 0, 0.3) }); g.line([[X(best), Y(sum(best))], [X(best), 240]], { c: 'yellow', w: 1.5, dash: true, o: during(up, 0.6, 1) }); g.dot([X(best), Y(sum(best))], { c: 'ink', r: 5.5, o: during(up, 0.6, 1) }); g.text(`best guess ${fix(best, 1)}`, [384, 20], { size: 15, bold: true, c: 'yellow', align: 'right', o: during(up, 0.6, 1) });
+      const sum = (m) => data(m) + pen(m), best = mix((4 * cen) / (4 + lam), Math.max(0, cen - 1), vee), up = at(3); g.line(curve((m) => data(m) + up * pen(m)), { c: 'yellow', w: 3, o: during(up, 0, 0.3) }); g.line([[X(best), Y(sum(best))], [X(best), 240]], { c: 'yellow', w: 1.5, dash: true, o: during(up, 0.6, 1) }); g.dot([X(best), Y(sum(best))], { c: 'ink', r: 5.5, o: during(up, 0.6, 1) }); g.text(`best guess ${fix(best, 1)}`, [384, 20], { size: 15, bold: true, c: 'yellow', align: 'right', o: during(up, 0.6, 1) });
       g.text(`λ = ${fix(sg * sg, 2)} / ${fix(tau * tau, 2)} = ${fix(lam, 2)}`, [30, 20], { size: 14, bold: true, c: 'red', align: 'left', o: at(4) * (1 - vee) });
     },
   },

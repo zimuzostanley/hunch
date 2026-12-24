@@ -19,7 +19,7 @@ const PAIRS = [['payload', 'latency', 'requests'], ['hours of study', 'exam scor
 const CONV = [['KB to bytes', 1000], ['ms to seconds', 0.001], ['minutes to seconds', 60], ['km to metres', 1000], ['pounds to pence', 100], ['hours to minutes', 60], ['grams to kg', 0.001]];
 
 export default [
-  { id: 'two-way-tables', name: 'Two-way tables', rungs: [
+  { id: 'two-way-tables', name: 'Two-way tables', lesson: '4.3', rungs: [
     [1150, 60, (r) => {
       const g = grid(r), { i, j } = g; if (Math.abs(g.cells[i][j] / g.tot[i] - g.col[j] / g.n) < 0.02) return null;
       return nums(`A two-way table of ${g.n} ${g.items}. Of the ${g.items} in the ${g.rows[i]} row, what percentage are in the "${g.cols[j]}" column? And what percentage of all ${g.items} are in that column? Give 1 decimal place.`, [[`${g.rows[i]} row (%)`, (100 * g.cells[i][j]) / g.tot[i]], [`All ${g.items} (%)`, (100 * g.col[j]) / g.n, 0.06]],
@@ -41,7 +41,7 @@ export default [
         [`Fill in a table for 10,000 ${what}: ${a * 100} from ${grp}, of which ${a * p1} are ${good}; ${(100 - a) * 100} from ${other}, of which ${(100 - a) * p2}.`, `Condition on the column: $${a * p1} / (${a * p1} + ${(100 - a) * p2}) = ${X(ans, 1)}\\%$.`, `That is far from the ${p1}% in the question, which conditions the other way. ${ans < p1 ? `Few ${what} come from ${grp}, so even its high rate fills only part of the column.` : `Those from ${other} are so rarely ${good} that they add little to the column.`}`], { near: 0.06, unit: '%' });
     }],
   ] },
-  { id: 'read-scatter', name: 'Reading a scatter plot', lesson: '4.1', rungs: [
+  { id: 'read-scatter', name: 'Reading a scatter plot', lesson: '4.4', rungs: [
     [1200, 40, (r) => {
       const at = int(r, 0, 4), n = 30, [xn, yn, mx, sx, my, sy, who] = pick(r, AXES);
       const z = at === 0 ? pair(r, n, 0.9) : at === 1 ? pair(r, n, -0.9) : at === 2 ? range(n, (i) => { const x = -1.9 + (3.8 * (i + r())) / n; return [x, 1.2 - 0.9 * x * x + 0.3 * gauss(r)]; }) : at === 3 ? pair(r, n, 0) : [...pair(r, n - 1, 0.97), [1.3, -2.1]];
@@ -80,7 +80,7 @@ export default [
         [`The new $x$ equals $\\bar x$, so $\\bar x$ does not move and the new point's own rectangle has zero width.`, `$\\bar y$ does move, but $\\sum (x_i - \\bar x)(y_i - \\bar y) = \\sum (x_i - \\bar x)y_i$ because the $x$ deviations sum to zero. So the sum is still ${P(S)}.`, `The divisor is now $${n + 1} - 1$: $${X(S)}/${n} = ${X(S / n, 3)}$. A point on the line $x = \\bar x$ cannot tilt the cloud, however wild its $y$. (It does inflate $s_y$, so $r$ shrinks.)`]);
     }],
   ] },
-  { id: 'r-properties', name: 'What r does and does not respond to', rungs: [
+  { id: 'r-properties', name: 'What r does and does not respond to', lesson: '4.8', rungs: [
     [1300, 50, (r) => {
       const rr = round(pick(r, [1, -1]) * (0.1 + 0.85 * r()), 2), T = [['$x$ is converted from Celsius to Fahrenheit, $x\' = 32 + 1.8x$', 1], ['$x$ is replaced by $100 - x$', -1], ['$y$ is converted from ms to seconds', 1], ['both $x$ and $y$ are replaced by their negatives', 1], ['$y$ is replaced by $-2y + 7$', -1], ['the roles of $x$ and $y$ are swapped', 1], ['$x$ is measured as a shortfall, $x\' = 50 - x/2$', -1], ['every $y$ has 1000 added', 1]], [a, b] = sample(r, T, 2);
       return nums(`Two variables have correlation $r = ${X(rr)}$. Find the correlation after each change, made separately to the original data. (a) ${a[0]}. (b) ${b[0]}.`, [['(a)', a[1] * rr], ['(b)', b[1] * rr]],
@@ -90,7 +90,7 @@ export default [
       const rr = round(0.86 + 0.12 * r(), 2), [xn, yn, who] = pick(r, PAIRS), n = int(r, 30, 900);
       const right = pick(r, [`On the whole, larger ${xn} goes with larger ${yn}`, `Converting ${xn} to different units would leave $r$ at ${rr}`, `The correlation of ${xn} with ${yn} equals that of ${yn} with ${xn}`]);
       return pickOf(r, `Across ${n} ${who}, ${xn} and ${yn} have $r = ${rr}$. Which statement follows from that alone?`, right,
-        [`A one-unit rise in ${xn} goes with a large rise in ${yn}`, `About ${Math.round(rr * 100)}% of the points lie on the line`, `Changes in ${xn} cause most of the changes in ${yn}`, `The relationship cannot be curved`, `${cap0(yn)} rises by about ${rr} units per unit of ${xn}`],
+        [`A one-unit rise in ${xn} goes with a large rise in ${yn}`, `About ${Math.round(rr * 100)}% of the ${who} lie on the line, and the rest are scattered about it`, `Changes in ${xn} cause most of the changes in ${yn}`, `The relationship cannot be curved`, `${cap0(yn)} rises by about ${rr} units per unit of ${xn}`],
         ['$r$ is the average product of z-scores: it measures how tightly the points hug a line once both axes are in standard deviations.', 'It has no units, so it says nothing about the slope in real units: $r = 0.95$ fits a slope of 0.001 or of 1000. "Strong correlation" is not "big effect".', 'It is symmetric, says nothing about cause, and a smooth curve can still score 0.9.']);
     }],
     [1800, 110, (r) => {
@@ -115,7 +115,7 @@ export default [
       ], ['The deviations of $y$ are a fixed multiple of those of $x$.', `The SD picks up $|{-${k}}| = ${k}$, not $-${k}$. That lost sign is the whole proof: it makes each $z_y$ the negative of $z_x$.`, 'Then the sum of products is minus the sum of squared z-scores, which is $n - 1$ for any data.']);
     }],
   ] },
-  { id: 'spearman', name: 'Rank correlation', rungs: [
+  { id: 'spearman', name: 'Rank correlation', lesson: '4.5', rungs: [
     [1350, 90, (r) => {
       const n = pick(r, [5, 6, 7]), y = sample(r, range(60, (i) => i + 5), n), [xn, yn, who] = pick(r, PAIRS), ry = ranks(y), d = ry.map((v, i) => i + 1 - v), D = dot(d, d); if (D === 0 || D === (n * (n * n - 1)) / 3) return null;
       return num(`${n} ${who}, listed in increasing order of ${xn}, have ${yn}: ${list(y)}. Find Spearman's rank correlation $r_s = 1 - \\dfrac{6\\sum d_i^2}{n(n^2 - 1)}$, to 3 decimal places.`, 1 - (6 * D) / (n * (n * n - 1)),
@@ -133,7 +133,7 @@ export default [
         ['Spearman\'s $r_s$ depends only on the order of the values. Pearson\'s $r$ depends on their spacing, up to a shift and a positive rescaling.', [`A shift or a positive rescaling changes neither order nor relative spacing.`, `The order of the values is kept, so the ranks and $r_s$ stay put. The spacing changes, so $r$ moves${/ranks/.test(how) ? ` (to ${rs}, since $r_s$ is Pearson's $r$ of the ranks)` : ''}.`, '', `The order is reversed, so every rank flips and $r_s$ changes sign. $r$ changes too.`][at]], { data: { at } });
     }],
   ] },
-  { id: 'causal-stories', name: 'Correlation is not causation', rungs: [
+  { id: 'causal-stories', name: 'Correlation is not causation', lesson: '4.6', rungs: [
     [1300, 45, (r) => {
       const n = int(r, 40, 900), rr = round(0.3 + 0.5 * r(), 2), k = int(r, 60, 900), kind = int(r, 0, 3), top = Math.sqrt(2 * Math.log(k)) * (0.8 + 0.15 * r()), luck = (m) => round(Math.tanh(top / Math.sqrt(Math.min(n, m) - 3)), 2); // what the best of k unrelated tries usually reaches
       const text = pick(r, [[`Across ${n} servers, those with more RAM logged more crashes ($r = ${rr}$). The team had been adding RAM to machines that kept crashing.`, `Across ${n} cities, more police officers per head goes with more crime ($r = ${rr}$). Cities hire officers when crime rises.`, `Among ${n} patients, those taking more painkillers report more pain ($r = ${rr}$). Doses are raised when pain gets worse.`, `Across ${n} teams, those with more alerts configured have more outages ($r = ${rr}$). Teams add an alert after each outage.`],
@@ -168,7 +168,7 @@ export default [
         [`A's overall rate is a weighted average: with a fraction $w$ of ${hard}, it is $${as} - ${g}w$. It slides from ${as}% down to ${al}% as $w$ goes from 0 to 1.`, `Set $${as} - ${g}w = ${X(B)}$: $w = ${X(as - B)}/${g} = ${X(f / 100)}$, that is ${f}%.`, `Past that mix A looks worse overall while being better for every single case. The weights carry the difficulty of the cases, not the quality of the ${grp.toLowerCase()}.`], { unit: '%', near: 0.06 });
     }],
   ] },
-  { id: 'unit-of-analysis', name: 'Whose correlation is it?', rungs: [
+  { id: 'unit-of-analysis', name: 'Whose correlation is it?', lesson: '4.7', rungs: [
     [1450, 50, (r) => {
       const k = int(r, 12, 60), rr = round(0.5 + 0.45 * r(), 2);
       const [grp, x, y, one] = pick(r, [['countries', 'chocolate eaten per head', 'Nobel prizes per head', 'a person who eats more chocolate is more likely to win a Nobel prize'], ['schools', 'average hours of homework', 'average exam score', 'a pupil who does more homework scores higher'], ['server racks', 'average CPU temperature', 'failures per machine', 'a machine that runs hotter fails more often'], ['cities', 'average income', 'cars per household', 'a household with a higher income owns more cars'], ['states', 'share of residents born abroad', 'literacy rate', 'a resident born abroad is more likely to be literate']]);
@@ -196,7 +196,7 @@ export default [
         [`Take the SD of ${y} as 1. Its variance splits into the part along the line, $r^2 = ${X(rr * rr)}$, and the scatter about it, $1 - r^2 = ${X(1 - rr * rr)}$.`, `Shrinking the SD of $x$ by ${k} shrinks the part along the line to $${X(rr * rr)} \\times ${k}^2 = ${X(rr * rr * k * k)}$. The scatter is untouched.`, `$r^2 = \\frac{${X(rr * rr * k * k)}}{${X(rr * rr * k * k)} + ${X(1 - rr * rr)}} = ${X(ans * ans, 4)}$, so $r = ${X(ans, 3)}$.`, `The ${x} predicts exactly as well as before. Only the window shrank.`], { near: 0.006 });
     }],
   ] },
-  { id: 'regression-preview', name: 'The line through the point of means', rungs: [
+  { id: 'regression-preview', name: 'The line through the point of means', lesson: '4.9', rungs: [
     [1350, 80, (r) => {
       const rr = pick(r, [0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8, -0.5, -0.4, -0.25]), sx = pick(r, [2, 4, 5, 8, 10]), sy = sx * pick(r, [0.5, 1.5, 2, 3, 4, 6]), xb = int(r, 10, 60), yb = int(r, 40, 300), x0 = xb + sx * pick(r, [-2, -1, 1, 2, 3]), b = (rr * sy) / sx, [xn, yn] = pick(r, PAIRS); if (x0 <= 0 || yb + b * (x0 - xb) <= 0 || xb < 2 * sx || yb < 2 * sy) return null;
       return nums(`${cap0(xn)} has mean ${xb} and SD ${sx}; ${yn} has mean ${yb} and SD ${P(sy)}; their correlation is ${P(rr)}. The regression line passes through the point of means with slope $r\\,s_y/s_x$. Find the slope, and the predicted ${yn} when ${xn} is ${x0}.`, [['Slope', b], ['Prediction', yb + b * (x0 - xb)]],

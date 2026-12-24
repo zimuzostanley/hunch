@@ -30,7 +30,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'bootstrap-se', name: 'The bootstrap standard error', lesson: '8', rungs: [
+  { id: 'bootstrap-se', name: 'The bootstrap standard error', lesson: '8.3', rungs: [
     [1300, 80, (r) => {
       const est = int(r, 30, 90), c = range(5, () => est + int(r, -9, 9)), [what, unit] = pick(r, WHAT), e = sd(c);
       if (e < 2 || Math.abs(mean(c) * 5 - Math.round(mean(c) * 5)) > 1e-6) return null;
@@ -86,7 +86,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'better-intervals', name: 'Bootstrap-t and BCa', rungs: [
+  { id: 'better-intervals', name: 'Bootstrap-t and BCa', lesson: '8.4', rungs: [
     [1700, 90, (r) => {
       const m = int(r, 40, 200), e = int(r, 10, 60) / 10, a = int(r, 24, 38) / 10, b = int(r, 14, 19) / 10, flip = r() < 0.5, [lo, hi] = flip ? [-b, a] : [-a, b], [what, unit] = pick(r, WHAT), f = (u, v) => iv(m - u * e, m - v * e);
       return pickOf(r, `The mean ${what} is ${m} ${unit}, with standard error ${P(e)}. In each resample $t^* = (\\text{copy} - ${m})/\\text{its own SE}$ is worked out. The 2.5% and 97.5% points of $t^*$ are ${P(lo)} and ${P(hi)}. Which is the 95% bootstrap-t interval?`, f(hi, lo), [f(-lo, -hi), f(1.96, -1.96), iv(m - hi * e / 2, m - lo * e / 2), f(Math.max(a, b), -Math.max(a, b))], [
@@ -149,7 +149,7 @@ export default [
       ], { near: 0.06, unit: '%' });
     }],
   ] },
-  { id: 'monte-carlo-error', name: 'How many resamples', rungs: [
+  { id: 'monte-carlo-error', name: 'How many resamples', lesson: '8.5', rungs: [
     [1450, 60, (r) => {
       const e = int(r, 10, 90) / 10, B = pick(r, [50, 200, 450, 800, 1250, 2000, 5000]), k = pick(r, [2, 3, 4, 5, 10]), mc = e / Math.sqrt(2 * B), st = pick(r, STATS), [what] = pick(r, WHAT);
       return nums(`With ${gb(B)} resamples the bootstrap SE of the ${st} of ${what} is ${P(e)}. Rerun with another seed, it would change by about $\\text{SE}/\\sqrt{2B}$. Find that amount (3 decimal places), and the number of resamples that would make it ${k} times smaller.`, [['Change', mc, 0.0011], ['Resamples', B * k * k]], [
@@ -171,7 +171,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'what-to-resample', name: 'What to resample', rungs: [
+  { id: 'what-to-resample', name: 'What to resample', lesson: '8.7', rungs: [
     [1450, 50, (r) => {
       const n = int(r, 3, 30) * 10, m = int(r, 4, 25), [what] = pick(r, WHAT), kind = int(r, 0, 4), W = pick(r, [['users', 'sessions', 'length'], ['schools', 'pupils', 'score'], ['patients', 'visits', 'cost'], ['drivers', 'trips', 'distance'], ['shops', 'orders', 'value']]), XY = pick(r, [['height', 'weight'], ['age', 'income'], ['load', 'latency'], ['rainfall', 'yield'], ['price', 'sales']]);
       const [text, right, why] = [
@@ -223,10 +223,10 @@ export default [
         [`Raising the number of resamples to 100,000 would bring the coverage near 95%`, false, 'More resamples copy the same too-small world more precisely. No copy can pass the largest value seen.'],
         [`The interval works if $n$ is large, since the sample then resembles the population`, false, `The maximum looks only at the very edge, where the sample always falls short. The gap to $\\theta$ shrinks, but the interval still ends before it.`],
         [`The interval is centred on $\\theta$, but too narrow`, false, `It lies wholly below $\\theta$. The maximum is biased low: on average it is $${n}\\theta/${n + 1}$.`],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'interval-method', name: 'Bootstrap, exact, or formula', lesson: '8.1', rungs: [
+  { id: 'interval-method', name: 'Bootstrap, exact, or formula', lesson: '8.8', rungs: [
     [1600, 60, (r) => {
       const [what, , things] = pick(r, WHAT), n = int(r, 3, 20) * 10, at = int(r, 0, 4), OPTS = ['Formula for a mean: $\\bar x \\pm t\\,s/\\sqrt{n}$', 'Exact interval from order statistics', 'Bootstrap of the statistic (BCa or percentile)', 'Block bootstrap', 'Permutation test'];
       const [text, why] = [

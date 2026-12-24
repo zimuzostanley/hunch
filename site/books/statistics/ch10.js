@@ -16,7 +16,7 @@ const uOf = (a, b) => sum(a.map((x) => b.filter((y) => x > y).length));
 const ways = (a, b) => { let W = { '0,0': 1 }; for (let k = 1; k <= a + b; k++) { const N = {}; for (const [key, w] of Object.entries(W)) { const [n, u] = key.split(',').map(Number); N[key] = (N[key] ?? 0) + w; if (n < a) { const t = `${n + 1},${u + (k - 1 - n)}`; N[t] = (N[t] ?? 0) + w; } } W = N; } return range(a * b + 1, (u) => W[`${a},${u}`] ?? 0); };
 
 export default [
-  { id: 'pooled-or-separate', name: 'One pooled rate or two', rungs: [
+  { id: 'pooled-or-separate', name: 'One pooled rate or two', lesson: '10.4', rungs: [
     [1350, 60, (r) => {
       const nA = int(r, 2, 40) * 100, nB = r() < 0.6 ? nA : int(r, 2, 40) * 100, a = int(r, 4, 60), b = a + pick(r, [-4, -3, -2, 2, 3, 4, 5, 6]), xA = (nA * a) / 100, xB = (nB * b) / 100, p = round((xA + xB) / (nA + nB), 4), test = r() < 0.5, [u, v] = pick(r, ARMS), pa = P(a / 100), pb = P(b / 100);
       if (b < 2) return null;
@@ -49,7 +49,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'expected-counts', name: 'What independence expects', lesson: '10', rungs: [
+  { id: 'expected-counts', name: 'What independence expects', lesson: '10.5', rungs: [
     [1200, 50, (r) => {
       const K = pick(r, KINDS), q = pick(r, [10, 20, 25, 30, 40, 60]), R = sample(r, range(24, (i) => 20 * (i + 2)), 3), N = sum(R), C = (N * q) / 100, i = int(r, 0, 2), d = int(r, 2, 6), dv = shuffle(r, [d, -d, 0]), O = R.map((v, j) => (v * q) / 100 + dv[j]), [, did] = pick(r, EVENTS), E = (R[i] * q) / 100;
       if (!distinct([E, round(N / 6, 1), round(C / 3, 1), O[i], round(R[i] / 2, 1)])) return null;
@@ -78,7 +78,7 @@ export default [
       ], table(['Class', 'Observed', 'Expected'], K.map((k, i) => [k, O[i], E[i]])));
     }],
   ] },
-  { id: 'chi-squared-sense', name: 'What chi-squared measures', lesson: '10', rungs: [
+  { id: 'chi-squared-sense', name: 'What chi-squared measures', lesson: '10.5', rungs: [
     [1300, 50, (r) => {
       const e = int(r, 2, 20) * 5, k = pick(r, [2, 3, 4, 5, 10]), d = int(r, 3, Math.max(4, Math.floor(e / 2))), [things] = pick(r, EVENTS), c = d * d / e;
       return pickOf(r, `Two classes of ${things} each came out ${d} above expectation. One was expected to hold ${e}, the other ${e * k}. How do their contributions to $\\chi^2$ compare?`, `The class expecting ${e} adds ${k} times as much`, ['They add the same, since both miss by ' + d, `The class expecting ${e * k} adds ${k} times as much`, `The class expecting ${e} adds ${k * k} times as much`], [
@@ -123,7 +123,7 @@ export default [
       ], { near: n * 0.0101 });
     }],
   ] },
-  { id: 'fisher-exact', name: 'Small tables: Fisher’s exact test', rungs: [
+  { id: 'fisher-exact', name: 'Small tables: Fisher’s exact test', lesson: '10.6', rungs: [
     [1450, 70, (r) => {
       const a = int(r, 5, 14), b = int(r, 5, 14), K = int(r, 4, Math.min(a, b) + 3), k = int(r, Math.ceil((K * a) / (a + b)) + 1, Math.min(a, K)), [things, did] = pick(r, [['patients', 'recovered'], ['users', 'stayed'], ['plants', 'flowered'], ['pupils', 'passed'], ['mice', 'found the food'], ['machines', 'failed']]), N = a + b, f = (x, y, z, w, u, v) => `$\\binom{${x}}{${y}}\\binom{${z}}{${w}} / \\binom{${u}}{${v}}$`;
       if (k > Math.min(a, K) || K - k > b || N - K < a - k) return null;
@@ -198,7 +198,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'anova-table', name: 'Completing an ANOVA table', lesson: '10.1', rungs: [
+  { id: 'anova-table', name: 'Completing an ANOVA table', lesson: '10.7', rungs: [
     [1450, 90, (r) => {
       const k = int(r, 3, 6), n = int(r, 4, 9), N = k * n, B = int(r, 10, 200), W = int(r, 20, 400), F = B / (k - 1) / (W / (N - k)), [gs, , what] = pick(r, GROUPS);
       if (F > 20) return null;
@@ -227,7 +227,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'f-is-t-squared', name: 'Two groups: F and t', lesson: '10.1', rungs: [
+  { id: 'f-is-t-squared', name: 'Two groups: F and t', lesson: '10.7', rungs: [
     [1400, 45, (r) => {
       const t = pick(r, range(55, (i) => (i + 6) / 10).filter((x) => x !== 1)), F = round(t * t, 2), n = int(r, 5, 40), [what] = pick(r, WHAT), rev = r() < 0.4;
       if (rev) return pickOf(r, `A pooled $t$-test on the ${what} of two groups of ${n} gives $t = ${X(-t)}$. What would an analysis of variance on the same data give?`, `$F = ${X(F)}$, same p-value`, [`$F = ${X(-F)}$, same p-value`, `$F = ${X(t)}$, half the p-value`, `$F = ${X(F)}$, a smaller p-value`], [`With two groups $F = t^2 = ${X(F)}$, always positive.`, 'Squaring folds the two tails of $t$ into the one upper tail of $F$, so the two-sided p-value is the same.', 'What $F$ loses is the direction. That is one reason to prefer $t$ when there are only two groups.']);
@@ -242,7 +242,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'after-anova', name: 'Which groups differ', rungs: [
+  { id: 'after-anova', name: 'Which groups differ', lesson: '10.8', rungs: [
     [1400, 60, (r) => {
       const h = int(r, 15, 45) / 10, m = [0, int(r, 5, 60) / 10, int(r, 5, 60) / 10], D = [['B − A', m[1]], ['C − A', m[2]], ['C − B', m[2] - m[1]]].map(([t, d]) => [round(d - h, 1), round(d, 1), round(d + h, 1), t]), far = D.filter((d) => d[0] > 0 || d[2] < 0), say = (s) => (s.length ? s.map((d) => d[3]).join(' and ') : 'None'), [gs, , what, unit] = pick(r, GROUPS);
       if (D.some((d) => Math.abs(d[0]) < 0.35 || Math.abs(d[2]) < 0.35) || far.length === 3) return null;
@@ -277,11 +277,12 @@ export default [
       return verdict(r, `${what[0].toUpperCase() + what.slice(1)} (${unit}). A: ${list(a)}. B: ${list(b)}. The largest value, ${top}, turns out to be a typing error for ${top * f}. Which statement is true?`, [
         [`The Mann-Whitney statistic stays exactly the same`, true, 'The value was the largest before and still is. Its rank is unchanged, and so is everybody else\'s.'],
         [`The mean of ${G} rises by ${P((top * (f - 1)) / g.length, 1)}`, true, `The whole increase, ${gb(top * (f - 1))}, is shared among ${g.length} values. One value can move a mean anywhere.`],
+        [`The median of ${G} stays where it was`, true, 'The largest of the group has moved further out, and the middle has not noticed.'],
         [`The ranks of the other ${na + nb - 1} values change`, false, 'They keep their places in the queue. Only the size of the last one has grown.'],
         [`The median of ${G} rises about ${f} times`, false, 'The middle value has not moved. Only the largest has.'],
         ['The $t$ statistic stays the same, as no value changed its group', false, 'The $t$ statistic uses the values. Both the mean and the SD of one group are now ruled by a single number.'],
         [`Mann-Whitney now finds a gap ${f} times as large`, false, 'A rank says only how many values lie below. How far above them it is makes no difference.'],
-      ]);
+      ], { flip: true });
     }],
     [1500, 80, (r) => {
       const a = int(r, 4, 14), b = int(r, 4, 14), u = int(r, 1, a * b - 1), R = u + (a * (a + 1)) / 2, [x, y] = pick(r, [['new page', 'old page'], ['northern shops', 'southern shops'], ['night shift', 'day shift'], ['treated plants', 'untreated plants'], ['first brand', 'second brand'], ['first server', 'second server']]), [what] = pick(r, WHAT);
@@ -310,7 +311,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'sign-test', name: 'The sign test', rungs: [
+  { id: 'sign-test', name: 'The sign test', lesson: '10.9', rungs: [
     [1400, 80, (r) => {
       const n = int(r, 6, 16), k = int(r, Math.ceil(n * 0.7), n), t = int(r, 0, 4), [who, what] = pick(r, WHO), two = r() < 0.7, c = range(n - k + 1, (i) => choose(n, k + i)), p = ((two ? 2 : 1) * sum(c)) / 2 ** n;
       if (p >= 0.9 || p < 0.004) return null;
@@ -329,7 +330,7 @@ export default [
         ['The large value makes the $t$ statistic very large', false, 'It raises the SD even more than the mean. One huge value drags $t$ towards 1, and a real effect can disappear.'],
         ['The sign test is the most powerful of the three', false, 'It throws away the most, both sizes and ranks. Less information generally means less power.'],
         ['The signed-rank test needs the differences to be Normal', false, 'It needs them to be symmetric about zero when nothing is going on, whatever the shape.'],
-      ]);
+      ], { flip: true });
     }],
     [1850, 100, (r) => {
       const n = int(r, 6, 10), v = asc(sample(r, range(30, (i) => i + 1), n)), neg = sample(r, range(4), int(r, 1, 2)), d = shuffle(r, v.map((x, i) => (neg.includes(i) ? -x : x))), w = sum(neg.map((i) => i + 1)), cnt = range(2 ** n).filter((m) => sum(range(n).filter((i) => (m >> i) & 1).map((i) => i + 1)) <= w).length, ps = (2 * sum(range(neg.length + 1, (i) => choose(n, i)))) / 2 ** n, pw = (2 * cnt) / 2 ** n, [who, what] = pick(r, WHO), pair = (x, y) => `Signed-rank ${pct(x)}, sign test ${pct(y)}`;
@@ -340,7 +341,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'unit-of-assignment', name: 'Analyse what you randomised', rungs: [
+  { id: 'unit-of-assignment', name: 'Analyse what you randomised', lesson: '10.10', rungs: [
     [1400, 50, (r) => {
       const n = int(r, 4, 90) * 50, m = int(r, 3, 30), [big, small, one, bit] = pick(r, [['users', 'pageviews', 'user', 'pageview'], ['patients', 'visits', 'patient', 'visit'], ['schools', 'pupils', 'school', 'pupil'], ['drivers', 'trips', 'driver', 'trip'], ['shops', 'customers', 'shop', 'customer'], ['households', 'days', 'household', 'day']]), k = int(r, 0, 1);
       const right = k ? `The ${gb(n)} ${big}, each reduced to its own rate` : `The ${gb(n * m)} ${small}, one by one`;
@@ -377,7 +378,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'novelty', name: 'Effects that fade or grow', rungs: [
+  { id: 'novelty', name: 'Effects that fade or grow', lesson: '10.12', rungs: [
     [1350, 50, (r) => {
       const L = int(r, 1, 6) / 2, A = int(r, 4, 10) / 2, q = pick(r, [0.7, 0.75, 0.8]), up = r() < 0.35, f = (t) => L + (up ? -0.8 : 1) * A * q ** (t - 1), days = range(21, (i) => i + 1), pts = days.map((t) => [t, round(f(t) + (r() - 0.5) * 0.25, 2)]), first = mean(pts.slice(0, 3).map((p) => p[1])), all = mean(pts.map((p) => p[1])), v = pts.map((p) => p[1]), lab = (x) => `About ${P(round(x, 1))} points`, [u, w] = pick(r, ARMS);
       if (Math.abs(all - L) < 0.4) return null;
@@ -395,7 +396,7 @@ export default [
       ], table(['Visitors', 'Week 1', 'Week 3'], [['Returning', ...g(ret)], ['New', ...g(neu)]]));
     }],
   ] },
-  { id: 'sample-ratio', name: 'Checking the split', rungs: [
+  { id: 'sample-ratio', name: 'Checking the split', lesson: '10.11', rungs: [
     [1400, 70, (r) => {
       const n = pick(r, [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]), z = pick(r, [0.5, 1, 1.5, 2, 4, 5, 6, 8]) * (0.85 + 0.3 * r()), d = Math.max(1, Math.round((z * Math.sqrt(n)) / 2)), x2 = (4 * d * d) / n, bad = x2 > 10.83, o = (v, b) => `$\\chi^2 = ${X(v, 2)}$: ${b ? 'find the bug before reading any metric' : 'no alarm, read on'}`, [u, v] = pick(r, ARMS), pd = (100 * (n / 2 + d)) / n;
       if (Math.abs(x2 - 10.83) < 1.5 || x2 < 0.05) return null;
@@ -406,16 +407,26 @@ export default [
       ]);
     }],
     [1600, 60, (r) => {
-      const n = pick(r, [20, 40, 50, 80, 100, 200]) * 1000, g = int(r, 8, 20) / 1000, a = Math.round(n * (0.5 + g)), x2 = (4 * (a - n / 2) ** 2) / n, l = int(r, 5, 40) / 10, [u, v] = pick(r, ARMS);
-      if (x2 < 14) return null;
-      return verdict(r, `An even split came out as ${gb(a)} on the ${u} and ${gb(n - a)} on the ${v}, $\\chi^2 = ${X(x2, 1)}$ on 1 degree of freedom. The ${v} shows a lift of ${P(l)} points, $p = 0.01$. Which is right?`, [
+      const fine = r() < 0.45, n = pick(r, [20, 40, 50, 80, 100, 200]) * 1000, g = fine ? Math.sqrt((0.05 + 1.7 * r()) / n) / 2 : int(r, 8, 20) / 1000, a = Math.round(n * (0.5 + g)), x2 = (4 * (a - n / 2) ** 2) / n, l = int(r, 5, 40) / 10, [u, v] = pick(r, ARMS);
+      if (!fine && x2 < 14) return null;
+      const ask = `A planned even split came out as ${gb(a)} on the ${u} and ${gb(n - a)} on the ${v}, $\\chi^2 = ${X(x2, 1)}$ on 1 degree of freedom. The ${v} shows a lift of ${P(l)} points, $p = 0.01$. Which statement is right?`;
+      return verdict(r, ask, fine ? [
+        [`A fair split of ${gb(n)} people is often this uneven, or more so`, true, `Chi-squared passes 3.84 in only 5% of fair splits. ${P(x2, 1)} is an everyday value.`],
+        ['The counts give no reason to distrust the comparison', true, 'The check looks for missing people, and the counts show no sign of any.'],
+        ['As far as the split goes, the p-value for the lift can be read in the usual way', true, 'It supposes that chance alone made the groups. Nothing in the counts speaks against that.'],
+        ['The missing people were probably not a random selection, so the arms can no longer be compared', false, `Nothing suggests that anybody is missing. A gap of ${gb(2 * a - n)} is what coin tosses leave.`],
+        ['The lift may come entirely from who went missing', false, `There is no sign that anybody did. Chi-squared is ${P(x2, 1)}, far below the values that point to a fault.`],
+        [`${gb(2 * a - n)} people should be dropped from the larger arm before the arms are compared`, false, 'The arms need not be equal in size. Rates and means are compared, not totals.'],
+        ['The small value proves that people were assigned as planned', false, 'Not rejecting is not proof. A fault that hits both arms alike would leave the counts even.'],
+      ] : [
         ['The missing people were probably not a random selection, so the arms can no longer be compared', true, 'If the people lost were, say, those on slow phones, the arm that lost them looks better without having done anything.'],
+        ['The cause of the uneven split has to be found before any metric is read', true, 'Until it is known who was lost and why, a difference between the arms has two possible sources.'],
         [`The lift may come entirely from who went missing`, true, 'The p-value for the lift supposes two comparable groups. That supposition has just failed.'],
         [`Dropping ${gb(2 * a - n)} people at random from the larger arm repairs the test`, false, 'That makes the counts equal, not the groups. Whatever kind of person was lost is still missing.'],
         [`The lift can be trusted, as each arm still has over ${gb(Math.floor((n - a) / 1000) * 1000)} people`, false, 'Size does not help against a crooked comparison. It only makes the wrong answer more precise.'],
         [`Chi-squared shows that the ${v} drives people away, so it is the worse design`, false, 'It shows that the split is not the one planned. A redirect, a filter or a logging fault are common reasons.'],
         ['The mismatch matters only if $p$ for the lift is above 0.05', false, 'It comes before the metric. With a broken split neither a small nor a large p-value can be read.'],
-      ]);
+      ], { flip: true });
     }],
     [1750, 90, (r) => {
       const p = pick(r, [0.5, 0.5, 0.6, 0.7, 0.8, 0.9]), d = int(r, 4, 30) / 1000, c = pick(r, [[3.84, '5%'], [6.63, '1%'], [10.83, '0.1%']]), n = (c[0] * p * (1 - p)) / (d * d), [u, v] = pick(r, ARMS);
@@ -467,7 +478,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'group-test-choice', name: 'Which test for which groups', rungs: [
+  { id: 'group-test-choice', name: 'Which test for which groups', lesson: '16.1', rungs: [
     [1450, 45, (r) => {
       const [gs, , what] = pick(r, GROUPS), n = int(r, 20, 90), s = int(r, 5, 12), k = int(r, 3, 6), [who, w2] = pick(r, WHO), OP = ['Two-proportion z-test', 'Chi-squared test of independence', 'Fisher’s exact test', 'One-way ANOVA', 'Mann-Whitney test', 'Kruskal-Wallis test', 'Wilcoxon signed-rank test', 'Chi-squared goodness of fit'];
       const S = [
@@ -483,7 +494,7 @@ export default [
       return fixed(`${text}${/^(Mean|\d[\d,]* visitors)/.test(text) ? '. Which test fits best?' : '? Which test fits best?'}`, opts.map((i) => OP[i]), opts.indexOf(ans), [why, 'Ask what kind of outcome it is, how many groups there are, whether they are linked in pairs, and whether means and Normal shapes can be trusted.']);
     }],
   ] },
-  { id: 'two-rates', name: 'Two rates: interval, p-value, decision', rungs: [
+  { id: 'two-rates', name: 'Two rates: interval, p-value, decision', lesson: '10.4', rungs: [
     [1500, 110, (r) => {
       const n1 = int(r, 2, 40) * 100, n2 = int(r, 2, 40) * 100, a = int(r, 4, 70), b = a + pick(r, [-1, 1]) * int(r, 1, 9), x1 = (n1 * a) / 100, x2 = (n2 * b) / 100, se = Math.sqrt((a * (100 - a)) / n1 + (b * (100 - b)) / n2), lo = b - a - 1.96 * se, hi = b - a + 1.96 * se, [who, did] = pick(r, EVENTS);
       if (b < 2 || Math.min(x1, x2) < 10 || Math.min(Math.abs(lo), Math.abs(hi)) < 0.05) return null;
@@ -513,7 +524,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'judging-f', name: 'Is F large enough?', lesson: '10.1', rungs: [
+  { id: 'judging-f', name: 'Is F large enough?', lesson: '10.7', rungs: [
     [1450, 50, (r) => {
       const at = int(r, 0, 3), n = range(4, () => int(r, 8, 30)), sd = range(4, (i) => { const s = int(r, 4, i === at ? 7 : 15), v = range(3, () => Math.max(1, Math.round(s * (0.88 + 0.24 * r())))); if (i === at) v[int(r, 0, 2)] = s * int(r, 4, 5); return v; }), mean3 = range(4, (i) => { const m = int(r, 40, 90), w = i === at ? 4 : 30; return range(3, () => m + int(r, -w, w)); }), ratio = sd.map((v) => Math.max(...v) / Math.min(...v)), [, , what] = pick(r, GROUPS);
       if (ratio.some((x, i) => (i === at ? x < 3.5 : x > 1.5))) return null;

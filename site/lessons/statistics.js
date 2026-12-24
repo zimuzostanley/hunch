@@ -1,21 +1,37 @@
 import { clamp, during, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
 import l1 from './statistics/ch01.js';
+import m1 from './statistics/ch01-more.js';
 import l2 from './statistics/ch02.js';
+import m2 from './statistics/ch02-more.js';
 import l3 from './statistics/ch03.js';
+import m3 from './statistics/ch03-more.js';
 import l4 from './statistics/ch04.js';
+import m4 from './statistics/ch04-more.js';
 import l5 from './statistics/ch05.js';
+import m5 from './statistics/ch05-more.js';
 import l6 from './statistics/ch06.js';
+import m6 from './statistics/ch06-more.js';
 import l7 from './statistics/ch07.js';
+import m7 from './statistics/ch07-more.js';
 import l8 from './statistics/ch08.js';
+import m8 from './statistics/ch08-more.js';
 import l9 from './statistics/ch09.js';
+import m9 from './statistics/ch09-more.js';
 import l10 from './statistics/ch10.js';
+import m10 from './statistics/ch10-more.js';
 import l11 from './statistics/ch11.js';
+import m11 from './statistics/ch11-more.js';
 import l12 from './statistics/ch12.js';
+import m12 from './statistics/ch12-more.js';
 import l13 from './statistics/ch13.js';
+import m13 from './statistics/ch13-more.js';
 import l14 from './statistics/ch14.js';
+import m14 from './statistics/ch14-more.js';
 import l15 from './statistics/ch15.js';
+import m15 from './statistics/ch15-more.js';
 import l16 from './statistics/ch16.js';
+import m16 from './statistics/ch16-more.js';
 
 // ---------- Shared by the lessons
 const PIX = [0, 400, 300, 0], range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i), total = (xs) => xs.reduce((a, b) => a + b, 0), mean = (xs) => total(xs) / xs.length;
@@ -405,4 +421,4 @@ const FIRST = {
 };
 
 // The second pass adds lessons chapter by chapter, kept in ./statistics/.
-export default { ...FIRST, ...l1, ...l2, ...l3, ...l4, ...l5, ...l6, ...l7, ...l8, ...l9, ...l10, ...l11, ...l12, ...l13, ...l14, ...l15, ...l16 };
+export default { ...FIRST, ...l1, ...m1, ...l2, ...m2, ...l3, ...m3, ...l4, ...m4, ...l5, ...m5, ...l6, ...m6, ...l7, ...m7, ...l8, ...m8, ...l9, ...m9, ...l10, ...m10, ...l11, ...m11, ...l12, ...m12, ...l13, ...m13, ...l14, ...m14, ...l15, ...m15, ...l16, ...m16 };

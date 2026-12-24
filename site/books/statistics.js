@@ -17,6 +17,7 @@ import * as c15 from './statistics/ch15.js';
 import * as c16 from './statistics/ch16.js';
 import { extra } from './statistics/more.js';
 import { gaps } from './statistics/gaps.js';
+import { seen } from './statistics/seen.js';
 import { ending } from './statistics/kit.js';
 
 // ---------- Local helpers
@@ -70,7 +71,7 @@ const ch1 = { n: 1, title: 'Data and distributions', skills: [
         [`The areas add to 1. The known bars have area $${X(known)}$, so the smudged bar has area $${X(1 - known)}$ and height $${X(h[gone], 5)}$.`, `Take the part of each bar between ${a} and ${b}: ${part.map((p, i) => (p ? `$${p} \\times ${X(h[i], 5)}$` : '')).filter(Boolean).join(' + ')} $= ${X(ans / n)}$.`, `$${X(ans / n)} \\times ${n} = ${X(ans)}$ values.`], table(['Bin', 'Height'], h.map((x, j) => [`${edges[j]} to ${edges[j + 1]}`, j === gone ? '?' : P(x, 5)])));
     }],
   ] },
-  { id: 'cut-axis', name: 'Bar charts with a cut axis', rungs: [
+  { id: 'cut-axis', name: 'Bar charts with a cut axis', lesson: '1.5', rungs: [
     [1200, 40, (r) => {
       const c = 5 * int(r, 4, 17), d = pick(r, [1, 2, 4, 5]), k = pick(r, [1.5, 2, 2.5, 3, 4, 5]), b = c + d, a = c + k * d; if (a > 99) return null;
       const what = pick(r, ['Uptime', 'The pass rate', 'Satisfaction', 'The on-time rate', 'Accuracy', 'Retention']);
@@ -88,7 +89,7 @@ const ch1 = { n: 1, title: 'Data and distributions', skills: [
 
 // ---------- 2. Centre and spread
 const ch2 = { n: 2, title: 'Centre and spread', skills: [
-  { id: 'sample-variance', name: 'The sample variance', rungs: [
+  { id: 'sample-variance', name: 'The sample variance', lesson: '2.6', rungs: [
     [1300, 75, (r) => {
       const n = pick(r, [5, 5, 6]), x = range(n, () => int(r, 2, 30)), S = ss(x); if (!clean(mean(x), 0) || !clean(S / (n - 1), 1) || S < 20) return null;
       const [thing, unit] = pick(r, THINGS);
@@ -103,7 +104,7 @@ const ch2 = { n: 2, title: 'Centre and spread', skills: [
         [`Recover the sums: $\\sum x = ${n * m}$ and $\\sum x^2 = ${n - 1} \\times ${v} + ${n} \\times ${m}^2 = ${sq}$.`, `Correct them: $\\sum x = ${n * m2}$, so the mean is $${m2}$. $\\sum x^2 = ${sq} - ${w < 0 ? `(${w})` : w}^2 + ${v2}^2 = ${sq2}$.`, `Squared deviations: $${sq2} - ${n} \\times ${m2}^2 = ${S2}$.`, `$s^2 = ${S2} / ${n - 1} = ${X(S2 / (n - 1))}$.`]);
     }],
   ] },
-  { id: 'robust-centre', name: 'Trimmed means and medians', rungs: [
+  { id: 'robust-centre', name: 'Trimmed means and medians', lesson: '2.4', rungs: [
     [1300, 60, (r) => {
       const n = int(r, 7, 12), pc = pick(r, [10, 15, 20, 25]), g = Math.floor((n * pc) / 100 + 1e-9), x = range(n, () => int(r, 10, 40)); if (g < 1) return null; x[int(r, 0, n - 1)] = int(r, 80, 300);
       const s = asc(x), kept = s.slice(g, n - g); if (!clean(mean(kept), 1) || (s[g - 1] === s[g] && r() < 0.5)) return null;
@@ -149,7 +150,7 @@ const ch3 = { n: 3, title: 'Quantiles, box plots and shape', skills: [
         [`${n > 12 ? `Near the target the sorted list runs ${list(s.slice(Math.max(0, k - 1), k + 3))}` : `Sorted: ${list(s)}`}. ${P(v)} lies between value ${k + 1} (${s[k]}) and value ${k + 2} (${s[k + 1]}).`, `Fraction of the gap: $(${X(v)} - ${s[k]}) / ${s[k + 1] - s[k]} = ${f}$, so $h = ${X(k + 1 + f)}$.`, `$p = (h - 1) / (n - 1) = ${X(k + f)} / ${n - 1} = ${X(p)}$, which is ${P(100 * p)}%.`], { near: 0.06, unit: '%' });
     }],
   ] },
-  { id: 'box-plot-fences', name: 'Fences, whiskers and outliers', rungs: [
+  { id: 'box-plot-fences', name: 'Fences, whiskers and outliers', lesson: '3.4', rungs: [
     [1500, 90, (r) => {
       const n = pick(r, [9, 13]), x = range(n - 1, () => int(r, 20, 60)); x.push(r() < 0.5 ? int(r, 62, 110) : int(r, 1, 18)); const y = shuffle(r, x), s = asc(y); if (!distinct(y)) return null;
       const a = s[(n - 1) / 4], b = s[(3 * (n - 1)) / 4], lo = a - 1.5 * (b - a), hi = b + 1.5 * (b - a), inside = s.filter((v) => v >= lo && v <= hi); if (inside.length === n || s.some((v) => v === lo || v === hi)) return null;
@@ -162,7 +163,7 @@ const ch3 = { n: 3, title: 'Quantiles, box plots and shape', skills: [
         [`Include $x$ when counting: $n = ${n}$, so $Q_1$ is at position $${X(qa)}$ and $Q_3$ at position $${X(qb)}$.`, `Sorted without $x$: ${list(s)}. So $Q_1 = ${X(a)}$ and $Q_3 = ${X(b)}$, whatever $x$ is.`, `Upper fence: $${X(b)} + 1.5 \\times ${X(b - a)} = ${X(ans)}$.`], { near: 0.02 });
     }],
   ] },
-  { id: 'tail-fan-out', name: 'Slow tails when calls fan out', rungs: [
+  { id: 'tail-fan-out', name: 'Slow tails when calls fan out', lesson: '3.6', rungs: [
     [1400, 50, (r) => {
       const n1 = int(r, 1, 4), n2 = int(r, 1, 4), p1 = pick(r, [2, 5, 10, 20, 25, 30, 40, 50]), p2 = pick(r, [2, 5, 10, 20, 25, 30, 40, 50]), A = pick(r, ['search', 'login', 'stock', 'pricing']), B = pick(r, ['payment', 'image', 'advert', 'review']); if (p1 === p2) return null;
       const ok = (1 - p1 / 100) ** n1 * (1 - p2 / 100) ** n2;
@@ -256,7 +257,7 @@ const ch5 = { n: 5, title: 'Sampling and study design', skills: [
         [`Overall mean: $${m.map((v, i) => `${W[i]} \\times ${v}`).join(' + ')} = ${X(M)}$.`, `Within: $${s.map((v, i) => `${W[i]} \\times ${v}^2`).join(' + ')} = ${X(within)}$.`, `Between: $${m.map((v, i) => `${W[i]} \\times ${X(Math.abs(v - M))}^2`).join(' + ')} = ${X(between)}$.`, `Stratifying removes the between part: $${X(within)} / ${X(within + between)} = ${X(share, 1)}$%.`], table(['Stratum', 'Share', 'Mean', 'SD'], m.map((v, i) => [String.fromCharCode(65 + i), W[i], v, s[i]])));
     }],
   ] },
-  { id: 'missing-data-bounds', name: 'How bad could the missing data be', rungs: [
+  { id: 'missing-data-bounds', name: 'How bad could the missing data be', lesson: '5.5', rungs: [
     [1350, 60, (r) => {
       const N = 100 * int(r, 4, 40), rr = pick(r, [20, 25, 30, 40, 50, 60, 70, 75, 80]), n = (N * rr) / 100, y = 5 * int(r, 5, 19), k = (n * y) / 100; if (!clean(k, 0)) return null;
       const who = pick(r, ['customers', 'voters', 'staff', 'tenants', 'members', 'patients']), q = pick(r, ['support the plan', 'would renew', 'feel safe', 'want longer hours', 'have moved in the last year']);
@@ -326,7 +327,7 @@ const ch6 = { n: 6, title: 'Sampling distributions and standard error', skills: 
         [`For $n$ items the total has mean $${mu}n$ and SD $${sd}\\sqrt n$.`, `Need $${mu}n + ${2 * sd}\\sqrt n \\le ${C}$. Put $m = \\sqrt n$: $${mu}m^2 + ${2 * sd}m - ${C} \\le 0$.`, `The positive root is $m \\approx ${X((-sd + Math.sqrt(sd * sd + mu * C)) / mu, 3)}$, so $n \\le ${X(((-sd + Math.sqrt(sd * sd + mu * C)) / mu) ** 2, 2)}$.`, `The largest whole number is ${n}.`]);
     }],
   ] },
-  { id: 'variance-rules', name: 'Spread of sums and differences', rungs: [
+  { id: 'variance-rules', name: 'Spread of sums and differences', lesson: '16.2', rungs: [
     [1400, 50, (r) => {
       const [p, q, h] = pick(r, [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [20, 21, 29]]), a = pick(r, [1, 2, 3, 4, 5].filter((v) => p % v === 0)), b = pick(r, [1, 2, 3, 4, 6].filter((v) => q % v === 0)), k = pick(r, [0.5, 1, 1, 2]), minus = r() < 0.65, sx = (p / a) * k, sy = (q / b) * k, mx = int(r, 20, 90), my = int(r, 20, 90), t = (c, v) => `${c === 1 ? '' : c}${v}`;
       return num(`$X$ and $Y$ are independent. $X$ has mean ${mx} and SD ${P(sx)}, and $Y$ has mean ${my} and SD ${P(sy)}. What is the SD of $${t(a, 'X')} ${minus ? '-' : '+'} ${t(b, 'Y')}$?`, h * k,
@@ -406,7 +407,7 @@ const ch8 = { n: 8, title: 'The bootstrap', skills: [
         [`Sorted: ${list(s)}. The ${stat} is number ${need} of the sorted draws. It is at most ${v} when at least ${need} draws are among the ${k} smallest value${k > 1 ? 's' : ''}.`, `That happens in $\\sum_{i \\ge ${need}} \\binom{${n}}{i} ${k}^i\\, ${n - k}^{${n}-i} = ${up(k)}$ resamples.`, k > 1 ? `It is below ${v} in the same way with ${k - 1} in place of ${k}: $${up(k - 1)}$ resamples.` : `It is never below ${v}.`, `$${up(k)} - ${up(k - 1)} = ${c}$.`]);
     }],
   ] },
-  { id: 'bootstrap-intervals', name: 'Intervals from resamples', rungs: [
+  { id: 'bootstrap-intervals', name: 'Intervals from resamples', lesson: '8.3', rungs: [
     [1450, 60, (r) => {
       const est = int(r, 30, 150), a = int(r, 3, 15), b = a + int(r, 2, 20), flip = r() < 0.3, lo = est - (flip ? b : a), hi = est + (flip ? a : b), B = 1000 * pick(r, [2, 4, 5, 10]), what = pick(r, ['median', '95th percentile', 'interquartile range', 'trimmed mean', 'difference in means']), [thing, unit] = pick(r, THINGS);
       return nums(`${thing}: the sample ${what} is ${est} ${unit}. Of ${fmt(B)} bootstrap copies of it, 2.5% are below ${lo} and 2.5% are above ${hi}. Find the 95% basic bootstrap interval, which reflects the percentile interval about the estimate.`, [['Lower', 2 * est - hi], ['Upper', 2 * est - lo]],
@@ -422,7 +423,7 @@ const ch8 = { n: 8, title: 'The bootstrap', skills: [
 
 // ---------- 9. Hypothesis testing
 const ch9 = { n: 9, title: 'Hypothesis testing', skills: [
-  { id: 'exact-p-values', name: 'P-values by counting', rungs: [
+  { id: 'exact-p-values', name: 'P-values by counting', lesson: '9', rungs: [
     [1500, 90, (r) => {
       const d = pick(r, [2, 2, 2, 3, 4, 5]), n = d === 2 ? int(r, 6, 12) : int(r, 4, 7), k = d === 2 ? n - int(r, 0, 3) : int(r, Math.ceil(n / d) + 1, n), two = d === 2 && r() < 0.6, p = sum(range(n - k + 1, (i) => binom(n, k + i, 1 / d))) * (two ? 2 : 1); if (k <= n / d + 1 || p > 0.6 || p < 0.001) return null;
       const who = pick(r, ['taster', 'sensor', 'student', 'model', 'forecaster', 'listener', 'scanner', 'referee', 'player', 'dog']), item = pick(r, ['questions', 'rounds', 'trials', 'puzzles', 'items', 'test cards']), way = range(n - k + 1, (i) => choose(n, k + i) * (d - 1) ** (n - k - i));
@@ -437,7 +438,7 @@ const ch9 = { n: 9, title: 'Hypothesis testing', skills: [
         [`With the pooled values fixed, a larger mean gap is the same as a larger B total. Observed: $${B.join(' + ')} = ${T}$.`, `Start from the ${b} largest values (${top.slice(0, b).join(', ')}, total ${sum(top.slice(0, b))}) and swap in smaller ones while the total stays at least ${T}.`, `That gives ${c} choices, counting the observed one.`, `$${c} / ${all} = ${X(c / all, 3)}$.`]);
     }],
   ] },
-  { id: 't-statistics', name: 'Paired, pooled and Welch t', rungs: [
+  { id: 't-statistics', name: 'Paired, pooled and Welch t', lesson: '9.4', rungs: [
     [1550, 100, (r) => {
       const n = int(r, 4, 6), d = range(n, () => int(r, -5, 14)), v = ss(d) / (n - 1) / n; if (!clean(mean(d), 1) || v < 0.2 || !clean(Math.sqrt(v), 2) || !mean(d)) return null;
       const x = range(n, () => int(r, 30, 80)), y = x.map((q, i) => q + d[i]), t = mean(d) / Math.sqrt(v), unit = pick(r, ['Server', 'Patient', 'Runner', 'Page', 'Machine', 'Shop']);
@@ -481,7 +482,7 @@ const ch9 = { n: 9, title: 'Hypothesis testing', skills: [
 
 // ---------- 10. Comparing groups and categorical data
 const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
-  { id: 'chi-square', name: 'Chi-square tests', rungs: [
+  { id: 'chi-square', name: 'Chi-square tests', lesson: '10.5', rungs: [
     [1400, 70, (r) => {
       const ratio = pick(r, [[1, 1, 1, 1], [1, 1, 2], [9, 3, 3, 1], [1, 2, 1], [4, 3, 2, 1], [5, 3, 2], [1, 1, 1, 1, 1], [3, 1], [2, 2, 1], [6, 3, 1]]), u = 5 * int(r, 1, 12), E = ratio.map((x) => x * u), d = E.map((e) => int(r, -Math.min(14, Math.floor(e / 2)), Math.min(14, Math.floor(e / 2)))); d[d.length - 1] = -sum(d.slice(0, -1)); if (Math.abs(d.at(-1)) > E.at(-1) / 1.5 || d.filter(Boolean).length < 2) return null;
       const O = E.map((e, i) => e + d[i]), c = sum(d.map((x, i) => (x * x) / E[i])), what = pick(r, ['Seeds of four colours', 'Shoppers', 'Calls', 'Visits', 'Faults', 'Votes']).replace(' of four colours', ''); if (c < 0.5) return null;
@@ -497,7 +498,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
         [`Expected count = row total $\\times$ column total / grand total.`, `Row by row: ${E.map((x) => x.join(', ')).join('; ')}.`, `$\\sum (O-E)^2/E = ${X(c, 2)}$.`, `Degrees of freedom: $(${R} - 1)(${C} - 1) = ${(R - 1) * (C - 1)}$.`], table([row, ...cols.slice(0, C)], O.map((x, i) => [i + 1, ...x])));
     }],
   ] },
-  { id: 'ab-z-test', name: 'Two proportions and noise reduction', rungs: [
+  { id: 'ab-z-test', name: 'Two proportions and noise reduction', lesson: '10.4', rungs: [
     [1600, 100, (r) => {
       const n1 = 100 * int(r, 2, 20), n2 = r() < 0.4 ? n1 : 100 * int(r, 2, 20), P0 = pick(r, [0.1, 0.2, 0.5, 0.36, 0.25, 0.4, 0.3]), x1 = Math.round(n1 * P0 + int(r, -20, 20)), x2 = Math.round(P0 * (n1 + n2)) - x1; if (!clean(P0 * (n1 + n2), 0) || x1 < 10 || x2 < 10) return null;
       const z = (x2 / n2 - x1 / n1) / Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2)); if (Math.abs(z) < 0.7 || Math.abs(z) > 4) return null; const [who, did] = pick(r, EVENTS), se = Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2));
@@ -510,7 +511,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
         [`Adjusting multiplies the variance by $1 - ${rho}^2 = ${X(1 - rho * rho)}$, so the standard error by $${q}$.`, `Changing the sample size by a factor $${f}$ divides the standard error by $\\sqrt{${f}} = ${X(Math.sqrt(f))}$.`, `$${z} \\times ${X(Math.sqrt(f))} / ${q} = ${X(ans, 2)}$.`], { near: 0.02 });
     }],
   ] },
-  { id: 'rank-tests', name: 'Tests that use only ranks', rungs: [
+  { id: 'rank-tests', name: 'Tests that use only ranks', lesson: '10.9', rungs: [
     [1450, 75, (r) => {
       const a = int(r, 4, 6), b = int(r, 4, 6), v = range(a + b, (i) => int(r, 10, 60) + (i < a ? 8 : 0)); if (!distinct(v)) return null; const A = v.slice(0, a), B = v.slice(a), w = A.map((x) => B.filter((y) => x > y).length), U = sum(w); if (U === 0 || U === a * b) return null; const [thing, unit] = pick(r, THINGS);
       return nums(`${thing} (${unit}): group A has ${list(A)}, group B has ${list(B)}. Find the Mann-Whitney statistic $U_A$, the number of pairs in which the A value is larger. Then estimate the chance that a random A value beats a random B value, to 2 decimal places.`, [['U for A', U], ['Chance', round(U / (a * b), 2), 0.006]],
@@ -539,7 +540,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
 
 // ---------- 11. Effect sizes, multiple testing and pitfalls
 const ch11 = { n: 11, title: 'Effect sizes, multiple testing and pitfalls', skills: [
-  { id: 'risk-and-odds', name: 'Risk ratios and odds ratios', rungs: [
+  { id: 'risk-and-odds', name: 'Risk ratios and odds ratios', lesson: '11.5', rungs: [
     [1350, 60, (r) => {
       const n1 = pick(r, [100, 200, 400, 500, 1000]), n2 = pick(r, [100, 200, 400, 500, 1000]), a = int(r, 5, 60), b = int(r, 5, 80), x1 = (n1 * a) / 100, x2 = (n2 * b) / 100; if (Math.abs(a - b) < 5) return null; const RR = b / a, OR = (b * (100 - a)) / (a * (100 - b)); if (RR > 8 || RR < 0.2) return null; const [who, did] = pick(r, EVENTS);
       return nums(`The table counts how many ${who} ${did}. Find the risk ratio and the odds ratio of B relative to A. Give 2 decimal places.`, [['Risk ratio', round(RR, 2), Math.max(0.006, RR * 0.006)], ['Odds ratio', round(OR, 2), Math.max(0.006, OR * 0.01)]],
@@ -581,7 +582,7 @@ const ch11 = { n: 11, title: 'Effect sizes, multiple testing and pitfalls', skil
 
 // ---------- 12. Simple linear regression
 const ch12 = { n: 12, title: 'Simple linear regression', skills: [
-  { id: 'least-squares-line', name: 'Fitting a line by hand', rungs: [
+  { id: 'least-squares-line', name: 'Fitting a line by hand', lesson: '12.6', rungs: [
     [1450, 110, (r) => {
       const n = pick(r, [4, 5, 5, 6]), x = asc(range(n, () => int(r, 0, 12))), y = range(n, () => int(r, 1, 25)); if (!distinct(x) || !clean(mean(x), 1) || !clean(mean(y), 1)) return null; const xy = sum(x.map((v, i) => (v - mean(x)) * (y[i] - mean(y)))), b = xy / ss(x), a = mean(y) - b * mean(x); if (!clean(b, 2) || !clean(a, 2) || Math.abs(b) < 0.2) return null;
       return nums('Find the least squares line $\\hat y = b_0 + b_1x$ for these points.', [['Intercept', a, 0.02], ['Slope', b, 0.02]],
@@ -634,7 +635,7 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
         [`Normal equations: $${a}b_1 ${b < 0 ? '-' : '+'} ${Math.abs(b)}b_2 = ${u}$ and $${b}b_1 + ${c}b_2 = ${v}$.`, `Determinant $${a} \\times ${c} - ${t(b)}^2 = ${D}$, so $b_1 = (${c} \\times ${t(u)} - ${t(b)} \\times ${t(v)}) / ${D} = ${b1}$ and $b_2 = ${b2}$.`, `Alone: $S_{1y}/S_{11} = ${u}/${a} = ${X(u / a)}$.`, `The gap is $b_2 S_{12}/S_{11} = ${X((b2 * b) / a)}$: leaving out $x_2$ loads its effect onto $x_1$.`]);
     }],
   ] },
-  { id: 'dummies-interactions', name: 'Dummy variables and interactions', rungs: [
+  { id: 'dummies-interactions', name: 'Dummy variables and interactions', lesson: '13.5', rungs: [
     [1400, 60, (r) => {
       const b0 = int(r, 20, 90), b = pick(r, [0.5, 1.5, 2, 2.5, 3, 3.5, 4, 5]), e = nonz(r, 20), a = nonz(r, 30), x1 = int(r, 2, 15), x2 = int(r, 2, 15), [base, p, q, unit, xs] = pick(r, [['US', 'EU', 'Asia', 'latency in ms', 'payload in MB'], ['Bus', 'Tram', 'Train', 'journey time in minutes', 'distance in km'], ['Clay', 'Loam', 'Sand', 'yield in kg', 'rainfall in cm'], ['Flat', 'Terrace', 'Villa', 'heating cost in pounds', 'number of rooms']]); if (x1 === x2 || e === a) return null; const ans = b * x1 + e - b * x2 - a, g = (v) => (v < 0 ? '-' : '+') + ' ' + Math.abs(v);
       return num(`A model of ${unit} is $\\hat y = ${b0} ${g(b)}x ${g(e)}d_1 ${g(a)}d_2$, where $x$ is ${xs}, $d_1$ marks ${p} and $d_2$ marks ${q}. The baseline is ${base}. By how much does the prediction for ${p} at $x = ${x1}$ exceed the one for ${q} at $x = ${x2}$? A negative answer means it is lower.`, ans,
@@ -646,7 +647,7 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
         [`The difference is $${d} ${t(g)}x$. The coefficient $${d}$ alone is the whole difference only at $x = 0$.`, `At $x = ${x0}$: $${d} ${s(g)} \\times ${x0} = ${X(d + g * x0)}$.`, `Zero when $x = ${Math.abs(d)} / ${Math.abs(g)} = ${X(cross)}$.`]);
     }],
   ] },
-  { id: 'logistic-odds', name: 'Logistic regression through the odds', rungs: [
+  { id: 'logistic-odds', name: 'Logistic regression through the odds', lesson: '13', rungs: [
     [1500, 70, (r) => {
       const p = pick(r, [5, 10, 20, 25, 40, 50, 60, 75, 80, 90]), f = pick(r, [0.5, 1.5, 2, 3]), k = int(r, 1, 4), x = int(r, 1, 20), o = (p / (100 - p)) * f ** k, q = o / (1 + o), [what, unit] = pick(r, [['buying', 'minute on the site'], ['passing', 'practice paper'], ['cancelling', 'support ticket'], ['failure', 'year of age'], ['a click', 'extra photo'], ['a claim', 'thousand miles']]);
       return num(`A logistic regression for ${what} has coefficient $\\ln ${f}$ per ${unit}. At $x = ${x}$ the predicted probability is ${p}%. What is it at $x = ${x + k}$? Answer in percent to 1 decimal place.`, round(100 * q, 1),
@@ -658,7 +659,7 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
         [`Odds: $${P(p1)}/${P(100 - p1)} = ${X(o1)}$ and $${P(p2)}/${P(100 - p2)} = ${X(o2)}$.`, `The log-odds are linear in $x$, so every ${step === 1 ? 'step' : `${step} units`} multiplies the odds by $${X(o2)} / ${X(o1)} = ${X(f)}$.`, `${m} more such steps: $${X(o2)} \\times ${X(f)}^{${m}} = ${X(o3)}$.`, `Probability: $${X(o3)} / ${X(1 + o3)}$, about ${P(p3, 1)}%.`], { near: 0.25, unit: '%' });
     }],
   ] },
-  { id: 'extra-predictors', name: 'The price of extra predictors', rungs: [
+  { id: 'extra-predictors', name: 'The price of extra predictors', lesson: '13.6', rungs: [
     [1500, 60, (r) => {
       const [R2, q] = pick(r, [[0.36, 0.8], [0.64, 0.6], [0.75, 0.5], [0.84, 0.4], [0.91, 0.3], [0.96, 0.2], [0.99, 0.1], [0.51, 0.7], [0.19, 0.9]]), b = pick(r, [0.8, 1.2, 1.5, 2, 2.4, 3, 4, 5]), se = pick(r, [0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3]), v = pick(r, ['size', 'income', 'age', 'rainfall', 'speed', 'price', 'distance']); if (b / se > 4) return null;
       return nums(`In a multiple regression the coefficient of ${v} is ${b} with standard error ${se}. Regressing ${v} on the other predictors gives $R^2 = ${R2}$. Find the variance inflation factor, and the t statistic ${v} would have if it were uncorrelated with the others and all else stayed the same. Give 2 decimal places.`, [['Inflation factor', round(1 / (1 - R2), 2), 0.015], ['t statistic', round(b / (se * q), 2), 0.03]],
@@ -719,7 +720,7 @@ const ch14 = { n: 14, title: 'Likelihood, estimation and Bayes', skills: [
 
 // ---------- 15. Statistics for machine learning
 const ch15 = { n: 15, title: 'Statistics for machine learning', skills: [
-  { id: 'precision-recall', name: 'Precision, recall and base rates', rungs: [
+  { id: 'precision-recall', name: 'Precision, recall and base rates', lesson: '15.10', rungs: [
     [1400, 75, (r) => {
       const TP = int(r, 10, 95), FN = int(r, 5, 60), FP = int(r, 5, 90), TN = 10 * int(r, 10, 90), pr = TP / (TP + FP), re = TP / (TP + FN), f = (2 * TP) / (2 * TP + FP + FN), n = TP + FN + FP + TN, what = pick(r, ['spam filter', 'fraud model', 'fault detector', 'screening test', 'bot detector', 'leak alarm']);
       return nums(`A ${what} is run on ${fmt(n)} cases, of which ${TP + FN} are truly positive. It flags ${TP + FP} cases, and ${fmt(TN + TP)} of all its decisions are correct. Find its precision $P$ (the share of its flags that are right), its recall $R$ (the share of the positives that it flags) and its F1 score, $2PR/(P + R)$. Give 3 decimal places.`, [['Precision', round(pr, 3), 0.002], ['Recall', round(re, 3), 0.002], ['F1', round(f, 3), 0.003]],
@@ -743,7 +744,7 @@ const ch15 = { n: 15, title: 'Statistics for machine learning', skills: [
         [`The AUC is the share of positive-negative pairs in the right order: $${X(A)} \\times ${p} \\times ${m} = ${w}$ pairs.`, `The new positive adds ${m} pairs, ${k} of them right.`, `$(${w} + ${k}) / (${p + 1} \\times ${m}) = ${X(B, 3)}$.`], { near: 0.0015 });
     }],
   ] },
-  { id: 'ridge-lasso', name: 'Ridge and lasso shrinkage', rungs: [
+  { id: 'ridge-lasso', name: 'Ridge and lasso shrinkage', lesson: '15.13', rungs: [
     [1450, 60, (r) => {
       const l = pick(r, [0.5, 1, 1.5, 2, 3, 4]), b = [pick(r, [-1, 1]) * int(r, 4, 80) / 10, pick(r, [-1, 1]) * int(r, 1, 20) / 10], rr = b.map((x) => x / (1 + l)), la = b.map((x) => Math.sign(x) * Math.max(0, Math.abs(x) - l / 2)); if (b[0] === b[1] || Math.abs(Math.abs(b[1]) - l / 2) < 0.01) return null; const i = r() < 0.5 ? 0 : 1, o = 1 - i;
       return nums(`With uncorrelated predictors scaled so that $X^\\top X = I$, least squares gives coefficients $${b[0]}$ and $${b[1]}$. The loss is $\\sum (y - \\hat y)^2$ plus $\\lambda\\sum\\beta^2$ (ridge) or $\\lambda\\sum|\\beta|$ (lasso), with $\\lambda = ${l}$. Find the ridge value of the ${['first', 'second'][i]} and the lasso values of both. Give 2 decimal places.`, [[`Ridge, ${['first', 'second'][i]}`, round(rr[i], 2), 0.012], ['Lasso, first', la[0], 0.006], ['Lasso, second', la[1], 0.006]],
@@ -756,7 +757,7 @@ const ch15 = { n: 15, title: 'Statistics for machine learning', skills: [
         [`Ridge gives $b/(1+\\lambda)$. Lasso moves $b$ towards zero by $\\lambda/2$.`, `${s < 0 ? 'Work with sizes, since both are negative. ' : ''}$|b| = ${X(A)}(1 + \\lambda) = ${X(L)} + \\lambda/2$.`, `$${X(A - 0.5)}\\lambda = ${X(L - A)}$, so $\\lambda = ${l}$.`, `$b = ${X(rr)} \\times ${1 + l} = ${X(b)}$.`]);
     }],
   ] },
-  { id: 'paired-model-test', name: 'Two models on the same test set', rungs: [
+  { id: 'paired-model-test', name: 'Two models on the same test set', lesson: '15.11', rungs: [
     [1650, 90, (r) => {
       const n = pick(r, [200, 400, 500, 1000, 2000]), b = int(r, 12, 70), c = int(r, 8, 60), w = int(r, 10, n / 8), ea = (100 * (c + w)) / n, eb = (100 * (b + w)) / n; if (b === c || !clean(ea, 1) || !clean(eb, 1) || Math.abs(b - c) < 4) return null; const chi = (b - c) ** 2 / (b + c), what = pick(r, ['image', 'speech', 'translation', 'triage', 'spam', 'credit']);
       return nums(`Two ${what} classifiers are tested on the same ${fmt(n)} examples. Model A is right on ${P(100 - ea)}% and model B on ${P(100 - eb)}%. Both are wrong on ${w} examples. Find how many only A got right, how many only B got right, and McNemar's statistic $(b-c)^2/(b+c)$ to 2 decimal places.`, [['Only A right', b], ['Only B right', c], ['Statistic', round(chi, 2), 0.03]],
@@ -787,7 +788,7 @@ const ch16 = { n: 16, title: 'Formula sheet and decision guide', skills: [
   { id: 'choose-a-test', name: 'Choosing the test', rungs: [
     [1350, 45, (r) => { const [key, ask, wrong, why] = pick(r, DESIGNS)(r); return { kind: 'pick', ask: `${ask} Which test fits best?`, ...choices(r, TESTS[key], wrong.map((w) => TESTS[w])), steps: [why, `${TESTS[key]}.`] }; }],
   ] },
-  { id: 'sample-size', name: 'Planning the sample size', rungs: [
+  { id: 'sample-size', name: 'Planning the sample size', lesson: '9.6', rungs: [
     [1500, 80, (r) => {
       const sd = int(r, 4, 40), d = pick(r, [1, 2, 3, 4, 5, 6, 8, 10]), raw = (2 * 7.84 * sd * sd) / (d * d), n = Math.ceil(raw - 1e-9), [thing, unit] = pick(r, THINGS); if (d > sd || raw > 5000 || Math.abs(raw - Math.round(raw)) < 0.02) return null;
       return num(`${thing} have SD ${sd} ${unit} in both of two groups. How many observations per group give 80% power to detect a true difference in means of ${d} ${unit}, in a two-sided 5% test? The true difference must be $1.96 + 0.84 = 2.8$ standard errors. Round up.`, n,
@@ -807,4 +808,4 @@ const PARTS = [c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16], MORE = { 1: m
 const REDONE = Object.assign({ 'design-flaws': { 0: [1500, 70, audit] } }, ...PARTS.map((c) => c.redone ?? {}));
 const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
 const deeper = (k) => ({ ...k, ...(FILM[k.id] ? { lesson: FILM[k.id] } : {}), rungs: k.rungs.map((g, i) => REDONE[k.id]?.[i] ?? g).map(([rating, secs, make]) => [rating, secs, ending(make, `${k.id} at ${rating}`)]) });
-export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? [])].map(deeper) })) };
+export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? [])].map(deeper) })) };

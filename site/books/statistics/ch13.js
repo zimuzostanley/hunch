@@ -16,7 +16,7 @@ const mat = (a, b, c, d) => `\\begin{pmatrix}${X(a)} & ${X(b)} \\\\ ${X(c)} & ${
 const sig = (z) => 1 / (1 + Math.exp(-z));
 
 export default [
-  { id: 'design-matrix', name: 'The design matrix', lesson: '13.1', rungs: [
+  { id: 'design-matrix', name: 'The design matrix', lesson: '13.4', rungs: [
     [1300, 50, (r) => {
       const [y, , , , , , things] = pick(r, M), n = int(r, 12, 400), p = int(r, 1, 6), k = int(r, 3, 7), q = 1 + p + k - 1, f = (a, b, c) => `$X$ is ${a} × ${b}, $X^\\top X$ is ${c} × ${c}`;
       return pickOf(r, `${Cap(y)} is fitted for ${n} ${things} with an intercept, ${p} numerical predictor${p > 1 ? 's' : ''}, and one label that takes ${k} values, coded with 0/1 columns against a baseline. What shapes are $X$ and $X^\\top X$?`, f(n, q, q), [f(n, q + 1, q + 1), f(n, q - 1, q - 1), f(q, n, n), f(n, q, n)], [
@@ -45,7 +45,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'cross-products', name: 'Building the normal equations', lesson: '13.1', rungs: [
+  { id: 'cross-products', name: 'Building the normal equations', lesson: '13.4', rungs: [
     [1500, 90, (r) => {
       const n = int(r, 3, 5), x = range(n, () => int(r, 0, 7)), y = range(n, () => int(r, 1, 15)), a = sum(x), c = sum(x.map((v) => v * v)), u = sum(y), v = sum(x.map((w, i) => w * y[i])); if (new Set(x).size < n || a === n || c === a) return null;
       const F = (m, p, q) => `$X^\\top X = ${m}$, $X^\\top y = \\begin{pmatrix}${p} \\\\ ${q}\\end{pmatrix}$`;
@@ -191,7 +191,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'dummy-coding', name: 'Labels as columns of 0 and 1', rungs: [
+  { id: 'dummy-coding', name: 'Labels as columns of 0 and 1', lesson: '13.5', rungs: [
     [1350, 60, (r) => {
       const [y, yu, , , , , things] = pick(r, M), G = pick(r, [['north', 'south', 'west'], ['basic', 'plus', 'pro'], ['clay', 'loam', 'sand'], ['morning', 'noon', 'night'], ['brand A', 'brand B', 'brand C']]), m = sample(r, range(60, (i) => i + 20), 3), base = int(r, 0, 2), o = [0, 1, 2].filter((i) => i !== base), F = (a, b, c) => [a, b, c].map((v) => P(v, 1)).join(', ');
       return pickOf(r, `Mean ${y} (${yu}) in equal groups of ${things} is ${m[0]} for ${G[0]}, ${m[1]} for ${G[1]} and ${m[2]} for ${G[2]}. The model $\\hat y = b_0 + b_1d_1 + b_2d_2$ has ${G[base]} as baseline, $d_1$ for ${G[o[0]]} and $d_2$ for ${G[o[1]]}. What are $b_0, b_1, b_2$?`, F(m[base], m[o[0]] - m[base], m[o[1]] - m[base]), [F(m[base], m[o[0]], m[o[1]]), F(sum(m) / 3, m[o[0]] - sum(m) / 3, m[o[1]] - sum(m) / 3), F(m[base], m[base] - m[o[0]], m[base] - m[o[1]]), F(0, m[o[0]], m[o[1]])], [
@@ -218,10 +218,10 @@ export default [
         [`$X^\\top X$ has an inverse, but a very large one`, false, 'That is what near-copies do. Here one column is exactly a sum of others, so there is no inverse at all.'],
         [`A single column with the codes 1 to ${k} would be a safe replacement`, false, 'That would force the groups to be evenly spaced and in that order.'],
         ['The predictions are not defined either', false, 'The plane spanned by the columns is still there, and so is the nearest point in it. Only the way of reaching it is not unique.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'dummy-t-test', name: 'A two-sample test as a regression', rungs: [
+  { id: 'dummy-t-test', name: 'A two-sample test as a regression', lesson: '13.5', rungs: [
     [1650, 90, (r) => {
       const [y, yu, , , , , things] = pick(r, M), one = oneOf(things), n1 = int(r, 4, 40), n0 = int(r, 4, 40), m0 = int(r, 20, 90), D = pick(r, [-1, 1]) * int(r, 2, 15), s = int(r, 3, 20), se = s * Math.sqrt(1 / n1 + 1 / n0), f = (v) => P(v, 2);
       if (Math.abs(D / se) > 8 || n1 === n0) return null;
@@ -236,14 +236,15 @@ export default [
       return verdict(r, `${Cap(y)} is regressed on dummies for ${G[1]} and ${G[2]}, with ${G[0]} as baseline and ${n} ${things} in each of the three groups. The dummy for ${G[1]} has $t = ${X(t)}$. Which statement is right?`, [
         [`It tests whether ${G[1]} and ${G[0]} have the same mean`, true, 'A dummy coefficient is a difference from the baseline, so its test compares those two groups.'],
         [`Its standard error uses the spread within all three groups`, true, `The residuals of every group go into $s$, on $3 \\times ${n} - 3 = ${3 * n - 3}$ degrees of freedom. A two-sample test would use only two groups.`],
+        [`Its sign would turn round if ${G[1]} became the baseline and ${G[0]} got the dummy`, true, 'It would then be the same difference, taken the other way.'],
         [`It tests whether the mean for ${G[1]} is zero`, false, 'With an intercept in the model, zero for this coefficient means no difference from the baseline.'],
         [`It shows that ${G[1]} differs from ${G[2]}`, false, 'Neither dummy compares those two. For that, change the baseline or test the difference of the two coefficients.'],
         [`It tests whether the three groups have equal means`, false, 'That needs both dummies at once, which is an F test.'],
         [`Its degrees of freedom are ${2 * n - 2}`, false, `That is for a test on two groups alone. Here all ${3 * n} cases and three coefficients count: ${3 * n - 3}.`],
-      ]);
+      ], { flip: true });
     }],
   ] },
-  { id: 'interaction-reading', name: 'Reading an interaction', rungs: [
+  { id: 'interaction-reading', name: 'Reading an interaction', lesson: '13.5', rungs: [
     [1450, 60, (r) => {
       const [y, yu, x, xu, , , things] = pick(r, M), one = oneOf(things), a = int(r, 5, 60), b = int(r, 2, 20) / 2, c = pick(r, [-1, 1]) * int(r, 2, 20), e = pick(r, [-1, 1]) * int(r, 1, 12) / 2, F = (u, v, t) => `$${X(u)} ${pm(v, 'x')}$: ${t}`;
       if (Math.abs(b + e) < 0.1) return null;
@@ -271,7 +272,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'polynomial-fit', name: 'Curves, degrees and overfitting', rungs: [
+  { id: 'polynomial-fit', name: 'Curves, degrees and overfitting', lesson: '15.1', rungs: [
     [1400, 55, (r) => {
       const best = int(r, 2, 5), top = 7, s = int(r, 5, 40) / 10, n = int(r, 9, 40), tr = [], te = []; for (let d = 1; d <= top; d++) { tr.push(round(s * (d < best ? 1.25 + 0.7 * (best - d) : 0.95 - 0.1 * (d - best)) + 0.02 * r(), 2)); te.push(round(s * (d < best ? 1.55 + 0.75 * (best - d) : d === best ? 1.2 : 1.2 + 0.18 * (d - best) ** 1.3) + 0.04 * r(), 2)); }
       const rows = range(6, (i) => i + (best > 4 ? 2 : 1)).map((d) => [d, tr[d - 1].toFixed(2), te[d - 1].toFixed(2)]), last = rows.at(-1)[0];
@@ -291,20 +292,23 @@ export default [
         [`Least squares cannot be used, because the curves are not straight`, false, 'The curve bends in $x$, but the prediction is a weighted sum of the columns $1, x, x^2, \\dots$'],
         [`Its $R^2$ of 1 shows that degree ${n - 1} is the true shape`, false, `Any ${n} points at all, even pure noise, would give it $R^2 = 1$.`],
         ['A higher degree always lowers the error on new cases', false, 'It lowers it only while the extra bends follow the true shape. After that it adds noise.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
   { id: 'collinearity', name: 'When predictors copy each other', lesson: '13.3', rungs: [
     [1500, 70, (r) => {
-      const [y, , x, , , , things] = pick(r, M), b = int(r, 10, 40) / 10, se = int(r, 5, 12) / 100, k = int(r, 15, 40), n = int(r, 4, 50) * 10, R = int(r, 85, 95) / 100;
-      return verdict(r, `In a model of ${y} for ${n} ${things}, ${x} has coefficient ${P(b)} with standard error ${se}. A second, slightly noisy measurement of ${x} is added. The standard error becomes ${P(se * k, 2)}, and $R^2$ stays at ${R}. Which statement is right?`, [
-        ['Predictions are about as good as before', true, 'The two columns span nearly the same directions as one did, so the fitted values hardly move. $R^2$ shows it.'],
-        [`The sum of the two coefficients is still known well`, true, `The data fix the total effect of ${x}. What they cannot settle is how to share it between two copies.`],
-        [`${Cap(x)} turns out not to matter after all`, false, `Its interval is wide because each copy is judged with the other held fixed, and the copies hardly ever differ. Drop one and the old precision returns.`],
-        [`The least squares coefficients are now biased`, false, 'They are right on average, only very variable. If the model holds, collinearity costs precision and nothing else.'],
+      const [y, , x, , x2, , things] = pick(r, M), rho = pick(r, [0.95, 0.96, 0.97, 0.98, 0.99]), plus = r() < 0.5, se = int(r, 5, 40) / 100, big = se / Math.sqrt(1 - rho * rho), n = int(r, 4, 50) * 10, R = int(r, 85, 95) / 100, good = big * Math.sqrt(2 * (1 - rho)), bad = big * Math.sqrt(2 * (1 + rho));
+      const well = (what) => `The data say little about each alone, but the errors of the two estimates ${plus ? 'pull in opposite directions' : 'go up and down together'} and cancel in the ${what}: its standard error is about ${P(good, 2)}.`, ill = (what) => `The errors of the two estimates ${plus ? 'pull in opposite directions' : 'go up and down together'}, so they add up in the ${what}: its standard error is about ${P(bad, 2)}.`;
+      return verdict(r, `${Cap(y)} for ${n} ${things} is modelled on ${x} and ${x2}, both standardised. In these data the two correlate at ${P(plus ? rho : -rho)}. Each coefficient has standard error ${P(big, 2)}; without that correlation it would be ${P(se)}. $R^2$ is ${R}. Which statement is right?`, [
+        ['Predictions for cases like these are about as good as without the correlation', true, 'Correlated columns still span a plane, and the fit in that plane is no worse. The trouble is in telling the two effects apart.'],
+        ['The sum of the two coefficients is still known well', plus, plus ? well('sum') : ill('sum')],
+        ['The difference of the two coefficients is still known well', !plus, plus ? ill('difference') : well('difference')],
+        ['Dropping either predictor would give the other a much smaller standard error', true, 'A predictor without its near-copy has nothing to be told apart from, so its standard error falls. But the coefficient left would then stand for both.'],
+        [`The wide intervals show that neither ${x} nor ${x2} matters`, false, 'Each is judged with the other held fixed, and here one hardly ever moves without the other. Together they may matter a great deal.'],
+        [`The least squares coefficients are biased`, false, 'They are right on average, only very variable. If the model holds, collinearity costs precision and nothing else.'],
         [`Rounding errors in the computer caused it`, false, 'The variance formula predicts it exactly. No better arithmetic would help.'],
         [`A larger $R^2$ would have shown the problem`, false, `$R^2$ describes the fit as a whole, and the fit is fine. The trouble is in the split.`],
-      ]);
+      ], { flip: true });
     }],
     [1650, 60, (r) => {
       const [y, , x, , , , things] = pick(r, M), R = pick(r, [0.36, 0.5, 0.51, 0.64, 0.75, 0.8, 0.84, 0.9, 0.91, 0.95, 0.96, 0.98, 0.99]), v = 1 / (1 - R), n = int(r, 3, 60) * 10, F = (u) => `${P(u, 2)} times as wide`, w = int(r, 5, 40) / 10;
@@ -323,18 +327,19 @@ export default [
       ]);
     }],
   ] },
-  { id: 'regression-table', name: 'Reading a regression table', rungs: [
+  { id: 'regression-table', name: 'Reading a regression table', lesson: '13.7', rungs: [
     [1500, 70, (r) => {
       const [y, yu, a, au, b, bu, things] = pick(r, M), n = int(r, 25, 90), df = n - 4, c = [int(r, 40, 90), int(r, 10, 40) / 10, -int(r, 8, 30) / 10, pick(r, [-1, 1]) * int(r, 2, 8) / 10], t = [4 + 3 * r(), 5 + 8 * r(), -(3 + 4 * r()), (c[3] > 0 ? 1 : -1) * (0.3 + 0.9 * r())], se = c.map((v, i) => round(v / t[i], 3)), T = c.map((v, i) => v / se[i]), p = T.map((v) => 2 * (1 - tCdf(Math.abs(v), df))), rows = ['intercept', a, b, 'noise level'].map((nm, i) => [nm, P(c[i]), se[i].toFixed(3), P(T[i], 2), p[i] < 0.0005 ? '0.000' : p[i].toFixed(3)]);
       return verdict(r, `${Cap(y)} (${yu}) for ${n} ${things} is fitted on ${a} (${au}), ${b} (${bu}) and noise level (dB). Which reading of the output is right?`, [
         [`The data do not settle whether noise level goes with higher or lower ${y}`, true, `Its $t$ is only ${P(T[3], 2)}, so its interval has zero well inside, with values of both signs.`],
         [`At equal ${b} and noise level, one more unit of ${a} goes with a prediction ${P(c[1])} higher`, true, 'A coefficient compares cases that agree on all the other predictors in the model.'],
-        [`Noise level has been shown to have no effect`, false, `$p = ${X(p[3], 2)}$ is a failure to rule out zero. The interval also contains effects that might matter.`],
+        [`The 95% interval for the coefficient of ${b} lies wholly below zero`, true, `Its $t$ is ${P(T[2], 2)}, further from zero than the critical value of about 2.`],
+        [`Noise level has been shown to have no effect on ${y}, and can safely be left out`, false, `$p = ${X(p[3], 2)}$ is a failure to rule out zero. The interval also contains effects that might matter.`],
         [`There is a ${P(100 * p[3], 0)}% chance that the coefficient of noise level is zero`, false, 'A p-value is worked out assuming the coefficient is zero. It cannot be the probability of that.'],
         [`${Cap(a)} matters most, because its $t$ is ${P(T[1], 1)}`, false, 'A large $t$ means the coefficient is far from zero in standard errors. That is about precision, not importance.'],
         [`A case with every predictor at 0 has been seen, with ${y} ${c[0]}`, false, 'The intercept is where the fitted plane meets zero. Such a case may be impossible.'],
-        [`The p-value 0.000 means the effect of ${a} is certain`, false, 'It is rounded: below 0.0005, not zero.'],
-      ], table(['', 'coef', 'std err', 't', 'p'], rows));
+        [`The p-value 0.000 means that the effect of ${a} is certain, with no chance of a mistake`, false, 'It is rounded: below 0.0005, not zero.'],
+      ], { ...table(['', 'coef', 'std err', 't', 'p'], rows), flip: true });
     }],
     [1650, 90, (r) => {
       const [y, , a, , b, , things] = pick(r, M), n = int(r, 15, 60), p = int(r, 2, 6), df = n - p - 1, t = tc(95, df), se = int(r, 5, 90) / 100, c = pick(r, [-1, 1]) * int(r, 5, 60) / 10, lo = c - t * se;
@@ -354,7 +359,7 @@ export default [
       ], { near: 0.011 + F * 0.002 });
     }],
   ] },
-  { id: 'adjusted-r2', name: 'Paying for extra predictors', rungs: [
+  { id: 'adjusted-r2', name: 'Paying for extra predictors', lesson: '13.6', rungs: [
     [1500, 60, (r) => {
       const n = pick(r, [21, 26, 31, 41, 51, 61, 81, 101]), p = int(r, 1, 6), R = int(r, 20, 95) / 100, A = 1 - ((1 - R) * (n - 1)) / (n - p - 1), [y, , , , , , things] = pick(r, M), f = (v) => P(v, 3);
       return pickOf(r, `A model of ${y} for ${n} ${things}, with an intercept and ${p} predictor${p > 1 ? 's' : ''}, has $R^2 = ${R}$. What is its adjusted $R^2$?`, f(A), [f(1 - ((1 - R) * n) / (n - p - 1)), f(1 - ((1 - R) * (n - p - 1)) / (n - 1)), f((R * (n - p - 1)) / (n - 1)), f(1 - ((1 - R) * (n - 1)) / (n - p - 3))], [
@@ -373,7 +378,7 @@ export default [
       ], table(['Model', 'Predictors p', 'R²'], Rs.map((R, i) => ['ABCD'[i], ps[i], R.toFixed(3)])));
     }],
   ] },
-  { id: 'aic-and-bic', name: 'Choosing a model by AIC or BIC', rungs: [
+  { id: 'aic-and-bic', name: 'Choosing a model by AIC or BIC', lesson: '13.6', rungs: [
     [1500, 70, (r) => {
       const [y, , , , , , things] = pick(r, M), n = int(r, 40, 400), ks = [int(r, 2, 3), int(r, 4, 5), int(r, 6, 8), int(r, 9, 12)], L0 = -int(r, 1000, 4000) / 10, gain = [0, r() * 6, r() * 6, r() * 5], Ls = gain.map((_, i) => round(L0 + sum(gain.slice(0, i + 1)), 1)), A = ks.map((k, i) => round(2 * k - 2 * Ls[i], 1)), at = A.indexOf(Math.min(...A)), so = [...A].sort((a, b) => a - b); if (so[1] - so[0] < 0.6 || (at === 3 && r() < 0.7)) return null;
       return fixed(`Four models of ${y} are fitted to the same ${n} ${things}. Which does AIC prefer? $\\text{AIC} = 2k - 2\\log L$, where $k$ counts the parameters.`, ['A', 'B', 'C', 'D'], at, [
@@ -383,15 +388,29 @@ export default [
     }],
     [1600, 60, (r) => {
       const [y, , , , , , things] = pick(r, M), n = int(r, 30, 600), a = int(r, 2000, 9000) / 10, d = int(r, 50, 200) / 10, [hi, lo] = r() < 0.5 ? ['A', 'B'] : ['B', 'A'], v = { [hi]: round(a + d, 1), [lo]: a };
+      if (r() < 0.45) {
+        const m = int(r, 5, Math.floor(n / 4)), vb = round((a * (n - m)) / n + (r() - 0.6) * d, 1), gap = Math.abs(a - vb), low = vb < a ? 'B' : 'A';
+        if (gap < 3) return null;
+        return verdict(r, `Model A of ${y} is fitted to ${n} ${things} and has AIC ${P(a)}. Model B needs a value that is missing for ${m} of them, so it is fitted to the other ${n - m} and has AIC ${P(vb)}. Which conclusion is right?`, [
+          ['Neither model can be preferred on the strength of these two numbers', true, 'The log-likelihood adds up over the cases. Two sums over different cases cannot be set against each other.'],
+          [`Refitting A to the ${n - m} ${things} that B used would make the numbers comparable`, true, 'On the same cases the two sums have the same terms, and the difference is about the models again.'],
+          ['Part of the gap comes from the number of cases, not from the models', true, `B's sum has ${m} terms fewer, whatever the model.`],
+          [`AIC prefers ${low}`, false, 'Lower is better only when both models are fitted to the same data.'],
+          [`What counts is the gap of ${P(gap, 1)}, not the size of either number`, false, `That holds on the same data. Here the gap mixes the models with the ${m} cases that B left out.`],
+          ['Dividing each AIC by its number of cases would settle the choice', false, 'The cases left out may be easier or harder to predict than the rest. Only the same cases give a fair comparison.'],
+          [`A is to be preferred, since it was fitted to more ${things}`, false, 'More cases make the estimates steadier. They say nothing about which model describes the data better.'],
+        ], { flip: true });
+      }
       return verdict(r, `Two models of ${y} are fitted to the same ${n} ${things}. Model A has AIC ${P(v.A)} and model B has AIC ${P(v.B)}. Which conclusion is right?`, [
         [`AIC prefers ${lo}`, true, 'Lower is better: AIC is a penalty for extra parameters minus twice the log-likelihood.'],
         [`What counts is the gap of ${P(d)}, not the size of either number`, true, 'A single AIC depends on the units of the response and on the number of cases. Only differences on the same data carry meaning.'],
+        ['Adding the same amount to both values would not change the choice', true, 'Only the difference counts, and it would stay as it is.'],
         [`AIC prefers ${hi}, since it has the higher value`, false, 'The likelihood enters with a minus sign, so a better fit makes AIC smaller.'],
         [`${lo} must have the higher likelihood`, false, `${lo} may fit slightly worse and win by using fewer parameters.`],
         [`${lo} must have fewer parameters`, false, 'It may have more and still win, if they raise the likelihood enough.'],
         [`${hi} would win if it were refitted to half the ${things} and got a lower AIC`, false, 'With fewer cases almost any model has a lower AIC. Comparisons are fair only on the same data.'],
         [`An AIC near ${P(a, 0)} shows that neither model fits well`, false, 'The size on its own says nothing. Measuring the response in other units would shift both numbers.'],
-      ]);
+      ], { flip: true });
     }],
     [1750, 80, (r) => {
       const [y, , , , , , things] = pick(r, M), n = pick(r, [50, 100, 200, 500, 1000, 2000]), ln = round(Math.log(n), 2), k1 = int(r, 2, 6), dk = int(r, 1, 5), k2 = k1 + dk, g = round(dk * (0.4 + r() * (ln / 2 + 0.8)), 1), L1 = -int(r, 1000, 6000) / 10, L2 = round(L1 + g, 1), a = 2 * dk - 2 * g, b = dk * ln - 2 * g; if (Math.abs(a) < 0.4 || Math.abs(b) < 0.4) return null;
@@ -449,11 +468,12 @@ export default [
       return verdict(r, `A straight line for the chance that ${ev} is fitted by least squares to ${n} outcomes, each 0 or 1. At ${v} ${x} it gives ${P(p)}. Which statement is true?`, [
         [`At ${v}, a residual can only be ${P(1 - p)} or ${P(-p)}`, true, `The outcome is 1 or 0, so outcome minus fit is $1 - ${p}$ or $0 - ${p}$.`],
         ['Outcomes vary most where the true chance is near one half', true, 'The variance of a yes or no is $p(1 - p)$, which is largest at one half and shrinks to zero at both ends.'],
+        ['Followed far enough, the line gives chances below 0 or above 1', true, 'A line that slopes at all passes 0 on one side and 1 on the other, and goes on.'],
         ['The errors have the same spread at every $x$', false, 'Their variance is $p(1 - p)$, which changes along with the chance.'],
         ['The residuals are Normal if the sample is large enough', false, 'At any given $x$ they take only two values, whatever the sample size.'],
         ['Cutting the line off at 0 and 1 gives the logistic curve', false, 'That gives a line with two sharp corners, which claims complete certainty beyond them. The logistic curve bends smoothly and never reaches 0 or 1.'],
         ['One more unit has less effect near the ends of the line', false, 'On a line every unit adds the same. Levelling off near 0 and 1 is just what a line cannot do.'],
-      ]);
+      ], { flip: true });
     }],
   ] },
   { id: 'sigmoid-chance', name: 'From a line to a chance: the sigmoid', lesson: '13', rungs: [
@@ -525,7 +545,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'log-loss', name: 'Likelihood and log loss', rungs: [
+  { id: 'log-loss', name: 'Likelihood and log loss', lesson: '13.8', rungs: [
     [1450, 60, (r) => {
       const [ev] = pick(r, YES), n = 4, y = shuffle(r, [1, 1, 0, r() < 0.5 ? 1 : 0]), mk = (lo, hi) => y.map((v) => { const c = lo + (hi - lo) * r(); return round(v ? c : 1 - c, 2); }), good = mk(0.65, 0.9), meek = y.map((v) => round(v ? 0.52 + 0.06 * r() : 0.48 - 0.06 * r(), 2)), bold = mk(0.95, 0.98), w = int(r, 0, n - 1); bold[w] = y[w] ? int(r, 1, 3) / 100 : 1 - int(r, 1, 3) / 100; bold[w] = round(bold[w], 2);
       const L = (p) => -sum(p.map((v, i) => Math.log(y[i] ? v : 1 - v))) / n, set = shuffle(r, [good, meek, bold]), ls = set.map(L), at = ls.indexOf(Math.min(...ls));
@@ -547,14 +567,15 @@ export default [
     }],
     [1750, 70, (r) => {
       const [ev, x] = pick(r, YES), c = int(r, 3, 30), n = int(r, 10, 60), k = int(r, 3, n - 3);
-      return verdict(r, `Among ${n} cases, it turns out that ${ev} in all ${k} with ${x} above ${c} and in none of the others. A logistic regression on ${x} is fitted by maximum likelihood. What happens?`, [
+      return verdict(r, `Among ${n} cases, it turns out that ${ev} in all ${k} with ${x} above ${c} and in none of the others. A logistic regression on ${x} is fitted by maximum likelihood. Which statement is right?`, [
         ['The slope has no best value: making it larger always raises the likelihood', true, 'A steeper S pushes every predicted chance closer to what happened, without end.'],
         ['The program reports a huge coefficient with a huge standard error', true, 'It climbs until its step limit stops it. The likelihood is nearly flat out there, so the standard error is huge as well.'],
+        [`The slope would have a finite best value if yes and no overlapped in ${x}`, true, 'With an overlap, too steep a curve is badly wrong about the cases on the far side, and that stops the climb.'],
         [`The slope is estimated very precisely, since the separation is perfect`, false, 'The data say the slope is large, but not how large. Very steep curves fit almost equally well.'],
         ['The coefficient is zero, because there is no overlap to learn from', false, 'Zero would give every case the same chance. Any curve that climbs near the divide fits better.'],
         [`The fit fails because ${n} is too small a sample for any logistic regression`, false, 'Size is not the cause. One case on the wrong side of the divide would be enough to give a finite answer.'],
         ['Least squares would be used instead, giving the same curve', false, 'There is no switch, and least squares on 0s and 1s gives a straight line that leaves the range from 0 to 1.'],
-      ]);
+      ], { flip: true });
     }],
     [1950, 120, (r) => {
       const [ev] = pick(r, YES), n = int(r, 10, 900), q = int(r, 2, 9), j = int(r, 1, q), c = `${ev}`;
@@ -571,17 +592,18 @@ export default [
       ]);
     }],
   ] },
-  { id: 'fitting-logistic', name: 'How a logistic model is fitted', rungs: [
+  { id: 'fitting-logistic', name: 'How a logistic model is fitted', lesson: '13.8', rungs: [
     [1500, 60, (r) => {
       const [ev, x] = pick(r, YES), n = int(r, 4, 90) * 10, s = int(r, 1, 9), it = int(r, 5, 12);
       return verdict(r, `A logistic model of whether ${ev}, on ${x}, is fitted to ${n} cases in which yes and no overlap. The program starts from a slope of ${s} and stops after ${it} steps, when nothing changes any more. Which statement is right?`, [
         ['Started from another slope, it would end at the same fit', true, 'The log loss is a single bowl with no false bottoms, so every way down leads to the same lowest point.'],
         ['Each step uses the current chances to decide how to move', true, 'The slope of the loss is made of the gaps between predicted chances and outcomes. When these balance, the steps stop.'],
+        ['Once the steps stop, the predicted chances add up to the number of yes cases', true, 'At the lowest point the gaps between outcome and predicted chance cancel, which is the condition for the intercept.'],
         ['Solving $X^\\top X\\beta = X^\\top y$ with the 0s and 1s would give the same fit at once', false, 'That is the least squares straight line. The logistic conditions have the coefficients inside $1/(1 + e^{-z})$ and cannot be solved like that.'],
         ['It may be stuck in a false minimum, so several starts are needed', false, 'There are no false minima here. Neural networks have that worry; this model does not.'],
         ['The steps are random trials, so another run may give another answer', false, 'Each step is worked out from the slope of the loss. The same start always gives the same path.'],
         [`More steps would keep improving the fit`, false, 'At the bottom of the bowl the slope of the loss is zero, and further steps go nowhere.'],
-      ]);
+      ], { flip: true });
     }],
     [1700, 100, (r) => {
       const n = int(r, 4, 5), x = range(n, () => int(r, 1, 9)), y = range(n, () => int(r, 0, 1)), h = pick(r, [0.01, 0.02, 0.05, 0.1, 0.2]), g = sum(x.map((v, i) => (0.5 - y[i]) * v)), [ev, xn] = pick(r, YES), f = (v) => P(v, 3); const yes = x.filter((_, i) => y[i]), no = x.filter((_, i) => !y[i]); if (new Set(x).size < n || !sum(y) || sum(y) === n || Math.abs(g) < 1 || Math.max(...no) < Math.min(...yes) || Math.max(...yes) < Math.min(...no)) return null;
@@ -593,7 +615,7 @@ export default [
       ], table(['x', 'y'], x.map((v, i) => [v, y[i]])));
     }],
   ] },
-  { id: 'decision-line', name: 'From a probability to a decision', lesson: '13', rungs: [
+  { id: 'decision-line', name: 'From a probability to a decision', lesson: '13.9', rungs: [
     [1450, 50, (r) => {
       const [ev, x] = pick(r, YES), b = pick(r, [-1, 1]) * int(r, 2, 15) / 10, c = int(r, 4, 60) / 2, a = round(-b * c, 2), f = (v) => P(v, 2), side = b > 0 ? 'above' : 'below', other = b > 0 ? 'below' : 'above';
       return pickOf(r, `The log-odds that ${ev} are $${X(a)} ${pm(b, 'x')}$, where $x$ is ${x}. The rule is to predict "yes" when the chance is at least one half. For which $x$ is that?`, `${Cap(side)} ${f(c)}`, [`${Cap(other)} ${f(c)}`, `${Cap(side)} ${f(Math.abs((0.5 - a) / b))}`, `${Cap(side)} ${f(Math.abs(a))}`], [
@@ -622,7 +644,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'softmax', name: 'More than two classes', rungs: [
+  { id: 'softmax', name: 'More than two classes', lesson: '13.11', rungs: [
     [1550, 70, (r) => {
       const z = range(3, () => int(r, -10, 30) / 10), E = z.map(Math.exp), T = sum(E), names = pick(r, [['cat', 'dog', 'bird'], ['bus', 'train', 'car'], ['basic', 'plus', 'pro'], ['rain', 'snow', 'dry'], ['red', 'white', 'rosé']]), at = int(r, 0, 2), f = (v) => P(v, 3), u = sum(z);
       if (new Set(z).size < 3 || E[at] / T < 0.04 || E[at] / T > 0.95) return null;
@@ -642,7 +664,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'glm-choice', name: 'Choosing the kind of regression', rungs: [
+  { id: 'glm-choice', name: 'Choosing the kind of regression', lesson: '13.10', rungs: [
     [1400, 50, (r) => {
       const k = int(r, 0, 3), n = int(r, 5, 90) * 10, [what, unit] = [pick(r, [['the weight of a parcel', 'kg'], ['the length of a fish', 'cm'], ['the voltage of a cell', 'volts'], ['body temperature', 'degrees']]), pick(r, [['whether a visitor buys', 'visitors'], ['whether a loan is repaid', 'loans'], ['whether a seed sprouts', 'seeds'], ['whether a parcel arrives late', 'parcels']]), pick(r, [['the number of errors in an hour', 'hours'], ['the number of calls in a day', 'days'], ['the number of goals in a match', 'matches'], ['the number of faults in a roll of cloth', 'rolls']]), pick(r, [['which of four plans a customer picks', 'customers'], ['which of three routes a driver takes', 'drivers'], ['which of five species a flower is', 'flowers']])][k], x = pick(r, ['age', 'price', 'temperature', 'distance', 'time of day']);
       return fixed(`You want to model ${what} from ${x} and other predictors, using ${n} independent ${k === 0 ? 'measurements' : unit}. Which kind of regression fits the response best?`, ['Normal errors, with the mean itself a weighted sum', 'Bernoulli response, with the log-odds a weighted sum', 'Poisson response, with the log of the mean a weighted sum', 'Softmax: one weighted sum for each class'], k, [

@@ -10,7 +10,7 @@ const TYPES = {
 };
 const SHAPES = ['Symmetric, one peak', 'Skewed right', 'Skewed left', 'Uniform', 'Two peaks'];
 /** Bar heights with one of the five basic shapes, strong enough to read. */
-function shaped(r, kind) {
+export function shaped(r, kind) {
   const B = int(r, 8, 10), w = pick(r, [2, 5, 10, 20]), start = w * int(r, 0, 6), A = int(r, 26, 44), edges = range(B + 1, (i) => start + i * w), c = (B - 1) / 2;
   const skew = (i) => { const x = (i + 1) * (7.5 / B); return (x * x * Math.exp(-x / 1.1)) / 0.655; }, lo = 1 + r(), hi = B - 2 - r(), wt = 0.55 + 0.45 * r(), flip = r() < 0.5;
   const f = { sym: (i) => Math.exp(-(((i - c) / (B / 5)) ** 2) / 2), right: skew, left: (i) => skew(B - 1 - i), flat: () => 0.8, two: (i) => (flip ? 1 : wt) * Math.exp(-(((i - lo) / 0.85) ** 2) / 2) + (flip ? wt : 1) * Math.exp(-(((i - hi) / 0.85) ** 2) / 2) }[kind];
@@ -20,7 +20,7 @@ function shaped(r, kind) {
 const binned = ({ edges, h, w }) => { const n = sum(h), m = sum(h.map((k, i) => k * (edges[i] + w / 2))) / n; let acc = 0, i = 0; while (acc + h[i] < n / 2) acc += h[i++]; return { n, m, md: edges[i] + (w * (n / 2 - acc)) / h[i] }; };
 
 export default [
-  { id: 'three-jobs', name: 'Describe, infer or predict', rungs: [
+  { id: 'three-jobs', name: 'Describe, infer or predict', lesson: '1.4', rungs: [
     [1000, 25, (r) => {
       const [thing, unit] = pick(r, THINGS), low = thing.toLowerCase(), n = pick(r, [20, 40, 50, 80, 120, 200]), k = int(r, Math.round(n * 0.4), Math.round(n * 0.9)), t = 5 * int(r, 4, 18), pc = int(r, 55, 92), m = int(r, 1, 5), job = int(r, 0, 2);
       const say = [
@@ -39,7 +39,7 @@ export default [
         [`A parameter describes the whole population (all ${N.toLocaleString('en-GB')}); a statistic is the same kind of number worked out from the sample (the ${n}).`, `The unit is the thing measured (one ${it}); the variable is the property recorded for each unit (${did} or not).`, `So ${what} is ${['a parameter', 'a statistic', 'a variable', 'an observational unit'][which]}.`], { data: { which } });
     }],
   ] },
-  { id: 'variable-types', name: 'Types of variable', rungs: [
+  { id: 'variable-types', name: 'Types of variable', lesson: '1.3', rungs: [
     [1050, 30, (r) => {
       const kinds = Object.keys(TYPES), want = pick(r, kinds), cols = shuffle(r, kinds.map((k) => pick(r, TYPES[k]))), right = cols.find((c) => TYPES[want].includes(c));
       return { kind: 'pick', ask: `One row is one ${pick(r, UNITS)}. Among the columns are these four: ${cols.join('; ')}. Which column is ${want}?`, options: cols, right: cols.indexOf(right), data: { want },
@@ -53,7 +53,7 @@ export default [
         [`The test is whether arithmetic makes sense. ${['A ' + name + ' is a label: halfway between two of them is not a thing, so the variable is nominal and its mean says nothing. Report shares instead.', cap(name) + ' are counts. Adding and averaging counts is meaningful, even though the mean need not be a whole number.', 'A ' + name + ' is ordinal: the order is real but the gaps have no fixed size. Averaging treats every step as equal, which nobody has checked.'][kind]}`, `The mean of ${P(m, 2)} is ${['meaningless', 'a fair summary', 'usable only under that assumption'][kind]}.`], { data: { kind }, ...table([name, 'rows'], vals.map((v, i) => [String(v), counts[i]])) });
     }],
   ] },
-  { id: 'relative-frequency', name: 'Frequency tables', rungs: [
+  { id: 'relative-frequency', name: 'Frequency tables', lesson: '1.5', rungs: [
     [1050, 40, (r) => {
       const w = pick(r, [5, 10, 20]), s = w * int(r, 0, 4), k = range(5, () => int(r, 1, 12)), n = sum(k), i = int(r, 2, 4), [thing, unit] = pick(r, THINGS); if (![20, 25, 40, 50].includes(n)) return null;
       return num(`${thing} (${unit}) are binned below; each bin includes its left end only. What fraction of the values are under ${s + i * w}? Give a decimal.`, sum(k.slice(0, i)) / n,
@@ -65,7 +65,7 @@ export default [
         [`Relative frequencies sum to 1, so ${names[3]} has $1 - ${X(sum(f) / 100)} = ${X(last / 100)}$.`, `${names[i]}: $${(n * f[i]) / 100} = ${X(f[i] / 100)}\\,n$, so $n = ${n}$.`, `${names[3]}: $${X(last / 100)} \\times ${n} = ${(n * last) / 100}$.`], table(['Language', 'Relative frequency'], [...f.map((x, j) => [names[j], P(x / 100, 2)]), [names[3], '?']]));
     }],
   ] },
-  { id: 'stem-and-leaf', name: 'Stem-and-leaf plots', rungs: [
+  { id: 'stem-and-leaf', name: 'Stem-and-leaf plots', lesson: '1.6', rungs: [
     [1100, 50, (r) => {
       const s0 = int(r, 1, 6), per = range(4, () => int(r, 1, 6)), n = sum(per), rows = per.map((k) => asc(range(k, () => int(r, 0, 9)))), all = rows.flatMap((l, i) => l.map((x) => 10 * (s0 + i) + x)), md = median(all); if (n % 2 || n < 10 || n > 16) return null;
       const lo = all[n / 2 - 1], hi = all[n / 2];
@@ -79,7 +79,7 @@ export default [
         ['Each row of the plot splits in two: leaves 0 to 4 and leaves 5 to 9.', `Counting the halves in order gives ${bins.join(', ')}.`, `The largest is ${top}, for the bin starting at ${10 * s0 + 5 * at}. ${same ? 'Here the busiest half-row sits inside the busiest row.' : 'The busiest half-row is not in the longest row: a histogram depends on where its bins are cut.'}`], code(rows.map((l, i) => `${s0 + i} | ${l.join(' ')}`)));
     }],
   ] },
-  { id: 'flips-to-batches', name: 'Changing the unit', rungs: [
+  { id: 'flips-to-batches', name: 'Changing the unit', lesson: '1.8', rungs: [
     [1400, 90, (r) => {
       const b = pick(r, [3, 4, 5]), g = pick(r, [5, 6, 8]), flips = range(b * g, () => (r() < 0.5 ? 'H' : 'T')), j = int(r, 1, b - 1), heads = range(g, (i) => flips.slice(i * b, i * b + b).filter((x) => x === 'H').length), k = heads.filter((x) => x === j).length; if (!k) return null;
       const p = choose(b, j) / 2 ** b;
@@ -87,7 +87,7 @@ export default [
         [`Heads per batch: ${heads.join(', ')}. This variable is discrete numerical, though one flip is categorical.`, `Exactly ${j} happens in ${k} of ${g} batches: $${X(k / g, 3)}$.`, `Theory: $\\binom{${b}}{${j}} / 2^{${b}} = ${choose(b, j)} / ${2 ** b} = ${X(p, 4)}$.`, 'The gap between a relative frequency and the probability behind it is what inference is about.'], code(range(g, (i) => flips.slice(i * b, i * b + b).join(' ')).reduce((rows, x, i) => { if (i % 2) rows[rows.length - 1] += `   ${x}`; else rows.push(x); return rows; }, [])));
     }],
   ] },
-  { id: 'histogram-shape', name: 'Reading the shape of a histogram', lesson: '1.2', rungs: [
+  { id: 'histogram-shape', name: 'Reading the shape of a histogram', lesson: '1.7', rungs: [
     [1100, 30, (r) => {
       const at = int(r, 0, 4), kind = ['sym', 'right', 'left', 'flat', 'two'][at], H = shaped(r, kind), [thing, unit] = pick(r, THINGS);
       return fixed(`${thing} (${unit}), as a histogram. Which shape is it?`, SHAPES, at,
@@ -133,7 +133,7 @@ export default [
         [`From ${s}: ${A.join(', ')}, which has ${pa} peak${pa > 1 ? 's' : ''}.`, `From ${s + 5}: ${B.join(', ')}, which has ${pb} peak${pb > 1 ? 's' : ''}.`, 'Same data, same width, and a bump appears or vanishes when the bin edges move by 5. A feature has to survive such changes before it is evidence of anything.'], table(['Bin', 'Count'], c.map((x, i) => [`${s + 5 * i} to ${s + 5 * i + 5}`, x])));
     }],
   ] },
-  { id: 'mixture-mean', name: 'A mean that falls between two groups', rungs: [
+  { id: 'mixture-mean', name: 'A mean that falls between two groups', lesson: '2.3', rungs: [
     [1250, 50, (r) => {
       const p = 5 * int(r, 2, 18), a = int(r, 8, 30), b = a + 10 * int(r, 3, 9), m = (p * a + (100 - p) * b) / 100, svc = pick(r, SERVICES);
       return num(`The ${svc} service answers ${p}% of requests from a cache, averaging ${a} ms, and the rest from a database, averaging ${b} ms. What is the mean latency over all requests, in ms?`, m,
@@ -151,7 +151,7 @@ export default [
         [`Mean: each point of hit rate moves it by $(${a} - ${b})/100$ ms, so $${q - p} \\times ${X((a - b) / 100)} = ${X(m2 - m1)}$ ms.`, `Median: the middle request belongs to whichever group holds more than half. Before, that was the ${p > 50 ? 'hits' : 'misses'} (about ${md(p)} ms); after, the ${q > 50 ? 'hits' : 'misses'} (about ${md(q)} ms).`, `So the median jumps by about ${P(md(q) - md(p))} ms while the mean moves ${P(m2 - m1)} ms. Neither number describes two groups: the mean drifts through the empty valley and the median flips sides at 50%.`]);
     }],
   ] },
-  { id: 'outlier-care', name: 'What to do with an outlier', rungs: [
+  { id: 'outlier-care', name: 'What to do with an outlier', lesson: '1.9', rungs: [
     [1300, 45, (r) => {
       const at = int(r, 0, 3), n = pick(r, [40, 60, 80, 120, 200, 500]), t = 10 * int(r, 3, 12), far = t * int(r, 4, 12), svc = pick(r, SERVICES), k = int(r, 2, 9);
       const ask = [pick(r, [`A list of ${n} latencies for the ${svc} service, mostly near ${t} ms, contains one value of −${int(r, 2, 40)} ms.`, `Among ${n} exam marks out of 100, mostly near ${Math.min(t, 85)}, one is recorded as ${100 + 10 * int(r, 2, 80)}.`, `Among ${n} adult heights, one is entered as ${int(r, 12, 19)} m.`]),
@@ -167,7 +167,7 @@ export default [
         [`The timeouts are the largest ${P(share, 1)}% of the values. Whatever their true times, they stay above everything else, so every value below them keeps its rank.`, `A quantile only needs the ranks below it: it is known exactly as long as it falls below the top ${P(share, 1)}%. ${['p99 leaves 1% above it, which is more than the capped share.', 'p90 leaves 10% above it, enough room; p99 leaves only 1%, and falls among the timeouts.', 'The median leaves 50% above it; p90 and p99 fall among the timeouts.', 'More than half the values are capped, so even the median falls among them.'][at]}`, 'The mean uses every value, so any capped value makes it a lower bound only.'], { data: { n, k } });
     }],
   ] },
-  { id: 'chart-flaws', name: 'What is wrong with this chart', rungs: [
+  { id: 'chart-flaws', name: 'What is wrong with this chart', lesson: '1.5', rungs: [
     [1350, 45, (r) => {
       const WHY = ['Its bar lengths exaggerate: the axis does not start at zero', 'Its variable is categorical: the digits are only labels', 'Sorting the bars has destroyed the order of the categories', 'Its bar areas mislead: unequal bins need a density scale', 'Its bins are too narrow: the heights are mostly luck', 'Its bins are too wide: the shape is averaged away', 'Nothing: it is drawn as it should be'];
       const at = int(r, 0, 6), n = pick(r, [30, 40, 60, 80, 150, 400, 900]), a = int(r, 61, 88), b = a + int(r, 2, 9), c = a - int(r, 1, 5), [thing, unit] = pick(r, THINGS), low = thing.toLowerCase(), w = pick(r, [5, 10, 20]);

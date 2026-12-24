@@ -3,7 +3,7 @@ import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, cle
 
 export const gaps = {
   1: [
-    { id: 'read-dot-plot', name: 'Reading a dot plot', rungs: [
+    { id: 'read-dot-plot', name: 'Reading a dot plot', lesson: '1.6', rungs: [
       [1100, 60, (r) => {
         const lo = int(r, 0, 60), h = range(int(r, 6, 8), () => int(r, 0, 5)), n = sum(h), top = Math.max(...h), x = h.flatMap((c, i) => Array(c).fill(lo + i)), m = n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2, [what, unit] = pick(r, WHAT), mode = lo + h.indexOf(top);
         if (n < 9 || h.filter((c) => c === top).length > 1 || !h[0] || !h.at(-1) || m === mode) return null;
@@ -32,7 +32,7 @@ export const gaps = {
         ]);
       }],
     ] },
-    { id: 'relative-spread', name: 'Spread relative to the mean', rungs: [
+    { id: 'relative-spread', name: 'Spread relative to the mean', lesson: '2.8', rungs: [
       [1250, 60, (r) => {
         const [a, b] = [0, 1].map(() => { const m = 5 * int(r, 4, 90); return [m, round(m * (0.04 + 0.4 * r()), 1)]; }), [u, v] = pick(r, [['the length of fish, in cm', 'the weight of letters, in g'], ['rent, in pounds', 'the price of milk, in pence'], ['build times, in seconds', 'delivery times, in minutes'], ['file sizes, in MB', 'battery lives, in minutes'], ['rainfall, in mm', 'wind speed, in km/h']]), c = [a, b].map(([m, s]) => (100 * s) / m);
         if (Math.abs(c[0] - c[1]) < 1.5) return null;
@@ -47,7 +47,7 @@ export const gaps = {
         ]);
       }],
     ] },
-    { id: 's-runs-low', name: 'Why s itself still runs low', lesson: '2.1', rungs: [
+    { id: 's-runs-low', name: 'Why s itself still runs low', lesson: '2.9', rungs: [
       [1750, 150, (r) => {
         const x = asc(sample(r, range(40, (i) => i + 1), 3)), d = [x[1] - x[0], x[2] - x[1], x[2] - x[0]], v = (2 * sum(d.map((u) => (u * u) / 2))) / 9, e = (2 * sum(d.map((u) => u / Math.sqrt(2)))) / 9, sg = Math.sqrt(v); if (Math.min(...d) < 3) return null;
         return nums(`A population holds just ${list(x)}, equally common. Two values are drawn independently, so the same one can come twice. For a pair, $s = |x_1 - x_2|/\\sqrt2$. Over all 9 equally likely pairs, find the average of $s^2$ and the average of $s$ (2 decimal places).`, [['Average of $s^2$', v, 0.011], ['Average of $s$', e, 0.011]], [
@@ -55,7 +55,7 @@ export const gaps = {
         ]);
       }],
     ] },
-    { id: 'grouped-spread', name: 'Spread from grouped data', rungs: [
+    { id: 'grouped-spread', name: 'Spread from grouped data', lesson: '2.6', rungs: [
       [1500, 140, (r) => {
         const w = pick(r, [2, 4, 10, 20]), lo = w * int(r, 0, 5), f = range(pick(r, [3, 4]), () => int(r, 1, 12)), N = sum(f), mid = f.map((_, i) => lo + w * (i + 0.5)), m = sum(f.map((v, i) => v * mid[i])) / N, S = sum(f.map((v, i) => v * (mid[i] - m) ** 2)), [what, unit] = pick(r, WHAT);
         if (!clean(m, 1) || N < 8) return null;
@@ -74,7 +74,7 @@ export const gaps = {
     ] },
   ],
   3: [
-    { id: 'merged-buckets', name: 'A percentile from merged buckets', rungs: (() => {
+    { id: 'merged-buckets', name: 'A percentile from merged buckets', lesson: '3.7', rungs: (() => {
       const E = [0, 10, 20, 50, 100, 200, 500], draw = (r) => {
         const a = [int(r, 20, 60), int(r, 20, 50), int(r, 10, 40), int(r, 2, 20), int(r, 0, 8), int(r, 0, 4)].map((v) => v * 10), b = [int(r, 0, 10), int(r, 2, 12), int(r, 5, 30), int(r, 5, 30), int(r, 3, 20), int(r, 1, 12)].map((v) => v * 10);
         const p = pick(r, [50, 75, 80, 90, 95]), at = (c) => { const N = sum(c), h = (N * p) / 100; let i = 0, u = 0; while (u + c[i] < h) u += c[i++]; return { N, h, i, u, edge: Math.min(h - u, u + c[i] - h) }; }, all = a.map((v, i) => v + b[i]);
@@ -95,7 +95,7 @@ export const gaps = {
         }],
       ];
     })() },
-    { id: 'excess-kurtosis', name: 'Computing excess kurtosis', rungs: [
+    { id: 'excess-kurtosis', name: 'Computing excess kurtosis', lesson: '3.8', rungs: [
       [1550, 80, (r) => {
         const z = int(r, 1, 40), h = int(r, 1, 30), n = z + 2 * h, d = int(r, 2, 50), k = n / (2 * h) - 3; if (Math.abs(k) < 0.02) return null;
         return nums(`Over ${n} days a price stayed put on ${z} days, rose by ${d} on ${h} and fell by ${d} on ${h}. With $m_k$ the average $k$th power of the deviations from the mean, find $m_2$ and the excess kurtosis $m_4/m_2^2 - 3$ (2 decimal places).`, [['$m_2$', (2 * h * d * d) / n, 0.011], ['Excess kurtosis', k, 0.011]], [
@@ -125,7 +125,7 @@ export const gaps = {
     ] },
   ],
   4: [
-    { id: 'zero-correlation', name: 'A perfect rule, a weak correlation', lesson: '4.1', rungs: [
+    { id: 'zero-correlation', name: 'A perfect rule, a weak correlation', lesson: '4.8', rungs: [
       [1500, 110, (r) => {
         const m = int(r, 2, 20), v = m + pick(r, [0, 0, -1, 1, -2, 2]), a = pick(r, [1, 2, 3, -1, -2]), c = int(r, 0, 40), sq = r() < 0.6, x = range(5, (i) => m - 2 + i), y = x.map((u) => c + 1 + a * (sq ? (u - v) ** 2 : Math.abs(u - v))), my = mean(y), Sxy = sum(x.map((u, i) => (u - m) * (y[i] - my))), Syy = sum(y.map((u) => (u - my) ** 2)), R = Sxy / Math.sqrt(10 * Syy);
         if (Math.abs(R) > 0.995) return null;
@@ -142,12 +142,12 @@ export const gaps = {
           ['$x$ and $y$ are independent', false, 'Independence gives $r = 0$, but not the other way round. Here $y$ is a function of $x$.'],
           ['Changing $x$ makes no difference to $y$', false, `Going from 0 to ${t} moves $y$ from ${c} to ${f(t)}.`],
           ['With more draws, $r$ would settle well away from 0', false, 'The two arms of the curve balance exactly, so $r$ settles at 0 however many draws there are.'],
-        ], tab);
+        ], { ...tab, flip: true });
       }],
     ] },
   ],
   7: [
-    { id: 'correlation-interval', name: 'An interval for a correlation', rungs: [
+    { id: 'correlation-interval', name: 'An interval for a correlation', lesson: '7.8', rungs: [
       [1700, 110, (r) => {
         const R = pick(r, [1, 1, 1, -1]) * int(r, 10, 92) / 100, n = int(r, 10, 200), z = Math.atanh(R), e = 1 / Math.sqrt(n - 3), lo = z - 1.96 * e, hi = z + 1.96 * e;
         return nums(`${n} independent pairs have correlation ${P(R)}. On the scale $z = \\tanh^{-1}(r)$ the standard error is about $1/\\sqrt{n - 3}$. Build a 95% interval for $z$, then bring its ends back with $\\tanh$. Give 2 decimal places.`, [['Lower', Math.tanh(lo), 0.0061], ['Upper', Math.tanh(hi), 0.0061]], [
@@ -163,7 +163,7 @@ export const gaps = {
     ] },
   ],
   8: [
-    { id: 'interval-coverage', name: 'Do bootstrap intervals keep their promise?', rungs: [
+    { id: 'interval-coverage', name: 'Do bootstrap intervals keep their promise?', lesson: '8.6', rungs: [
       [1600, 90, (r) => {
         const S = pick(r, [2000, 4000, 5000, 10000]), n = pick(r, [15, 25, 40, 60, 100, 200]), e = Math.sqrt((0.95 * 0.05) / S), all = [['Exact, order statistics', 0.951 + 0.018 * r()], ...['Percentile', 'BCa'].map((a) => [a, 0.95 - (r() < 0.6 ? 3.3 * e + r() * (0.021 - 3.3 * e) : 1.6 * r() * e)]), ['Basic', 0.95 - Math.max(5 * e, 0.03 + 0.1 * r())]].map(([a, v]) => [a, round(v, 4)]), low = all.filter(([, v]) => v < 0.95 - 3 * e).map((v) => v[0]), nm = (a) => a.map((v) => v.split(',')[0]).join(', ');
         return pickOf(r, `Someone draws ${gb(S)} samples of ${n} from a population whose median is known. For each sample four 95% intervals for the median are built. The table gives the share that contained the true median. Which methods fall short by more than 3 simulation standard errors?`, nm(low), [nm(all.map((v) => v[0])), nm(all.filter(([, v]) => v < 0.95).map((v) => v[0])), low.length > 1 ? 'Basic' : 'Percentile, Basic', low.includes('BCa') ? 'Percentile, Basic' : 'BCa, Basic', 'Percentile, BCa', 'Exact'].filter((v) => v !== nm(low)), [
@@ -181,7 +181,7 @@ export const gaps = {
     ] },
   ],
   9: [
-    { id: 'welch-df', name: 'Degrees of freedom for Welch\'s test', rungs: [
+    { id: 'welch-df', name: 'Degrees of freedom for Welch\'s test', lesson: '9.4', rungs: [
       [1700, 120, (r) => {
         const n = int(r, 5, 30), m = int(r, 5, 30), s = int(r, 3, 30), t = int(r, 3, 30), a = (s * s) / n, b = (t * t) / m, df = (a + b) ** 2 / (a * a / (n - 1) + b * b / (m - 1));
         return nums(`Two groups have $n_1 = ${n}$, $s_1 = ${s}$ and $n_2 = ${m}$, $s_2 = ${t}$. With $a = s_1^2/n_1$ and $b = s_2^2/n_2$, Welch's test uses $\\dfrac{(a + b)^2}{a^2/(n_1 - 1) + b^2/(n_2 - 1)}$ degrees of freedom. Find the standard error of the difference (2 decimal places) and the degrees of freedom (1 decimal place).`, [['Standard error', Math.sqrt(a + b), 0.011], ['Degrees of freedom', df, 0.11]], [
