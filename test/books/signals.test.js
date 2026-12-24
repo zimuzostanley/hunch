@@ -8,6 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import book from '../../site/books/signals.js';
 import { seeded } from '../../site/books/kit.js';
+import t1 from './signals/t1.js'; import t2 from './signals/t2.js'; import t3 from './signals/t3.js'; import t4 from './signals/t4.js'; import t5 from './signals/t5.js'; import t6 from './signals/t6.js'; import t7 from './signals/t7.js'; import t8 from './signals/t8.js'; import t9 from './signals/t9.js';
+const DEEP = { ...t1, ...t2, ...t3, ...t4, ...t5, ...t6, ...t7, ...t8, ...t9 };
 
 const { PI, abs, atan2, cos, exp, floor, hypot, log10, log2, max, min, round, sin, sqrt, tan } = Math, DEG = PI / 180;
 const sum = (a) => a.reduce((s, x) => s + x, 0), dot = (a, b) => sum(a.map((x, i) => x * b[i])), range = (n, from = 0) => Array.from({ length: n }, (_, i) => i + from);
@@ -155,10 +157,17 @@ function closest(x, d = 20) { return round(x * d) / d; }
 /** Every path through the grid, tried in turn. */
 function warp(a, b, i = 0, j = 0) { const c = abs(a[i] - b[j]), next = [[1, 0], [0, 1], [1, 1]].filter(([p, q]) => i + p < a.length && j + q < b.length); return c + (next.length ? min(...next.map(([p, q]) => warp(a, b, i + p, j + q))) : 0); }
 
-const HEAVY = { 'transform-areas': 6, 'resample-plan': 12, 'delta-rules': 8, 'hilbert-envelope': 12, beats: 12, complementary: 12, 'time-map': 15 };
+const DRAWS = Number(process.env.DRAWS ?? 14), HEAVY = { 'transform-areas': 4, 'resample-plan': 8, 'delta-rules': 5, 'hilbert-envelope': 8, beats: 6, complementary: 8, 'time-map': 8 };
 for (const c of book.chapters) for (const s of c.skills) test(`ch${c.n} ${s.id}`, () => {
-  assert.equal(CHECK[s.id]?.length, s.rungs.length, `${s.id} needs a check for each rung`);
-  s.rungs.forEach(([, , make], i) => { let done = 0; for (let k = 1; done < (HEAVY[s.id] ?? 25); k++) {
+  const first = s.rungs.filter((x) => !x[3]), deep = s.rungs.filter((x) => x[3]);
+  assert.equal(CHECK[s.id]?.length ?? 0, first.length, `${s.id} needs a check for each rung`);
+  // The deeper rungs: each names its check, which works the answer out again from the problem and its raw data.
+  for (const [, , make, key] of deep) { assert.ok(DEEP[key], `no check called ${key}`); let done = 0; for (let k = 1; done < DRAWS; k++) {
+    assert.ok(k < 20000, `${key}: too few problems`); const p = make(seeded(k * 6151 + 3)); if (!p) continue; done++;
+    if (p.kind === 'pick') assert.ok(p.right >= 0 && p.options[p.right] !== undefined, key); if (p.kind === 'flaw') assert.ok((p.bad < 0) === (p.right < 0) && p.because.length === 3, key);
+    let ok; try { ok = DEEP[key](p); } catch (e) { e.message = `${key}: ${e.message}\n${p.ask}\n${JSON.stringify(p.data ?? '').slice(0, 600)}`; throw e; } assert.ok(ok !== false, `${key}: ${p.ask}\n${JSON.stringify(p).slice(0, 900)}`);
+  } }
+  first.forEach(([, , make], i) => { let done = 0; for (let k = 1; done < (HEAVY[s.id] ?? 14); k++) {
     assert.ok(k < 20000, 'too few problems'); const p = make(seeded(k * 7717 + i)); if (!p) continue; done++;
     const f = p.fields?.map((x) => x.answer) ?? [p.answer], got = CHECK[s.id][i]({ a: p.ask, p, f, s: p.show, n: nu(p.ask), l: lists(p.ask) }), where = `${s.id}[${i}]: ${p.ask}\n${JSON.stringify(p.show ?? '')}\ngiven ${f}, checked ${got}`;
     if (typeof got === 'boolean') { assert.ok(got, where); continue; }

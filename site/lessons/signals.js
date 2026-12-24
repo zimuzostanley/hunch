@@ -2,6 +2,7 @@
 // Colours: blue is the signal, pink the thing it is compared with or passed through, yellow the result, green a second part, red what goes wrong.
 import { seeded } from '../books/kit.js';
 import { clamp, during, mix } from './stage.js';
+import l1 from './signals/l1.js'; import l2 from './signals/l2.js'; import l3 from './signals/l3.js'; import l4 from './signals/l4.js'; import l5 from './signals/l5.js'; import l6 from './signals/l6.js'; import l7 from './signals/l7.js'; import l8 from './signals/l8.js'; import l9 from './signals/l9.js';
 
 const { PI, abs, atan2, ceil, cos, exp, floor, hypot, log2, log10, max, min, round, sin, sqrt } = Math, TAU = 2 * PI;
 const range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), sum = (a) => a.reduce((s, x) => s + x, 0), mod = (a, m) => ((a % m) + m) % m;
@@ -808,4 +809,5 @@ export default {
       word(g, 'wrapping round', 210, 20, { c: 'red', o }); word(g, `volume ${n2(vol)}`, 386, 20, { align: 'right', c: 'blue', o }); word(g, 'stopping at the end', 210, 146, { c: 'green', o: at(4) }); word(g, 'yellow: what is lost', 386, 266, { align: 'right', size: 12, c: 'yellow', o: at(5) });
     },
   },
+  ...l1, ...l2, ...l3, ...l4, ...l5, ...l6, ...l7, ...l8, ...l9,
 };

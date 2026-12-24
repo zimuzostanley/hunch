@@ -2,6 +2,7 @@
 // `data` on a problem is the raw input, for the tests. Notation follows the book: j for the imaginary unit, inner products
 // that conjugate the second signal, a DFT with no scale factor, and 1/N on its inverse.
 import { choices, frac, gcd, int, lcm, mod, nonzero, pick, round, sample, shuffle, texMatrix } from './kit.js';
+import p1 from './signals/p1.js'; import p2 from './signals/p2.js'; import p3 from './signals/p3.js'; import p4 from './signals/p4.js'; import p5 from './signals/p5.js'; import p6 from './signals/p6.js'; import p7 from './signals/p7.js'; import p8 from './signals/p8.js'; import p9 from './signals/p9.js';
 
 const { PI, abs, ceil, cos, floor, hypot, log10, log2, max, min, sin, sqrt, tan } = Math, RAD = PI / 180;
 const num = (ask, answer, steps, more) => ({ kind: 'num', ask, answer, steps, ...more });
@@ -26,8 +27,10 @@ const group = (comma) => (n) => { const [a, b] = String(round(n, 3)).split('.');
 const big = group('{,}'), say = group(',');
 const deg = (d) => `${d < 0 ? '-' : '+'} ${abs(d)}^\\circ`;
 const TRI = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25], [20, 21, 29]];
-/** "A 8-bit" and "a 11-tap" become "An 8-bit" and "an 11-tap". */
-const articles = (make) => (r) => { const p = make(r); if (p) p.ask = p.ask.replace(/\b([Aa]) (?=8|11\b|18\b)/g, '$1n '); return p; };
+/** A true minus sign before a number in plain words. Formulas between dollar signs are left alone. */
+const minus = (s) => (typeof s === 'string' ? s.split('$').map((t, i) => (i % 2 ? t : t.replace(/(^|[\s(,=×÷+±])-(?=\d)/g, '$1−'))).join('$') : Array.isArray(s) ? s.map(minus) : s);
+/** Wraps every rung: "A 8-bit" and "a 11-tap" become "An 8-bit" and "an 11-tap", and plain words get true minus signs. */
+const articles = (make) => (r) => { const p = make(r); if (!p) return p; p.ask = p.ask.replace(/\b([Aa]) (?=8|11\b|18\b)/g, '$1n '); for (const k of ['ask', 'steps', 'options', 'lines', 'claim', 'because']) if (p[k] !== undefined) p[k] = minus(p[k]); if (p.show?.table?.rows) p.show = { ...p.show, table: { ...p.show.table, rows: minus(p.show.table.rows) } }; return p; };
 const chapters = [], ch = (n, title, ...skills) => chapters.push({ n, title, skills: skills.map(([id, name, ...rungs]) => ({ id, name, rungs: rungs.map(([rating, secs, make]) => [rating, secs, articles(make)]) })) });
 
 ch(1, 'What a signal is',
@@ -217,7 +220,7 @@ ch(7, 'The Fourier transform',
     [1450, 55, (r) => {
       const h = int(r, 2, 15), tau = pick(r, [2, 4, 5, 8, 10, 12, 16, 20, 25, 30, 32, 40, 50, 60, 80]), a = pick(r, [2, 4, 5, 0.5, 0.2, 0.25]), w = tau / a;
       return nums(`A pulse $x(t)$ has height ${h} for $|t| < ${tau / 2}$ ms and is zero elsewhere. Let $y(t) = x(${a}t)$. Find $Y(0)$, in units of height × ms, and the first positive frequency in Hz where the spectrum of $y$ is zero, to 2 decimal places.`, [['$Y(0)$', h * w], ['First zero, Hz', 1000 / w, 0.006]],
-        [`$x$ is ${tau} ms wide. $x(${a}t)$ is ${tau} ÷ ${a} = ${w} ms wide and just as tall`, `$Y(0)$ is the area under $y$: $${h} \\times ${w} = ${h * w}$`, `A pulse of width $\\tau$ has its first zero at $f = 1/\\tau$: $1000/${w} = ${round(1000 / w, 3)}$ Hz`]);
+        [`$x$ is ${tau} ms wide. $x(${a}t)$ is ${tau} ÷ ${a} = ${w} ms wide and just as tall`, `$Y(0)$ is the area under $y$: $${h} \\times ${w} = ${round(h * w, 6)}$`, `A pulse of width $\\tau$ has its first zero at $f = 1/\\tau$: $1000/${w} = ${round(1000 / w, 3)}$ Hz`]);
     }],
     [1700, 85, (r) => {
       const [p, q, c] = pick(r, TRI.slice(0, 12)), a = int(r, 1, 9) * pick(r, [1, 10, 5]) * p, w = a * q / p, K = int(r, 2, 9) * a;
@@ -226,7 +229,7 @@ ch(7, 'The Fourier transform',
     }]],
   ['transform-areas', 'Areas and Parseval',
     [1550, 70, (r) => {
-      const a = -int(r, 1, 6), b = int(r, 1, 6), p = int(r, a + 1, max(a + 1, b - 1)), h = int(r, 1, 6) * 2, x0 = p === 0 ? h : p > 0 ? h * -a / (p - a) : h * b / (b - p); if (p >= b || !Number.isInteger(x0 * 4)) return null; const k = int(r, 1, 3);
+      const a = -int(r, 1, 6), b = int(r, 1, 6), p = int(r, a + 1, max(a + 1, b - 1)), h = int(r, 1, 6) * 2, x0 = p === 0 ? h : p > 0 ? h * -a / (p - a) : h * b / (b - p); if (p >= b || !Number.isInteger(x0 * 4)) return null; const k = pick(r, [1, 3, 5]);
       return nums(`A triangular pulse $x(t)$ rises in a straight line from 0 at $t = ${a}$ to ${h} at $t = ${p}$, then falls in a straight line to 0 at $t = ${b}$. With $X(j\\omega) = \\int x(t)e^{-j\\omega t}\\,dt$, find $X(0)$ and $\\frac{${k}}{2\\pi}\\int_{-\\infty}^{\\infty} X(j\\omega)\\,d\\omega$.`, [['$X(0)$', h * (b - a) / 2], ['The integral', k * x0]],
         [`Put $\\omega = 0$ in the definition: $X(0)$ is the area, $\\frac12 \\times ${b - a} \\times ${h} = ${h * (b - a) / 2}$`, `Put $t = 0$ in the inverse transform: $\\frac{1}{2\\pi}\\int X\\,d\\omega = x(0)$`, `On the pulse, $x(0) = ${x0}$${k > 1 ? `, and $${k} \\times ${x0} = ${k * x0}$` : ''}`], { data: { a, b, p, h, k } });
     }],
@@ -258,7 +261,7 @@ ch(8, 'The discrete Fourier transform',
   ['read-bins', 'Reading bins',
     [1350, 50, (r) => {
       const fs = pick(r, [200, 400, 500, 800, 1000, 2000, 4000, 8000]), N = pick(r, [50, 80, 100, 160, 200, 250, 400, 500]), k = int(r, 1, N - 1), A = int(r, 1, 12) / 2, up = k > N / 2, f = min(k, N - k) * fs / N; if (abs(2 * k - N) < 3) return null;
-      return nums(`${N} samples of a real signal, taken at ${say(fs)} Hz, hold one sinusoid that fits a whole number of cycles. Its $N$-point DFT has $|X[${k}]| = ${A * N / 2}$ and one other nonzero bin. Find the sinusoid's frequency and amplitude.`, [['Frequency, Hz', f], ['Amplitude', A]],
+      return nums(`${N} samples of a real signal, taken at ${say(fs)} Hz, hold one sinusoid that fits a whole number of cycles. Its $N$-point DFT has $|X[${k}]| = ${A * N / 2}$ and one other nonzero bin. Find the sinusoid's frequency and amplitude. Give decimals to 3 places.`, [['Frequency, Hz', f], ['Amplitude', A]],
         [`Bins are ${fs / N} Hz apart`, up ? `Bin ${k} is past $N/2 = ${N / 2}$, so it is the mirror image of bin $${N} - ${k} = ${N - k}$` : `Bin ${k} is below $N/2 = ${N / 2}$, so it is the positive frequency`, `Frequency ${min(k, N - k)} × ${fs / N} = ${round(f, 3)} Hz`, `A sinusoid of amplitude $A$ gives $|X| = AN/2$, so $A = 2 \\times ${A * N / 2}/${N} = ${A}$`], { data: { fs, N, k, mag: A * N / 2 } });
     }],
     [1650, 80, (r) => {
@@ -1187,5 +1190,17 @@ ch(42, 'Appendix: complex numbers, linear algebra, calculus',
       return nums(`Evaluate $\\displaystyle\\int_{0}^{\\infty} ${n === 1 ? '' : n === -1 ? '-' : n}e^{-${a === 1 ? '' : a}t}\\,e^{-j${b === 1 ? '' : b}t}\\,dt + ${k}\\int_{-\\infty}^{\\infty}\\delta(t)\\cos t\\,dt$.`, [['Real part', A + k], ['Imaginary part', B]],
         [`The first integral is $\\dfrac{${n}}{${cx(a, b)}}$, because the exponential dies away at the top end`, `Multiply top and bottom by $${cx(a, -b)}$: $\\dfrac{${cx(n * a, -n * b)}}{${a * a + b * b}} = ${cx(round(A, 4), round(B, 4))}$`, `The impulse picks out $\\cos 0 = 1$, adding ${k}`, `$${cx(round(A + k, 4), round(B, 4))}$`], { data: { a, b, n, k } });
     }]]);
+
+// ---------- The deeper pass. Each part lists { ch, id, name, lesson, rungs }: new skills, or more rungs for a skill above.
+// A deep rung carries a fourth item, the key of its check in test/books/signals/.
+for (const d of [...p1, ...p2, ...p3, ...p4, ...p5, ...p6, ...p7, ...p8, ...p9]) {
+  const c = chapters.find((x) => x.n === d.ch); let s = c.skills.find((x) => x.id === d.id);
+  if (!s) { s = { id: d.id, name: d.name, rungs: [] }; c.skills.push(s); }
+  if (d.lesson !== undefined) s.lesson = String(d.lesson);
+  s.rungs.push(...(d.rungs ?? []).map(([rating, secs, make, key]) => [rating, secs, articles(make), key])); s.rungs.sort((a, b) => a[0] - b[0]);
+}
+// A chapter with several lessons has no default one, so the older skills of chapters 1 to 8 name theirs.
+const OWN = { 'samples-to-bytes': '1.2', 'energy-power': '1', 'discrete-period': '2', 'two-kinds-of-time': '2', 'decay-energy': '2', 'project-signal': '3', 'complex-inner': '3', 'add-phasors': '4', 'discrete-twin': '18', beats: '5', 'common-period': '5', 'complex-coefficients': '4.2', 'fourier-integral': '7.1', 'square-harmonics': '6', 'transform-pairs': '7.1', 'transform-areas': '7', 'dft-by-hand': '8', 'read-bins': '8.1' };
+for (const c of chapters) for (const s of c.skills) s.lesson ??= OWN[s.id];
 
 export default { id: 'signals', name: 'Signal processing', chapters };
