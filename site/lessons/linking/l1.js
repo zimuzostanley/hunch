@@ -15,11 +15,11 @@ lesson('1', 'A fixed distance and a moving target', [
   g.line([[30, 150], [370, 150]], { c: 'faint', w: 2 });
   band(g, '', X(100), 132, X(300) - X(100), 36, { c: 'blue' }); words(g, 'the program', X(140), 118, { ...right, c: 'blue' });
   band(g, '', X(lib), 132, X(150), 36, { c: 'green' }); words(g, 'the library', X(lib + 150), 180, { ...right, c: 'green' });
-  g.dot([X(150), 150], { c: 'ink', r: 4 }); g.dot([X(paint), 150], { c: 'green', r: 5 }); code(g, `paint ${paint}`, X(paint) + 26, 118, { size: 13, c: 'green' });
+  g.dot([X(150), 150], { c: 'ink', r: 4 }); g.dot([X(paint), 150], { c: 'green', r: 5 }); code(g, `paint ${paint}`, X(paint) + 38, 118, { size: 13, c: 'green' });
   if (direct > 0) { hop(g, X(150), X(650), 132, 62, '+500', { c: paint === 650 ? 'yellow' : 'red', o: direct, upto: hand ? 1 : during(at(0), 0.2, 0.9) }); if (paint !== 650) words(g, 'lands at 650: nothing there', X(650), 206, { c: 'red', o: direct * (hand ? 1 : during(at(1), 0.7, 1)) }); }
   if (slot > 0) { box(g, String(paint), 76, 212, 64, 28, { c: 'yellow', fill: 0.3, o: slot }); words(g, 'the slot, at 250', 108, 254, { c: 'yellow', o: slot }); bend(g, [X(150), 154], [96, 210], 8, { o: slot, upto: during(slot, 0.2, 0.6) }); bend(g, [142, 226], [X(paint), 156], 30, { c: 'green', o: slot, upto: during(slot, 0.5, 1) }); }
   if (two > 0) { g.dot([X(215), 150], { c: 'ink', r: 4, o: two }); bend(g, [X(215), 154], [124, 210], -8, { o: two, upto: two }); }
-  code(g, 'call', X(100) - 6, 150, { size: 12, c: 'soft', align: 'right' });
+  code(g, 'call', X(150) - 9, 179, { size: 12, c: 'soft', align: 'right' });
   if (hand) foot(g, paint === 650 ? 'both arrive' : `direct: 650, a miss.  slot: ${paint}, a hit`, { o: end });
 });
 
