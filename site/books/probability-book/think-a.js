@@ -42,8 +42,8 @@ export default {
       const b = int(r, 1, 10), c = int(r, 1, 10), a = r() < 0.4 ? b : int(r, 1, 10), e = int(r, 1, 10), p31 = b + c - a, p32 = a + e - b; if (p31 < 1 || p32 < 1 || b + c > 18 || a + e > 18 || p31 + p32 > 18) return null;
       const P = [[20 - b - c, b, c], [a, 20 - a - e, e], [p31, p32, 20 - p31 - p32]].map((x) => x.map((y) => y / 20)), d = Math.sign(b - a), [i, j] = sample(r, [1, 2, 3], 2);
       const items = sample(r, [
-        either(r, 'The flow from 1 to 2', 'the flow from 2 to 1', 'is larger than', d, `The shares are equal, so compare ${b / 20} with ${a / 20}.`, ['flow', 0, 1]),
-        either(r, 'The flow from 1 to 3', 'the flow from 3 to 1', 'is larger than', -d, `The shares are equal, so compare ${c / 20} with ${p31 / 20}.`, ['flow', 0, 2]),
+        either(r, 'the flow from 1 to 2', 'the flow from 2 to 1', 'is larger than', d, `The shares are equal, so compare ${b / 20} with ${a / 20}.`, ['flow', 0, 1]),
+        either(r, 'the flow from 1 to 3', 'the flow from 3 to 1', 'is larger than', -d, `The shares are equal, so compare ${c / 20} with ${p31 / 20}.`, ['flow', 0, 2]),
         either(r, `State ${i}`, `state ${j}`, 'is visited more often than', 0, 'All columns add up to 1, so equal shares stay equal.', ['share', i - 1, j - 1]),
         ['A film of the chain looks the same when it is played backwards.', d === 0, d ? 'More goes round one way than the other.' : 'The flows between each pair are equal.', ['film']],
         ['The net flow from 1 to 2 is the same as the net flow from 2 to 3.', true, 'What comes net into state 2 must leave it again.', ['net', 1]],
@@ -128,7 +128,7 @@ export default {
       return truths(r, `A model says $P(y = 1) = \\frac{1}{1 + e^{-(wx + b)}}$, and now $w = ${w}$ and $b = ${b}$. The likelihood is climbed by its gradient. Each data point $(x, y)$ adds a push. Which statements are true?`, items, { end: 'The push of a point is label minus forecast, times what the weight is multiplied by.', data: { w, b, items: items.map((z) => z[3]) } });
     },
     2: (r) => {
-      const m0 = int(r, 10, 60), g = int(r, 1, 12), s = int(r, 2, 12), pi = int(r, 5, 40) / 100, c = int(r, 2, 20), up = Math.min(0.48, round(pi + int(r, 2, 12) / 100, 2)), s2 = s + int(r, 1, 4), k = int(r, 2, 9); if (up <= pi) return null;
+      const m0 = int(r, 10, 60), g = int(r, 3, 15), s = int(r, 2, 12), pi = int(r, 5, 40) / 100, c = int(r, 2, 20), up = Math.min(0.48, round(pi + int(r, 2, 12) / 100, 2)), s2 = s + int(r, 1, 4), k = int(r, 2, 9); if (up <= pi || 2 * g < s) return null;
       return changes(r, `A score is normal with mean ${m0 + g} among fraudsters and ${m0} among others, both with standard deviation ${s}. A share ${pi} are fraudsters. A case is flagged when fraud is the more likely, that is, above some threshold.`, 'the threshold', [
         [`Fraudsters make up ${up}.`, -1, 'Fraud is more likely beforehand, so a lower score is enough.', { pi: up }],
         [`Both standard deviations are ${s2}.`, 1, 'Scores say less, so it takes a more extreme one to overcome the small share.', { s: s2 }],
@@ -178,16 +178,20 @@ export default {
     ], { n, b, k, a, c, mirror: false }, { end: 'The error is the spread of the values over the interval, divided by the root of the number of points. The height of the function has no part in it.' });
   } },
   'sampling-methods': { 2: (r) => {
-    const A = int(r, 2, 9), B = int(r, 1, 9), k = int(r, 2, 6), s = r() < 0.5 ? '-' : '', items = sample(r, [
+    const A = int(r, 2, 9), B = int(r, 1, 9), k = int(r, 2, 6), s = r() < 0.5 ? '-' : '', n1 = int(r, 1, 7), n2 = int(r, 1, 7), [c, d] = [0, 1].map(() => pick(r, [1, 2, 3, 4, 5, 5, 6, 7, 8, 9])), e = int(r, -9, 12), mid = (x) => (x === 5 ? '\\frac{1}{2}' : String(x / 10));
+    // Better in pairs when the two values of a pair pull in opposite directions on the whole.
+    const wins = (f) => { const at = range(0, 399).map((i) => (i + 0.5) / 400), mean = (g) => at.reduce((t, u) => t + g(u), 0) / 400, m = mean(f), both = mean((u) => (f(u) - m) * (f(1 - u) - m)), v = mean((u) => (f(u) - m) ** 2); return Math.abs(both) < 0.02 * v ? null : both < 0; }, W = [(u) => (u - c / 10) ** 2, (u) => Math.abs(u - d / 10), (u) => A * u * (1 - u) + e * u].map(wins); if (W.includes(null)) return null;
+    const lean = (x, what) => (x === 5 ? 'It is symmetric about the middle, so both values of a pair are equal. Half of the work is wasted.' : `${what} ${x / 10}. ${W[what === 'The lowest point is at' ? 0 : 1] ? 'That is far enough from the middle: mostly one value of a pair is large when the other is small.' : 'That is near the middle, so the two values of a pair are mostly large together or small together.'}`);
+    const items = sample(r, [
       [`$f(u) = ${s}${A}u + ${B}$`, true, 'It is a straight line, so each pair averages to the same number and the error is 0.', ['line', s ? -A : A, B]],
       [`$f(u) = ${s}${A}u^{${k}}$`, true, 'It only rises or only falls. When one value of a pair is large, the other is small.', ['pow', s ? -A : A, k]],
-      [`$f(u) = ${s}${A}\\left(u - \\frac{1}{2}\\right)^{2}$`, false, 'It is symmetric about the middle, so both values of a pair are equal. Half of the work is wasted.', ['sym', s ? -A : A]],
-      [`$f(u) = ${s}${A}u(1 - u) + ${B}$`, false, 'Both values of a pair are equal.', ['bump', s ? -A : A, B]],
+      [`$f(u) = ${A}\\left(u - ${mid(c)}\\right)^{2}$`, W[0], lean(c, 'The lowest point is at'), ['sym', A, c / 10]],
+      [`$f(u) = ${A}u(1 - u)${e ? ` ${e < 0 ? '-' : '+'} ${Math.abs(e)}u` : ''}$`, W[2], W[2] ? 'The slanted part outweighs the bump, and it pulls the two values of a pair apart.' : e ? 'The bump, equal for both values of a pair, outweighs the slanted part.' : 'Both values of a pair are equal.', ['bump', A, e]],
       [`$f(u) = e^{${s}${k}u}$`, true, 'It only rises or only falls.', ['exp', s ? -k : k]],
-      [`$f(u) = ${A}\\cos(${2 * k}\\pi u)$`, false, 'Mirrored about the middle, it is the same function.', ['cos', A, 2 * k]],
-      [`$f(u) = ${A}\\sin(${2 * k}\\pi u) + ${B}$`, true, 'Mirrored about the middle, it changes its sign, so each pair averages to the same number.', ['sin', A, 2 * k, B]],
+      [`$f(u) = ${A}\\cos(${n1}\\pi u)$`, n1 % 2 === 1, n1 % 2 ? 'Mirrored about the middle, it changes its sign, so each pair averages to 0.' : 'Mirrored about the middle, it is the same function.', ['cos', A, n1]],
+      [`$f(u) = ${A}\\sin(${n2}\\pi u) + ${B}$`, n2 % 2 === 0, n2 % 2 ? 'Mirrored about the middle, it is the same function.' : 'Mirrored about the middle, the sine changes its sign, so each pair averages to the same number.', ['sin', A, n2, B]],
       [`$f(u) = \\frac{${A}}{u + ${B}}$`, true, 'It only falls.', ['inv', A, B]],
-      [`$f(u) = ${s}${A}\\left|u - \\frac{1}{2}\\right|$`, false, 'Both values of a pair are equal.', ['abs', s ? -A : A]],
+      [`$f(u) = ${A}\\left|u - ${mid(d)}\\right|$`, W[1], lean(d, 'The corner is at'), ['abs', A, d / 10]],
     ], 4);
     return truths(r, 'The mean of $f(U)$, with $U$ uniform on $(0, 1)$, is estimated from $m$ independent pairs $U, 1 - U$, or else from $2m$ independent draws. For which functions are the pairs better?', items, { head: 'Function', yes: 'is better in pairs', no: 'is worse in pairs', end: 'Pairs help when the two values of a pair pull in opposite directions. For a symmetric function they do the reverse.', data: { items: items.map((x) => x[3]) } });
   } },
@@ -246,7 +250,7 @@ export default {
     const items = sample(r, [
       either(r, 'the first principal component', A > D ? '$X$' : '$Y$', 'has a larger variance than', 1, 'It has the largest variance of all combinations with weights of total square 1, and here the off-diagonal entry is not 0.', ['first', A > D ? 1 : 0]),
       ['In the first component, $X$ and $Y$ have weights with the same sign.', B > 0, `The covariance is ${B > 0 ? 'positive, so moving together adds up' : 'negative, so opposite signs add up'}.`, ['sign']],
-      either(r, 'the weight of $X$ in the first component', 'the weight of $Y$ in it', 'has a larger size than', Math.sign(A - D), 'It leans to the variable with the larger variance.', ['lean']),
+      either(r, 'the size of the weight of $X$', 'the size of the weight of $Y$', 'is larger, in the first component, than', Math.sign(A - D), 'It leans to the variable with the larger variance.', ['lean']),
       [`The variances of the two components add up to ${same}.`, same === A + D, 'A turn of the axes leaves the total variance as it was, the sum of the diagonal.', ['total', same]],
       ['The two components are uncorrelated.', true, 'They belong to the axes of the ellipse, where the covariance is 0.', ['free']],
       either(r, '$X + Y$', '$X - Y$', 'has a larger variance than', Math.sign(B), 'The two variances differ by 4 times the covariance.', ['pm']),

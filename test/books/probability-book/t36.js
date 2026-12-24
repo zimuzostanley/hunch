@@ -16,6 +16,11 @@ const dice = { 'the sum': (x, y) => x + y, 'the first number': (x) => x, 'the fi
 const below = (t, open, { w, c, L }) => (open ? t > c : t >= c) * w + (1 - w) * Math.min(1, Math.max(0, t / L));
 
 const TRUE = [/^P\(U = [\d.]+\) = 0$/, /^U is irrational with/, /^If P\(A_n\) = 1 for n/, /^If P\(X = Y\) = 1, then/, /^With probability 1, some digit/, /finitely|is rolled \d+ times/, /^The first \d+ decimals/, /^There are \d+ events with/];
+/** Rows where the numbers decide; null for the others. */
+const numeric = (t) => {
+  const n = (t.match(/\d+(\.\d+)?/g) ?? []).map(Number); if (/decimals of U are all \d with/.test(t)) return 10 ** -n[0] / 10 ** -n.at(-1) === 1 || Math.abs(n[0] - n.at(-1)) < 1e-9;
+  if (/surely all happen/.test(t)) return add(range(1, n[0]).map(() => 1 - n[1])) <= 1 - n[2] + 1e-9; if (/^P\([\d.]+ < U < /.test(t)) return Math.abs(n[1] - n[0] - n[2]) < 1e-9 && Math.abs(n[4] - n[3] - n[5]) < 1e-9; return null;
+};
 const FALSE = [/^U = [\d.]+ is impossible/, /for all x at once/, /for every x, then P\(X = Y\)/, /holds for every result/, /not in the sample space/, /can change the mean/, /every infinite set/];
 
 export default {
@@ -27,7 +32,7 @@ export default {
   ],
   'sizes-and-limits': [
     null,
-    (q) => q.answer === letters(q.show.table.rows.map((row) => { const t = plain(row[1]).replace(/\$/g, '').trim(), yes = TRUE.some((e) => e.test(t)), no = FALSE.some((e) => e.test(t)); assert.ok(yes !== no, t); return yes; })),
+    (q) => q.answer === letters(q.show.table.rows.map((row) => { const t = plain(row[1]).replace(/\$/g, '').trim(), sum = numeric(t); if (sum !== null) return sum; const yes = TRUE.some((e) => e.test(t)), no = FALSE.some((e) => e.test(t)); assert.ok(yes !== no, t); return yes; })),
     (q) => { const { w, L, kind, t } = q.data, F = (s) => w + ((1 - w) * s) / L, m = 4000, sum = (f) => (add(range(0, m - 1).map((i) => f(((i + 0.5) * L) / m))) * L) / m; const x = [() => w * w, () => sum((s) => (1 - F(s)) ** 2), () => sum((s) => 1 - F(s) ** 2), () => w / F(t)][kind](); return ok(frac(q), x, 1e-5 * L + 1e-9); },
     (q) => ordered(q, q.lines.length === (/square root|sqrt/.test(q.claim) ? 4 : 5)),
   ],

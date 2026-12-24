@@ -105,7 +105,7 @@ each('gaps-in-limit-laws', (q) => {
   else if (/for every \$n\$, then \$\w < /.test(c)) at = 3;
   else if (/cannot tend/.test(c)) at = /^For every/.test(L[1]) ? 1 : /\\ge \|/.test(L[2]) ? 2 : -1;
   else if (/\\le \d+\$ for every/.test(c)) at = !/\\frac/.test(L[1]) ? 1 : /\| \+ \|/.test(L[2]) ? 2 : -1;
-  else at = /smaller/.test(L[1]) ? 1 : /\)\| = \|/.test(L[2]) ? 2 : -1;
+  else at = /\)\| = \|/.test(L[2]) ? 2 : /smaller/.test(L[1]) ? 3 : -1;
   assert.equal(q.bad, at, `${c}\n${L.join('\n')}`);
 }, 250);
 
@@ -153,6 +153,17 @@ each('truth-tables', later((q) => { const [t, l] = get(q.ask, /table is \$(.*?)\
 each('recursive-sets', later((q) => {
   const [s, f, g] = get(q.ask, /rules\. \$(\d+) \\in S\$\. If \$x \\in S\$, then \$(.*?) \\in S\$ and \$(.*?) \\in S\$/), F = [rd(f), rd(g)], S = new Set([N(s)]); for (let k = 0; k < 70; k++) for (const x of [...S]) for (const h of F) { const y = h({ x }); if (y <= 60) S.add(y); } str(q, tf(items(q).map((t) => S.has(N(maths(t)[0])))));
 }, 1), 200);
+test('which-axiom-fails: every rule that can be asked, against a search', async () => {
+  const { axiomsOf, DIST } = await import('../../../site/books/pure-maths/v1.js'), { hunt } = await import('./v1.js'), abs = Math.abs;
+  // the parts once more, read from their TeX by hand
+  const F = { '|x - y|': (x, y) => abs(x - y), '(x - y)^2': (x, y) => (x - y) * (x - y), '|x - y| + 1': (x, y) => 1 + abs(y - x), '|x^2 - y^2|': (x, y) => abs((x - y) * (x + y)), '|x^3 - y^3|': (x, y) => abs((x - y) * (x * x + x * y + y * y)), '\\sqrt{|x - y|}': (x, y) => abs(x - y) ** 0.5, '\\max(x - y, 0)': (x, y) => (x > y ? x - y : 0), '|x| + |y|': (x, y) => abs(x) + abs(y), '\\min(|x - y|, 1)': (x, y) => (abs(x - y) < 1 ? abs(x - y) : 1), '|x - 2y|': (x, y) => abs(2 * y - x), '\\frac{|x - y|}{1 + |x - y|}': (x, y) => 1 - 1 / (1 + abs(x - y)) };
+  let asked = 0, left = 0; assert.equal(DIST.length, Object.keys(F).length);
+  for (const P of DIST) for (const Q of DIST) for (const how of P === Q ? [1] : [2, 3]) for (let c = 2; c <= 20; c++) {
+    const p = axiomsOf(how, P, c, Q); if (!p) { left++; continue; } asked++; const f = F[P.tex], g = F[Q.tex], d = how === 1 ? (x, y) => c * f(x, y) : how === 2 ? (x, y) => f(x, y) + c * g(x, y) : (x, y) => Math.max(f(x, y), c * g(x, y)), seen = hunt(d, 0.2);
+    p.forEach((x, i) => assert.ok(!x.ok || !seen['ZST'[i]], `${'ZST'[i]} is said to hold: ${how} ${P.tex} ${c} ${Q.tex}`));
+  }
+  assert.ok(asked > 4000 && left < 200, `${asked} asked, ${left} left out`);
+});
 test('the first pass’s dummy variable and counting levels are all still in the book', async () => {
   const load = async (p) => (await import(p)).default.chapters.flatMap((c) => c.skills), now = await load('../../../site/books/pure-maths.js'), old = await load('../../../site/books/pure-maths/v1.js');
   for (const id of ['bound-variables', 'recursive-sets', 'truth-sets', 'truth-tables']) for (const [, , make] of old.find((s) => s.id === id).rungs) assert.ok(now.find((s) => s.id === id).rungs.some((x) => x[2] === make), id);

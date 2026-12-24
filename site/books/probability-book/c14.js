@@ -64,18 +64,17 @@ const limits = [
 
 const zero = [
   [1450, 110, (r) => {
-    const a = int(r, 1, 6), h = int(r, 1, 7), k = int(r, 2, 5), b = int(r, 1, 6), all = [
-      ['sq', `$X$ uniform on $\\{${-2 * a}, ${-a}, 0, ${a}, ${2 * a}\\}$, $Y = X^2 + ${b}$`, 'zero', '$X$ and $X^3$ have mean 0 by symmetry, so the covariance is 0. Yet $X$ fixes $Y$.', [a, b]],
-      ['sqoff', `$X$ uniform on $\\{0, ${a}, ${2 * a}\\}$, $Y = X^2 + ${b}$`, 'cov', 'Here $Y$ rises all the way with $X$. Without the symmetry nothing cancels.', [a, b]],
+    const a = int(r, 1, 6), h = int(r, 1, 7), k = int(r, 2, 5), b = int(r, 1, 6), x0 = int(r, -9, 4), mid = x0 + 2 * a, m = r() < 0.5 ? mid : mid + pick(r, [-1, 1]) * int(r, 1, a + 1), lo = int(r, 1, 6), hi = r() < 0.5 ? lo : int(r, 1, 7), j = r() < 0.5 ? k : int(r, 2, 5), P = r() < 0.5 ? Q(1, 2) : pick(r, [Q(1, 3), Q(2, 3), Q(1, 4), Q(3, 4), Q(2, 5), Q(3, 5)]), half = P[1] === 2, all = [
+      ['sq', `$X$ uniform on $\\{${[0, 1, 2, 3, 4].map((i) => x0 + i * a).join(', ')}\\}$, $Y = ${m ? `(X ${m < 0 ? '+' : '-'} ${Math.abs(m)})` : 'X'}^2 + ${b}$`, m === mid ? 'zero' : 'cov', m === mid ? `The parabola is centred at the middle value ${mid}, so its two halves cancel. Yet $X$ fixes $Y$.` : `The parabola is centred at ${m}, but the values of $X$ at ${mid}. One side outweighs the other.`, [x0, a, m, b]],
       ['cube', `$X$ uniform on $\\{${-a}, 0, ${a}\\}$, $Y = X^3 + ${b}$`, 'cov', 'The two always deviate in the same direction, so the covariance is positive.', [a, b]],
-      ['abs', `$X$ uniform on $(${-a}, ${a})$, $Y = ${co(k)}|X|$`, 'zero', 'The falling half of the V cancels the rising half, yet $X$ fixes $Y$.', [a, k]],
+      ['abs', `$X$ uniform on $(${-lo}, ${hi})$, $Y = ${co(k)}|X|$`, lo === hi ? 'zero' : 'cov', lo === hi ? 'The falling half of the V cancels the rising half, yet $X$ fixes $Y$.' : 'The two arms of the V are not equally long, so they don’t cancel.', [lo, hi, k]],
       ['circle', `$(X, Y)$ uniform on the circle $x^2 + y^2 = ${a * a}$`, 'zero', 'By symmetry the covariance is 0, but $X^2 + Y^2$ is fixed.', [a]],
-      ['sumdiff', `$X$ the sum and $Y$ the difference (first minus second) of two fair ${2 * k}-sided dice`, 'zero', `$\\operatorname{Var}(D_1) - \\operatorname{Var}(D_2) = 0$. But a sum of ${4 * k} forces the difference to be 0.`, [2 * k]],
+      ['sumdiff', `$X$ the sum and $Y$ the difference (first minus second) of a fair ${2 * k}-sided die and a fair ${2 * j}-sided one`, j === k ? 'zero' : 'cov', j === k ? `$\\operatorname{Var}(D_1) - \\operatorname{Var}(D_2) = 0$. But a sum of ${4 * k} forces the difference to be 0.` : 'The covariance is $\\operatorname{Var}(D_1) - \\operatorname{Var}(D_2)$, and the dice have different variances.', [2 * k, 2 * j]],
       ['indep', `$X$ and $Y$ two separate rolls of a fair ${2 * k}-sided die`, 'ind', 'Separate rolls are independent, and that makes the covariance 0 as well.', [2 * k]],
       ['part', `$X$ the first and $Y$ the sum of two fair ${2 * k}-sided dice`, 'cov', 'The covariance is the variance of the first die.', [2 * k]],
       ['heads', `$X$ the heads and $Y$ the tails in ${h + 1} fair flips`, 'cov', `$Y = ${h + 1} - X$ exactly, so the covariance is $-\\operatorname{Var}(X)$.`, [h + 1]],
       ['sign', `$X$ uniform on $\\{${-a}, ${a}\\}$, $Y = X \\cdot Z$ where $Z$ is a separate fair choice of $\\pm 1$`, 'ind', `$Y$ is $\\pm ${a}$ with equal chances whichever value $X$ takes.`, [a]],
-      ['size', `$X$ uniform on $\\{${-2 * a}, ${-a}, ${a}, ${2 * a}\\}$, $Y = X \\cdot Z$ where $Z$ is a separate fair choice of $\\pm 1$`, 'zero', 'The random sign kills the covariance, but the sizes of $X$ and $Y$ are always equal.', [a]],
+      ['size', `$X$ uniform on $\\{${-2 * a}, ${-a}, ${a}, ${2 * a}\\}$, $Y = X \\cdot Z$ where $Z$, separate from $X$, is 1 with probability $${T(P)}$ and otherwise $-1$`, half ? 'zero' : 'cov', half ? 'The fair sign kills the covariance, but the sizes of $X$ and $Y$ are always equal.' : `The covariance is $E[Z]E[X^2]$, and $E[Z] = 2 \\cdot ${T(P)} - 1$ is not 0.`, [a, P[0] / P[1]]],
     ];
     const it = sample(r, all, 4); return truths(r, 'In which cases is the covariance of $X$ and $Y$ zero although the two are dependent?', it.map((c) => [c[1], c[2] === 'zero', c[3]]), { head: 'Case', yes: 'fits', no: 'does not', data: { cases: it.map((c) => [c[0], ...c[4]]) } });
   }],

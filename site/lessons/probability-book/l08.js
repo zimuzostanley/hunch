@@ -74,7 +74,7 @@ export default {
       if (graph > 0) {
         const [free, fm] = path(Infinity), [held, hm] = path(2 ** N); g.line([[40, 262], [384, 262]], { c: 'soft', w: 1.5, o: graph }); [1, 16, 256, 4096].forEach((k) => g.text(String(k), [Math.min(X(k), 370), 276], { size: 12, c: 'soft', o: graph })); [0, 5, 10, 15, 20, 25].filter((a) => a <= top).forEach((a) => { g.text(`${a}`, [26, Y(a)], { size: 12, c: 'soft', o: graph }); });
         g.line(free, { c: 'red', w: 2, upto: end > 0 ? 1 : at(2), o: graph * (1 - 0.55 * flat) }); g.text(`no cap: £${fix(fm, 1)} so far`, [386, 16], { size: 13, c: 'red', align: 'right', o: during(graph, 0.6, 1) });
-        g.line([[40, Y(N + 1)], [384, Y(N + 1)]], { c: 'yellow', w: 2, dash: true, o: flat }); g.text(`cap £2^${N}: mean £${N + 1}`, [48, 16], { size: 13, bold: true, c: 'yellow', align: 'left', o: flat });
+        g.line([[40, Y(N + 1)], [384, Y(N + 1)]], { c: 'yellow', w: 2, dash: true, o: flat }); g.text(`cap £${2 ** N}: mean £${N + 1}`, [48, 16], { size: 13, bold: true, c: 'yellow', align: 'left', o: flat });
         g.line(held, { c: 'blue', w: 2.5, upto: end > 0 ? 1 : at(4), o: Math.max(at(4), end) }); g.text(`capped play: £${fix(hm, 1)}`, [48, 34], { size: 13, c: 'blue', align: 'left', o: Math.max(at(4), end) }); g.text('plays', [386, 290], { size: 12, c: 'soft', align: 'right', o: graph });
       }
     },

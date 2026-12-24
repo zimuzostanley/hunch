@@ -13,7 +13,7 @@ const waits = [
     return dp(`${what} lasts an exponential time. Half of them last more than ${t} ${u}. What is the mean life, in ${u}?`, t / Math.LN2, 2, [`With mean $m$, $P(T > t) = e^{-t/m}$. At the median, $e^{-${t}/m} = \\frac12$.`, `So $m = \\frac{${t}}{\\ln 2} \\approx ${round(t / Math.LN2, 3)}$.`, 'The mean is above the median: a few very long lives pull it up.'], { data: { kind, t } });
   }],
   [1450, 100, (r) => {
-    const m = int(r, 2, 20), s = int(r, 1, 30), k = int(r, 2, 6), c = int(r, 2, 6);
+    const m = int(r, 2, 20), s = int(r, 1, 30), k = int(r, 2, 6), c = int(r, 2, 6); if (s > 3 * m) return null;
     return claims(r, `$T$ is exponential with mean ${m}. Which statements are true?`, [
       ['sd', (v) => `$\\operatorname{SD}(T) = ${v}$`, m, [Q(1, m), m * m], `For an exponential the standard deviation equals the mean, ${m}. The rate is $\\frac{1}{${m}}$.`],
       ['given', (v) => `$E[T \\mid T > ${s}] = ${v}$`, m + s, [m, Math.max(m, s)], `Given $T > ${s}$, the rest is a fresh wait with mean ${m}. So the total has mean $${s} + ${m} = ${m + s}$.`],
@@ -26,15 +26,13 @@ const waits = [
     ], { data: { m, s, k, c } });
   }],
   [1650, 110, (r) => {
-    const a = int(r, 2, 9), b = int(r, 2, 40), k = int(r, 2, 5), n = int(r, 1, 4), p = pick(r, [Q(1, 2), Q(1, 3), Q(2, 3), Q(1, 4), Q(3, 4)]);
+    const a = int(r, 2, 9), b = int(r, 2, 40), k = int(r, 2, 5), n = int(r, 1, 4), p = pick(r, [Q(1, 2), Q(1, 3), Q(2, 3), Q(1, 4), Q(3, 4)]), bend = (x, c) => ['cube', `$e^{-(t/${c})^{${x[1] === 1 ? x[0] : `${x[0]}/${x[1]}`}}}$`, x[0] < x[1], `The risk per unit time goes as $t^{${x[1] === 1 ? x[0] - 1 : `${x[0] - x[1]}/${x[1]}`}}$, which ${x[0] < x[1] ? 'falls. The weak ones fail early' : 'rises. It wears out'}.`, [c, x[0] / x[1]]], [low, high, any] = [pick(r, [[1, 2], [1, 3], [2, 3], [3, 4]]), pick(r, [[3, 2], [2, 1], [3, 1], [4, 3], [5, 2]]), pick(r, [[1, 2], [1, 4], [2, 5], [5, 4], [4, 1], [7, 2]])];
     const all = [
       ['exp', `$e^{-t/${b}}$`, false, 'Constant risk: old and new are the same. This is the exponential, with no memory.', [b]],
       ['pareto', `$\\left(\\frac{${a}}{${a} + t}\\right)^{${n}}$`.replace('^{1}', ''), true, `The risk per unit time is $\\frac{${n}}{${a} + t}$, which falls. Having lasted is a good sign.`, [a, n]],
-      ['gauss', `$e^{-t^2/${b}}$`, false, `The risk per unit time is $\\frac{2t}{${b}}$, which rises. It wears out.`, [b]],
-      ['root', `$e^{-\\sqrt{t/${b}}}$`, true, 'The risk per unit time falls like $\\frac{1}{\\sqrt t}$. The weak ones fail early.', [b]],
+      bend(low, a), bend(high, k + 1), bend(any, n + 2),
       ['line', `$1 - \\frac{t}{${b}}$ up to $t = ${b}$, then 0`, false, `The end at ${b} gets nearer, so the risk rises without limit.`, [b]],
       ['mix', `$${T(p)}e^{-t} + ${T(sub(1, p))}e^{-t/${k}}$`, true, 'A mixture of a weak kind and a strong kind. The longer one has lasted, the likelier it is the strong kind.', [val(p), k]],
-      ['cube', `$e^{-(t/${a})^{${k}}}$`, false, 'The risk per unit time grows with $t$. It wears out.', [a, k]],
       ['two', `$\\left(1 + \\frac{t}{${a}}\\right)e^{-t/${a}}$`, false, `This is a wait for the second of two events. The older it is, the likelier that the first has already happened.`, [a]],
     ], it = sample(r, all, 4);
     return truths(r, 'Each row gives $P(T > t)$ for a kind of part. For which kinds is a used part that still works better than a new one?', it.map((x) => x.slice(1, 4)), { head: '$P(T > t)$', yes: 'is such a kind', no: 'is not', data: { cases: it.map((x) => [x[0], ...x[4]]) } });
@@ -91,9 +89,9 @@ const stack = [
     ], { data: { k, l, c, j } });
   }],
   [1600, 90, (r) => {
-    const n = int(r, 1, 7), b = int(r, 1, 12), k = pick(r, ['const', 'mean', 'mean', 'int', 'int', 'var', 'var']), e = b === 1 ? 'e^{-x}' : `e^{-${b}x}`, xn = n === 1 ? 'x' : `x^{${n}}`;
-    if (k === 'const') return exact(`$f(x) = c\\,${xn}\\,${e}$ for $x \\ge 0$ is a density. What is $c$?`, Q(b ** (n + 1), fact(n)), [`$\\int_0^\\infty ${xn}\\,${e}\\,dx = \\frac{${n}!}{${b}^{${n + 1}}}$, from the substitution $u = ${b}x$ and $\\int_0^\\infty u^{${n}}e^{-u}\\,du = ${n}!$`.replace('u^{1}', 'u'), `So $c = ${T(Q(b ** (n + 1), fact(n)))}$.`, `It is the time of event number ${n + 1} at rate ${b}.`], { data: { k, n, b } }, 1e6);
-    if (k === 'int') { const m = int(r, 2, 15), v = Q(m * fact(n), b ** (n + 1)); return exact(`What is $\\int_0^\\infty ${m}${xn}\\,${e}\\,dx$?`, v, [`$\\frac{${b}^{${n + 1}}}{${n}!}\\,${xn}\\,${e}$ is a gamma density, so its area is 1.`, `Turn that round: $\\int_0^\\infty ${xn}\\,${e}\\,dx = \\frac{${n}!}{${b}^{${n + 1}}}$`, `Times ${m}: $${T(v)}$`, 'Recognising a density saves integrating by parts again and again.'], { data: { k, n, b, m } }, 1e6); }
+    const n = int(r, 1, 8), b = int(r, 1, 15), k = pick(r, ['const', 'mean', 'mean', 'int', 'int', 'var', 'var']), e = b === 1 ? 'e^{-x}' : `e^{-${b}x}`, xn = n === 1 ? 'x' : `x^{${n}}`;
+    if (k === 'const') return exact(`$f(x) = c\\,${xn}\\,${e}$ for $x \\ge 0$ is a density. What is $c$?`, Q(b ** (n + 1), fact(n)), [`$\\int_0^\\infty ${xn}\\,${e}\\,dx = \\frac{${n}!}{${b}^{${n + 1}}}$, from the substitution $u = ${b}x$ and $\\int_0^\\infty u^{${n}}e^{-u}\\,du = ${n}!$`.replace('u^{1}', 'u'), `So $c = ${T(Q(b ** (n + 1), fact(n)))}$.`, `It is the time of event number ${n + 1} at rate ${b}.`], { data: { k, n, b } });
+    if (k === 'int') { const m = int(r, 2, 15), v = Q(m * fact(n), b ** (n + 1)); return exact(`What is $\\int_0^\\infty ${m}${xn}\\,${e}\\,dx$?`, v, [`$\\frac{${b}^{${n + 1}}}{${n}!}\\,${xn}\\,${e}$ is a gamma density, so its area is 1.`, `Turn that round: $\\int_0^\\infty ${xn}\\,${e}\\,dx = \\frac{${n}!}{${b}^{${n + 1}}}$`, `Times ${m}: $${T(v)}$`, 'Recognising a density saves integrating by parts again and again.'], { data: { k, n, b, m } }); }
     const ans = k === 'mean' ? Q(n + 1, b) : Q(n + 1, b * b), g = int(r, 2, 9), shift = r() < 0.8;
     return exact(`The density of $X$ is proportional to $${xn}\\,${e}$ for $x \\ge 0$.${shift ? ` $Y = ${g}X$.` : ''} What is ${k === 'mean' ? 'the mean' : 'the variance'} of $${shift ? 'Y' : 'X'}$?`, shift ? mul(ans, k === 'mean' ? g : g * g) : ans, [`A power times a falling exponential is a gamma density. The power ${n} means ${n + 1} stacked waits, and the exponent gives the rate, ${b}.`, `Each wait has mean $\\frac{1}{${b}}$ and variance $\\frac{1}{${b * b}}$, so $X$ has ${k === 'mean' ? 'mean' : 'variance'} $${T(ans)}$.`, ...(shift ? [`For $${g}X$, multiply by ${k === 'mean' ? g : `${g}^2`}: $${T(mul(ans, k === 'mean' ? g : g * g))}$.`] : []), 'The constant of proportionality was not needed.'], { data: { k, n, b, g: shift ? g : 1 } });
   }],
@@ -146,19 +144,19 @@ const heavy = [
 
 const family = [
   [1650, 120, (r) => {
-    const l = int(r, 1, 6), m = l + int(r, 1, 4), k = int(r, 2, 6), n = int(r, 2, 6), c = int(r, 2, 6);
+    const l = int(r, 1, 6), m = l + int(r, 1, 4), k = int(r, 2, 6), n = int(r, 2, 6), c = int(r, 2, 6), coin = () => r() < 0.5, u = coin() ? l + m : l * m, lg = coin(), gs = coin() ? k + n : k * n, m2 = coin() ? l : m, gr = m2 === l ? pick(r, [l, l, 2 * l]) : l + m2, fl = coin(), pw = coin(), st = coin();
     const all = [
-      ['min', `If $X$ and $Y$ are independent exponentials with rates ${l} and ${m}, then $\\min(X, Y)$ is exponential with rate ${l + m}`, true, 'Both must survive, so the survival chances multiply and the rates add.', [l, m]],
+      ['min', `If $X$ and $Y$ are independent exponentials with rates ${l} and ${m}, then $\\min(X, Y)$ is exponential with rate ${u}`, u === l + m, `Both must survive, so the survival chances multiply and the rates add: ${l + m}.`, [l, m, u]],
       ['max', `If $X$ and $Y$ are independent exponentials with rate ${l}, then $\\max(X, Y)$ is exponential`, false, 'Its density is 0 at the start: two waits can hardly both be tiny. An exponential density is highest at the start.', [l]],
       ['frac', `If $X$ and $Y$ are independent exponentials with rate ${l}, then $\\frac{X}{X + Y}$ is uniform on $(0, 1)$`, true, 'It is Beta$(1, 1)$, the share of one gamma step in two. That is flat.', [l]],
-      ['log', `If $U$ is uniform on $(0, 1)$, then $-\\frac{1}{${c}}\\ln U$ is exponential with rate ${c}`, true, `$P\\left(-\\frac{1}{${c}}\\ln U > t\\right) = P(U < e^{-${c}t}) = e^{-${c}t}$.`, [c]],
-      ['gg', `If $X$ is Gamma$(${k}, ${l})$ and $Y$ is Gamma$(${n}, ${l})$, independent, then $X + Y$ is Gamma$(${k + n}, ${l})$`, true, 'Same rate, so the two stacks of waits join into one.', [k, n, l]],
-      ['gd', `If $X$ is exponential with rate ${l} and $Y$ is an independent exponential with rate ${m}, then $X + Y$ is Gamma$(2, ${l + m})$`, false, `Its mean is $\\frac{1}{${l}} + \\frac{1}{${m}}$, not $\\frac{2}{${l + m}}$. Shapes add only when the rates are equal.`, [l, m]],
-      ['flip', `If $X$ is Beta$(${k}, ${n})$, then $1 - X$ is Beta$(${n}, ${k})$`, true, 'Swapping success and failure swaps the two parameters.', [k, n]],
+      ['log', `If $U$ is uniform on $(0, 1)$, then $-\\frac{1}{${c}}\\ln U$ is exponential with rate $${lg ? c : `\\frac{1}{${c}}`}$`, lg, `$P\\left(-\\frac{1}{${c}}\\ln U > t\\right) = P(U < e^{-${c}t}) = e^{-${c}t}$.`, [c, lg ? c : 1 / c]],
+      ['gg', `If $X$ is Gamma$(${k}, ${l})$ and $Y$ is Gamma$(${n}, ${l})$, independent, then $X + Y$ is Gamma$(${gs}, ${l})$`, gs === k + n, `Same rate, so stacks of ${k} and ${n} waits join into one of ${k + n}.`, [k, n, l, gs]],
+      ['gd', `If $X$ is exponential with rate ${l} and $Y$ is an independent exponential with rate ${m2}, then $X + Y$ is Gamma$(2, ${gr})$`, m2 === l && gr === l, `Its mean is $\\frac{1}{${l}} + \\frac{1}{${m2}}$, and the claim has mean $${T(Q(2, gr))}$. Shapes add when the rates are equal, and the rate stays.`, [l, m2, gr]],
+      ['flip', `If $X$ is Beta$(${k}, ${n})$, then $1 - X$ is Beta$(${fl ? n : k}, ${fl ? k : n})$`, fl || k === n, `Swapping success and failure swaps the two parameters, so it is Beta$(${n}, ${k})$.`, [k, n, fl]],
       ['uu', `If $U$ and $V$ are independent and uniform on $(0, ${c})$, then $U + V$ is uniform on $(0, ${2 * c})$`, false, 'Totals near the middle can be made in many more ways. The density is a triangle.', [c]],
       ['cc', `If $X_1, \\dots, X_{${n}}$ are independent standard Cauchy variables, their average is standard Cauchy`, true, 'Averaging does not help here. One huge value outweighs all the rest.', [n]],
-      ['ug', `If $U$ is uniform on $(0, 1)$, then $U^{1/${k}}$ is Beta$(${k}, 1)$`, true, `$P(U^{1/${k}} \\le x) = x^{${k}}$, with density $${k}x^{${k - 1}}$.`, [k]],
-      ['sc', `If $X$ is Gamma$(${k}, ${l})$, then $${c}X$ is Gamma$(${k * c}, ${l})$`, false, `The mean agrees, but stretching by ${c} changes the rate to $${T(Q(l, c))}$ and keeps the shape ${k}. The variance is ${c * c} times as large, not ${c}.`, [k, l, c]],
+      ['ug', `If $U$ is uniform on $(0, 1)$, then $U^{1/${k}}$ is Beta$(${pw ? `${k}, 1` : `1, ${k}`})$`, pw, `$P(U^{1/${k}} \\le x) = x^{${k}}$, with density $${k}x^{${k - 1}}$, which is high near 1.`, [k, pw]],
+      ['sc', `If $X$ is Gamma$(${k}, ${l})$, then $${c}X$ is Gamma$${st ? `\\left(${k}, ${T(Q(l, c))}\\right)` : `(${k * c}, ${l})`}$`, st, `Stretching by ${c} changes the rate to $${T(Q(l, c))}$ and keeps the shape ${k}. The variance is ${c * c} times as large, not ${c}.`, [k, l, c, st]],
       ['inv', `If $X$ is standard Cauchy, then $\\frac{1}{X}$ is standard Cauchy`, true, 'It is a ratio of two independent standard normals, and turning the ratio over changes nothing.', []],
     ], it = sample(r, all, 4);
     return truths(r, 'Which statements are true?', it.map((x) => x.slice(1, 4)), { data: { cases: it.map((x) => [x[0], ...x[4]]) } });

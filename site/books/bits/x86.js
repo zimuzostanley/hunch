@@ -14,7 +14,9 @@ const operand = (s) => {
   const m = s.match(/^(?:(\w+) ptr )?\[(.*)\]$/); if (m) { const o = { t: 'm', w: PTR[m[1]] ?? 0, base: null, idx: null, scale: 1, disp: 0 }; for (const [, sg, p] of m[2].replace(/\s/g, '').matchAll(/([+-]?)([^+-]+)/g)) { const q = p.match(/^(\w+)\*(\d)$/); if (q) { o.idx = q[1]; o.scale = Number(q[2]); } else if (REG[p] || p === 'rip') { if (o.base) o.idx = p; else o.base = p; } else o.disp += (sg === '-' ? -1 : 1) * Number(p); } return o; }
   return /^-?(0x[\da-f]+|\d+)$/.test(s) ? { t: 'i', v: s[0] === '-' ? -B(s.slice(1)) : B(s) } : { t: 'l', v: s };
 };
-export const parse = (line) => { const m = line.trim().match(/^(\S+)\s*(.*)$/), ops = m[2] ? m[2].split(',').map(operand) : [], w = ops.find((o) => o.t === 'r')?.w; for (const o of ops) if (o.t === 'm' && !o.w) o.w = w ?? 64; return { op: m[1], ops }; };
+/** Remembers what parse made of a line: the same few lines are run many times over. */
+export const once = (f) => { const seen = new Map(); return (line) => { let v = seen.get(line); if (!v) { v = f(line); if (seen.size > 4000) seen.clear(); seen.set(line, v); } return v; }; };
+export const parse = once((line) => { const m = line.trim().match(/^(\S+)\s*(.*)$/), ops = m[2] ? m[2].split(',').map(operand) : [], w = ops.find((o) => o.t === 'r')?.w; for (const o of ops) if (o.t === 'm' && !o.w) o.w = w ?? 64; return { op: m[1], ops }; });
 
 // ---------- Running
 export const COND = { o: 0, no: 1, b: 2, c: 2, nae: 2, ae: 3, nb: 3, nc: 3, e: 4, z: 4, ne: 5, nz: 5, be: 6, na: 6, a: 7, nbe: 7, s: 8, ns: 9, p: 10, np: 11, l: 12, nge: 12, ge: 13, nl: 13, le: 14, ng: 14, g: 15, nle: 15 };

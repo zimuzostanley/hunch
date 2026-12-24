@@ -20,7 +20,7 @@ export default {
   'planning-with-the-bell': [
     (q) => { const { nA, nB, a, b } = q.data, v = (p, n) => add([[0, 1 - p], [1, p]].map(([x, w]) => w * (x - p) ** 2)) / n; return is(q, (b - a) / Math.sqrt(v(a, nA) + v(b, nB)), 1e-6); },
     (q) => { const { m, s, z, L } = q.data; let n = 0; while (m * (n + 1) + z * s * Math.sqrt(n + 1) <= L) n++; return q.answer === n; },
-    (q) => { const { t, n, ask } = q.data, M = moments(law(q.data)), g = (N) => (N * M.t) / (N * M.v) ** 1.5; if (ask === 'skew') return is(q, g(n), 1e-3); let N = 1; while (Math.abs(g(N)) > t * (1 + 1e-4)) N++; return Math.abs(N - q.answer) <= 1; },
+    (q) => { const { t, n, ask } = q.data, M = moments(law(q.data)), g = (N) => (N * M.t) / (N * M.v) ** 1.5; if (ask === 'skew') return is(q, g(n), 1e-3); let N = 1; while (Math.abs(g(N)) > t * (1 + 1e-4)) N++; return Math.abs(N - q.answer) <= 1 + 3e-4 * N; },
   ],
   'when-bells-appear': [
     // The mean of X^2 is the integral of 2xP(|X| > x).

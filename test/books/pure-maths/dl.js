@@ -32,7 +32,7 @@ proofs('prove-by-building', [
 /** What the proofs in words claim, tried out. */
 each('prove-by-building', (q) => {
   let m; if ((m = q.claim.match(/exactly \$(\d+)\$/))) { const c = n0(m[1]), eq = maths(q.claim).at(-1).replace(/(\d+)([A-Z])/, '$1 \\cdot $2'), [L, K] = maths(q.claim).filter((x) => /^[A-Z]$/.test(x)); let l = 1; for (let k = 0; k < 6; k++) { assert.ok(kit.read(eq)({ [L]: l, [K]: k }), eq); l += c - 1; } }
-  if ((m = q.claim.match(/sqrt\{(\d+)\}/))) { const N = n0(m[1]), s = Math.sqrt(N); assert.ok(!Number.isInteger(s)); const [lo, hi] = get(q.lines[2], /\$(\d+) < \\sqrt\{\d+\} < (\d+)\$/).map(n0); assert.ok(lo < s && s < hi && hi === lo + 1); const [e, v] = get(q.lines[3], /the number \$(.*?)\$ gives \$(.*?)\$/), l = get(q.lines[1], /^Look at \$(\w)/)[0]; assert.ok(near(kit.read(e)({ [l]: 7 }) * s, kit.read(v)({ [l]: 7 }))); }
+  if ((m = q.claim.match(/sqrt\{(\d+)\}/))) { const N = n0(m[1]), s = Math.sqrt(N); assert.ok(!Number.isInteger(s)); const [lo, hi] = get(q.lines[2], /\$(\d+) < \\sqrt\{\d+\} < (\d+)\$/).map(n0); assert.ok(lo < s && s < hi && hi === lo + 1); const [e, v] = get(q.lines[3], /the number \$(.*?)\$ gives \$(.*?)\$/), l = get(q.lines[1], /^The number \$(\w)/)[0]; assert.ok(near(kit.read(e)({ [l]: 7 }) * s, kit.read(v)({ [l]: 7 }))); }
 }, 90);
 proofs('gaps-in-building-proofs', [
   { claim: R`Any $n \ge 2$ lines in the plane, no two of them parallel, all pass through one point.`, words: [null, null, /^(?!The two groups)/, null] },
@@ -77,7 +77,7 @@ proofs('gaps-in-analysis', [
   { claim: R`Nested open intervals $(a_n, b_n)$ whose lengths go to $0$ have a common point.`, words: [null, null, /^(?!So \$\w\$ lies in every)/] },
   { claim: R`If continuous functions $f_n$ tend to a continuous $f$ at every point of $[0, #]$, then the areas $\int_0^{#} f_n$ tend to $\int_0^{#} f$.`, words: [null, /^(?!As .* at every point)/, null] },
   { claim: R`If $a_n < #$ for every $n$, then the least upper bound of the $a_n$ is less than $#$.`, words: [null, null, /^(?!It is not equal)/, null] },
-  { claim: R`$f(x) = \frac{#}{x}$ is not uniformly continuous on $(0, 1)$.`, words: [/any/, /\{n\} < \\delta/, null, /^(?!.*= \\frac)/] },
+  { claim: R`$f(x) = \frac{#}{x}$ is not uniformly continuous on $(0, 1)$.`, words: [null, /\{n\} < \\delta/, null, /^(?!.*= \\frac)/, (l) => /any/.test(l[0])] },
 ], { n: 150 });
 
 // ---------- 36. Groups as tables.

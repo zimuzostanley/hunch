@@ -13,14 +13,16 @@ export const C = (n, k) => { if (k < 0 || k > n) return 0; let c = 1; for (let i
 export const bell = (x, m = 0, s = 1) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
 export const Phi = (z) => { let s = 0; const n = 200, h = z / n; for (let i = 0; i < n; i++) s += bell((i + 0.5) * h); return 0.5 + s * h; };
 /** n uniform numbers from a seed; the same seed always gives the same numbers. */
-export const uniforms = (seed, n) => { const r = seeded(seed); return range(1, n).map(() => r()); };
-export const normals = (seed, n) => { const r = seeded(seed); return range(1, n).map(() => Math.sqrt(-2 * Math.log(r() || 1e-12)) * Math.cos(2 * Math.PI * r())); };
+export const uniforms = (seed, n) => { const r = seeded(seed), out = Array(n); for (let i = 0; i < n; i++) out[i] = r(); return out; };
+export const normals = (seed, n) => DRAWN(seed, n);
 /** In a last beat, take a slider's value to another one and back, so it ends where the slider is. */
 export const tour = (t, v, to) => (t > 0 && t < 1 ? mix(v, to, Math.sin(Math.PI * t)) : v);
 /** Remembers the last few results of a pure function of its arguments, so sliders stay quick. */
 export const memo = (f, keep = 40) => { const seen = new Map(); return (...a) => { const k = a.join('|'); if (!seen.has(k)) { if (seen.size >= keep) seen.delete(seen.keys().next().value); seen.set(k, f(...a)); } return seen.get(k); }; };
 /** A fixed pool of uniforms for simulations: POOL(seed)[i]. Built once for each seed. */
-export const pool = memo((seed, n = 20000) => Float64Array.from(uniforms(seed, n)), 12);
+/** The draws behind normals(), kept: read them, never change them. */
+const DRAWN = memo((seed, n) => { const r = seeded(seed), out = Array(n); for (let i = 0; i < n; i++) out[i] = Math.sqrt(-2 * Math.log(r() || 1e-12)) * Math.cos(2 * Math.PI * r()); return out; }, 48);
+export const pool = memo((seed, n = 20000) => { const r = seeded(seed), out = new Float64Array(n); for (let i = 0; i < n; i++) out[i] = r(); return out; }, 48);
 /** Counts of values in equal bins from lo to hi. */
 export const bins = (xs, lo, hi, n) => { const out = Array(n).fill(0); for (const x of xs) { const k = Math.floor(((x - lo) / (hi - lo)) * n); if (k >= 0 && k < n) out[k]++; } return out; };
 /** A row of bars for a histogram, with heights already scaled to the view. */

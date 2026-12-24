@@ -83,7 +83,7 @@ lesson('6.3', 'Walking a structure in a dump', [
 
 const ST = [['e400', 'local'], ['e408', 'local'], ['e410', 'old rbp  …e430'], ['e418', 'return  0x401156'], ['e420', 'caller’s local'], ['e428', 'caller’s local'], ['e430', 'old rbp  …e460'], ['e438', 'return  0x4011a2']];
 lesson('6.4', 'Reading the stack', [
-  'The stack grows towards lower addresses. `rsp` holds the lowest one in use. Low addresses are at the top here, as in a dump.',
+  'The stack grows down, and `rsp` marks its low end. On x86-64 Linux a function that calls nothing may also use the 128 bytes below it. Low addresses are at the top here, as in a dump.',
   '`call` pushes the address of the instruction after it. That is the return address.',
   '`push rbp` saves the caller\'s frame pointer, and `mov rbp, rsp` makes this place the new one.',
   '`sub rsp, 0x10` makes room for locals. They sit below `rbp`, so code names them `[rbp-0x4]` and the like.',
@@ -126,7 +126,7 @@ lesson('6.6', 'Virtual addresses and maps', [
   'Where in the file is 0x7f3a5c0921c4? Take away the start of its line and add that line\'s offset: 0x6a1c4 + 0x28000 = 0x921c4.',
   ['Each run loads the library at another base. But inside it all distances stay, so an address is always base plus symbol value.', 4],
   ['nm prints virtual addresses, and those can differ from file offsets. `readelf -l` gives both for each piece. Here the code is at offset 0x16000 but address 0x19000, so add 0x3000 before you look up a name.', 4],
-  'On x86-64, bits 63 to 47 must be all alike. All off is the program\'s half, all on is the kernel\'s. The huge gap between is never valid.',
+  'On x86-64 with 48-bit addresses, bits 63 to 47 must be all alike. All off is the program\'s half, all on is the kernel\'s. The huge gap between is never valid.',
   'Slide an address through the library. In the last two lines the file offset is 0x1000 less than you might guess.',
 ], [slide('p', 'page', 0, 516, 300, 1, (p) => low(p))], (g, at, v, { on, end, hand }) => {
   const a = on(0, 1); if (a > 0) { const s = '7f3a5c0921c4', t = at(0); code(g, '0x', 78, 90, { size: 26, c: 'soft', o: a }); [...s].forEach((c, i) => code(g, c, 106 + i * 17 + (i > 8 ? 26 * t : 0), 90, { size: 26, bold: true, c: i > 8 ? 'yellow' : 'blue', o: a })); brace(g, 98, 250, 112, 'page number', { c: 'blue', o: a * during(t, 0.4, 0.8) }); brace(g, 278, 330, 112, 'place', { c: 'yellow', o: a * during(t, 0.6, 1) }); range(4).forEach((i) => { g.rect(50 + i * 76, 190, 72, 40, { c: i === 2 ? 'blue' : 'soft', w: 1.5, fill: i === 2 ? 0.4 : 0.1, o: a * during(t, 0.4, 0.8) }); }); g.dot([202 + 72 * (0x1c4 / 0x1000), 210], { c: 'yellow', r: 5, o: a * during(t, 0.8, 1) }); words(g, 'pages of 0x1000 bytes', 200, 250, { o: a * during(t, 0.5, 0.9) }); }
@@ -139,4 +139,25 @@ lesson('6.6', 'Virtual addresses and maps', [
   void clamp;
 });
 void ORDER;
+
+const PLACE = [ // name, first digits on x86-64, on AArch64, colour, height
+  ['the stack', '7ffc…7fff', 'ffff c…f', 'red', 34], ['libraries', '7f', 'ffff 8…b', 'blue', 104], ['program, heap', '55 or 56', 'aaaa', 'green', 194]];
+const SORT = [['f09a3c24fc7f0000', 0, '0x7ffc243c9af0'], ['5b9a2c91b9550000', 2, '0x55b9912c9a5b'], ['0300000000000000', 3, '3'], ['83bc129a4e7f0000', 1, '0x7f4e9a12bc83'], ['009be1377ac4128d', 4, 'the guard']], TINT = ['red', 'blue', 'green', 'soft', 'yellow'];
+const TRY = [['0x55b9912c9a5b', 2, 'x86-64'], ['0x7f4e9a12bc83', 1, 'x86-64'], ['0x7ffc243c9af0', 0, 'x86-64'], ['0x1f40', 3, 'either'], ['0xaaaac5d30b10', 2, 'AArch64'], ['0xffff9a31c044', 1, 'AArch64'], ['0xffffd81b2e60', 0, 'AArch64'], ['0xb4000079c5e310f0', 5, 'Android']];
+lesson('6.7', 'Where an address comes from', [
+  'On x86-64 Linux the first digits usually tell you where an address lies. The program and its heap start with 0x55 or 0x56, unless it was linked for a fixed place near 0x400000.',
+  'Shared libraries start with 0x7f. The stack lies above them, from 0x7ffc to 0x7fff. A small number is no address at all.',
+  'On AArch64 Linux with 48-bit addresses the program starts with 0xaaaa. Libraries and the stack start with 0xffff, and the stack is the higher one.',
+  'So the rows of a stack dump sort themselves. Remember that the top of each number is on the right.',
+  ['One row fits nothing: random, but its first byte in memory is `00`. That is the stack protector\'s word. The function checks it before it returns, so a string that ran over is caught.', 5],
+  'An Android heap pointer often has a tag in its top byte, such as b4. The processor ignores that byte. The rest is the address.',
+  ['A saved `x30` may have a signature in its upper bits. With 39-bit addresses, keep nine hex digits and three bits of the tenth.', 4],
+  'Slide through some values. Say where each one points before you read it.',
+], [slide('k', 'value', 1, 8, 1)], (g, at, v, { on, end, hand }) => {
+  const a = on(0, 3); if (a > 0) { const arm = at(2); PLACE.forEach(([n, x, y, c, top], i) => { const q = a * (i === 2 ? during(at(0), 0, 0.5) : during(at(1), i ? 0 : 0.35, i ? 0.35 : 0.7)); g.rect(170, top, 120, 50, { c, w: 2, fill: 0.35, o: q }); words(g, n, 230, top + 25, { size: 14, c: 'ink', o: q }); code(g, `0x${x}`, 156, top + 25, { ...right, size: 14, c, o: q * (1 - 0.6 * arm) }); code(g, `0x${y}`, 302, top + 25, { ...left, size: 13, c, o: a * during(arm, (2 - i) / 5, (2 - i) / 5 + 0.4) }); }); g.rect(170, 28, 120, 226, { c: 'faint', w: 1, o: a }); words(g, 'x86-64', 110, 16, { size: 13, o: a }); words(g, 'AArch64', 340, 16, { size: 13, o: a * arm }); words(g, 'high addresses at the top', 230, 272, { size: 13, o: a }); }
+  const d = on(3, 5); if (d > 0) { const t = at(3), u = at(4); SORT.forEach(([h, k, s], i) => { const y = 50 + i * 40, q = during(t, i / 7, i / 7 + 0.3), guard = k === 4, c = TINT[guard && u === 0 ? 3 : k]; if (guard ? u > 0 : true) g.rect(20, y - 14, 172, 28, { c, w: 0, fill: 0.25 * (guard ? u : q), o: d }); code(g, h.match(/..../g).join(' '), 106, y, { size: 14, c: 'ink', o: d }); if (!guard) { code(g, s, 212, y, { ...left, size: 13, c, o: d * q }); words(g, ['stack', 'library', 'program', 'plain'][k], 382, y, { ...right, size: 13, c, o: d * q }); } else { words(g, 'what is this?', 212, y, { ...left, size: 14, o: d * during(t, 0.8, 1) * (1 - during(u, 0, 0.2)) }); words(g, 'the protector’s word', 212, y, { ...left, size: 14, c: 'yellow', o: d * during(u, 0.2, 0.5) }); } }); g.rect(22, 196, 20, 28, { c: 'yellow', w: 2, o: d * during(u, 0.3, 0.6) }); words(g, 'the zero byte comes first', 106, 246, { size: 14, c: 'yellow', o: d * during(u, 0.5, 0.8) }); }
+  const e = on(5, 6); if (e > 0) { const t = at(5), y = 90; code(g, '0x', 60, y, { size: 24, c: 'soft', o: e }); code(g, 'b4', 92, y - 40 * during(t, 0.4, 0.8), { size: 24, bold: true, c: 'red', o: e }); code(g, '000079c5e310f0', 216, y, { size: 24, bold: true, c: 'ink', o: e }); words(g, 'tag, ignored', 150, 50, { size: 14, c: 'red', o: e * during(t, 0.6, 0.9) }); code(g, 'address 0x79c5e310f0', 200, 180, { size: 20, bold: true, c: 'yellow', o: e * during(t, 0.7, 1) }); }
+  const s = on(6, 7) * (1 - end); if (s > 0) { const t = at(6), S = '00353efa91c04a2c', y = 70; [...S].forEach((c, i) => { const col = i < 6 ? 'red' : i === 6 ? 'yellow' : 'ink'; code(g, c, 50 + i * 20, y, { size: 22, bold: true, c: col, o: s * (i < 6 ? 1 - 0.7 * during(t, 0.2, 0.5) : 1) }); }); brace(g, 42, 158, 88, 'signature', { c: 'red', o: s * during(t, 0.1, 0.4) }); brace(g, 182, 358, 88, 'nine digits', { c: 'ink', o: s * during(t, 0.3, 0.6) }); code(g, 'f = 1 111', 170, 150, { size: 18, c: 'yellow', o: s * during(t, 0.45, 0.65) }); words(g, 'keep the last three bits: 7', 200, 180, { size: 14, c: 'yellow', o: s * during(t, 0.55, 0.75) }); code(g, 'address 0x7a91c04a2c', 200, 226, { size: 20, bold: true, c: 'green', o: s * during(t, 0.75, 1) }); }
+  if (hand) { const [x, k, m] = TRY[v.k - 1], c = ['red', 'blue', 'green', 'soft', 'yellow', 'green'][k]; code(g, x, 200, 90, { size: 24, bold: true, c, o: end }); words(g, m === 'either' ? 'on any of them' : `on ${m}`, 200, 126, { size: 14, o: end }); words(g, ['the stack', 'a shared library', 'the program or its heap', 'a plain number, not an address', '', 'the heap, with the tag b4 in front'][k], 200, 180, { size: 18, c, o: end }); }
+});
 export default L;

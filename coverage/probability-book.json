@@ -59,6 +59,7 @@
     "interpretations"
    ],
    "lessons": [
+    "1.5",
     "1.1"
    ]
   },
@@ -90,7 +91,8 @@
   },
   "01-what-probability-is.tex > Randomness vs.\\ Determinism": {
    "skills": [
-    "doubling-map"
+    "doubling-map",
+    "one-or-the-family"
    ],
    "lessons": [
     "1.2"
@@ -213,13 +215,15 @@
     "counting-proofs"
    ],
    "lessons": [
+    "2.7",
     "2.3",
     "2.6"
    ]
   },
   "02-counting-and-combinatorics.tex > The Four Sampling Scenarios": {
    "skills": [
-    "sampling-table"
+    "sampling-table",
+    "one-or-the-family"
    ],
    "lessons": [
     "2.5"
@@ -248,6 +252,7 @@
     "sampling-table"
    ],
    "lessons": [
+    "2.8",
     "2"
    ]
   },
@@ -293,9 +298,11 @@
   "03-sample-spaces-events-axioms.tex > Basic consequences of the axioms": {
    "skills": [
     "axiom-consequences",
-    "probability-bounds"
+    "probability-bounds",
+    "forced-by-rules"
    ],
    "lessons": [
+    "3.5",
     "3.4"
    ]
   },
@@ -322,6 +329,7 @@
     "probability-bounds"
    ],
    "lessons": [
+    "3.6",
     "3.4",
     "3"
    ]
@@ -342,6 +350,7 @@
     "axiom-consequences"
    ],
    "lessons": [
+    "3.7",
     "3.2"
    ]
   },
@@ -388,6 +397,7 @@
     "conditional-arguments"
    ],
    "lessons": [
+    "4.8",
     "4"
    ]
   },
@@ -414,7 +424,8 @@
   "04-conditional-probability-independence.tex > Independence: When Information Tells You Nothing": {
    "skills": [
     "independence",
-    "independent-or-not"
+    "independent-or-not",
+    "how-you-know"
    ],
    "lessons": [
     "4.2"
@@ -435,6 +446,7 @@
     "independence"
    ],
    "lessons": [
+    "4.5",
     "4.2"
    ]
   },
@@ -444,6 +456,7 @@
     "hidden-coin"
    ],
    "lessons": [
+    "4.6",
     "4.4"
    ]
   },
@@ -461,9 +474,11 @@
    "skills": [
     "switching-doors",
     "tree-backwards",
-    "conditioning"
+    "conditioning",
+    "how-you-know"
    ],
    "lessons": [
+    "4.7",
     "4.1"
    ]
   },
@@ -483,6 +498,7 @@
     "bayes-derivations"
    ],
    "lessons": [
+    "5.5",
     "5.2"
    ]
   },
@@ -511,6 +527,7 @@
     "bayes"
    ],
    "lessons": [
+    "5.4",
     "5"
    ]
   },
@@ -642,6 +659,7 @@
     "reading-cdf"
    ],
    "lessons": [
+    "6.5",
     "6.2"
    ]
   },
@@ -688,9 +706,11 @@
    "skills": [
     "hear-the-story",
     "mean-variance-clues",
-    "finite-pool"
+    "finite-pool",
+    "one-or-the-family"
    ],
    "lessons": [
+    "7.1",
     "7.3",
     "7.5"
    ]
@@ -703,6 +723,7 @@
     "mean-variance-clues"
    ],
    "lessons": [
+    "7.7",
     "7.3",
     "7.6"
    ]
@@ -722,6 +743,7 @@
     "hear-the-story"
    ],
    "lessons": [
+    "7.8",
     "7.1"
    ]
   },
@@ -730,6 +752,7 @@
     "waiting-memory"
    ],
    "lessons": [
+    "7.8",
     "7.1"
    ]
   },
@@ -750,6 +773,7 @@
     "peak-value"
    ],
    "lessons": [
+    "7.9",
     "7.2"
    ]
   },
@@ -757,9 +781,11 @@
    "skills": [
     "poisson-counts",
     "rare-events",
-    "mean-variance-clues"
+    "mean-variance-clues",
+    "too-even-too-wild"
    ],
    "lessons": [
+    "7.10",
     "7"
    ]
   },
@@ -841,6 +867,7 @@
     "expected-counts"
    ],
    "lessons": [
+    "8.5",
     "8.1"
    ]
   },
@@ -910,6 +937,7 @@
     "doubling-games"
    ],
    "lessons": [
+    "8.6",
     "8.3"
    ]
   },
@@ -919,6 +947,7 @@
     "expected-counts"
    ],
    "lessons": [
+    "8.7",
     "8.1",
     "8.2"
    ]
@@ -947,6 +976,7 @@
     "spread-rules"
    ],
    "lessons": [
+    "9.6",
     "9"
    ]
   },
@@ -999,6 +1029,7 @@
     "spread-of-sums"
    ],
    "lessons": [
+    "9.7",
     "9.1"
    ]
   },
@@ -1131,6 +1162,7 @@
     "inverse-transform"
    ],
    "lessons": [
+    "10.5",
     "10.2"
    ]
   },
@@ -1172,9 +1204,11 @@
   "11-the-big-continuous-distributions.tex > The Exponential Distribution: How Long Until It Happens?": {
    "skills": [
     "waits-that-age",
-    "exponentials"
+    "exponentials",
+    "what-is-left"
    ],
    "lessons": [
+    "11.6",
     "11"
    ]
   },
@@ -1247,7 +1281,8 @@
   "11-the-big-continuous-distributions.tex > The beta function and the beta--gamma bridge": {
    "skills": [
     "belief-in-a-share",
-    "family-links"
+    "family-links",
+    "squared-bells"
    ],
    "lessons": [
     "11.4",
@@ -1272,9 +1307,11 @@
   },
   "11-the-big-continuous-distributions.tex > The Cauchy Distribution: Heavy Tails and Undefined Moments": {
    "skills": [
-    "too-heavy-to-average"
+    "too-heavy-to-average",
+    "divided-by-noise"
    ],
    "lessons": [
+    "11.7",
     "11.2"
    ]
   },
@@ -1297,17 +1334,21 @@
   "11-the-big-continuous-distributions.tex > The averaging shock": {
    "skills": [
     "too-heavy-to-average",
-    "family-links"
+    "family-links",
+    "stubborn-averages"
    ],
    "lessons": [
+    "17.4",
     "11.2"
    ]
   },
   "11-the-big-continuous-distributions.tex > The Family Portrait": {
    "skills": [
-    "family-links"
+    "family-links",
+    "squared-bells"
    ],
    "lessons": [
+    "11.8",
     "11.5"
    ]
   },
@@ -1408,6 +1449,7 @@
     "normal-cut-offs"
    ],
    "lessons": [
+    "12.6",
     "12.2"
    ]
   },
@@ -1557,18 +1599,22 @@
   "13-joint-distributions.tex > A Discrete Worked Example with Real Dependence": {
    "skills": [
     "mixed-pairs",
-    "joint-tables"
+    "joint-tables",
+    "dice-and-dial"
    ],
    "lessons": [
+    "13.4",
     "13.1"
    ]
   },
   "13-joint-distributions.tex > Beyond Two: Joint Distributions of Many Variables": {
    "skills": [
     "dependence-on-sight",
-    "reading-joint-tables"
+    "reading-joint-tables",
+    "one-at-a-time"
    ],
    "lessons": [
+    "13.5",
     "13.3"
    ]
   },
@@ -1590,6 +1636,7 @@
     "covariance-rules"
    ],
    "lessons": [
+    "14.5",
     "14.3"
    ]
   },
@@ -1623,6 +1670,7 @@
     "zero-but-dependent"
    ],
    "lessons": [
+    "14.6",
     "14.4"
    ]
   },
@@ -1640,6 +1688,7 @@
     "limits-of-correlation"
    ],
    "lessons": [
+    "14.7",
     "14.1"
    ]
   },
@@ -1665,6 +1714,7 @@
     "limits-of-correlation"
    ],
    "lessons": [
+    "14.7",
     "14.1"
    ]
   },
@@ -1690,6 +1740,7 @@
     "covariance-matrix"
    ],
    "lessons": [
+    "14.8",
     "14.3"
    ]
   },
@@ -1698,6 +1749,7 @@
     "correlation-of-data"
    ],
    "lessons": [
+    "14.1",
     "30.3"
    ]
   },
@@ -1746,6 +1798,7 @@
     "averages-of-averages"
    ],
    "lessons": [
+    "15.4",
     "15.1"
    ]
   },
@@ -1764,6 +1817,8 @@
     "random-parameters"
    ],
    "lessons": [
+    "15.5",
+    "15.6",
     "15.3",
     "15"
    ]
@@ -1824,6 +1879,7 @@
     "best-guess"
    ],
    "lessons": [
+    "15.7",
     "15.1"
    ]
   },
@@ -1841,6 +1897,7 @@
     "known-and-unknown"
    ],
    "lessons": [
+    "15.4",
     "15.1",
     "38.3"
    ]
@@ -1858,9 +1915,11 @@
   },
   "16-transformations-of-random-variables.tex > The CDF Method": {
    "skills": [
-    "moved-probability"
+    "moved-probability",
+    "below-a-line"
    ],
    "lessons": [
+    "16.7",
     "16.3"
    ]
   },
@@ -1941,6 +2000,7 @@
     "order-statistics"
    ],
    "lessons": [
+    "16.8",
     "16.1"
    ]
   },
@@ -1960,6 +2020,7 @@
     "inverse-transform"
    ],
    "lessons": [
+    "16.9",
     "10.2"
    ]
   },
@@ -2019,9 +2080,11 @@
   },
   "17-sums-and-convolutions.tex > Continuous Convolution: From Sums to Integrals": {
    "skills": [
-    "slide-and-overlap"
+    "slide-and-overlap",
+    "below-a-line"
    ],
    "lessons": [
+    "17.3",
     "17"
    ]
   },
@@ -2092,9 +2155,11 @@
   },
   "17-sums-and-convolutions.tex > The Cauchy Distribution and Averages": {
    "skills": [
-    "too-heavy-to-average"
+    "too-heavy-to-average",
+    "stubborn-averages"
    ],
    "lessons": [
+    "17.4",
     "11.2"
    ]
   },
@@ -2138,6 +2203,7 @@
     "pgf"
    ],
    "lessons": [
+    "18.5",
     "18.3"
    ]
   },
@@ -2149,13 +2215,15 @@
     "lines-that-die"
    ],
    "lessons": [
+    "18.6",
     "18"
    ]
   },
   "18-generating-functions.tex > The Moment Generating Function": {
    "skills": [
     "mgf",
-    "fingerprints"
+    "fingerprints",
+    "same-moments"
    ],
    "lessons": [
     "18.4"
@@ -2179,17 +2247,22 @@
   },
   "18-generating-functions.tex > Uniqueness: Why the Transform Is Trustworthy": {
    "skills": [
-    "fingerprints"
+    "fingerprints",
+    "same-moments",
+    "law-from-waves"
    ],
    "lessons": [
+    "18.7",
     "18.4"
    ]
   },
   "18-generating-functions.tex > Characteristic Functions: The Transform That Always Exists": {
    "skills": [
-    "spinning-average"
+    "spinning-average",
+    "law-from-waves"
    ],
    "lessons": [
+    "18.8",
     "18.1"
    ]
   },
@@ -2232,6 +2305,7 @@
     "chebyshev-sharp"
    ],
    "lessons": [
+    "19.4",
     "19",
     "19.3"
    ]
@@ -2261,6 +2335,7 @@
     "what-a-mean-forbids"
    ],
    "lessons": [
+    "19.5",
     "19.2"
    ]
   },
@@ -2334,6 +2409,7 @@
     "lln-rate"
    ],
    "lessons": [
+    "20.4",
     "9.2"
    ]
   },
@@ -2350,6 +2426,7 @@
     "close-for-good"
    ],
    "lessons": [
+    "20.5",
     "20.1"
    ]
   },
@@ -2469,9 +2546,11 @@
   "21-central-limit-theorem.tex > How fast? The Berry--Esseen theorem": {
    "skills": [
     "berry-esseen",
-    "planning-with-the-bell"
+    "planning-with-the-bell",
+    "size-of-the-error"
    ],
    "lessons": [
+    "21.4",
     "21.2"
    ]
   },
@@ -2491,6 +2570,7 @@
     "clt"
    ],
    "lessons": [
+    "21.5",
     "21.3"
    ]
   },
@@ -2563,17 +2643,21 @@
   "22-modes-of-convergence.tex > Convergence in \\texorpdfstring{$L^p$}{Lp} (in mean)": {
    "skills": [
     "how-it-converges",
-    "modes"
+    "modes",
+    "rarely-large"
    ],
    "lessons": [
+    "22.6",
     "22.4"
    ]
   },
   "22-modes-of-convergence.tex > Convergence in $L^p$ implies convergence in probability": {
    "skills": [
-    "how-it-converges"
+    "how-it-converges",
+    "rarely-large"
    ],
    "lessons": [
+    "22.5",
     "22.4"
    ]
   },
@@ -2661,6 +2745,7 @@
     "laws-and-values"
    ],
    "lessons": [
+    "22.7",
     "22.1"
    ]
   },
@@ -2670,6 +2755,7 @@
     "delta-slutsky"
    ],
    "lessons": [
+    "22.8",
     "22.2"
    ]
   },
@@ -2699,6 +2785,7 @@
     "what-to-remember"
    ],
    "lessons": [
+    "23.7",
     "23.3"
    ]
   },
@@ -2746,6 +2833,7 @@
     "visits-and-returns"
    ],
    "lessons": [
+    "23.5",
     "23.1"
    ]
   },
@@ -2763,6 +2851,7 @@
     "chain-structure"
    ],
    "lessons": [
+    "23.4",
     "23.1"
    ]
   },
@@ -2772,6 +2861,7 @@
     "rhythm-and-forgetting"
    ],
    "lessons": [
+    "23.6",
     "23.2"
    ]
   },
@@ -2799,6 +2889,7 @@
     "flows-in-balance"
    ],
    "lessons": [
+    "24.4",
     "24.1"
    ]
   },
@@ -2807,6 +2898,7 @@
     "stationary"
    ],
    "lessons": [
+    "24.5",
     "24.3"
    ]
   },
@@ -2833,6 +2925,7 @@
     "settling-or-not"
    ],
    "lessons": [
+    "23.5",
     "23.1"
    ]
   },
@@ -2850,6 +2943,7 @@
     "stationary"
    ],
    "lessons": [
+    "24.6",
     "24"
    ]
   },
@@ -2858,15 +2952,18 @@
     "flows-in-balance"
    ],
    "lessons": [
+    "24.7",
     "24.1"
    ]
   },
   "24-markov-chain-steady-states.tex > Mixing Time: How Long Until ``Long Run''?": {
    "skills": [
     "mixing",
-    "settling-or-not"
+    "settling-or-not",
+    "how-far-from-mixed"
    ],
    "lessons": [
+    "24.8",
     "24.2"
    ]
   },
@@ -2895,6 +2992,7 @@
     "mixing"
    ],
    "lessons": [
+    "24.9",
     "24.2"
    ]
   },
@@ -2961,6 +3059,8 @@
     "thinning"
    ],
    "lessons": [
+    "25.4",
+    "25.5",
     "25"
    ]
   },
@@ -2979,6 +3079,7 @@
     "thinning"
    ],
    "lessons": [
+    "25.6",
     "25.2"
    ]
   },
@@ -3023,6 +3124,7 @@
     "visits-and-returns"
    ],
    "lessons": [
+    "26.4",
     "26.1"
    ]
   },
@@ -3059,6 +3161,7 @@
     "stakes-and-edges"
    ],
    "lessons": [
+    "26.5",
     "26.2"
    ]
   },
@@ -3098,9 +3201,11 @@
   },
   "27-continuous-time-markov-queues.tex > From the generator to transition probabilities": {
    "skills": [
-    "rates-and-stays"
+    "rates-and-stays",
+    "rates-into-chances"
    ],
    "lessons": [
+    "27.5",
     "27.3"
    ]
   },
@@ -3110,6 +3215,7 @@
     "rates-and-stays"
    ],
    "lessons": [
+    "27.7",
     "27.3",
     "27"
    ]
@@ -3129,6 +3235,7 @@
     "near-full-load"
    ],
    "lessons": [
+    "27.6",
     "27"
    ]
   },
@@ -3147,6 +3254,8 @@
     "near-full-load"
    ],
    "lessons": [
+    "27.8",
+    "27.7",
     "27"
    ]
   },
@@ -3179,6 +3288,7 @@
     "near-full-load"
    ],
    "lessons": [
+    "27.9",
     "27.4"
    ]
   },
@@ -3210,6 +3320,7 @@
     "beat-a-fair-game"
    ],
    "lessons": [
+    "28.7",
     "28"
    ]
   },
@@ -3220,6 +3331,7 @@
     "beat-a-fair-game"
    ],
    "lessons": [
+    "28.6",
     "28.1",
     "28.2"
    ]
@@ -3238,6 +3350,7 @@
     "optional-stopping"
    ],
    "lessons": [
+    "28.7",
     "28"
    ]
   },
@@ -3259,9 +3372,13 @@
   },
   "28-martingales.tex > Martingale convergence: where it all settles": {
    "skills": [
-    "where-it-settles"
+    "where-it-settles",
+    "small-influences",
+    "price-without-forecast"
    ],
    "lessons": [
+    "28.9",
+    "28.8",
     "28.3",
     "28.1",
     "28.2"
@@ -3278,9 +3395,11 @@
   },
   "29-brownian-motion.tex > From Random Walk to a Wild Curve": {
    "skills": [
-    "root-of-time"
+    "root-of-time",
+    "walks-from-afar"
    ],
    "lessons": [
+    "29.4",
     "29"
    ]
   },
@@ -3290,6 +3409,7 @@
     "root-of-time"
    ],
    "lessons": [
+    "29.5",
     "29.3"
    ]
   },
@@ -3325,6 +3445,7 @@
     "brownian"
    ],
    "lessons": [
+    "29.6",
     "26"
    ]
   },
@@ -3335,6 +3456,8 @@
     "bridge-ito"
    ],
    "lessons": [
+    "29.7",
+    "29.8",
     "29.3"
    ]
   },
@@ -3344,14 +3467,17 @@
     "bridge-ito"
    ],
    "lessons": [
+    "29.8",
     "29.1"
    ]
   },
   "29-brownian-motion.tex > Simulating Brownian Motion": {
    "skills": [
-    "root-of-time"
+    "root-of-time",
+    "letting-a-computer-walk"
    ],
    "lessons": [
+    "29.9",
     "29"
    ]
   },
@@ -3372,7 +3498,7 @@
     "bias-that-pays"
    ],
    "lessons": [
-    "30.2"
+    "30.5"
    ]
   },
   "30-estimation-mle.tex > The Likelihood Function": {
@@ -3390,6 +3516,7 @@
     "likelihood"
    ],
    "lessons": [
+    "30.6",
     "30"
    ]
   },
@@ -3398,24 +3525,29 @@
     "best-explanation"
    ],
    "lessons": [
+    "30.7",
     "30"
    ]
   },
   "30-estimation-mle.tex > Judging an Estimator: Bias, Variance, Consistency": {
    "skills": [
     "bias-that-pays",
-    "likelihood"
+    "likelihood",
+    "getting-there"
    ],
    "lessons": [
+    "30.8",
     "30.1",
     "30.2"
    ]
   },
   "30-estimation-mle.tex > The Bias--Variance Tradeoff": {
    "skills": [
-    "bias-that-pays"
+    "bias-that-pays",
+    "better-together"
    ],
    "lessons": [
+    "30.9",
     "30.1"
    ]
   },
@@ -3425,6 +3557,7 @@
     "fisher"
    ],
    "lessons": [
+    "30.10",
     "30"
    ]
   },
@@ -3513,9 +3646,11 @@
   "31-bayesian-inference.tex > Credible Intervals": {
    "skills": [
     "what-to-report",
-    "worth-of-a-prior"
+    "worth-of-a-prior",
+    "which-interval"
    ],
    "lessons": [
+    "31.5",
     "31.4"
    ]
   },
@@ -3530,9 +3665,11 @@
   },
   "31-bayesian-inference.tex > Bayesian versus Frequentist: An Even-Handed Comparison": {
    "skills": [
-    "worth-of-a-prior"
+    "worth-of-a-prior",
+    "does-stopping-matter"
    ],
    "lessons": [
+    "31.6",
     "31.2"
    ]
   },
@@ -3552,6 +3689,7 @@
     "conjugate"
    ],
    "lessons": [
+    "31.7",
     "31.4"
    ]
   },
@@ -3653,6 +3791,7 @@
     "built-to-detect"
    ],
    "lessons": [
+    "32.5",
     "32.1"
    ]
   },
@@ -3661,7 +3800,7 @@
     "built-to-detect"
    ],
    "lessons": [
-    "32.1"
+    "32.6"
    ]
   },
   "32-confidence-intervals-hypothesis-testing.tex > The duality of intervals and tests": {
@@ -3675,9 +3814,11 @@
   "32-confidence-intervals-hypothesis-testing.tex > The t-test in practice": {
    "skills": [
     "built-to-detect",
-    "what-coverage-promises"
+    "what-coverage-promises",
+    "pairs-and-groups"
    ],
    "lessons": [
+    "32.7",
     "32.2"
    ]
   },
@@ -3699,6 +3840,7 @@
     "surprise-in-bits"
    ],
    "lessons": [
+    "33.5",
     "33"
    ]
   },
@@ -3726,6 +3868,7 @@
     "price-of-a-wrong-model"
    ],
    "lessons": [
+    "33.6",
     "33"
    ]
   },
@@ -3735,6 +3878,7 @@
     "surprise-in-bits"
    ],
    "lessons": [
+    "33.7",
     "33"
    ]
   },
@@ -3744,6 +3888,7 @@
     "surprise-in-bits"
    ],
    "lessons": [
+    "33.8",
     "33.2"
    ]
   },
@@ -3771,6 +3916,7 @@
     "price-of-a-wrong-model"
    ],
    "lessons": [
+    "33.9",
     "33.1"
    ]
   },
@@ -3862,6 +4008,7 @@
     "worth-of-a-prior"
    ],
    "lessons": [
+    "34.5",
     "34.4"
    ]
   },
@@ -3888,6 +4035,7 @@
     "honest-probabilities"
    ],
    "lessons": [
+    "34.5",
     "34"
    ]
   },
@@ -3929,9 +4077,11 @@
   "34-probability-in-machine-learning.tex > Generative vs.\\ discriminative": {
    "skills": [
     "training-as-climbing",
-    "honest-probabilities"
+    "honest-probabilities",
+    "crowd-or-border"
    ],
    "lessons": [
+    "34.6",
     "34"
    ]
   },
@@ -3940,6 +4090,7 @@
     "hidden-groups"
    ],
    "lessons": [
+    "34.7",
     "34.2"
    ]
   },
@@ -3957,6 +4108,8 @@
     "ml-estimation"
    ],
    "lessons": [
+    "34.7",
+    "34.8",
     "34.2"
    ]
   },
@@ -4000,6 +4153,7 @@
     "honest-probabilities"
    ],
    "lessons": [
+    "34.9",
     "34.3"
    ]
   },
@@ -4055,6 +4209,7 @@
     "sampling-methods"
    ],
    "lessons": [
+    "35.5",
     "35.1"
    ]
   },
@@ -4064,6 +4219,7 @@
     "sampling-methods"
    ],
    "lessons": [
+    "35.6",
     "35.1"
    ]
   },
@@ -4077,9 +4233,11 @@
   },
   "35-monte-carlo-methods.tex > Generating Samples: Rejection Sampling": {
    "skills": [
-    "sampling-methods"
+    "sampling-methods",
+    "darts-under-a-curve"
    ],
    "lessons": [
+    "35.7",
     "25.2"
    ]
   },
@@ -4089,6 +4247,7 @@
     "chains-on-purpose"
    ],
    "lessons": [
+    "35.8",
     "35.2"
    ]
   },
@@ -4130,18 +4289,22 @@
   "36-measure-theoretic-probability.tex > $\\sigma$-algebras: the family of legitimate events": {
    "skills": [
     "what-you-can-tell",
-    "sigma-algebras"
+    "sigma-algebras",
+    "built-from-intervals"
    ],
    "lessons": [
+    "36.5",
     "36.1"
    ]
   },
   "36-measure-theoretic-probability.tex > Examples, from trivial to indispensable": {
    "skills": [
     "what-you-can-tell",
-    "sigma-algebras"
+    "sigma-algebras",
+    "built-from-intervals"
    ],
    "lessons": [
+    "36.5",
     "36.1"
    ]
   },
@@ -4170,6 +4333,7 @@
     "sizes-and-limits"
    ],
    "lessons": [
+    "36.6",
     "36.3"
    ]
   },
@@ -4199,6 +4363,7 @@
     "measure-zero"
    ],
    "lessons": [
+    "36.7",
     "36"
    ]
   },
@@ -4291,6 +4456,7 @@
     "integrals-from-levels"
    ],
    "lessons": [
+    "37.5",
     "37.4"
    ]
   },
@@ -4345,6 +4511,7 @@
     "where-area-escapes"
    ],
    "lessons": [
+    "37.6",
     "37.1"
    ]
   },
@@ -4365,6 +4532,7 @@
     "limit-swap"
    ],
    "lessons": [
+    "37.7",
     "37.2"
    ]
   },
@@ -4520,9 +4688,11 @@
    "skills": [
     "conditions-with-care",
     "best-allowed-guess",
-    "doob"
+    "doob",
+    "out-of-the-bracket"
    ],
    "lessons": [
+    "38.5",
     "38.3",
     "38.1"
    ]
@@ -4642,17 +4812,22 @@
   "39-appendix-sets-sums-combinatorics.tex > Reading and bending $\\sum$": {
    "skills": [
     "bending-sums",
-    "count-it-twice"
+    "count-it-twice",
+    "adding-up-squares"
    ],
    "lessons": [
+    "39.6",
+    "39.7",
     "39.1"
    ]
   },
   "39-appendix-sets-sums-combinatorics.tex > The arithmetic series": {
    "skills": [
-    "bending-sums"
+    "bending-sums",
+    "adding-up-squares"
    ],
    "lessons": [
+    "39.7",
     "39.1"
    ]
   },
@@ -4662,6 +4837,7 @@
     "sum-identities"
    ],
    "lessons": [
+    "39.8",
     "39.4"
    ]
   },
@@ -4671,6 +4847,7 @@
     "poisson-counts"
    ],
    "lessons": [
+    "39.9",
     "39.4"
    ]
   },
@@ -4678,9 +4855,11 @@
    "skills": [
     "bending-sums",
     "sum-identities",
-    "count-it-twice"
+    "count-it-twice",
+    "brackets-multiplied"
    ],
    "lessons": [
+    "39.10",
     "2.3",
     "2.6"
    ]
@@ -4691,6 +4870,7 @@
     "sum-identities"
    ],
    "lessons": [
+    "39.11",
     "39.2"
    ]
   },
@@ -4744,9 +4924,12 @@
   },
   "40-appendix-calculus-linear-algebra.tex > Functions, slopes, and the derivative": {
    "skills": [
-    "calculus-at-work"
+    "calculus-at-work",
+    "slopes-by-rule"
    ],
    "lessons": [
+    "40.9",
+    "40.10",
     "40.1"
    ]
   },
@@ -4826,9 +5009,11 @@
   },
   "40-appendix-calculus-linear-algebra.tex > Matrices as linear transformations": {
    "skills": [
-    "matrices-at-work"
+    "matrices-at-work",
+    "one-after-another"
    ],
    "lessons": [
+    "40.11",
     "40.2",
     "40.3"
    ]
@@ -4860,6 +5045,7 @@
     "matrices-at-work"
    ],
    "lessons": [
+    "40.12",
     "40.2"
    ]
   },
@@ -4869,6 +5055,7 @@
     "best-allowed-guess"
    ],
    "lessons": [
+    "40.13",
     "38.1"
    ]
   },

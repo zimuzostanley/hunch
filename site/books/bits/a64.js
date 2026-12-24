@@ -1,13 +1,13 @@
 // AArch64 as text: read a line, run it, and turn the common ones into their 32-bit words.
 import { B, bytesLE, low, raw, signed, wrap } from './lib.js';
-import { memory } from './x86.js';
+import { memory, once } from './x86.js';
 export { memory };
 const reg = (s) => { const m = s.match(/^([xw])(\d+|zr)$/); return m ? { t: 'r', n: s, i: m[2] === 'zr' ? 31 : Number(m[2]), w: m[1] === 'x' ? 64 : 32, zr: m[2] === 'zr' } : s === 'sp' ? { t: 'r', n: 'sp', i: 32, w: 64 } : null; };
 const operand = (s) => { s = s.trim(); const r = reg(s); if (r) return r; const m = s.match(/^#?(-?)(0x[\da-f]+|\d+)$/); if (m) return { t: 'i', v: m[1] ? -B(m[2]) : B(m[2]) }; const e = s.match(/^(lsl|lsr|asr|ror|sxtw|uxtw|sxtx|sxtb|uxtb|sxth|uxth) ?#?(\d+)?$/); return e ? { t: 'e', op: e[1], k: Number(e[2] ?? 0) } : { t: 'l', v: s }; };
-export const parse = (line) => {
+export const parse = once((line) => {
   const [, op, rest] = line.trim().match(/^(\S+)\s*(.*)$/), m = rest.match(/^(.*?),? ?\[([^\]]*)\](!)?(?:, (.*))?$/); if (!m || !/^(ld|st)/.test(op)) return { op, ops: rest ? rest.split(',').map(operand) : [] };
   const [base, off, ext] = m[2].split(',').map(operand); return { op, ops: m[1].split(',').map(operand), mem: { base, off, ext, pre: Boolean(m[3]), post: m[4] ? operand(m[4]) : null } };
-};
+});
 export const COND = { eq: 0, ne: 1, hs: 2, cs: 2, lo: 3, cc: 3, mi: 4, pl: 5, vs: 6, vc: 7, hi: 8, ls: 9, ge: 10, lt: 11, gt: 12, le: 13, al: 14 };
 export const holds = (cc, f) => { const k = COND[cc], v = [f.z, f.c, f.n, f.v, f.c && !f.z, f.n === f.v, !f.z && f.n === f.v, true][k >> 1]; return Boolean(v) !== Boolean(k & 1); };
 const ext = (v, op, w) => ({ sxtb: signed(v, 8), sxth: signed(v, 16), sxtw: signed(v, 32), uxtb: wrap(v, 8), uxth: wrap(v, 16), uxtw: wrap(v, 32), sxtx: v }[op] ?? shift(v, op, 0, w));

@@ -9,7 +9,7 @@
 // before the marked one must hold and the marked one must fail in some model.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { each, kit, maths } from './dkit.js';
+import { brokenAt, each, kit, maths } from './dkit.js';
 
 const keyOf = (v) => (v?.set ? v.k : Array.isArray(v) ? `(${v.map(keyOf).join(',')})` : String(v));
 /** A set of values, which may be numbers, pairs (arrays) or sets. */
@@ -98,7 +98,7 @@ export function proofs(id, table, { n = 60, fns = '', only = null } = {}) {
     if (only && q.kind !== only) return;
     if (q.kind === 'order') kit.checkOrder(q);
     let E, map; for (const t of table) { map = fit(t.claim, q.claim); if (map) { E = t; break; } } assert.ok(E, `no model for the claim: ${q.claim}`); used.add(E.claim);
-    if (E.words) { if (q.kind === 'flaw') { assert.equal(E.words.length, q.lines.length, q.claim); assert.equal(q.bad, E.words.findIndex((re, i) => re && !re.test(q.lines[i])), `${q.claim}\n${q.lines.join('\n')}`); } return; }
+    if (E.words) { if (q.kind === 'flaw') { assert.equal(E.words.length, q.lines.length, q.claim); assert.equal(q.bad, brokenAt(E.words, q), `${q.claim}\n${q.lines.join('\n')}`); } return; }
     // the letters by order of appearance, so that the same proof in other letters is checked once
     const all = [q.claim, ...q.lines].join('\n'), names = []; const canon = all.split('$').map((p, i) => (i % 2 ? p.replace(/\\mathbb\{.\}|\\mathcal\s*P|\\operatorname\{\w+\}|\\text\{[^}]*\}|\\[a-zA-Z]+|[a-zA-Z]/g, (c) => { if (c.length > 1) return c; if (!names.includes(c)) names.push(c); return `#${names.indexOf(c)}`; }) : p)).join('$') + q.bad;
     if (done.has(canon) || done.size > 400) return; done.add(canon);

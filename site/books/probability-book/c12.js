@@ -85,7 +85,7 @@ const tails = [
   }],
   [1700, 110],
   [1850, 120, (r) => {
-    const z = int(r, 10, 60) / 2, e = (z * z) / 2, x = Math.log10(z * Math.sqrt(2 * Math.PI)) + e / Math.LN10, s = pick(r, [0.5, 1, 2, 3, 5]), what = pick(r, ['daily change of an index', 'daily change of an exchange rate', 'error of a gauge', 'height of a wave above the mean', 'load on a cable above the mean']), u = what.startsWith('daily') ? '%' : what.includes('gauge') ? ' mm' : what.includes('wave') ? ' cm' : ' kN';
+    const z = int(r, 10, 70) / 2, e = (z * z) / 2, x = Math.log10(z * Math.sqrt(2 * Math.PI)) + e / Math.LN10, s = pick(r, [0.5, 1, 2, 3, 4, 5, 8]), what = pick(r, ['daily change of an index', 'daily change of an exchange rate', 'error of a gauge', 'height of a wave above the mean', 'load on a cable above the mean']), u = what.startsWith('daily') ? '%' : what.includes('gauge') ? ' mm' : what.includes('wave') ? ' cm' : ' kN';
     return num(`The ${what} is modelled as normal with mean 0 and standard deviation ${s}${u}. The model gives a value above ${tidy(z * s)}${u} a probability of about $10^{-n}$. What is $n$, to the nearest whole number?`, x, [`This is ${z} standard deviations. Far out, almost all of the tail lies close to its near end, and its area is close to $\\frac{1}{z\\sqrt{2\\pi}}e^{-z^2/2}$.`, `$e^{-${z}^2/2} = 10^{-${round(e / Math.LN10, 2)}}$, dividing the exponent by $\\ln 10 \\approx 2.303$.`, `The factor in front is about ${round(1 / (z * Math.sqrt(2 * Math.PI)), 4)}, which adds ${round(Math.log10(z * Math.sqrt(2 * Math.PI)), 2)}: $n \\approx ${round(x, 1)}$.`, 'If such an event is ever seen, doubt the model before you call it luck.'], { near: 0.6, data: { z } });
   }],
 ];

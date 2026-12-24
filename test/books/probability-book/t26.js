@@ -11,7 +11,7 @@ const reach = (p, i, N) => { const h = [0, 1]; for (let k = 1; k < N; k++) h.pus
 
 export default {
   'where-the-walk-is': [
-    (q) => { const { n, p, odd, c, up } = q.data, M = walk(n, p), m = add([...M].map(([k, w]) => k * w)), v = add([...M].map(([k, w]) => (k - m) ** 2 * w)), M4 = walk(4 * n, p), m4 = add([...M4].map(([k, w]) => k * w)), v4 = add([...M4].map(([k, w]) => (k - m4) ** 2 * w)), later = add([...walk(n - Math.min(up, n), p, Math.min(up, n))].map(([k, w]) => k * w)); return sameClaims(q, (x) => ({ mean: m, var: v, odd: (M.get(odd) ?? 0) > 0, far: v4 / v, less: add([...M].map(([k, w]) => (c * (k - m)) ** 2 * w)) / v, drop: close(later - m, up, 1e-6) }[x]), 1e-5 * n); },
+    (q) => { const { n, p, odd, c, up } = q.data, M = walk(n, p), m = add([...M].map(([k, w]) => k * w)), v = add([...M].map(([k, w]) => (k - m) ** 2 * w)), M4 = walk(4 * n, p), m4 = add([...M4].map(([k, w]) => k * w)), v4 = add([...M4].map(([k, w]) => (k - m4) ** 2 * w)), later = add([...walk(n - Math.min(up, n), p, Math.min(up, n))].map(([k, w]) => k * w)); return sameClaims(q, (x) => ({ mean: m, var: v, odd: (M.get(odd) ?? 0) > 0, far: v4 / v, less: add([...M].map(([k, w]) => (c * (k - m)) ** 2 * w)) / v, drop: close(later - m, up, 1e-6) }[x]), 1e-6); },
     (q) => { const { n, m, k, j } = q.data, at = (p) => ((walk(m, p).get(j) ?? 0) * (walk(n - m, p, j).get(k) ?? 0)) / walk(n, p).get(k); assert.ok(close(at(0.5), at(0.8), 1e-9)); return is(q, at(0.3)); },
     (q) => { const { p, z } = q.data, ok = (n) => n * (2 * p - 1) >= z * Math.sqrt(4 * n * p * (1 - p)) * (1 - 1e-10); return ok(q.answer) && !ok(q.answer - 1); },
   ],

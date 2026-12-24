@@ -59,6 +59,15 @@ const READINGS = [
   (r) => [`The wreck lies in search square ${int(r, 2, 40)} with probability ${pr(r)}.`, false, 'The wreck is in one fixed place. The number weighs the evidence.'],
   (r) => [`This painting is a forgery with probability ${pr(r)}.`, false, 'It is or it is not: only your information is uncertain.'],
   (r) => [`This patient, who has just tested positive, has the disease with probability ${pr(r)}${int(r, 1, 9)}.`, false, 'One patient, one fact: a belief given the evidence, though long-run rates feed into it.'],
+  // Twins of the ones above: the same subject, read the other way.
+  (r) => [`A patient picked at random from all who test positive has the disease with probability ${pr(r)}${int(r, 1, 9)}.`, true, 'Pick again and again, and count how many of the positive ones are ill.'],
+  (r) => [`A painting that reaches this auction house is a forgery with probability ${pr(r)}.`, true, 'Painting after painting comes in, and the forgeries among them can be counted.'],
+  (r) => [`It rains in Rome on a day in March with probability ${pr(r)}.`, true, 'There are 31 such days every year to count.'],
+  (r) => [`A digit picked at random from the first ${int(r, 2, 9)} million decimals of $\\pi$ is ${int(r, 0, 9)} with probability about $\\frac{1}{10}$.`, true, 'The digits are fixed, but the picking can be repeated.'],
+  (r) => { const n = pick(r, [4, 6, 8, 12, 20]); return [`The ${n}-sided die that was rolled a minute ago, still under its cup, shows ${int(r, 1, n)} with probability $\\frac{1}{${n}}$.`, false, 'This roll is over. The number says what you know about it.']; },
+  (r) => [`The letter you posted on Monday has arrived by now with probability ${pr(r)}.`, false, 'That one letter is there or it is not. Rates for other letters feed your belief about it.'],
+  (r) => [`The bag in your hand weighs under ${int(r, 1, 9) * 100} g with probability 0.0${int(r, 1, 9)}.`, false, 'It is one bag with one weight, and you have not weighed it yet.'],
+  (r) => [`The roulette spin of 1 March 1950 at noon came up red with probability ${pr(r)}${int(r, 1, 9)}.`, false, 'One spin of the past: only your information is uncertain.'],
 ];
 
 // ---------- One exact sequence against a whole family of sequences.

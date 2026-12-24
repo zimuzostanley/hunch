@@ -4,14 +4,14 @@ import { Q, T, val, add, div, sub, mul, pow, tidy, num, nums, exact, dp, claims,
 
 const where = [
   [1350, 100, (r) => {
-    const n = 4 * int(r, 1, 100), p = pick(r, [0.5, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 0.4, 0.3, 0.2]), mu = tidy(n * (2 * p - 1)), v = tidy(4 * n * p * (1 - p)), odd = 2 * int(r, 0, Math.min(20, n / 2)) + 1, c = int(r, 2, 6), up = int(r, 1, 9), alt = (a, ...x) => x.map(tidy).filter((y) => y !== a);
+    const n = 4 * int(r, 1, 100), p = pick(r, [0.5, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 0.4, 0.3, 0.2]), mu = tidy(n * (2 * p - 1)), v = tidy(4 * n * p * (1 - p)), odd = 2 * int(r, 0, Math.min(20, n / 2)) + 1, c = int(r, 2, 6), up = int(r, 1, Math.min(9, n)), alt = (a, ...x) => x.map(tidy).filter((y) => y !== a);
     return claims(r, `A walk starts at 0. Each of its ${n} independent steps is $+1$ with probability ${p} and $-1$ otherwise. $S$ is where it ends. Which statements are true?`, [
       ['mean', (x) => `$E[S] = ${x}$`, mu, alt(mu, n * p, -mu || n / 2), `Each step has mean $${p} - ${tidy(1 - p)} = ${tidy(2 * p - 1)}$.`],
       ['var', (x) => `$\\mathrm{Var}(S) = ${x}$`, v, alt(v, n * p * (1 - p), n + 1), `Each step has variance $1 - (${tidy(2 * p - 1)})^2 = ${tidy(4 * p * (1 - p))}$, and they add.`],
       ['odd', `$S$ can be ${odd}`, false, 'After an even number of steps the walk stands on an even number.'],
       ['far', (x) => `To double the standard deviation, take ${x} times as many steps`, 4, [2], 'The spread grows with the root of the number of steps.'],
       ['less', (x) => `If the steps were $\\pm ${c}$ instead, the variance would be ${x} times as large`, c * c, [c], `Every position is multiplied by ${c}.`],
-      ['drop', `If the first ${up} steps are all up, the expected end rises by ${up}`, p === 0.5, `Those steps were expected to bring ${tidy(up * (2 * p - 1))} anyway. The rise is $${up} - (${tidy(up * (2 * p - 1))}) = ${tidy(up * (2 - 2 * p))}$.`],
+      ['drop', `If the first ${up === 1 ? 'step is' : `${up} steps are all`} up, the expected end rises by ${up}`, p === 0.5, `${up === 1 ? 'That step was' : 'Those steps were'} expected to bring ${tidy(up * (2 * p - 1))} anyway. The rise is $${up} - (${tidy(up * (2 * p - 1))}) = ${tidy(up * (2 - 2 * p))}$.`],
     ], { data: { n, p, odd, c, up } });
   }],
   [1550, 110, (r) => {
@@ -20,6 +20,7 @@ const where = [
   }],
   [1700, 110, (r) => {
     const p = tidy(0.5 + int(r, 1, 80) / 200), z = pick(r, [1, 1.5, 2, 2.5, 3, 4]), mu = 2 * p - 1, x = (z * z * (1 - mu * mu)) / (mu * mu), n = Math.ceil(x - 1e-9), [who] = pick(r, [['A gambler wins £1'], ['A price rises by £1'], ['A walker steps up 1']]);
+    if (n < 2) return null; // drift that beats the noise at once is no question
     return num(`${who} with probability ${p} at each step and otherwise ${{ A: '' }[0] ?? (who.includes('gambler') ? 'loses £1' : who.includes('price') ? 'falls by £1' : 'steps down 1')}, independently. After how many steps is the expected change first at least ${z} times its standard deviation?`, n, [`After $n$ steps the mean is $${tidy(mu)}n$ and the standard deviation is $\\sqrt{${tidy(1 - mu * mu)}n}$.`, `$${tidy(mu)}n \\ge ${z}\\sqrt{${tidy(1 - mu * mu)}n}$ means $n \\ge \\frac{${tidy(z * z)} \\times ${tidy(1 - mu * mu)}}{${tidy(mu * mu)}} = ${round(x, 3)}$.`, 'Drift grows like $n$ and noise like $\\sqrt n$. The drift always wins in the end, but a small edge stays hidden for a long time.'], { near: n > 2000 ? 1 : 0, data: { p, z } });
   }],
 ];
@@ -27,7 +28,7 @@ const where = [
 const home = [
   [1650, 90],
   [1850, 120, (r) => {
-    const back = r() < 0.4, n = back ? 2 * int(r, 1, 8) : int(r, 1, 15), b = back ? 0 : int(r, 1, Math.min(n, 7)), st = int(r, -40, 40), up = r() < 0.5; if (!back && (n - b) % 2) return null;
+    const back = r() < 0.4, n = back ? 2 * int(r, 1, 8) : int(r, 1, 15), b = back ? 0 : int(r, 1, Math.min(n, 7)), st = int(r, -40, 40), up = r() < 0.5; if (n < 4 || (!back && ((n - b) % 2 || n === b))) return null;
     const c = back ? Q(choose(n, n / 2), (n - 1) * 2 ** n) : mul(Q(b, n), Q(choose(n, (n + b) / 2), 2 ** n)); if (val(c) >= 1) return null;
     return exact(`A fair walk starts at ${st} and moves 1 up or 1 down at each step. What is the probability that it is ${back ? `back at ${st}` : `at ${up ? st + b : st - b}`} for the first time after exactly ${plural(n, 'step')}?`, c, back ? [`It must come home from 1 away. That is a first passage over distance 1 in ${n - 1} steps.`, `For a first passage over distance $b$ in $n$ steps the chance is $\\frac{b}{n}$ times the chance of being there then: $\\frac{1}{${n - 1}} \\cdot \\frac{\\binom{${n - 1}}{${n / 2}}}{2^{${n - 1}}}$.`, `$${T(c)}$`, 'These chances add up to 1, but they shrink so slowly that the mean return time is infinite.'] : [`It is ${b} away then with probability $\\frac{\\binom{${n}}{${(n + b) / 2}}}{2^{${n}}}$.`, `Of the paths that end there, read backwards, the ones that arrive for the first time never return to their end. By the ballot theorem that is a share $\\frac{${b}}{${n}}$.`, `$\\frac{${b}}{${n}} \\cdot \\frac{${choose(n, (n + b) / 2)}}{${2 ** n}} = ${T(c)}$`], { data: { n, b, back } }, 40000);
   }],

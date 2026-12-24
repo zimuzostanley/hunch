@@ -7,8 +7,8 @@ const tenths = (r, n) => shuffle(r, split(r, 10, n));
 
 const remember = [
   [1350, 100, (r) => {
-    const k = int(r, 3, 6), t = int(r, 2, k), m = int(r, 2, 6), j = int(r, 1, k);
-    const it = sample(r, [
+    const k = int(r, 3, 6), t = int(r, 2, k), m = int(r, 2, 6), j = int(r, 1, k), lap = (n) => `The remainder when ${n ? 'the latest roll minus the one before' : 'the sum of the last two rolls'} is divided by `, mod = () => (r() < 0.5 ? pick(r, range(2, k).filter((x) => k % x === 0)) : int(r, 2, k)), two = (n) => { const q = mod(); return [`${lap(n)}${q}`, k % q === 0, k % q === 0 ? `Divided by ${q}, a roll leaves each remainder equally often. So the next entry is a fresh one, whatever came before.` : `Divided by ${q}, a roll does not leave each remainder equally often. Older entries help you to work out the latest roll.`, { t: n ? 'dmod' : 'smod', m: q }]; };
+    const it = sample(r, [two(0), two(0), two(1), two(1),
       ['The total of all rolls so far', true, 'The next total is this total plus a fresh roll.', { t: 'sum' }],
       ['The largest roll so far', true, 'The next one is the larger of this and a fresh roll.', { t: 'max' }],
       ['The smallest roll so far', true, 'The next one is the smaller of this and a fresh roll.', { t: 'min' }],
@@ -21,7 +21,7 @@ const remember = [
       ['How many different numbers have come up so far', true, 'With $d$ of them seen, a new one comes with the same chance whatever the order was.', { t: 'dis' }],
       [`How many rolls since the last ${j}, or since the start`, true, 'It goes up by 1 or back to 0, depending only on a fresh roll.', { t: 'since', j }],
       ['The latest roll minus the one before', false, 'The next difference depends on the latest roll itself, and older differences help to pin it down.', { t: 'diff' }],
-    ], 4); if (new Set(it.map((x) => x[1])).size < 2) return null;
+    ], 4); if (new Set(it.map((x) => x[1])).size < 2 || new Set(it.map((x) => x[0])).size < 4) return null;
     return truths(r, `You roll a fair die with ${k} sides, numbered 1 to ${k}, again and again. After each roll you write down one thing. Which of these records form a Markov chain?`, it.map((x) => x.slice(0, 3)), { head: 'What you write down', yes: 'does', no: 'does not', end: 'Ask whether older entries would still help you to predict the next one, once you know the latest entry.', data: { k, it: it.map((x) => x[3]) } });
   }],
   [1650, 110, (r) => {
@@ -37,8 +37,9 @@ const remember = [
 
 const returns = [
   [1500, 110, (r) => {
-    const [a, b, o] = tenths(r, 3), [c, d, e] = tenths(r, 3), f = add(Q(a, 10), mul(Q(b, 10), Q(c, 10 - d))), v = div(1, sub(1, f)); if (val(v) > 40) return null;
-    return exact('The table gives the one-step probabilities of a Markov chain. Out means that it never comes back. It starts in state 1. How many times is it in state 1 on average, counting the start?', v, [`From state 2 it gets back to 1 before leaving with probability $\\frac{${c / 10}}{1 - ${d / 10}} = ${T(Q(c, 10 - d))}$.`, `So from state 1 it returns with probability $f = ${a / 10} + ${b / 10} \\times ${T(Q(c, 10 - d))} = ${T(f)}$.`, `Every visit is a fresh start, so the number of visits is geometric with mean $\\frac{1}{1 - f} = ${T(v)}$.`], { show: { table: { head: ['from \\ to', '1', '2', 'Out'], rows: [[1, a / 10, b / 10, o / 10], [2, c / 10, d / 10, e / 10]] } }, data: { a, b, c, d, o, e } });
+    const [a, b, o] = tenths(r, 3), [c, d, e] = tenths(r, 3), f = add(Q(a, 10), mul(Q(b, 10), Q(c, 10 - d))), v = div(1, sub(1, f)); if (val(v) > 40 || a > 6 || d > 6) return null;
+    const s = 1 + Math.floor(r() * 2), z = 3 - s, rows = s === 1 ? [[1, a, b, o], [2, c, d, e]] : [[1, d, c, e], [2, b, a, o]];
+    return exact(`The table gives the one-step probabilities of a Markov chain. Out means that it never comes back. It starts in state ${s}. How many times is it in state ${s} on average, counting the start?`, v, [`From state ${z} it gets back to ${s} before leaving with probability $\\frac{${c / 10}}{1 - ${d / 10}} = ${T(Q(c, 10 - d))}$.`, `So from state ${s} it returns with probability $f = ${a / 10} + ${b / 10} \\times ${T(Q(c, 10 - d))} = ${T(f)}$.`, `Every visit is a fresh start, so the number of visits is geometric with mean $\\frac{1}{1 - f} = ${T(v)}$.`], { show: { table: { head: ['from \\ to', '1', '2', 'Out'], rows: rows.map(([k, ...w]) => [k, ...w.map((x) => x / 10)]) } }, data: { s, a: rows[0][1], b: rows[0][2], c: rows[1][1], d: rows[1][2] } });
   }],
   [1700, 130, (r) => {
     const A = tenths(r, 4), B = tenths(r, 4), c = Q(10 - A[0]), d = Q(10 - B[1]), det = sub(mul(c, d), A[1] * B[0]), h = div(add(mul(A[2], d), A[1] * B[2]), det);
@@ -58,12 +59,12 @@ const returns = [
     return truths(r, 'Which chains are sure to come back to their starting state?', it.map((x) => x.slice(0, 3)), { head: 'Chain', yes: 'is', no: 'is not', end: 'The test: add up the chances of being back at step $n$. An infinite sum means a certain return, and a finite sum means a chance of never returning.', data: { it: it.map((x) => x[3]) } });
   }],
   [2050, 130, (r) => {
-    const a = int(r, 10, 90) / 10, b = int(r, 10, 90) / 10, c = int(r, 5, 990) / 1000, L = int(r, 2, 24), M = L + int(r, 1, 24), f = int(r, 5, 95) / 100, u = tidy((1 - a / 10) ** 2 + (a * b) / 100), w = tidy((b / 10) * (1 - a / 10) + (1 - b / 10) * (b / 10)); if (Math.abs(a + b - 10) < 0.05 || M % L === 0) return null;
+    const a = int(r, 10, 90) / 10, b = int(r, 10, 90) / 10, c = int(r, 5, 990) / 1000, L = int(r, 2, 24), M = L + int(r, 1, 24), f = int(r, 50, 950) / 1000, u = tidy((1 - a / 10) ** 2 + (a * b) / 100), w = tidy((b / 10) * (1 - a / 10) + (1 - b / 10) * (b / 10)); if (Math.abs(a + b - 10) < 0.05 || M % L === 0) return null;
     return faulty(r, [
       { bad: 1, claim: `A chain on states 1 and 2 goes from 1 to 2 with probability ${tidy(a / 10)} and from 2 to 1 with probability ${tidy(b / 10)}. Then $P(X_2 = 1)$ is the same whatever $X_0$ was.`, lines: ['By the Markov property, $X_2$ depends on the past only through $X_1$.', 'So $X_2$ is independent of $X_0$.', 'So $P(X_2 = 1 \\mid X_0 = 1) = P(X_2 = 1 \\mid X_0 = 2)$.'], why: `Independence holds only once $X_1$ is known. Without it, $X_0$ still tells you about $X_1$: the two chances are ${u} and ${w}.`, fix: 'The past matters through the present. It is not useless by itself.' },
       { bad: 2, claim: `States 1 and 2 can reach each other. From state 2 there is also a step to state 3 with probability ${c}, and state 3 is never left. Then states 1 and 2 are recurrent.`, lines: ['States 1 and 2 can each reach the other, so they form one class.', 'The chain has finitely many states, so some state is visited infinitely often.', 'So the finite class $\\{1, 2\\}$ is visited infinitely often, and its states are recurrent.'], why: `The class has a way out. Each visit to state 2 risks ${c} of leaving for good, so there are only finitely many.`, fix: 'In a finite chain a class is recurrent exactly when no step leaves it. Here the recurrent state is 3.' },
       { bad: 1, claim: `A chain can return to state 1 in ${L} steps, and also in ${M} steps, but in no fewer than ${L}. Then state 1 has period ${L}.`, lines: [`The shortest possible return takes ${L} steps.`, `So every possible return takes a multiple of ${L} steps.`, `The greatest common divisor of the return times is therefore ${L}.`], why: `A return in ${M} steps is possible, and ${M} is not a multiple of ${L}.`, fix: `The period divides $\\gcd(${L}, ${M}) = ${gcd(L, M)}$.` },
-      { bad: -1, claim: `From state 1 a chain comes back to state 1 with probability ${f}. Starting there, it is in state 1 on average $${T(div(1, sub(1, Q(Math.round(f * 100), 100))))}$ times, counting the start.`, lines: ['Each time the chain is in state 1, the future is a fresh copy, whatever came before.', `So after each visit there is another with probability ${f}, independently.`, `The number $N$ of visits has $P(N \\ge k) = ${f}^{k - 1}$ for $k \\ge 1$.`, `Its mean is $\\sum_{k \\ge 1} ${f}^{k - 1} = \\frac{1}{1 - ${f}}$.`], steps: ['A mean below infinity goes with a chance of never coming back.'] },
+      { bad: -1, claim: `From state 1 a chain comes back to state 1 with probability ${f}. Starting there, it is in state 1 on average $${T(div(1, sub(1, Q(Math.round(f * 1000), 1000))))}$ times, counting the start.`, lines: ['Each time the chain is in state 1, the future is a fresh copy, whatever came before.', `So after each visit there is another with probability ${f}, independently.`, `The number $N$ of visits has $P(N \\ge k) = ${f}^{k - 1}$ for $k \\ge 1$.`, `Its mean is $\\sum_{k \\ge 1} ${f}^{k - 1} = \\frac{1}{1 - ${f}}$.`], steps: ['A mean below infinity goes with a chance of never coming back.'] },
     ], ['The chain must be aperiodic for this.', 'The first line assumes the conclusion.', 'The rows of the matrix need not add to 1.'], { data: { a, b, c, L, M, f, u, w } });
   }],
 ];

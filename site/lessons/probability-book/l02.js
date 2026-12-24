@@ -2,7 +2,7 @@
 import { C, PIX, during, fix, memo, mix, pool, range, tour } from './tools.js';
 
 /** 2000 rooms of n people with D possible days: how many rooms have a shared day, and the days of one room that does. */
-const rooms = memo((n, D) => { const u = pool(2323, 160000), seen = new Int32Array(D + 1); let hit = 0, shown = null; for (let t = 0; t < 2000; t++) { let m = false; const days = []; for (let i = 0; i < n; i++) { const d = Math.floor(u[t * 80 + i] * D); if (seen[d] === t + 1) m = true; seen[d] = t + 1; days.push(d); } if (m) { hit++; shown ??= days; } if (t === 0 && !m) shown = null; } return { hit, days: shown ?? range(0, n - 1).map((i) => -1 - i) }; });
+const rooms = memo((n, D) => { const u = pool(2323, 160000), seen = new Int32Array(D + 1); let hit = 0, shown = null; for (let t = 0; t < 2000; t++) { let m = false; const days = []; for (let i = 0; i < n; i++) { const d = Math.floor(u[t * 80 + i] * D); if (seen[d] === t + 1) m = true; seen[d] = t + 1; days.push(d); if (m && shown) break; } if (m) { hit++; shown ??= days; } if (t === 0 && !m) shown = null; } return { hit, days: shown ?? range(0, n - 1).map((i) => -1 - i) }; });
 const differ = (n, D) => range(0, n - 1).reduce((p, i) => p * Math.max(0, 1 - i / D), 1);
 /** 2000 shuffles of n hats: how many leave everyone without their own, and the first shuffle. */
 const shuffles = memo((n) => { const u = pool(808, 24000); let none = 0, first = null; for (let t = 0; t < 2000; t++) { const p = range(0, n - 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(u[t * 12 + i] * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } if (p.every((x, i) => x !== i)) none++; first ??= p; } return { none, first }; });
@@ -32,7 +32,7 @@ export default {
       for (let i = 0; i < n; i++) g.dot(P(i), { r: n > 50 ? 2.5 : 4, c: during(at(2), (i / n) * 0.8, (i / n) * 0.8 + 0.2) > 0.5 ? 'blue' : 'ink', o: at(0) });
       g.text(sim.hit ? 'one room with a match' : 'no room had a match', [105, 196], { size: 12, c: 'yellow', o: at(3) });
       const row = (label, value, k, c, o) => { g.text(label, [312, 34 + 24 * k], { align: 'right', size: 12, c, o }); g.text(value, [318, 34 + 24 * k], { align: 'left', size: 14, bold: true, c, o }); };
-      row('people', String(n), 0, 'ink', at(0)); row('pairs', String(pairs), 1, 'ink', at(1)); row('all differ', fix(no, 3), 2, 'soft', at(2)); row('a match', fix(1 - no, 3), 3, 'yellow', at(3)); row('2000 rooms', fix(sim.hit / 2000, 3), 4, 'blue', at(4)); row('1 − e^(−pairs/days)', fix(1 - Math.exp(-pairs / D), 3), 5, 'pink', at(5));
+      row('people', String(n), 0, 'ink', at(0)); row('pairs', String(pairs), 1, 'ink', at(1)); row('all differ', fix(no, 3), 2, 'soft', at(2)); row('a match', fix(1 - no, 3), 3, 'yellow', at(3)); row('2000 rooms', fix(sim.hit / 2000, 3), 4, 'blue', at(4)); row('1 − exp(−pairs/days)', fix(1 - Math.exp(-pairs / D), 3), 5, 'pink', at(5));
       const X = (k) => 34 + k * 4.2, Y = (p) => 276 - 62 * p, o = at(5);
       g.line([[X(0), 276], [X(80), 276]], { c: 'soft', w: 1.5, o }); g.line([[X(0), Y(0.5)], [X(80), Y(0.5)]], { c: 'soft', w: 1, dash: true, o: o * 0.7 }); g.text('1/2', [18, Y(0.5)], { size: 12, c: 'soft', o });
       [20, 40, 60, 80].forEach((k) => g.text(String(k), [X(k), 288], { size: 11, c: 'soft', o }));

@@ -30,7 +30,7 @@ const race = (needs, ps, who) => (needs.includes(0) ? Number(needs.indexOf(0) ==
 const orbitOf = (a, b, n) => { let x = BigInt(a); const out = []; for (let i = 0; i < n; i++) { out.push(2n * x >= BigInt(b)); x = (2n * x) % BigInt(b); } return out; };
 
 // The reading of each statement, from its subject. This repeats the book's judgement: there is nothing to compute.
-const repeatable = (s) => /die shows|production line|roulette|isotope|posted first class|fills a bag/.test(s);
+const repeatable = (s) => /die shows|production line|roulette wheel|isotope|posted first class|fills a bag|picked at random|that reaches|a day in March/.test(s);
 /** Every sequence of n flips is listed, and its weight added to the events it belongs to. */
 const flips = (n, p = 0.5) => tuples(['H', 'T'], n).map((s) => [s.join(''), s.reduce((w, c) => w * (c === 'H' ? p : 1 - p), 1)]);
 const weigh = (all, f) => all.reduce((t, [s, w]) => t + (f(s) ? w : 0), 0), ups = (s) => s.split('H').length - 1;

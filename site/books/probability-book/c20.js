@@ -23,9 +23,9 @@ const drift = [
     return claims(r, `A fair coin is tossed ${k} times and gives ${plural(h, 'head')}. It is then tossed ${more} more times. Given that start, which statements are true?`, [
       ['next', `The next toss is ${side === 'heads' ? 'tails' : 'heads'} with probability more than $\\frac12$`, false, 'The coin has no memory, so it is exactly $\\frac12$.'],
       ['heads', (v) => `The expected number of heads after all ${n} tosses is ${v}`, E, [n / 2, tidy((h / k) * n)], `$${h} + \\frac{${more}}{2} = ${E}$`],
-      ['sur', (v) => `The number of ${side} is expected to end ${v} above half`, ex, [0, tidy(round((ex * k) / n, 2))], `The later tosses add ${more / 2} of each on average. The early surplus of ${ex} is not paid back.`],
+      ['sur', (v) => `The number of ${side} is expected to end ${v} above half`, ex, [ex + more / 2, tidy(round((ex * k) / n, 2))], `The later tosses add ${more / 2} of each on average. The early surplus of ${ex} is not paid back.`],
       ['share', (v) => `The expected share of heads is ${v} at the end, to 4 decimals`, round(E / n, 4), [0.5, round(h / k, 4)], `$\\frac{${E}}{${n}}$: the surplus of ${ex} is diluted, from ${k} tosses to ${n}.`],
-      ['typ', (v) => `The later ${more} tosses alone typically stray from ${more / 2} heads by about ${v}, one standard deviation`, round(Math.sqrt(more) / 2, 1), [0, round(more / 4, 1)], `$\\sqrt{${more} \\times \\frac14} \\approx ${round(Math.sqrt(more) / 2, 1)}$`],
+      ['typ', (v) => `The later ${more} tosses alone typically stray from ${more / 2} heads by about ${v}, one standard deviation`, round(Math.sqrt(more) / 2, 1), [round(Math.sqrt(more), 1), round(more / 4, 1)], `$\\sqrt{${more} \\times \\frac14} \\approx ${round(Math.sqrt(more) / 2, 1)}$`],
       ['zero', `As the tossing goes on for ever, heads minus tails tends to 0`, false, 'Only the share settles. The difference itself wanders off, typically by about $\\sqrt n$.'],
     ], { data: { k, h, more } });
   }],
@@ -69,7 +69,7 @@ const settle = [
     ], ['The variance alone would give $\\frac1n$, whose sum is infinite. The fourth moment buys the extra power.'], { data: { m, v, K } });
   }],
   [2050, 160, (r) => {
-    const e = int(r, 1, 30) / 100, m = int(r, 1, 400), v = int(r, 1, 40), p = int(r, 5, 95) / 100, c = int(r, 1, 300) / 10;
+    const e = int(r, 1, 30) / 100, m = int(r, 1, 400), v = int(r, 1, 40), p = int(r, 50, 950) / 1000, c = int(r, 1, 300) / 10;
     return faulty(r, [
       { bad: 2, claim: `The $X_i$ are independent with mean ${m} and variance ${v}. Then with probability 1 the average is in the end within ${e} of ${m} for good.`, lines: [`By Chebyshev’s inequality, $P(|\\bar X_n - ${m}| \\ge ${e}) \\le \\frac{${v}}{n \\times ${e}^2}$.`, 'So this probability tends to 0.', `So, with probability 1, there is a last $n$ at which the average is ${e} or more away.`, `After that $n$ it stays within ${e} of ${m}.`], why: 'Rare misses can still go on for ever. Independent events of probability $\\frac1n$ do.', fix: 'The claim is true if the $X_i$ share a distribution, but it needs the strong law. Small chances at each $n$ are not enough.' },
       { bad: 2, claim: `A coin with chance ${p} of heads is tossed for ever. $S_n$ is the number of heads. Then with probability 1, $S_n - ${p}n$ tends to 0.`, lines: [`By the strong law, $\\frac{S_n}{n}$ tends to ${p} with probability 1.`, `So $\\frac{S_n - ${p}n}{n}$ tends to 0.`, `Multiply by $n$: $S_n - ${p}n$ tends to 0.`], why: 'Multiplying by $n$, which grows without limit, can undo the convergence.', fix: `$S_n - ${p}n$ has standard deviation $\\sqrt{${tidy(p * (1 - p))}n}$, which grows. Only its share of $n$ shrinks.` },

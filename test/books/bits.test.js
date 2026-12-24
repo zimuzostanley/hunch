@@ -7,5 +7,7 @@ import t3 from './bits/t3.js';
 import t4 from './bits/t4.js';
 import t5 from './bits/t5.js';
 import t6 from './bits/t6.js';
+import t7 from './bits/t7.js';
+import t8 from './bits/t8.js';
 import { suite } from './bits/kit.js';
-suite(book.chapters.filter((c) => !process.env.CH || String(c.n) === process.env.CH), { ...t1, ...t2, ...t3, ...t4, ...t5, ...t6 });
+suite(book.chapters.filter((c) => !process.env.CH || String(c.n) === process.env.CH), { ...t1, ...t2, ...t3, ...t4, ...t5, ...t6, ...t7, ...t8 });

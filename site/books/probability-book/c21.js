@@ -6,7 +6,7 @@ const bell = (z) => Phi(round(z, 2));
 const scale = [
   [1300, 100, (r) => {
     const n = pick(r, [9, 16, 25, 36, 64, 100, 144, 225, 400, 900]), rt = Math.sqrt(n), m = int(r, 2, 60), s = int(r, 1, 15), k = pick(r, [4, 9, 16]), rk = Math.sqrt(k), z = pick(r, [-2, -1.5, -1, 0.5, 1, 1.5, 2, 2.5]), x = tidy(n * m + z * s * rt);
-    return claims(r, `$X_1, X_2, \\dots$ are independent with mean ${m} and standard deviation ${s}. $S$ is the sum of ${n} of them, and $Z$ is $S$ standardised to mean 0 and variance 1. Which statements are true?`, [
+    return claims(r, `$X_1, X_2, \\dots$ are independent with mean ${m} and standard deviation ${s}. $S$ is the sum of ${n} of them, and $Z = \\frac{S - n\\mu}{\\sigma\\sqrt n}$ with $n = ${n}$, $\\mu = ${m}$ and $\\sigma = ${s}$. Which statements are true?`, [
       ['div', (v) => `$Z = \\frac{S - ${n * m}}{${v}}$`, s * rt, [n * s, s], `$\\sigma\\sqrt n = ${s} \\times ${rt} = ${s * rt}$`],
       ['at', (v) => `When $S = ${x}$, $Z = ${v}$`, z, [tidy(-z), tidy(round((z * rt) / 1, 2))].filter((v) => v !== z), `$\\frac{${x} - ${n * m}}{${s * rt}} = ${z}$`],
       ['avg', (v) => `When the average is ${v}, $Z = 1$`, tidy(round(m + s / rt, 4)), [tidy(m + s), tidy(round(m + s / n, 4))], `One standard deviation of the average is $\\frac{${s}}{${rt}} = ${tidy(round(s / rt, 4))}$.`],

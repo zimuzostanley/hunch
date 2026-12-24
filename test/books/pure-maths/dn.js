@@ -3,7 +3,7 @@
 // proofs is checked again, and that every source is one of the checked skills.
 // Not checked by machine: proofs in words, except for their links and their order.
 import test from 'node:test';
-import { assert, checked, covered, each, get, items, kit, maths, only, span, str, tf } from './dkit.js';
+import { assert, brokenAt, checked, covered, each, get, items, kit, maths, only, span, str, tf } from './dkit.js';
 import { proofs } from './model.js';
 import { PAPERS } from '../../../site/books/pure-maths/n.js';
 
@@ -35,8 +35,8 @@ each('write-it-forwards', (q) => {
   if ((m = q.claim.match(/^\$(\d+)\w \+ (\d+)\$ tends to \$(\d+)\$ as \$\w\$ tends to \$(\d+)\$/))) { const [k, p, L, c] = m.slice(1).map(n0); assert.equal(k * c + p, L); }
   if ((m = q.claim.match(/^For every \$(\w) > 0\$/))) { const eqs = q.lines.map((l) => maths(l).at(-1)); for (const x of [0.1, 1, 7.5, 40]) for (const t of eqs) assert.ok(rd(t)({ [m[1]]: x }), t); }
 }, 150);
-const byWords = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const L = hit[0][1]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, L.findIndex((re, i) => re && !re.test(q.lines[i])), q.lines.join('\n')); };
-each('scratch-paper-traps', byWords([[/^For every integer/, [/even/, null, null]], [/rational/, [null, /\\frac\{(\w)\}\{(\w)\}\$ and \$\w = \\frac\{(?!\1)\w\}/, null, null]], [/mathcal/, [null, null, /subset/]], [/^For every real/, [null, null, /positive/]], [/^There is no smallest/, [/^Suppose/, /^(?!.*0\\dots)/, /\$ ?we have \$\d+ <|\$\d+ < \w/, null]], [/surjective/, [null, null, /^(?!So every element of)/]]]), 200);
+const byWords = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const L = hit[0][1]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, brokenAt(L, q), q.lines.join('\n')); };
+each('scratch-paper-traps', byWords([[/^For every integer/, [/even/, null, null]], [/rational/, [null, /\\frac\{(\w)\}\{(\w)\}\$ and \$\w = \\frac\{(?!\1)\w\}/, null, null]], [/mathcal/, [null, null, /subset/]], [/^For every real/, [null, null, /positive/]], [/^There is no smallest/, [/^Suppose/, /^(?!.*0\\dots)/, (l) => /\\frac/.test(l[1]), null]], [/surjective/, [null, null, /^(?!So every element of)/]]]), 200);
 
 // ---------- 41
 const numbers = span(-45 * 4, 45 * 4).map((i) => i / 4), known = new Map();

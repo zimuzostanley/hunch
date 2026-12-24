@@ -16,7 +16,7 @@ export default {
     null,
     (q) => {
       const { kind, a, w, n, k, eps } = q.data, pts = kind === 'uni' ? range(0, 3999).map((i) => [a + ((i + 0.5) * w) / 4000, 1 / 4000]) : kind === 'die' ? range(1, w + 3).map((x) => [x, 1 / (w + 3)]) : range(0, 59999).map((i) => { const x = ((i + 0.5) * w) / 1000; return [x, Math.exp(-x / w) / 1000]; }), m = mean(pts), v = mean(pts, (x) => (x - m) ** 2) / n;
-      return sameLetters(q, q.data.claims.map(([name, x]) => { if (name === 'more') return false; if (name === 'tot') return typeof x === 'number' && close(x, Math.sqrt((v * n * k * n) / (v * n * n))); const y = Array.isArray(x) ? x[0] / x[1] : x; return name === 'mean' ? close(y, m, 1e-4) : name === 'var' ? close(y, v, 1e-4) : name === 'sd' ? close(y, Math.sqrt(v), 1.5e-4) : close(y, v / eps ** 2, 2e-3); }));
+      return sameLetters(q, q.data.claims.map(([name, x]) => { if (name === 'more') return false; if (name === 'tot') return typeof x === 'number' && close(x, Math.sqrt((v * n * k * n) / (v * n * n))); const y = Array.isArray(x) ? x[0] / x[1] : x; return name === 'mean' ? close(y, m, 1e-4) : name === 'var' ? Math.abs(y / v - 1) < 1e-3 : name === 'sd' ? close(y, Math.sqrt(v), 1.5e-4) : Math.abs(y - v / eps ** 2) < 7e-4; }));
     },
   ],
   'dilution-and-drift': [

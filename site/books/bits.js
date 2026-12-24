@@ -6,4 +6,6 @@ import c3 from './bits/c3.js';
 import c4 from './bits/c4.js';
 import c5 from './bits/c5.js';
 import c6 from './bits/c6.js';
-export default { id: 'bits', name: 'Binary, hex and memory', chapters: [c1, c2, c3, c4, c5, c6].map(marked) };
+import c7 from './bits/c7.js';
+import c8 from './bits/c8.js';
+export default { id: 'bits', name: 'Binary, hex and memory', chapters: [c1, c2, c3, c4, c5, c6, c7, c8].map(marked) };

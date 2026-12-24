@@ -23,7 +23,7 @@ export default {
       const end = at(5), n = end > 0 ? tour(end, v.n, 200) : mix(40, 160, at(4)), c = end > 0 ? v.c : at(4) > 0 ? mix(0.35, 0.55, at(4)) : mix(1.04, 0.35, at(3)), s = SPREAD / Math.sqrt(n), X = (x) => 152 + x * 96, H = 200, top = Math.min(165, 62 / s), Y = (y) => H - y * top, xs = range(0, 200).map((i) => -1.35 + (i * 3.8) / 200);
       const area = (m, a, b, k, o) => { const p = xs.filter((x) => x >= a && x <= b), q = [a, ...p, b].filter((x) => x >= xs[0] && x <= xs.at(-1)); if (o > 0 && q.length > 1) g.poly([[X(q[0]), H], ...q.map((x) => [X(x), Y(bell((x - m) / s) / bell(0))]), [X(q.at(-1)), H]], { c: k, fill: 0.55 * o, w: 0 }); };
       area(0, c, 3, 'red', at(1)); area(EFFECT, -2, c, 'yellow', at(2));
-      g.line([[22, H], [386, H]], { c: 'soft', w: 1.2 }); [-1, 0, 1, 2].forEach((x) => g.text(String(x), [X(x), H + 13], { size: 11.5, c: 'soft' }));
+      g.line([[22, H], [386, H]], { c: 'soft', w: 1.2 }); [-1, 0, 1, 2].forEach((x) => g.text(fix(x, 0), [X(x), H + 13], { size: 11.5, c: 'soft' }));
       g.line(xs.map((x) => [X(x), Y(bell(x / s) / bell(0))]), { c: 'blue', w: 2.6, upto: at(0) }); if (at(2) > 0) g.line(xs.map((x) => [X(x), Y(bell((x - EFFECT) / s) / bell(0))]), { c: 'green', w: 2.6, upto: at(2) });
       g.text('no effect', [X(0) - 62, 44], { size: 13, bold: true, c: 'blue' }); g.text('effect of 1', [X(1) + 66, 44], { size: 13, bold: true, c: 'green', o: at(2) });
       if (at(1) > 0) g.line([[X(c), H], [X(c), 26]], { c: 'ink', w: 2.2, upto: at(1) });

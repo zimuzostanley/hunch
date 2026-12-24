@@ -46,7 +46,9 @@ export const subsetsOf = (a) => Array.from({ length: 2 ** a.length }, (_, m) => 
 /** Every map from a to b, as arrays of images. */
 export const mapsOf = (n, m) => tuples(span(0, m - 1), n);
 /** Proofs in words: [claim, what each sound line must contain, or null where any wording is sound]. The first line without it is the broken one. */
-export const byTable = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const [, L] = hit[0]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, L.findIndex((re, i) => re && !re.test(q.lines[i])), q.lines.join('\n')); };
+export const byTable = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const [, L] = hit[0]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, brokenAt(L, q), q.lines.join('\n')); };
+/** The first line that fails its pattern. A function looks at the whole problem: a value chosen badly in one line fails in a later one. */
+export const brokenAt = (L, q) => L.findIndex((re, i) => re && !(typeof re === 'function' ? re(q.lines) : re.test(q.lines[i])));
 /** Truth of a formula with \lnot, \land, \lor, \Rightarrow, \Leftrightarrow and \mid (not both), read by the usual order of strength. */
 export function logic(src, env) {
   const T = src.replace(/\\ /g, ' ').match(/\\[a-zA-Z]+|[A-Z]\([^)]*\)|[A-Z]|[()]/g); let i = 0;

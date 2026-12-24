@@ -48,7 +48,7 @@ export default {
     draw(g, at, v) {
       g.view(PIX, true);
       const X = (t) => 200 + t * 34, Y = (y) => 150 - y * 92, end = at(4), n = end > 0 ? Math.max(1, Math.round(tour(end, v.n, 24))) : at(1) > 0 ? 1 + Math.round(8 * at(1) + 21 * at(3)) : 1, ts = range(0, 220).map((i) => -5.5 + i / 20), base = (t) => Math.cos(t / Math.sqrt(n)), f = (t) => base(t) ** n;
-      g.line([[13, 150], [387, 150]], { c: 'soft', w: 1.2 }); g.line([[200, 40], [200, 256]], { c: 'soft', w: 1.2 }); range(1, 5).forEach((k) => [k, -k].forEach((s) => g.text(String(s), [X(s), 166], { size: 11, c: 'soft' }))); g.text('1', [190, 50], { size: 12, c: 'soft' });
+      g.line([[13, 150], [387, 150]], { c: 'soft', w: 1.2 }); g.line([[200, 40], [200, 256]], { c: 'soft', w: 1.2 }); range(1, 5).forEach((k) => [k, -k].forEach((s) => g.text(fix(s, 0), [X(s), 166], { size: 11, c: 'soft' }))); g.text('1', [190, 50], { size: 12, c: 'soft' });
       const bell = Math.max(at(3), end); g.line(ts.map((t) => [X(t), Y(Math.exp((-t * t) / 2))]), { c: 'red', w: 5, o: 0.4 * bell }); g.line(ts.map((t) => [X(t), Y(base(t))]), { c: 'yellow', w: 1.6, o: 0.8 * at(2) }); g.line(ts.filter((_, i) => i <= 220 * clamp(at(0) * 1.2)).map((t) => [X(t), Y(f(t))]), { c: 'blue', w: 2.6 });
       g.text(`n = ${n}`, [60, 30], { size: 17, bold: true, c: 'blue' }); g.text('stretched wave', [330, 30], { size: 12.5, c: 'yellow', o: at(2) }); g.text('its power', [330, 276], { size: 12.5, c: 'blue', o: at(1) }); g.text('bell', [230, 276], { size: 12.5, c: 'red', o: bell });
       const gap = Math.max(...ts.map((t) => Math.abs(f(t) - Math.exp((-t * t) / 2)))); g.text(`widest gap ${fix(gap, 3)}`, [90, 276], { size: 13, c: 'ink', o: bell });

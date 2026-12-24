@@ -359,10 +359,142 @@
   },
   "bits.md > Virtual addresses and maps": {
    "skills": [
-    "virtual-maps"
+    "virtual-maps",
+    "address-kinds"
    ],
    "lessons": [
-    "6.6"
+    "6.6",
+    "6.7"
+   ]
+  },
+  "bits.md > 7. Reading assembly": {
+   "skills": [
+    "register-widths"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "bits.md > Registers and widths": {
+   "skills": [
+    "register-widths"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "bits.md > mov against lea, and addressing modes": {
+   "skills": [
+    "addressing-x86",
+    "addressing-arm"
+   ],
+   "lessons": [
+    "7.1",
+    "7.2"
+   ]
+  },
+  "bits.md > Tracing a few instructions": {
+   "skills": [
+    "trace-x86",
+    "trace-arm"
+   ],
+   "lessons": [
+    "7.3",
+    "7.4"
+   ]
+  },
+  "bits.md > Flags, compares and jumps": {
+   "skills": [
+    "compare-jump",
+    "no-jumps"
+   ],
+   "lessons": [
+    "7.5",
+    "7.6"
+   ]
+  },
+  "bits.md > The compiler's idioms": {
+   "skills": [
+    "compiler-idioms",
+    "no-jumps"
+   ],
+   "lessons": [
+    "7.7",
+    "7.6"
+   ]
+  },
+  "bits.md > push, pop, call and ret": {
+   "skills": [
+    "push-call-ret"
+   ],
+   "lessons": [
+    "7.8"
+   ]
+  },
+  "bits.md > Loops and what they return": {
+   "skills": [
+    "small-loops"
+   ],
+   "lessons": [
+    "7.9"
+   ]
+  },
+  "bits.md > 8. Machine code": {
+   "skills": [
+    "instruction-bytes"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "bits.md > Instructions are bytes": {
+   "skills": [
+    "instruction-bytes"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "bits.md > Common opcodes on sight": {
+   "skills": [
+    "common-opcodes"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "bits.md > Relative calls and jumps": {
+   "skills": [
+    "relative-targets"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "bits.md > ModRM, SIB and REX": {
+   "skills": [
+    "modrm-rex"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "bits.md > AArch64 words": {
+   "skills": [
+    "arm-words",
+    "arm-constants"
+   ],
+   "lessons": [
+    "8.4",
+    "8.5"
+   ]
+  },
+  "bits.md > Putting it together: from dump to meaning": {
+   "skills": [
+    "dump-to-meaning"
+   ],
+   "lessons": [
+    "8.6"
    ]
   }
  }

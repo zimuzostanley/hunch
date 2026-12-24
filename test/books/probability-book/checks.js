@@ -11,6 +11,9 @@ import book from '../../../site/books/probability-book.js';
 import { seeded } from '../../../site/books/kit.js';
 import MORE, { fixes as FIXES } from './more.js';
 import THINK from './think.js';
+import { slipped, lentTruly } from './tools.js';
+import BACK from './back.js';
+import LEVELS from '../../../site/books/probability-book/back.js';
 
 // ---------- Tools
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i), add = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -393,9 +396,11 @@ for (const [id, fix] of Object.entries(FIXES)) CHECK[id] = fix(CHECK[id]);
 for (const [id, levels] of Object.entries(THINK)) for (const k of Object.keys(levels)) CHECK[id] = CHECK[id].map((old, i) => (i === Number(k) ? levels[k] : old));
 // Arguments with a fault, checked line by line.
 for (const [at, f] of Object.entries(LINES)) { const [id, k] = at.split('#'); CHECK[id] = CHECK[id].map((old, i) => (i === Number(k) ? f : old)); }
+/** Other draws on demand: SEED=2 node --test … */
+const SHIFT = 1000003 * Number(process.env.SEED ?? 0);
 /** Rules for the shape of a level: the right option or reason is not usually the longest, and the lines a proof line must follow come before it. */
 const shape = (id, k, make) => {
-  const r = seeded(90001 + k); let q, n = 0, long = 0; while (!(q = make(r)));
+  const r = seeded(90001 + k + SHIFT); let q, n = 0, long = 0; while (!(q = make(r)));
   if (q.kind === 'order') for (let i = 0; i < 60; i++) { while (!(q = make(r))); if (q.needs) { assert.equal(q.needs.length, q.lines.length, `${id}[${k}] needs one list for each line`); q.needs.forEach((x, j) => assert.ok(x.every((y) => y >= 0 && y < j), `${id}[${k}] line ${j}`)); } }
   if (q.kind !== 'flaw' && q.kind !== 'pick') return;
   for (let i = 0; i < 260; i++) { while (!(q = make(r))); if (q.kind === 'flaw' && q.bad < 0) continue; const L = (q.because ?? q.options).map((x) => x.length), at = L[q.right]; n++; if (L.filter((x) => x >= at).length === 1) long++; }
@@ -403,13 +408,16 @@ const shape = (id, k, make) => {
 };
 /** Tests every skill of these chapters. */
 export const check = (from, to) => { for (const chapter of book.chapters) if (chapter.n >= from && chapter.n <= to) for (const skill of chapter.skills) test(`${chapter.n} ${skill.name}`, () => {
-  assert.equal(CHECK[skill.id]?.length, skill.rungs.length, `${skill.id} needs one check for each rung`);
-  skill.rungs.forEach(([, , make], k) => shape(skill.id, k, make));
-  skill.rungs.forEach(([, , make], k) => { for (let i = 0; i < 40; i++) {
-    const r = seeded(50021 + 7919 * i + k); let q; while (!(q = make(r))); reads(`${skill.id}#${k}`, q);
-    const again = CHECK[skill.id][k](q, r), say = `${skill.id}[${k}] ${q.ask}${q.show ? ` ${JSON.stringify(q.show)}` : ''}`;
+  // The levels of back.js have a list of checks of their own; the others keep their number, whatever stands between them.
+  const extra = (LEVELS[skill.id] ?? []).map((x) => x[2]), mine = skill.rungs.filter((x) => !extra.includes(x[2])), all = [...mine.map((x, k) => [x[2], k, `${skill.id}#${k}`, CHECK[skill.id]?.[k]]), ...extra.map((make, k) => [make, k, `back/${skill.id}#${k}`, BACK[skill.id]?.[k]])];
+  assert.equal(CHECK[skill.id]?.length, mine.length, `${skill.id} needs one check for each rung`); assert.equal(BACK[skill.id]?.length ?? 0, extra.length); assert.equal(all.length, skill.rungs.length);
+  for (const [make, k] of all) shape(skill.id, k, make);
+  for (const [make, k, key, test] of all) { for (let i = 0; i < 40; i++) {
+    const r = seeded(50021 + 7919 * i + k + SHIFT); let q; while (!(q = make(r))); reads(key, q);
+    if (q.data?.slip !== undefined) { slipped(q); continue; } if (q.kind === 'flaw') lentTruly(q);
+    const again = test(q, r), say = `${key} ${q.ask}${q.show ? ` ${JSON.stringify(q.show)}` : ''}`;
     if (typeof again === 'boolean') { assert.ok(again, `${say}\nbook: ${q.kind === 'pick' ? q.options[q.right] : q.kind === 'flaw' ? q.bad : answer(q)}`); continue; }
     const { v, tol = 1e-7, abs = 0 } = again !== null && typeof again === 'object' && !Array.isArray(again) ? again : { v: again }, want = [v].flat(), have = answer(q); assert.equal(have.length, want.length, say);
     have.forEach((x, j) => assert.ok(Number.isFinite(want[j]) && Math.abs(x - want[j]) <= Math.max(abs, tol * (1 + Math.abs(x))), `${say}\nbook ${x}, worked out again ${want[j]}`));
-  } });
+  } }
 }); };

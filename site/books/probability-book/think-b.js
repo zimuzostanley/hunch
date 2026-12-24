@@ -15,7 +15,7 @@ export default {
     return ranking(r, 'In each case the tries are independent. Put the cases in order, from the largest chance of at least one success to the smallest.', items, { gap: 1.012, steps: ['The number of tries over the number of sides gives a first idea. With $n$ tries at $\\frac{1}{k}$, the chance is near $1 - e^{-n/k}$.'], end: 'When two ratios are equal, the case with fewer sides wins. De Méré lost money by thinking that they were the same.' });
   } },
   'fair-shares': { 0: (r) => {
-    const items = range(1, 4).map(() => { const a = int(r, 1, 5), b = int(r, 1, 6), N = Math.max(a, b) + int(r, 0, 5); return [`first to ${N} wins, the score is ${N - a} to ${N - b}`, race(a, b), [N, N - a, N - b], `the first player still needs ${a}, the second ${b}: share ${round(race(a, b), 3)}.`]; });
+    const items = range(1, 4).map(() => { const a = int(r, 1, 5), b = int(r, 1, 6), N = Math.max(a, b) + int(r, 1, 5); return [`first to ${N} wins, the score is ${N - a} to ${N - b}`, race(a, b), [N, N - a, N - b], `the first player still needs ${a}, the second ${b}: share ${round(race(a, b), 3)}.`]; });
     return ranking(r, 'Four games of two equal players were cut short. Put them in order, from the largest fair share of the pot for the first player to the smallest.', items, { gap: 1.06, head: 'Game', steps: ['Only the rounds still needed count, not those already won.'], end: 'A share is the chance of winning from here. The past enters only through the score.' });
   } },
   'dutch-book': { 0: (r) => {
@@ -29,16 +29,17 @@ export default {
   } },
   'stars-bars': { 0: (r) => {
     const n = int(r, 3, 7), k = int(r, 2, 5); if (n === k) return null;
+    const other = () => pick(r, [[n, k], [n, k], [k - 1, n + 1], [n + 1, k], [n - 1, k], [n, k + 1], [k, n], [k - 1, n]].filter(([, y]) => y > 1)), [w, all] = [(x, y) => choose(x + y - 1, y - 1), choose(n + k - 1, k - 1)], same = (x, y, why) => [w(x, y) === all, `${why} There are $\\binom{${x + y - 1}}{${y - 1}} = ${w(x, y)}$, against ${all}.`], [a, b] = other(), [c, d] = other(), [e, f] = other(), [g, h] = other(), up = pick(r, [n, n + k, n + k, n + k + 1]), top = pick(r, [[n, k - 1], [n, k], [n - 1, k], [n - 1, k - 1]].filter(([, y]) => y > 1));
     const items = sample(r, [
-      [`ways to share ${n} equal coins among ${k} children, where some may get none`, true, 'The coins are the stars.', ['share', 0]],
+      [`ways to share ${a} equal coins among ${b} children, where some may get none`, ...same(a, b, 'The coins are the stars.'), ['share', 0, a, b]],
       [`ways to share ${n} different coins among ${k} children, where some may get none`, false, `Each coin chooses for itself: $${k}^{${n}}$.`, ['words']],
-      [`ways to share ${n} equal coins among ${k} children, where each gets at least one`, false, 'First everybody gets one. Fewer are left to share.', ['share', 1]],
-      [`results of throwing ${n} equal dice with ${k} faces, when only the numbers of each face are written down`, true, 'A result says how many dice show each face.', ['share', 0]],
+      [`ways to share ${up} equal coins among ${k} children, where each gets at least one`, up === n + k, `First everybody gets one. That leaves ${up < k ? 'too few' : up - k} to share freely.`, ['share', 1, up, k]],
+      [`results of throwing ${c} equal dice with ${d} faces, when only the numbers of each face are written down`, ...same(c, d, 'A result says how many dice show each face.'), ['share', 0, c, d]],
       [`strings of ${n} letters from an alphabet of ${k}`, false, `Order counts here: $${k}^{${n}}$.`, ['words']],
-      [`ways to choose ${n} scoops from ${k} flavours, with repeats, when order plays no part`, true, 'A choice says how many scoops of each flavour.', ['share', 0]],
-      [`solutions of $x_1 + \\dots + x_{${k}} \\le ${n}$ in whole numbers from 0 up`, false, `The unused rest is one more unknown, so it is like ${k + 1} children.`, ['upto']],
-      [`rows made of ${n} stars and ${plural(k - 1, 'bar')}`, true, 'The bars cut the stars into groups.', ['rows']],
-    ].filter((x) => k > 2 || !x[0].startsWith('solutions')), 4);
+      [`ways to choose ${e} scoops from ${f} flavours, with repeats, when order plays no part`, ...same(e, f, 'A choice says how many scoops of each flavour.'), ['share', 0, e, f]],
+      ...(top ? [[`solutions of $${top[1] === 2 ? 'x_1' : 'x_1 + \\dots'} + x_{${top[1]}} \\le ${top[0]}$ in whole numbers from 0 up`, ...same(top[0], top[1] + 1, `The unused rest is one more unknown, so it is like ${top[1] + 1} children.`), ['upto', ...top]]] : []),
+      [`rows made of ${g} stars and ${plural(h - 1, 'bar')}`, ...same(g, h, 'The bars cut the stars into groups.'), ['rows', g, h]],
+    ], 4);
     return truths(r, `Which of these numbers are equal to $\\binom{${n + k - 1}}{${k - 1}}$?`, items, { head: 'The number of', yes: 'is', no: 'is not', end: 'Stars and bars counts how often each type is taken. It needs equal things and different receivers.', data: { n, k, items: items.map((x) => x[3]) } });
   } },
   committees: { 0: (r) => {
@@ -195,7 +196,7 @@ export default {
     ], { m, have, stop: 0, spare: 0, bad: 0, per: 1, rare: 1 }, { end: 'The wait for the next new card is the number of cards over the number still missing. The last few take most of the time.' });
   } },
   'doubling-games': { 1: (r) => {
-    const items = range(1, 4).map(() => { const b = int(r, 3, 9), a = int(r, 1, b - 1), g = int(r, 2, 6), c = int(r, 1, 40), how = weighted(r, [6, 1, 1], [() => 'grow', () => 'cap', () => 'square']), qn = Q(b - a, b), x = (g * (b - a)) / b, t = T(Q(a, b)); if (gcd(a, b) > 1) return null;
+    const items = range(1, 4).map(() => { const b = int(r, 3, 9), a = int(r, 1, b - 1), g = int(r, 2, 6), c = int(r, 2, 40), how = weighted(r, [6, 1, 1], [() => 'grow', () => 'cap', () => 'square']), qn = Q(b - a, b), x = (g * (b - a)) / b, t = T(Q(a, b)); if (gcd(a, b) > 1) return null;
       return how === 'grow' ? [`chance $${t}$, prize £$${c} \\cdot ${g}^n$`, x < 1, `Each further try multiplies the prize by ${g} and its chance by $${T(qn)}$, together $${T(Q(g * (b - a), b))}$.`, ['grow', a / b, c, g]] : how === 'cap' ? [`chance $${t}$, prize £$${c} \\cdot ${g}^n$, but never over £${10 ** int(r, 3, 6)}`, true, 'A prize with a ceiling has a mean below the ceiling.', ['cap', a / b]] : [`chance $${t}$, prize £$${c} \\cdot n^{${g}}$`, true, 'The chances fall like powers of a number below 1, and that beats every fixed power of $n$.', ['square', a / b, c, g]]; });
     if (items.some((x) => !x)) return null;
     return truths(r, 'Independent tries go on until the first success, at try $n$. Then a prize is paid. In which games is the expected prize finite?', items, { head: 'Success at each try, and prize', yes: 'is finite', no: 'is infinite', end: 'It is a contest between the growth of the prize and the decay of the chance.', data: { items: items.map((x) => x[3]) } });

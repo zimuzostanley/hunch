@@ -40,7 +40,7 @@ export default {
     draw(g, at, v) {
       g.view(PIX, true);
       const end = at(5), n = Math.max(1, end > 0 ? Math.round(tour(end, v.n, 120)) : at(4) > 0 ? mix(30, 4, clamp(at(4) * 1.5)) : 1 + 2 * at(1) + 27 * at(2)), f = summed(n), X = (z) => 150 + z * 47, base = 206, H = 190, zs = range(0, 280).map((i) => -3 + (i * 8) / 280), Y = (y) => base - Math.min(1, y) * H;
-      g.line([[8, base], [390, base]], { c: 'soft', w: 1.2 }); range(-3, 5).forEach((k) => g.text(String(k), [X(k), base + 14], { size: 11.5, c: 'soft' }));
+      g.line([[8, base], [390, base]], { c: 'soft', w: 1.2 }); range(-3, 5).forEach((k) => g.text(fix(k, 0), [X(k), base + 14], { size: 11.5, c: 'soft' }));
       g.line(zs.map((z) => [X(z), Y(bell(z, 0, 1))]), { c: 'yellow', w: 2, dash: true, o: 0.9 }); g.text('bell', [X(-1.9), Y(0.13)], { size: 12.5, c: 'yellow' });
       const L = zs.map((z) => [X(z), Y(f(z))]); g.line(L, { c: 'blue', w: 2.6, o: at(0), upto: at(0) }); const t = Math.max(at(4), end); if (t > 0) { const T = zs.filter((z) => z >= 2); g.poly([[X(2), base], ...T.map((z) => [X(z), Y(f(z))]), [X(5), base]], { c: 'red', w: 0, fill: 0.7, o: t }); }
       let tail = 0; for (let i = 0; i < 700; i++) tail += (f(2 + (i + 0.5) / 100)) / 100; g.text(`${Math.round(n)} ${Math.round(n) === 1 ? 'wait' : 'waits'}`, [330, 40], { size: 16, bold: true, c: 'blue' });

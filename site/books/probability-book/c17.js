@@ -15,7 +15,7 @@ const splits = [
     ], { data: { a, b, s, t, mirror } });
   }],
   [1500, 120, (r) => {
-    const D = pick(r, [5, 10]), p = int(r, 1, D - 1), w = split(r, 10, 3), x = [Q(p, D), Q(D - p, D)], y = w.map((k) => Q(k, 10)), s = range(0, 3).map((k) => sum(range(0, 1).filter((i) => k - i >= 0 && k - i <= 2).map((i) => mul(x[i], y[k - i])))), f = (q) => tidy(val(q)), step = int(r, 1, 5);
+    const D = pick(r, [5, 10]), p = int(r, 1, D - 1), w = split(r, 10, 3), x = [Q(p, D), Q(D - p, D)], y = w.map((k) => Q(k, 10)), s = range(0, 3).map((k) => sum(range(0, 1).filter((i) => k - i >= 0 && k - i <= 2).map((i) => mul(x[i], y[k - i])))), f = (q) => tidy(val(q)), step = int(r, 1, 9);
     return nums(`$X$ is 0 with probability ${f(x[0])} and ${step} with probability ${f(x[1])}. $Y$ is independent of $X$ and takes only the values ${step === 1 ? '0, 1, 2' : `0, ${step}, ${2 * step}`}. Their sum is ${range(0, 3).map((k) => k * step).join(', ')} with probabilities ${s.map(f).join(', ')}. What are $P(Y = ${step})$ and $P(Y = ${2 * step})$?`, [[`$P(Y = ${step})$`, f(y[1])], [`$P(Y = ${2 * step})$`, f(y[2])]], [`A sum of 0 needs both to be 0: $${f(x[0])} \\times P(Y = 0) = ${f(s[0])}$, so $P(Y = 0) = ${f(y[0])}$.`, `A sum of ${step} comes two ways: $${f(x[0])}P(Y = ${step}) + ${f(x[1])} \\times ${f(y[0])} = ${f(s[1])}$, so $P(Y = ${step}) = ${f(y[1])}$.`, `The rest is $P(Y = ${2 * step}) = ${f(y[2])}$, and $${f(x[1])} \\times ${f(y[2])} = ${f(s[3])}$ agrees.`, 'A convolution can be undone one step at a time, starting from the end where there is only one way.'], { data: { x: x.map(val), s: s.map(val) } });
   }],
   [1750, 120, (r) => {
@@ -86,7 +86,7 @@ const errors = [
   [1400, 100, (r) => {
     const n = pick(r, [4, 9, 16, 25, 36, 49, 64, 100, 144, 400]), rt = Math.sqrt(n), mu = int(r, 2, 40), s = int(r, 1, 12), k = pick(r, [4, 9]), what = pick(r, ['parcels, weights in kilograms', 'calls, lengths in minutes', 'orders, values in pounds', 'planks, lengths in centimetres']);
     return claims(r, `${n} independent ${what}: each has mean ${mu} and standard deviation ${s}. Which statements are true?`, [
-      ['sd', (v) => `The total has standard deviation ${v}`, rt * s, [n * s, s, tidy(s / rt)], `Variances add: $\\sqrt{${n}} \\times ${s} = ${rt * s}$.`],
+      ['sd', (v) => `The total has standard deviation ${v}`, rt * s, [n * s, s, ...(Number.isInteger((s / rt) * 1000) ? [tidy(s / rt)] : [])], `Variances add: $\\sqrt{${n}} \\times ${s} = ${rt * s}$.`],
       ['avg', (v) => `The average has standard deviation ${v}`, tidy(round(s / rt, 4)), [s, rt * s, tidy(round(s / n, 4))], `Divide the total’s ${rt * s} by ${n}: about ${round(s / rt, 4)}.`],
       ['mean', (v) => `The total has mean ${v}`, n * mu, [rt * mu], `Means add: $${n} \\times ${mu}$.`],
       ['more', (v) => `With ${k} times as many, the standard deviation of the total is ${v} times as large`, Math.sqrt(k), [k, 1], `$\\sqrt{${k}} = ${Math.sqrt(k)}$. The mean of the total grows ${k} times.`],

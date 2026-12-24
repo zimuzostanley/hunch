@@ -42,7 +42,10 @@ import t37 from './t37.js';
 import t38 from './t38.js';
 import t39 from './t39.js';
 import t40 from './t40.js';
-export default { ...t01, ...t02, ...t03, ...t04, ...t05, ...t06, ...t07, ...t08, ...t09, ...t10, ...t11, ...t12, ...t13, ...t14, ...t15, ...t16, ...t17, ...t18, ...t19, ...t20, ...t21, ...t22, ...t23, ...t24, ...t25, ...t26, ...t27, ...t28, ...t29, ...t30, ...t31, ...t32, ...t33, ...t34, ...t35, ...t36, ...t37, ...t38, ...t39, ...t40 };
+import deepA from './deep-a.js';
+import deepB from './deep-b.js';
+import deepC from './deep-c.js';
+export default { ...t01, ...t02, ...t03, ...t04, ...t05, ...t06, ...t07, ...t08, ...t09, ...t10, ...t11, ...t12, ...t13, ...t14, ...t15, ...t16, ...t17, ...t18, ...t19, ...t20, ...t21, ...t22, ...t23, ...t24, ...t25, ...t26, ...t27, ...t28, ...t29, ...t30, ...t31, ...t32, ...t33, ...t34, ...t35, ...t36, ...t37, ...t38, ...t39, ...t40, ...deepA, ...deepB, ...deepC };
 
 export const fixes = {
   // closure[0]: the two laws are convolved, and exactly the option marked right must describe the result.

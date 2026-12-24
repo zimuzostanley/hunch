@@ -36,7 +36,7 @@ const recipe = [
       ['ctimes', (v) => `With ${k} times as many tosses and the same $\\delta$, the Chebyshev bound is divided by ${v}`, k, [k * k, tidy(round(Math.sqrt(k), 3))], 'It falls like $\\frac1n$.'],
       ['htimes', (v) => `With ${k} times as many tosses and the same $\\delta$, the bound $e^{-2\\delta^2n}$ is ${v}`, k === 2 ? 'squared' : `raised to the power ${k}`, [`divided by ${k}`, `divided by ${k * k}`], '$n$ sits in the exponent.'],
       ['exact', 'So the number of heads is certain to be close to half for large enough $n$', false, 'The chance of a miss gets tiny, never zero. And only the share settles: the count itself drifts by about $\\sqrt n$.'],
-      ['fix', `If the excess is held at ${Math.round(dl * n)} heads and $n$ grows, both bounds shrink`, false, 'They grow. The spread of the count grows like $\\sqrt n$, so a fixed excess becomes ordinary.'],
+      ['fix', `If the excess is held at ${Math.round(dl * n)} heads and $n$ grows, Chebyshev’s bound and $e^{-2\\delta^2n}$ both shrink`, false, 'They grow. The spread of the count grows like $\\sqrt n$, so a fixed excess becomes ordinary.'],
     ], { data: { n, dl, k } });
   }],
   [1800, 120, (r) => {

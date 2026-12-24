@@ -20,6 +20,7 @@ export default {
     equal: (n) => (n < 1000 ? near(n * (1 / n), 1) : [0, 1e-3, 1e-9].some((p) => near(p * 1e6, 1) && near(p * 1e12, 1))),
     geometric: (k) => { let s = 0, t = 1; for (let i = 0; i < 80; i++) { s += t; t /= k; } return s < 3 && t < 1e-9; },
     // More than 1/e points of size e or more would have a sum above 1, so only a list of points can be positive.
+    power: (s) => { const f = (n) => add(range(1, n).map((k) => k ** -s)); return f(8000) - f(4000) < 0.97 * (f(4000) - f(2000)); }, ratio: (x) => x ** 200 < 1e-3, apart: (m, n) => add(range(1, m).map(() => 1 / n)) <= 1 + 1e-9, most: (m, n) => { const c = m + 1; return c * (1 / n + 1e-9) > 1; },
     everyPoint: () => false, pointZero: () => true,
     list: (t) => ({ records: false, rows: true, count: true })[t],
   }) },

@@ -19,6 +19,8 @@ const TIME = {
   last: (s) => s.lastIndexOf(0),
   prewin: (s, p, a, k) => { const i = s.findIndex((_, j) => p.slice(0, j).filter((x) => x > 0).length === k); return i < 0 ? N : i - 1; },
   final: (s) => s.indexOf(s[N]),
+  fixed: (s, p, a, k) => N - 2 * k, sure: (s, p, a) => at(s.findIndex((x, i) => x + N - i < a)), trough: (s) => s.indexOf(Math.min(...s)),
+  streak: (s, p, a, k) => at(p.findIndex((_, i) => i + k < N && p.slice(i, i + k + 1).every((x) => x < 0))),
 };
 const known = {};
 const follows = (id, a, k) => (known[[id, a, k]] ??= (() => { const seen = new Map(); return PATHS.every((p) => { const t = TIME[id](sums(p), p, a, k); return range(0, N).every((n) => { const key = `${n}:${p.slice(0, n)}`, v = t === n; if (!seen.has(key)) seen.set(key, v); return seen.get(key) === v; }); }); })());

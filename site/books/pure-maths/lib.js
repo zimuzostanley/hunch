@@ -19,13 +19,14 @@ export function sort(r, intro, key, items, steps, more = {}) {
  * A proof with one planted error, or none. rows are [sound line, [broken line, reason, what to say about it]...]:
  * about a third of the time the proof is left sound, otherwise one row that has a broken form is broken.
  * extra: reasons that are wrong for every form of this proof. data goes to the test.
+ * A broken form may end with a line number (from 0): a badly chosen value fails where it is used, not where it is chosen.
  */
 export function spot(r, { claim, rows, extra = [], steps = [], sound, data = {}, show }) {
   const can = rows.map((x, i) => (x.length > 1 ? i : -1)).filter((i) => i >= 0), bad = r() < 0.3 || !can.length ? -1 : pick(r, can), alt = bad < 0 ? null : pick(r, rows[bad].slice(1));
   const lines = rows.map((x, i) => (i === bad ? alt[0] : x[0])), pool = uniq([...rows.flatMap((x) => x.slice(1).map((a) => a[1])), ...extra]).filter((p) => !alt || p !== alt[1]);
-  if (pool.length < (alt ? 2 : 3)) return null;
+  if (pool.length < (alt ? 2 : 3)) return null; const at = alt?.[3] ?? bad;
   const because = alt ? shuffle(r, [alt[1], ...decoys(r, alt[1], pool)]) : sample(r, pool, 3);
-  return { kind: 'flaw', ask: ASK, claim, lines, bad, because, right: alt ? because.indexOf(alt[1]) : -1, steps: alt ? [`Line ${bad + 1} fails. ${alt[2]}`, ...steps].slice(0, 6) : [SOUND, ...(sound ?? steps)].slice(0, 6), data: { ...data, broke: alt ? rows[bad].indexOf(alt) : 0 }, ...(show ? { show } : {}) };
+  return { kind: 'flaw', ask: ASK, claim, lines, bad: at, because, right: alt ? because.indexOf(alt[1]) : -1, steps: alt ? [`Line ${at + 1} fails. ${alt[2]}`, ...steps].slice(0, 6) : [SOUND, ...(sound ?? steps)].slice(0, 6), data: { ...data, broke: alt ? rows[bad].indexOf(alt) : 0 }, ...(show ? { show } : {}) };
 }
 /** A proof to put in order, where line i + 1 quotes something that line i is the first to state: rows are [line, what it gives, what it needs]. */
 export const chain = (r, claim, rows, steps, after) => order(r, claim, rows, steps, after);

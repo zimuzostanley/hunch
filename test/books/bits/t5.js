@@ -30,13 +30,14 @@ const elf = (q) => { const m = dump(q.show.code), wide = at(m, 4, 1)[0] === 2, b
 const dec = (q) => grab(q.ask, /(-?[\d.]+)(?: as a|\.$)/)[0];
 export default {
   'numbered-bytes': [
-    (q) => { const [t, k, , last] = grab(q.ask, /^A (.+) takes (\d+) bytes.*What is the address of (its (last) byte)?/); assert.equal(SIZE[t], Number(k)); return hexes(q.ask)[0] + B(k) - (last ? 1n : 0n); },
+    (q) => { const [t, k, , last] = grab(q.ask, /^An? (.+) takes (\d+) bytes.*What is the address of (its (last) byte)?/); assert.equal(SIZE[t], Number(k)); return hexes(q.ask)[0] + B(k) - (last ? 1n : 0n); },
     (q) => { const f = q.show.code.split('\n').map((l) => l.match(/^(\w+) (\w);$/)), n = q.ask.match(/Where does (\w) start/)?.[1]; let a = hexes(q.ask)[0]; for (const [, t, v] of f) { if (v === n) return a; a += B(SIZE[t]); } assert.ok(!n); return a; },
     (q) => { const [n, m] = grab(q.ask, /P is (\d+) bytes .* Q is (\d+) bytes/).map(BigInt), [a, b] = hexes(q.ask); let c = 0; for (let x = a; x < a + n; x++) if (x >= b && x < b + m) c++; return c; },
     (q) => { const n = grab(q.ask, /object of (\d+) bytes/)[0], a = hexes(q.ask)[0], s = new Set(); for (let i = 0n; i < B(n); i++) s.add((a + i) / 64n); return s.size; }],
   endianness: [
     (q) => h2(split(hexes(q.ask)[0], typed(q))),
     (q) => { const b = bytesOf(grab(q.ask, /holds ([0-9a-f ]+), lowest/)[0]); assert.equal(b.length, typed(q)); return le(b); },
+    (q) => { const a = hexes(q.ask)[0]; assert.equal(a % 4n, 0n); return le(at(dump(q.show.code), a, 4)); },
     (q) => { if (/port/.test(q.ask)) return h2(split(Number(grab(q.ask, /port (\d+)\?/)[0]), 2).reverse()); if (/bswap/.test(q.ask)) return le(split(hexes(q.ask)[0], Number(grab(q.ask, /(\d+)-bit/)[0]) / 8).reverse()); const b = bytesOf(grab(q.ask, /4 bytes ([0-9a-f ]+)\./)[0]); return /forgets/.test(q.ask) ? le(b) : beN(b); },
     (q) => { const b = split(hexes(q.show.code)[0], 8), [i, j] = grab(q.ask, /uint16_t read at p \+ (\d), and a uint32_t at p \+ (\d)/).map(Number); return [le(b.slice(i, i + 2)), le(b.slice(j, j + 4))]; },
     (q) => { const c = q.show.code, b = split(hexes(c)[0], 4), m = c.match(/p\[(\d)\] = (0x\w+)/), m2 = c.match(/h = (0x\w+);\nmemcpy\(p \+ (\d), &h, 2\)/)?.slice(1).reverse(); if (m) b[Number(m[1])] = Number(m[2]); else split(Number(m2[1]), 2).forEach((x, i) => { b[Number(m2[0]) + i] = x; }); return le(b); },
@@ -59,6 +60,7 @@ export default {
   'ascii-hex': [
     (q) => h2(grab(q.ask, /codes of (\w) and (\w),/).map((c) => c.charCodeAt(0))),
     (q) => h2([...grab(q.ask, /the text (.+) as ASCII/)[0]].map((c) => c.charCodeAt(0))),
+    (q) => bytesOf(grab(q.ask, /bytes ([0-9a-f ]+) are/)[0]).map((c) => 'abcdefghijklmnopqrstuvwxyz'.indexOf(String.fromCharCode(c).toLowerCase()) + 1),
     (q) => String.fromCharCode(...bytesOf(grab(q.ask, /say\? (.*)$/)[0])),
     (q) => { const v = hexes(q.ask)[0]; return String.fromCharCode(...split(v, v > pow(32) ? 8 : 4)); },
     (q) => { const c = q.show?.code; if (!c) { const [s, k] = grab(q.ask, /text (\w+) has .* with (0x\w+)/); return h2([...s].map((x) => Number(fromBits(bitsOf(x.charCodeAt(0), 8).map((b, i) => (b !== bitsOf(k, 8)[i] ? 1 : 0)))))); } if (/memcpy/.test(c)) { const s = grab(c, /"(\w+)"/)[0]; return le([...s.toLowerCase()].map((x) => x.charCodeAt(0))); } return hexes(c.split('\n')[0]).reduce((t, x) => t * 10n + x - 48n, 0n); }],
@@ -68,13 +70,14 @@ export default {
     (q) => { const b = at(dump(q.show.code), 0, 8), s = String.fromCharCode(...b); return s.startsWith('\x7fELF') ? 'an ELF program or library' : s.slice(1, 4) === 'PNG' ? 'a PNG image' : b[0] === 0x1f && b[1] === 0x8b ? 'a gzip file' : s.startsWith('PK') ? 'a ZIP archive (also jar, apk, docx)' : beN(b.slice(0, 4)) === 0xcafebaben ? 'a Java class file' : s.startsWith('%PDF') ? 'a PDF document' : b[0] === 0xff && b[1] === 0xd8 ? 'a JPEG image' : s.startsWith('dex\n') ? 'an Android dex file' : assert.fail(s); },
     (q) => { const m = dump(q.show.code); return /PNG/.test(q.ask) ? [beN(at(m, 16, 4)), beN(at(m, 20, 4))] : [beN(at(m, 6, 2)) - 44n, beN(at(m, 8, 2))]; },
     (q) => { const e = elf(q); return [e.wide ? 64 : 32, e.get(16, 2), e.get(18, 2)]; },
-    (q) => { const e = elf(q); return e.get(24, e.wide ? 8 : 4); },
+    (q) => { const e = elf(q); assert.ok([2n, 3n].includes(B(e.get(16, 2)))); return e.get(24, e.wide ? 8 : 4); },
     (q) => { const e = elf(q), n = e.get(0x38, 2), k = q.ask.match(/number (\d+), counting/); if (k) assert.ok(B(k[1]) < n); return e.get(32, 8) + e.get(0x36, 2) * (k ? B(k[1]) : n); },
     (q) => { const e = elf(q); return e.get(0x28, 8) + e.get(0x3a, 2) * e.get(/section names\. At which offset is that header/.test(plain(q.ask)) ? 0x3e : 0x3c, 2); }],
   'float-bits': [
     (q) => { const b = bitsOf(hexes(q.ask)[0], 32); return [b[31], fromBits(b.slice(23, 31)), fromBits(b.slice(0, 23))]; },
+    (q) => { const w = /doubles/.test(q.ask) ? 8 : 4, n = grab(q.ask, /address is (.+)\?/)[0], m = dump(q.show.code), f = { 'pi': (x) => Math.abs(x - Math.PI) < 1e-6, 'the value that C prints as inf': (x) => x === 'inf', 'the value that C prints as nan': (x) => x === 'nan' }[n] ?? ((x) => x === Number(n)), hit = []; for (const a of m.keys()) if (a % B(w) === 0n) { const v = le(at(m, a, w)), e = w === 8 ? 11 : 8, fr = w === 8 ? 52 : 23, all = bitsOf(v, 8 * w).slice(fr, fr + e).every(Boolean); if (f(all ? (v % pow(fr) ? 'nan' : 'inf') : flt(v, e, fr))) hit.push(a); } assert.equal(hit.length, 1); return hit[0]; },
     (q) => flt(hexes(q.ask)[0], 8, 23), (q) => unflt(Number(dec(q)), 8, 23),
     (q) => (/Which number/.test(q.ask) ? flt(hexes(q.ask)[0], 11, 52) : unflt(Number(grab(q.ask, /Write (-?[\d.]+)\.$/)[0]), 11, 52)),
-    (q) => { if (q.show) { const [x, o, k] = grab(q.show.code, /f = (-?[\d.]+)f;[^]*u (.)= (\d) \* 0x00800000/); return flt(unflt(Number(x), 8, 23) + (o === '-' ? -1n : 1n) * B(k) * 0x800000n, 8, 23); } const x = B(grab(q.ask, /exactly (\d+),/)[0]), n = unflt(Number(x), 8, 23); assert.equal(flt(n, 8, 23), Number(x)); const g = flt(n + 1n, 8, 23) - Number(x); /* round half to even */ const up = 2 > g || (2 === g && n % 2n === 1n); return [g, up ? g : 0]; }],
+    (q) => { if (q.show) { const [x, o, k] = grab(q.show.code, /f = (-?\d+\.\d+)f;[^]*u (.)= (\d) \* 0x00800000/); return flt(unflt(Number(x), 8, 23) + (o === '-' ? -1n : 1n) * B(k) * 0x800000n, 8, 23); } const x = B(grab(q.ask, /exactly (\d+),/)[0]), n = unflt(Number(x), 8, 23); assert.equal(flt(n, 8, 23), Number(x)); const g = flt(n + 1n, 8, 23) - Number(x); if (g <= 1) return [g, flt(unflt(Number(x) + 1, 8, 23), 8, 23) - Number(x)]; /* round half to even */ const up = 2 > g || (2 === g && n % 2n === 1n); return [g, up ? g : 0]; }],
 };
 void ints; void modp;

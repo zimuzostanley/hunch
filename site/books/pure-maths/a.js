@@ -1,5 +1,5 @@
 // Chapters 1 to 3, the deeper pass: arguments that cover every case, kinds of expression, and the roles of letters.
-import { T, br, chain, choose, frac, int, mc, nonzero, num, pick, plus, poly, range, sample, shuffle, sort, spot, tf, times, uniq, words } from './lib.js';
+import { ASK, T, br, chain, choose, frac, int, mc, nonzero, num, pick, plus, poly, range, sample, shuffle, sort, spot, tf, times, uniq, words } from './lib.js';
 
 // ---------- 1. Reasons and answers
 /** T(n) = a n^2 + b n, or a n^3: the sum of T(i) - T(i - 1) telescopes. */
@@ -24,7 +24,7 @@ const telescope = [
     if (r() < 0.25) { // checking cases is not a proof
       const rows = range(1, 3).map((n) => `For $n = ${n}$ the sum is $${val(n)}$, and the formula gives $${val(n)}$.`), last = 'The same pattern continues, so the formula holds for every positive integer $n$.', R = ['Finitely many checked cases say nothing about the cases not checked', 'One of the checked values is worked out wrongly', 'The formula was never tested at $n = 0$'];
       const because = shuffle(r, R);
-      return { kind: 'flaw', ask: 'Find the first line that does not follow, or say that every line holds.', claim, lines: [...rows, last], bad: 3, because, right: because.indexOf(R[0]), steps: ['Line 4 fails. Three cases are evidence, not a reason.', 'The arithmetic in the first three lines is right, and the claim is even true. The proof still has a gap of infinitely many cases.', `A real proof shows why: each term is $${d}$ for $${F}(${m}) = ${Tn(m)}$, so the sum collapses.`], data: { kind: 'cases' } };
+      return { kind: 'flaw', ask: ASK, claim, lines: [...rows, last], bad: 3, because, right: because.indexOf(R[0]), steps: ['Line 4 fails. Three cases are evidence, not a reason.', 'The arithmetic in the first three lines is right, and the claim is even true. The proof still has a gap of infinitely many cases.', `A real proof shows why: each term is $${d}$ for $${F}(${m}) = ${Tn(m)}$, so the sum collapses.`], data: { kind: 'cases' } };
     }
     return spot(r, {
       claim, data: { kind: 'tele' },
@@ -144,13 +144,13 @@ const scope = [
     const a = nonzero(r, -6, 6), c = int(r, -9, 12), [x, y] = pick(r, [['x', 'y'], ['s', 't'], ['u', 'v'], ['a', 'b'], ['p', 'q']]), z = pick(r, ['z', 'w', 'k']), ax = times(a, x), v = int(r, 1, 6), w = plus([`${c}`, times(-a, x)]);
     if (r() < 0.25) { // the witness comes too late
       const R = [`This $${y}$ was built from $${x}$, so it is a different number for each $${x}$`, `$${y}$ should have been allowed to be any real number`, 'The algebra in the line before is wrong'], because = shuffle(r, R), yy = plus([`${c}`, `-${x}`]);
-      return { kind: 'flaw', ask: 'Find the first line that does not follow, or say that every line holds.', claim: `There is a real number $${y}$ such that for every real number $${x}$, $${x} + ${y} = ${c}$.`, lines: [`Let $${x}$ be an arbitrary real number.`, `Put $${y} = ${yy}$.`, `Then $${x} + ${y} = ${x} + (${yy}) = ${c}$.`, `So this $${y}$ works for every $${x}$, and the claim is proved.`], bad: 3, because, right: because.indexOf(R[0]), steps: [`Line 4 fails. The claim asks for one $${y}$, chosen before $${x}$ is known.`, `The proof chose $${y}$ after $${x}$ and with its help, so it proves only "for every $${x}$ there is a $${y}$".`, `The claim is false: $${x} = 0$ needs $${y} = ${c}$, and $${x} = 1$ needs $${y} = ${c - 1}$.`], data: { kind: 'late', x, y, c } };
+      return { kind: 'flaw', ask: ASK, claim: `There is a real number $${y}$ such that for every real number $${x}$, $${x} + ${y} = ${c}$.`, lines: [`Let $${x}$ be an arbitrary real number.`, `Put $${y} = ${yy}$.`, `Then $${x} + ${y} = ${x} + (${yy}) = ${c}$.`, `So this $${y}$ works for every $${x}$, and the claim is proved.`], bad: 3, because, right: because.indexOf(R[0]), steps: [`Line 4 fails. The claim asks for one $${y}$, chosen before $${x}$ is known.`, `The proof chose $${y}$ after $${x}$ and with its help, so it proves only "for every $${x}$ there is a $${y}$".`, `The claim is false: $${x} = 0$ needs $${y} = ${c}$, and $${x} = 1$ needs $${y} = ${c - 1}$.`], data: { kind: 'late', x, y, c } };
     }
     return spot(r, {
       claim: `For every real number $${x}$ there is a real number $${y}$ with $${ax} + ${y} = ${c}$.`, data: { kind: 'each', x, y, a, c },
       rows: [
         [`Let $${x}$ be an arbitrary real number.`],
-        [`Choose $${y} = ${w}$, which is a real number.`, [`To keep things simple take $${x} = ${v}$, and choose $${y} = ${c - a * v}$.`, `A letter that must stay arbitrary has been given one value`, `The claim is about every real $${x}$. After "$${x} = ${v}$" the proof covers one number only.`], [`Choose $${y} = ${plus([`${c}`, times(-a, z)])}$, which is a real number.`, `The witness uses a letter not yet introduced`, `Nothing has said what $${z}$ is. A witness may use only letters already on the table, here $${x}$.`], [`Choose $${y} = ${plus([`${c}`, times(a, x)])}$, which is a real number.`, 'The witness does not satisfy the equation', `With this $${y}$, $${ax} + ${y} = ${plus([`${c}`, times(2 * a, x)])}$, which is $${c}$ only when $${x} = 0$.`]],
+        [`Choose $${y} = ${w}$, which is a real number.`, [`To keep things simple take $${x} = ${v}$, and choose $${y} = ${c - a * v}$.`, `A letter that must stay arbitrary has been given one value`, `The claim is about every real $${x}$. After "$${x} = ${v}$" the proof covers one number only.`, 3], [`Choose $${y} = ${plus([`${c}`, times(-a, z)])}$, which is a real number.`, `The witness uses a letter not yet introduced`, `Nothing has said what $${z}$ is. A witness may use only letters already on the table, here $${x}$.`], [`Choose $${y} = ${plus([`${c}`, times(a, x)])}$, which is a real number.`, 'The witness does not satisfy the equation', `With this $${y}$, $${ax} + ${y} = ${plus([`${c}`, times(2 * a, x)])}$, which is $${c}$ only when $${x} = 0$.`, 2]],
         [`Then $${ax} + ${y} = ${ax} + (${w}) = ${c}$.`, [`Then $${ax} + ${y} = ${ax} + (${w}) = ${plus([`${c}`, times(2 * a, x)])}$, which is $${c}$.`, `The two terms in $${x}$ cancel, and nothing in $${x}$ is left`, `$${ax} + (${w})$ is exactly $${c}$. The line writes a different expression and then calls it $${c}$.`]],
         [`As $${x}$ was arbitrary, this holds for every real $${x}$.`],
       ],

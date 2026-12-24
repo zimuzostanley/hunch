@@ -123,6 +123,7 @@ export const LINES = {
     [1, 1, (d) => small(add(range(0, 60).map((j) => 2 ** -(j + 1) * j * d.s)))],
     [1, 1, (d, n, claim) => { const [R, B] = claim, t = R / (R + B); return small(t * ((R + 1) / (R + B + 1) - t) ** 2 + (1 - t) * (R / (R + B + 1) - t) ** 2); }],
     [1, 1, (d, n) => close(n.find((x) => x < 1), d.a / d.b)],
+    [1, (d, n) => close(last(n), d.a), 1],
   ]),
   // v1 follows a walk of 100 steps up to 10, where the chance of touching comes out near twice that of ending there or beyond.
   'the-extra-term#3': read([
@@ -136,6 +137,7 @@ export const LINES = {
     [1, 1, (d) => close(d.n / (d.n - 1), 1)],
     [1, 1, (d) => { const N = 1e6; return close(d.th * (1 - 1 / N) + (d.th + N) / N, d.th, 1e-4 / d.th); }],
     [1, 1, () => (8 / 9) ** 1000 < 1e-9],
+    [(d, n) => close(1 / last(n), area((x) => (x - 0.5) ** 2, 0, 1), 1e-6), (d, n) => close(last(n), 12 * d.n), 1],
   ]),
   'worth-of-a-prior#3': read([
     [(d, n) => close(last(n, 2), d.a + d.k) && close(last(n), d.b + d.n - d.k), 1, (d, n) => close(last(n, 2), d.a + d.k) && close(last(n), d.b + d.n - d.k)],
@@ -148,6 +150,7 @@ export const LINES = {
     [(d) => d.a / d.s > 1.96, (d) => d.b / d.s < 1.96, (d) => (d.a - d.b) / d.s / Math.SQRT2 > 1.96],
     [1, 1, (d) => { assert.ok(d.k >= 2); const c = 1.96, both = area((z) => bell(z) * (Phi(c * Math.SQRT2 - z) - Phi(-c * Math.SQRT2 - z)), -c, c, 60); return close(1 - both, 0.05, 0.01); }],
     [(d, n) => n.includes(d.s), (d, n) => n.some((x) => close(x, 1.96 * d.s)), (d, n) => n.includes(95)],
+    [(d, n) => n.some((x) => close(x, 1.96 * d.s)), 1, 1],
   ]),
   'shared-information#3': read([
     [(d) => small(add(range(-d.m, d.m).map((x) => x * Math.abs(x)))), 1, (d) => { const N = 2 * d.m + 1; return small(add(range(0, d.m).map((y) => ((y ? 2 : 1) / N) * Math.log2(N / (y ? 2 : 1))))); }],

@@ -4,6 +4,9 @@ import { PIX, bell, clamp, fix, memo, mix, pool, range, tour } from './tools.js'
 const ROWS = memo((n) => { const u = pool(1600 + n); return range(0, 399).map((i) => range(0, n - 1).map((j) => u[(i * n + j) % u.length]).sort((a, b) => a - b)); });
 const PAIRS = memo(() => { const u = pool(1621), v = pool(1622); return range(0, 599).map((i) => [u[i], v[i]]); });
 
+/** The first coordinates of those pairs, counted in 18 bins of width 0.4 from -3.6. */
+const BINS = memo(() => { const out = Array(18).fill(0); PAIRS().forEach(([a, b]) => { const k = Math.floor((Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b)) / 0.4) + 9; if (k >= 0 && k < 18) out[k]++; }); return out; });
+
 export default {
   '16.1': {
     title: 'Sorted points share the line equally',
@@ -42,7 +45,7 @@ export default {
       g.rect(ox, oy - S, S, S, { c: 'soft', w: 1.5, fill: 0.04 }); g.text('U₂', [ox + S / 2, oy + 14], { size: 13, c: 'yellow' }); g.text('U₁', [ox - 13, oy - S / 2], { size: 13, c: 'green' });
       P.forEach(([a, b], i) => { const o = clamp(at(0) * 700 - i); g.dot(SQ(a, b), { c: 'blue', r: 1.6, o: o * 0.8 }); if (t1 > 0) { const [x, y] = polar(a, b, t1, t2); if (x > 150 && x < 396 && y > 4 && y < 232) g.dot([x, y], { c: 'blue', r: 1.6, o: 0.75 * clamp(t1 * 3) }); } });
       g.line([[C[0] - 116, C[1]], [C[0] + 116, C[1]]], { c: 'soft', w: 1, o: t1 }); g.line([[C[0], 8], [C[0], 224]], { c: 'soft', w: 1, o: t1 });
-      const sh = Math.max(at(3), 0), h = Math.max(at(4), 0), W = 0.4, bins = range(-9, 8).map((k) => P.filter(([a, b]) => { const x = Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); return x >= k * W && x < (k + 1) * W; }).length); if (sh > 0) { P.slice(0, 200).forEach(([a, b]) => { const [x, y] = polar(a, b, 1, 1); if (x > 150 && x < 396 && y < 232) g.dot([x, mix(y, 238, sh)], { c: 'yellow', r: 1.5, o: 0.7 * (1 - h) }); }); bins.forEach((n, k) => { if (Math.abs(k - 8.5) < 9) g.rect(C[0] + (k - 9) * W * u + 0.5, 292 - (n / P.length / W) * 118 * h, W * u - 1, (n / P.length / W) * 118 * h, { c: 'yellow', w: 0, fill: 0.55, o: h }); }); g.line(range(-42, 42).map((i) => [C[0] + (i / 10) * u, 292 - bell(i / 10, 0, 1) * 118]), { c: 'red', w: 2.5, upto: h }); }
+      const sh = Math.max(at(3), 0), h = Math.max(at(4), 0), W = 0.4, bins = BINS(); if (sh > 0) { P.slice(0, 200).forEach(([a, b]) => { const [x, y] = polar(a, b, 1, 1); if (x > 150 && x < 396 && y < 232) g.dot([x, mix(y, 238, sh)], { c: 'yellow', r: 1.5, o: 0.7 * (1 - h) }); }); bins.forEach((n, k) => { if (Math.abs(k - 8.5) < 9) g.rect(C[0] + (k - 9) * W * u + 0.5, 292 - (n / P.length / W) * 118 * h, W * u - 1, (n / P.length / W) * 118 * h, { c: 'yellow', w: 0, fill: 0.55, o: h }); }); g.line(range(-42, 42).map((i) => [C[0] + (i / 10) * u, 292 - bell(i / 10, 0, 1) * 118]), { c: 'red', w: 2.5, upto: h }); }
       if (end > 0) { const a = tour(end, v.a, v.a > 0.5 ? 0.03 : 0.9), b = tour(end, v.b, v.b > 0.5 ? 0.1 : 0.85), q = SQ(a, b), p = polar(clamp(a, 0.004, 1), b, 1, 1), r = Math.sqrt(-2 * Math.log(a)); g.dot(q, { c: 'red', r: 6 }); g.line([C, p], { c: 'red', w: 2 }); g.dot(p, { c: 'red', r: 6 }); g.line([p, [p[0], 236]], { c: 'red', w: 1.2, dash: true }); g.text(`distance ${fix(r, 2)}`, [14, 196], { size: 13, c: 'green', align: 'left' }); g.text(`angle ${Math.round(360 * b)}°`, [14, 216], { size: 13, c: 'yellow', align: 'left' }); g.text(`Z₁ = ${fix(r * Math.cos(2 * Math.PI * b), 2)}`, [14, 242], { size: 14, bold: true, c: 'red', align: 'left' }); g.text(`Z₂ = ${fix(r * Math.sin(2 * Math.PI * b), 2)}`, [14, 262], { size: 14, bold: true, c: 'red', align: 'left' }); }
     },
   },

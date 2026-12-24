@@ -76,8 +76,8 @@ each('scope-errors', (q, at) => {
   if (d.kind === 'each') {
     const [lhs, y, c] = get(q.claim, /with \$(.*) \+ (\w) = (-?\d+)\$\.$/), x = get(q.claim, /real number \$(\w)\$ there/)[0];
     const w = L[1].match(/[Cc]hoose \$\w = ([^$]+)\$/)[1], extra = (w.match(/[a-z]/g) ?? []).filter((l) => l !== x);
-    if (/take \$/.test(L[1]) || extra.length) return bad(q, 1);
-    if (!span(-3, 3).every((t) => Math.abs(value(lhs, { [x]: t }) + value(w, { [x]: t }) - c) < 1e-9)) return bad(q, 1);
+    const one = L[1].match(/take \$\w = (\d+)\$/); if (one) { assert.equal(value(lhs, { [x]: Number(one[1]) }) + Number(w), Number(c)); return bad(q, 3); } // one value: the lines hold for it, until "arbitrary"
+    if (extra.length) return bad(q, 1);
     const ok = span(-3, 3).every((t) => kit.said(L[2]).every((st) => holds(st, { [x]: t, [y]: value(w, { [x]: t }) })));
     return bad(q, ok ? -1 : 2);
   }

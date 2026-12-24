@@ -28,6 +28,13 @@ export const texValue = (tex) => {
   const v = sum(); skip(); assert.equal(i, s.length, `left over in ${tex}: ${s.slice(i)}`); return v;
 };
 /** A choice of formulas: the marked one has the true value and no other does. */
+/** The calculations written in a line, as [left side, right side], where both sides are made of numbers only. */
+const flat = (s) => { for (let t; t !== s; ) { t = s; s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))'); } return s; };
+const stated = (line) => flat(line).split('$').filter((_, i) => i % 2).flatMap((m) => { const b = m.split(' = '); return b.slice(1).map((x, i) => [b[i], x]); }).flatMap(([a, b]) => { try { return [[texValue(a), texValue(b)]]; } catch { return []; } });
+/** An argument that goes wrong in a number: every calculation before the marked line is right, one in it is wrong, and the reason names that line. */
+export const slipped = (q) => { const holds = (l) => stated(l).every(([a, b]) => close(a, b, 1e-8)), at = q.data.slip; assert.equal(q.bad, at); assert.ok(q.lines.slice(0, at).every(holds), q.lines.join(' | ')); assert.ok(!holds(q.lines[at]), q.lines.join(' | ')); assert.ok(q.because[q.right].includes(`line ${at + 1} `)); return lentTruly(q); };
+/** A reason that says a line has a wrong result is only right where it is marked. */
+export const lentTruly = (q) => { q.because.forEach((w, i) => { const m = w.match(/^The calculation in line (\d) has the wrong result\.$/); if (m && i !== q.right) assert.ok(stated(q.lines[m[1] - 1]).length && stated(q.lines[m[1] - 1]).every(([a, b]) => close(a, b, 1e-8)), `${w} ${q.lines}`); }); return true; };
 export const onlyRight = (q, truth, tol = 1e-9) => { q.options.forEach((o, i) => assert.equal(close(texValue(o), truth, tol), i === q.right, `${q.ask} option ${o} is ${texValue(o)}, truth ${truth}`)); return true; };
 /** The letters a statements problem expects, from truths worked out here. */
 export const lettersOf = (truth) => truth.map((t, i) => (t ? 'ABCDEF'[i] : '')).join('');

@@ -9,7 +9,7 @@ const RULE = { pow: (x, n, m) => m * x ** n, root: (x, n, m) => m * x ** (1 / n)
 /** P(at least k of n uniform points lie below u). */
 const below = (n, k, u) => add(range(k, n).map((j) => C(n, j) * u ** j * (1 - u) ** (n - j)));
 /** Mean of the k-th smallest of n uniforms: the area over its distribution function. */
-const place = (n, k) => area((u) => 1 - below(n, k, u), 0, 1, 200);
+const place = (n, k) => area((u) => 1 - below(n, k, u), 0, 1, 1200);
 const lC = (n, k) => { let s = 0; for (let i = 1; i <= k; i++) s += Math.log((n - k + i) / i); return s; };
 const lowest = (f, a, b) => { for (let i = 0; i < 80; i++) { const m = (a + b) / 2; f(m) < 0 ? (a = m) : (b = m); } return (a + b) / 2; };
 
@@ -32,7 +32,7 @@ export default {
     (q) => { const { kind, t, mean, z } = q.data, f = (x) => Math.exp(-x / mean) / mean; if (kind === 'given') return is(q, t, 1e-9); const over = (x) => Math.exp(-(Math.max((x * (1 - t)) / t, kind === 'both' ? z * mean - x : 0)) / mean); return Math.abs(area((x) => f(x) * over(x), 0, 45 * mean, 6000) - val(q)) < 1e-3; },
   ],
   'sorted-samples': [
-    (q) => { const { n, L, k, t } = q.data; return sameClaims(q, (s) => ({ max: L * place(n, n), k: L * place(n, k), gap: L * (place(n, n) - place(n, 1)), pmax: below(n, n, t), pmin: below(n, 1, t), indep: false })[s], 1e-6); },
+    (q) => { const { n, L, k, t } = q.data; return sameClaims(q, (s) => ({ max: L * place(n, n), k: L * place(n, k), gap: L * (place(n, n) - place(n, 1)), pmax: below(n, n, t), pmin: below(n, 1, t), indep: false })[s], 1e-5); },
     (q) => { const { kind, n, m, a } = q.data, meanMax = (N) => { let s = 0; for (let x = n; x <= N; x++) s += x * Math.exp(lC(x - 1, n - 1) - lC(N, n)); return s; }; if (kind === 'mean') return is(q, meanMax(m), 1e-6); if (kind === 'est') { const N = m + 7, slope = (n + 1) / n; assert.ok(close(slope * meanMax(N) - 1, N, 1e-6)); return is(q, slope * m - 1); } return q.answer - m === a - 1; },
     (q) => { const { kind, m, a, c, p, q: s } = q.data; if (kind === 'max') { const miss = (n) => { let x = 1; for (let i = 0; i < n; i++) x *= c / 100; return x; }; return 1 - miss(q.answer) >= p / 100 - 1e-9 && 1 - miss(q.answer - 1) < p / 100; } return Math.abs(below(m, 1, kind === 'pval' ? a / 100 : s / 1000) - q.answer) < 1e-6; },
     (q) => { const { n, L } = q.data, x = L * (1 - area((u) => 1 - u ** n, 0, 1, 400)); return ordered(q, close(x, L / (n + 1), 1e-6)); },

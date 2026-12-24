@@ -37,9 +37,9 @@ const uni = byTable([
   [/^If continuous functions/, [null, null, /^(?!For the same)/, null]],
   [/\^2\$ is uniformly/, [null, /^(?!.*serves every point)/, null]],
   [/^If every/, [null, null, /^(?!As .* arbitrary)/]],
-  [/\d\w\$ is uniformly/, [/^Let \$\\varepsilon > 0\$\.$/, /\\varepsilon\/\d+\$\.$/, null, null]],
+  [/\d\w\$ is uniformly/, [null, null, null, (l) => /\\varepsilon\/\d+\$\.$/.test(l[1]), (l) => /^Let \$\\varepsilon > 0\$\.$/.test(l[0])]],
   [/\\to 0\$ uniformly/, [null, /^(?!Let \$N\$ be the largest)/, null]],
-  [/not uniformly/, [/let any \$\\delta > 0\$ be proposed/, /\\delta\/2/, / > 2/, null]],
+  [/not uniformly/, [null, /\\delta\/2/, / > 2/, (l) => /let any \$\\delta > 0\$ be proposed/.test(l[0])]],
 ]);
 each('gaps-in-uniform-proofs', (q) => uni(q), 80);
 

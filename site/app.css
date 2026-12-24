@@ -141,5 +141,5 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 /* Keys for hex, octal and binary */
 .keys.base-16{grid-template-columns:repeat(6,1fr)}.keys.base-16 .go{grid-row:span 3}.keys.base-16>:last-child{grid-column:span 5}.keys.base-8>:last-child{grid-column:span 2}.keys.base-2 button{min-height:62px!important;font-size:26px}.keys.base-2 .go{grid-row:auto;font-size:16px}
 .digits input,.typed input[inputmode=text]{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}.digits{font-size:clamp(19px,6vw,30px)}.how{font-size:15px;padding-top:4px}
-.hexa{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+.hexa{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}.hexa.whole{white-space:nowrap}
 @media(max-width:819px){.top .mine::before{display:block;margin:0;font-size:13px;line-height:1}}

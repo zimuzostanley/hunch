@@ -2,7 +2,7 @@
 import { PIX, Phi, bell, clamp, fix, memo, mix, normals, pool, range, say, total, tour } from './tools.js';
 
 const pois = (m, k) => { let p = Math.exp(-m); for (let i = 1; i <= k; i++) p *= m / i; return p; };
-const RUNS = memo((seed, p, n) => { const u = pool(seed); let s = 0; return range(1, n).map((i) => (s += u[i] < p ? 1 : 0) / i); });
+const RUNS = memo((seed, p, n) => { const u = pool(seed, n + 1); let s = 0; return range(1, n).map((i) => (s += u[i] < p ? 1 : 0) / i); });
 const WEB = [[0, 1, 1, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 1, 0]];
 const RANK = memo((d, k) => { let r = [1, 0, 0, 0]; for (let t = 0; t < k; t++) r = r.map((_, j) => (1 - d) / 4 + d * total(r.map((x, i) => (x * WEB[i][j]) / total(WEB[i])))); return r; });
 
@@ -42,7 +42,7 @@ export default {
       const end = at(5), a = end > 0 ? tour(end, v.a, 0.5) : 0.2, c = end > 0 ? v.c : 0.3, p = [a, 1 - a - c, c], col = ['blue', 'green', 'yellow', 'pink', 'red'], S = 52, ox = 60, oy = 46, tab = Math.max(at(1), end), pow = Math.max(at(2), end), sum = Math.max(at(3), end), sl = at(4) * (1 - end), L = ['1', 's', 's²', 's³', 's⁴'];
       if (tab < 1) p.forEach((x, k) => { const o = (1 - tab) * clamp(at(0) * 4 - k), X = 90 + k * 100; g.rect(X, 150 - x * 130, 44, x * 130, { c: col[k], w: 0, fill: 0.75, o }); say(g, String(k), X + 22, 164, o, 'soft', 13, 'center'); say(g, `${fix(x, 1)}${k ? ' ' + L[k] : ''}`, X + 22, 200, o, col[k], 18, 'center', true); if (k < 2) say(g, '+', X + 72, 200, o, 'soft', 18, 'center'); });
       if (tab > 0) { p.forEach((x, i) => { say(g, pow > 0.5 ? `${fix(x, 2)}${i ? L[i] : ''}` : String(i), ox + i * S + S / 2, oy - 14, tab, 'soft', 13, 'center'); say(g, pow > 0.5 ? `${fix(x, 2)}${i ? L[i] : ''}` : String(i), ox - 8, oy + i * S + S / 2, tab, 'soft', 13, 'right'); p.forEach((y, j) => { const hot = sl > 0 ? 0.3 : at(1) > 0 && pow < 0.5 && i + j !== 2 && !(end > 0) ? 0.35 : 1; g.rect(ox + i * S + 2, oy + j * S + 2, S - 4, S - 4, { c: col[i + j], w: 1.2, fill: 0.35, o: tab * hot }); say(g, fix(x * y, 2), ox + i * S + S / 2, oy + j * S + S / 2 - (pow > 0.5 ? 8 : 0), tab * hot, 'ink', 13, 'center'); say(g, L[i + j], ox + i * S + S / 2, oy + j * S + S / 2 + 11, pow * hot, col[i + j], 13, 'center', true); }); });
-        range(0, 4).forEach((k) => { const q = total(range(0, 2).map((i) => (k - i >= 0 && k - i < 3 ? p[i] * p[k - i] : 0))), o = sum * (sl > 0 ? 1 - sl : 1); g.rect(250, 46 + k * 31, q * 130, 22, { c: col[k], w: 0, fill: 0.7, o }); say(g, L[k], 244, 57 + k * 31, o, col[k], 14, 'right', true); say(g, fix(q, 2), 256 + q * 130, 57 + k * 31, o, 'ink', 13); }); say(g, 'G(s)² , sorted by power', 230, 212, sum * (1 - sl), 'soft', 13); }
+        range(0, 4).forEach((k) => { const q = total(range(0, 2).map((i) => (k - i >= 0 && k - i < 3 ? p[i] * p[k - i] : 0))), o = sum * (sl > 0 ? 1 - sl : 1); g.rect(250, 46 + k * 31, q * 130, 22, { c: col[k], w: 0, fill: 0.7, o }); say(g, L[k], 244, 57 + k * 31, o, col[k], 14, 'right', true); say(g, fix(q, 2), 256 + Math.min(q, 0.86) * 130, 57 + k * 31, o, 'ink', 13); }); say(g, 'G(s)² , sorted by power', 230, 212, sum * (1 - sl), 'soft', 13); }
       if (sl > 0) { const X = (s) => 240 + s * 110, Y = (y) => 196 - y * 110, G = (s) => p[0] + p[1] * s + p[2] * s * s, m = p[1] + 2 * p[2]; g.line([[X(0), 196], [X(1.25), 196]], { c: 'soft', w: 1.5, o: sl }); g.line(range(0, 24).map((i) => [X(i / 20), Y(G(i / 20))]), { c: 'blue', w: 3, upto: sl }); g.line([[X(0.55), Y(1 - 0.45 * m)], [X(1.2), Y(1 + 0.2 * m)]], { c: 'red', w: 2, o: sl }); g.dot([X(1), Y(1)], { c: 'yellow', r: 5, o: sl }); say(g, 's = 1', X(1), 210, sl, 'soft', 12, 'center'); say(g, `slope ${fix(m, 1)} = mean`, 240, 236, sl, 'red', 15, 'left', true); }
       say(g, `mean of one roll ${fix(p[1] + 2 * p[2], 2)}, of the sum ${fix(2 * (p[1] + 2 * p[2]), 2)}`, 200, 262, end, 'ink', 14, 'center');
     },
@@ -205,7 +205,7 @@ export default {
       { say: 'So given the number, the times are just that many points thrown evenly at the hour. Memory of the rate is gone.' },
       { say: 'Move the rate and the slices. The dashed marks are the Poisson law.' },
     ],
-    controls: [{ id: 'r', label: 'rate', min: 0.5, max: 6, step: 0.5, value: 3 }, { id: 'n', label: 'slices', min: 6, max: 96, step: 6, value: 12 }],
+    controls: [{ id: 'r', label: 'rate', min: 0.5, max: 6, step: 0.5, value: 3 }, { id: 'n', label: 'slices', min: 12, max: 96, step: 6, value: 12 }],
     draw(g, at, v) {
       g.view(PIX, true);
       const end = at(5), r = end > 0 ? tour(end, v.r, 5) : 3, n = end > 0 ? Math.round(v.n) : at(2) > 0 ? [12, 24, 48, 96][Math.min(3, Math.floor(at(2) * 4))] : 12, p = r / n, u = pool(2525), w = 352 / n, X = (i) => 24 + i * w, bar = Math.max(at(1), end), giv = at(3) * (1 - end), pt = at(4) * (1 - end), P = [(1 - p) ** n]; for (let k = 1; k <= 12; k++) P.push(k <= n ? (P[k - 1] * (n - k + 1) * p) / (k * (1 - p)) : 0);

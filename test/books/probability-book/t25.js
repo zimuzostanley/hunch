@@ -28,6 +28,6 @@ export default {
   'uneven-rates': [
     null,
     (q) => { const { k, c, p } = q.data; return close(slots((t) => c * t ** k, 0, q.answer, 0, 200000)[0], 1 - p, 1e-3); },
-    (q) => { const { n, k, a, b, T, s } = q.data, f = (t) => a + b * t, A = law(f, 0, s, n), B = law(f, s, T, n), w = range(0, n).map((i) => A[i] * B[n - i]); return is(q, w[k] / add(w), 2e-3); },
+    (q) => { const { n, k, a, b, T, s } = q.data, whole = area((t) => a + b * t, 0, T, 40), f = (t) => ((a + b * t) * 3) / whole, A = law(f, 0, s, n), B = law(f, s, T, n), w = range(0, n).map((i) => A[i] * B[n - i]); return is(q, w[k] / add(w), 1e-4); }, // given the count, only the shape of the rate matters, so it is scaled down
   ],
 };

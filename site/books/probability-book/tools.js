@@ -1,5 +1,7 @@
 // Helpers shared by every part of the probability book.
 import { int, pick, gcd, shuffle, sample, round, frac, choices } from '../kit.js';
+import { polish } from './polish.js';
+import { slips } from './slip.js';
 
 // ---------- Exact fractions, as [top, bottom] in lowest terms.
 export const Q = (n, d = 1) => { const g = (gcd(n, d) || 1) * (d < 0 ? -1 : 1); return [n / g, d / g]; };
@@ -96,7 +98,7 @@ export function claims(r, ask, cands, more = {}) {
 /** A proof to put in order. `needs` lists, for each line, the lines it must follow; without it only the given order counts. */
 export const proof = (claim, lines, steps, more = {}) => ({ kind: 'order', ask: more.ask ?? 'Put the lines of this proof in order.', claim, lines, steps, ...(more.needs ? { needs: more.needs } : {}), ...(more.data ? { data: more.data } : {}) });
 /** Drops a last step that only repeats the end of the one before. */
-export const neat = (make) => (r) => { const p = make(r); if (!p) return p; const bare = (t) => t.replace(/[$\s]/g, ''), last = bare(p.steps.at(-1)).replace(/^=/, ''), before = p.steps.at(-2); return before && last.length < 40 && bare(before).endsWith(last) && !/[\d.\-({]$/.test(bare(before).slice(0, -last.length)) ? { ...p, steps: p.steps.slice(0, -1) } : p; };
+export const neat = (make, once = slips(make)) => (r) => { const q = once(r); if (!q) return q; const p = polish(q), bare = (t) => t.replace(/[$\s]/g, ''), last = bare(p.steps.at(-1)).replace(/^=/, ''), before = p.steps.at(-2); return before && last.length < 40 && bare(before).endsWith(last) && !/[\d.\-({]$/.test(bare(before).slice(0, -last.length)) ? { ...p, steps: p.steps.slice(0, -1) } : p; };
 /** A skill. `lesson` is the lesson that teaches it. */
 export const S = (id, name, rungs, lesson) => ({ id, name, ...(lesson ? { lesson: String(lesson) } : {}), rungs: rungs.map(([rating, secs, make]) => [rating, secs, make && neat(make)]) });
 /**

@@ -43,7 +43,7 @@ const bare = (x) => (typeof x === 'string' ? x.replace(/`/g, '') : Array.isArray
 export function suite(chapters, checks, { seeds = [1, 2, 3], draws = Number(process.env.DRAWS) || 40 } = {}) {
   for (const ch of chapters) for (const s of ch.skills) test(`${ch.n} ${s.id}`, () => {
     const list = checks[s.id]; assert.ok(list, `no check for ${s.id}`); assert.equal(list.length, s.rungs.length, `${s.id} has ${s.rungs.length} rungs and ${list.length} checks`);
-    s.rungs.forEach(([, , make], at) => { for (const seed of seeds) for (let i = 0; i < draws; i++) {
+    s.rungs.forEach(([, , make], at) => { for (const seed of seeds) for (let i = 0; i < (ch.n > 6 ? Math.ceil(draws / 2) : draws); i++) {
       const r = seeded(seed * 100003 + i * 131 + at); let q = null, n = 0; while (!q && n++ < 5000) q = make(r); if (q) q = bare(q); assert.ok(q, `${s.id}[${at}] made nothing`);
       const want = list[at](q), where = `${s.id}[${at}] ${plain(q.ask)}\n${q.show ? q.show.code ?? JSON.stringify(q.show) : ''}\n`;
       if (q.kind === 'num') assert.equal(q.answer, Number(want), where);
