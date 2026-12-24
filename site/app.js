@@ -104,7 +104,7 @@ function problem(raw, { drill, retry, then, answered }) {
   const tips = h('div');
   const help = h('div', { class: 'help' },
     q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); state.hints = hints; if (hints >= q.steps.length - 1) e.currentTarget.remove(); } }, icon('hint'), 'Hint') : null,
-    ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: ({ currentTarget }) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); currentTarget.remove(); } }, icon('example'), 'Example') : null,
+    ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: ({ currentTarget }) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), ...(x.show ? [picture(x.show)] : []), list(x.steps)); currentTarget.remove(); } }, icon('example'), 'Example') : null,
     filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, icon('watch'), 'Watch') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, icon('show'), 'Show me'));
   const foot = !v.keyed && !v.typing, panel = h('div', { class: `panel ${v.keyed ? 'keyed' : foot ? 'asking' : ''}` }, tips, v.panel, ...(foot ? [h('div', { class: 'foot' }, go, help)] : [go, help]));
