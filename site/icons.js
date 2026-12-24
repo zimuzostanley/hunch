@@ -1,0 +1,21 @@
+// One set of thin line icons, drawn on a 24 x 24 grid in the colour of the text beside them.
+const LINES = {
+  prev: ['M15 5l-7 7 7 7'],
+  next: ['M9 5l7 7-7 7'],
+  play: ['M8.5 5.5v13l10-6.5z'],
+  pause: ['M9 6v12', 'M15 6v12'],
+  replay: ['M5 12a7 7 0 1 0 2.3-5.2', 'M5 4.2v4.3h4.3'],
+  hint: ['M9.6 17.5h4.8', 'M10.6 20.5h2.8', 'M12 3.5a5.7 5.7 0 0 0-3.4 10.3c.7.5 1 1.1 1 1.9v1.8h4.8v-1.8c0-.8.3-1.4 1-1.9A5.7 5.7 0 0 0 12 3.5z'],
+  example: ['M9.5 8.5h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 19v-9a1.5 1.5 0 0 1 1.5-1.5z', 'M16 8.5V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9a1.5 1.5 0 0 0 1.5 1.5H8'],
+  watch: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M10.3 8.8v6.4l5-3.2z'],
+  show: ['M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z', 'M12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+};
+const NS = 'http://www.w3.org/2000/svg';
+/** An icon by name. It's hidden from screen readers, so the button it sits in needs words or an aria-label. */
+export function icon(name) {
+  const el = document.createElementNS(NS, 'svg'); el.setAttribute('viewBox', '0 0 24 24'); el.setAttribute('class', `icon icon-${name}`); el.setAttribute('aria-hidden', 'true');
+  for (const d of LINES[name]) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); el.append(p); }
+  return el;
+}
+export const icons = Object.keys(LINES);

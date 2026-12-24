@@ -1,6 +1,7 @@
 // The lesson stage: a dark picture that is a pure function of where you are in
 // the lesson, so it can play, pause and scrub either way. Drawn on a 400 x 300
 // canvas with maths labels laid over it.
+import { icon } from '../icons.js';
 import { h, tex } from '../views.js';
 
 export const W = 400, H = 300;
@@ -72,7 +73,7 @@ export function mount(root, lesson, { done } = {}) {
   const spans = lesson.beats.map((b) => b.secs ?? wait(b.say)), total = spans.reduce((a, b) => a + b, 0), starts = spans.map((_, i) => spans.slice(0, i).reduce((a, b) => a + b, 0)), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let now = 0, playing = !still, raf = 0, last = 0, beat = -1, free = false;
   const say = h('p', { class: 'say', 'aria-live': 'polite' }), bar = h('input', { type: 'range', id: 'lesson-time', min: 0, max: total, step: 0.05, value: 0, 'aria-label': 'Place in the lesson', oninput: () => { pause(); seek(Number(bar.value)); } });
-  const button = (label, onclick) => h('button', { type: 'button', class: 'plain', onclick }, label), toggle = button('Pause', () => (playing ? pause() : play())), back = button('Back', () => { const i = Math.max(0, now - starts[beat] > 1 && playing ? beat : beat - 1); seek(playing ? starts[i] : endOf(i)); }), on = button('Next', () => { if (beat === spans.length - 1) { seek(total); return; } seek(playing ? starts[beat + 1] : endOf(beat + 1)); });
+  const face = (el, name, label) => { if (el.title === label) return; el.title = label; el.setAttribute('aria-label', label); el.replaceChildren(icon(name)); }, button = (name, label, onclick) => { const el = h('button', { type: 'button', onclick }); face(el, name, label); return el; }, toggle = button('pause', 'Pause', () => (playing ? pause() : play())), back = button('prev', 'Previous', () => { const i = Math.max(0, now - starts[beat] > 1 && playing ? beat : beat - 1); seek(playing ? starts[i] : endOf(i)); }), on = button('next', 'Next', () => { if (beat === spans.length - 1) { seek(total); return; } seek(playing ? starts[beat + 1] : endOf(beat + 1)); });
   const hands = h('div', { class: 'hands', hidden: true });
   for (const k of lesson.controls ?? []) { const out = h('output'), show = () => { out.textContent = k.format ? k.format(v[k.id]) : String(v[k.id]).replace('-', '−'); }, input = h('input', { type: 'range', id: `lesson-${k.id}`, min: k.min, max: k.max, step: k.step ?? 0.01, value: k.value, oninput: () => { v[k.id] = Number(input.value); show(); paint(); } }); show(); hands.append(h('label', null, h('span', null, tex(k.label)), input, out)); }
   const at = (i) => { const t = now - starts[i]; return ease(clamp(t / Math.min(spans[i] * 0.72, lesson.beats[i].move ?? 3))); };
@@ -87,11 +88,11 @@ export function mount(root, lesson, { done } = {}) {
   function seek(t) {
     now = clamp(t, 0, total); let i = starts.findLastIndex((x) => x <= now + 1e-6); if (i !== beat) { beat = i; say.replaceChildren(...tex(lesson.beats[i].say)); }
     bar.value = now; bar.style.setProperty('--at', `${(now / total) * 100}%`); back.disabled = i === 0; const end = now >= total - 0.01; if (end && !free) { free = true; hands.hidden = !(lesson.controls ?? []).length; if (hands.hidden === false || lesson.drag) box.classList.add('live'); done?.(); }
-    if (end) { playing = false; toggle.textContent = 'Replay'; } on.disabled = end; paint();
+    if (end) { playing = false; face(toggle, 'replay', 'Replay'); } on.disabled = end; paint();
   }
   const tick = (t) => { if (!root.isConnected) return stop(); if (playing) { seek(now + Math.min(0.1, (t - (last || t)) / 1000)); last = t; raf = requestAnimationFrame(tick); } };
-  function play() { if (now >= total - 0.01) seek(0); playing = true; last = 0; toggle.textContent = 'Pause'; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-  function pause() { playing = false; cancelAnimationFrame(raf); toggle.textContent = now >= total - 0.01 ? 'Replay' : 'Play'; }
+  function play() { if (now >= total - 0.01) seek(0); playing = true; last = 0; face(toggle, 'pause', 'Pause'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  function pause() { playing = false; cancelAnimationFrame(raf); if (now >= total - 0.01) face(toggle, 'replay', 'Replay'); else face(toggle, 'play', 'Play'); }
   let held = null; const point = (e) => { const r = canvas.getBoundingClientRect(); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); const px = ((e.clientX - r.left) * W) / r.width, py = ((e.clientY - r.top) * H) / r.height; return { world: [(px - g.X(0)) / (g.X(1) - g.X(0)), (py - g.Y(0)) / (g.Y(1) - g.Y(0))], px, py }; };
   canvas.onpointerdown = (e) => { if (!free || !lesson.drag) return; const { px, py } = point(e), near = lesson.drag.map((k) => { const p = k.at(v); return [Math.hypot(g.X(p[0]) - px, g.Y(p[1]) - py), k]; }).sort((a, b) => a[0] - b[0])[0]; paint(); if (near[0] < 60) { held = near[1]; canvas.setPointerCapture(e.pointerId); } };
   canvas.onpointermove = (e) => { if (!held) return; held.set(v, point(e).world); paint(); }; canvas.onpointerup = canvas.onpointercancel = () => { held = null; };

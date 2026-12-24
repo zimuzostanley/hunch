@@ -1,0 +1,4879 @@
+{
+ "sources": [
+  "pure-mathematics-curriculum/books/probability/src/parts/*.tex"
+ ],
+ "sections": {
+  "00-preface.tex > What this book is for": {
+   "skip": "Introduction: it says what the book is for; the warm-ups it mentions are practised in chapters 1 and 7."
+  },
+  "00-preface.tex > How to read this book": {
+   "skip": "Advice on how to use the book, with no mathematics."
+  },
+  "00-preface.tex > The visual language: a guide to the boxes": {
+   "skip": "Explains the coloured boxes of the printed book."
+  },
+  "00-preface.tex > The arc: from a coin flip to measure theory": {
+   "skip": "Outline of the book: each stage it names has its own lessons and levels in its own chapter."
+  },
+  "00-preface.tex > Simulate, then trust, then verify": {
+   "skills": [
+    "birthday",
+    "monte-carlo"
+   ],
+   "lessons": [
+    "2.1",
+    "35"
+   ]
+  },
+  "00-preface.tex > A note on rigor": {
+   "skip": "About how the book presents proofs and which books go with it."
+  },
+  "00-preface.tex > Acknowledgments and an invitation": {
+   "skip": "Thanks and an invitation to read on; its picture of the bell curve is taught in chapter 21."
+  },
+  "00-preface.tex > A few warm-up questions": {
+   "skills": [
+    "one-or-the-family",
+    "base-rates",
+    "gap-you-land-in",
+    "waiting-memory",
+    "birthday"
+   ],
+   "lessons": [
+    "7.1",
+    "5",
+    "11.1",
+    "2.1"
+   ]
+  },
+  "01-what-probability-is.tex > Two Good Answers to ``What Does 1/2 Mean?''": {
+   "skills": [
+    "interpretations"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-probability-is.tex > The frequentist answer: probability is long-run frequency": {
+   "skills": [
+    "interpretations"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-probability-is.tex > The Bayesian answer: probability is degree of belief": {
+   "skills": [
+    "interpretations",
+    "coherent-prices"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-probability-is.tex > When each is natural -- and why the fight is overblown": {
+   "skills": [
+    "interpretations"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-probability-is.tex > Why Uncertainty Needs Mathematics": {
+   "skills": [
+    "three-rules",
+    "at-least-one"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-probability-is.tex > Randomness vs.\\ Determinism": {
+   "skills": [
+    "doubling-map"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "01-what-probability-is.tex > A First Pass at the Rules": {
+   "skills": [
+    "equally-likely",
+    "three-rules"
+   ],
+   "lessons": [
+    "1.3",
+    "3.4"
+   ]
+  },
+  "01-what-probability-is.tex > Outcomes, events, and the basic vocabulary": {
+   "skills": [
+    "equally-likely"
+   ],
+   "lessons": [
+    "1.3"
+   ]
+  },
+  "01-what-probability-is.tex > Three rules you already believe": {
+   "skills": [
+    "three-rules",
+    "at-least-one"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-what-probability-is.tex > Why these rules and not others?": {
+   "skills": [
+    "dutch-book",
+    "coherent-prices"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-probability-is.tex > A tiny worked tree": {
+   "skills": [
+    "at-least-one",
+    "points-backwards"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "01-what-probability-is.tex > Where It All Came From: Games of Chance": {
+   "skills": [
+    "fair-shares",
+    "points-backwards",
+    "equally-likely"
+   ],
+   "lessons": [
+    "1",
+    "1.1"
+   ]
+  },
+  "01-what-probability-is.tex > The Understanding-First Promise": {
+   "skip": "About how the book is written: nothing to learn or exercise."
+  },
+  "02-counting-and-combinatorics.tex > The Multiplication Principle": {
+   "skills": [
+    "sampling-table",
+    "arrangements"
+   ],
+   "lessons": [
+    "2.5"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Permutations: Counting Arrangements": {
+   "skills": [
+    "sampling-table",
+    "arrangements"
+   ],
+   "lessons": [
+    "2.5",
+    "2.4"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Permutations with repeated objects": {
+   "skills": [
+    "arrangements"
+   ],
+   "lessons": [
+    "2.4"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Combinations: Counting Selections": {
+   "skills": [
+    "committees",
+    "card-hands",
+    "counting-proofs"
+   ],
+   "lessons": [
+    "2.4"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Symmetry: choosing what to leave out": {
+   "skills": [
+    "counting-proofs"
+   ],
+   "lessons": [
+    "2.6"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > The Binomial Coefficient and Pascal's Triangle": {
+   "skills": [
+    "counting-proofs"
+   ],
+   "lessons": [
+    "2.3"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Two identities you should be able to see": {
+   "skills": [
+    "counting-proofs"
+   ],
+   "lessons": [
+    "2.3",
+    "2.6"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > The Four Sampling Scenarios": {
+   "skills": [
+    "sampling-table"
+   ],
+   "lessons": [
+    "2.5"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > The Birthday Problem": {
+   "skills": [
+    "birthday"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Inclusion--Exclusion": {
+   "skills": [
+    "inclusion-exclusion",
+    "derangements"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Stars and Bars": {
+   "skills": [
+    "stars-bars",
+    "sampling-table"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-counting-and-combinatorics.tex > Why Counting Is the Backbone of Discrete Probability": {
+   "skills": [
+    "card-hands",
+    "committees",
+    "equally-likely"
+   ],
+   "lessons": [
+    "2.4",
+    "1.3"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Outcomes, sample spaces, and events": {
+   "skills": [
+    "event-language",
+    "event-algebra"
+   ],
+   "lessons": [
+    "3.3",
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Sample spaces come in three sizes": {
+   "skills": [
+    "countable-additivity",
+    "axiom-consequences"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > The Kolmogorov axioms": {
+   "skills": [
+    "axiom-consequences",
+    "countable-additivity"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Basic consequences of the axioms": {
+   "skills": [
+    "axiom-consequences",
+    "probability-bounds"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > From countable to finite additivity": {
+   "skills": [
+    "axiom-consequences"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > The complement rule and the unit interval": {
+   "skills": [
+    "axiom-consequences",
+    "event-algebra"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Monotonicity and the difference rule": {
+   "skills": [
+    "axiom-consequences",
+    "probability-bounds"
+   ],
+   "lessons": [
+    "3.4",
+    "3"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > The inclusion--exclusion principle": {
+   "skills": [
+    "event-algebra",
+    "axiom-consequences"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > The union bound (Boole's inequality)": {
+   "skills": [
+    "union-bound-gap",
+    "countable-additivity",
+    "axiom-consequences"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Equally likely outcomes": {
+   "skills": [
+    "axiom-consequences",
+    "equally-likely"
+   ],
+   "lessons": [
+    "3.4",
+    "1.3"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Continuity of probability": {
+   "skills": [
+    "limits-of-events",
+    "axiom-consequences"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Event algebras: a gentle preview of $\\sigma$-algebras": {
+   "skills": [
+    "event-algebras"
+   ],
+   "lessons": [
+    "3.3"
+   ]
+  },
+  "03-sample-spaces-events-axioms.tex > Chapter summary": {
+   "skills": [
+    "axiom-consequences",
+    "event-language"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Conditioning Is Restricting the Universe": {
+   "skills": [
+    "conditioning",
+    "conditional-rules",
+    "conditional-arguments"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-conditional-probability-independence.tex > A picture: areas inside a square": {
+   "skills": [
+    "conditioning",
+    "independent-or-not"
+   ],
+   "lessons": [
+    "4",
+    "4.2"
+   ]
+  },
+  "04-conditional-probability-independence.tex > The Multiplication Rule and the Chain Rule": {
+   "skills": [
+    "conditional-arguments",
+    "conditional-rules",
+    "total-probability"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Independence: When Information Tells You Nothing": {
+   "skills": [
+    "independence",
+    "independent-or-not"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-conditional-probability-independence.tex > The trap: independent is NOT disjoint": {
+   "skills": [
+    "independent-or-not",
+    "conditional-arguments"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Independence of more than two events": {
+   "skills": [
+    "independent-or-not",
+    "independence"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Conditional Independence": {
+   "skills": [
+    "explaining-away",
+    "hidden-coin"
+   ],
+   "lessons": [
+    "4.4"
+   ]
+  },
+  "04-conditional-probability-independence.tex > The Law of Total Probability": {
+   "skills": [
+    "total-probability",
+    "tree-backwards",
+    "conditional-arguments"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Worked examples, gambler style": {
+   "skills": [
+    "switching-doors",
+    "tree-backwards",
+    "conditioning"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-conditional-probability-independence.tex > Putting It Together": {
+   "skills": [
+    "conditional-rules",
+    "tree-backwards"
+   ],
+   "lessons": [
+    "4.3",
+    "4.4"
+   ]
+  },
+  "05-bayes-theorem.tex > Running the Arrow Backwards": {
+   "skills": [
+    "bayes",
+    "bayes-derivations"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-bayes-theorem.tex > The four names": {
+   "skills": [
+    "bayes-names"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-bayes-theorem.tex > Computing the evidence: the law of total probability": {
+   "skills": [
+    "bayes",
+    "evidence-process",
+    "bayes-derivations"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-bayes-theorem.tex > The Base-Rate Fallacy: When a Good Test Lies": {
+   "skills": [
+    "base-rates",
+    "evidence-process",
+    "bayes"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-bayes-theorem.tex > Watching the prior take over": {
+   "skills": [
+    "posterior-curve",
+    "base-rates"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-bayes-theorem.tex > Sequential Updating: Yesterday's Posterior Is Today's Prior": {
+   "skills": [
+    "odds-updating",
+    "hidden-coin",
+    "bayes"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-bayes-theorem.tex > The odds form: Bayes' theorem with the friction removed": {
+   "skills": [
+    "odds-updating",
+    "base-rates",
+    "bayes-derivations"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-bayes-theorem.tex > The Monty Hall Problem, Finally Resolved": {
+   "skills": [
+    "monty-hall",
+    "switching-doors"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "05-bayes-theorem.tex > Why the intuition fails, in words": {
+   "skills": [
+    "switching-doors"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "05-bayes-theorem.tex > The Bayesian computation, leaving no doubt": {
+   "skills": [
+    "monty-hall",
+    "evidence-process"
+   ],
+   "lessons": [
+    "4.1",
+    "5.2"
+   ]
+  },
+  "05-bayes-theorem.tex > A First Taste of the Bayesian Worldview": {
+   "skills": [
+    "odds-updating",
+    "hidden-coin"
+   ],
+   "lessons": [
+    "5.1",
+    "5.2"
+   ]
+  },
+  "05-bayes-theorem.tex > The Shape of What We Learned": {
+   "skills": [
+    "bayes-names",
+    "odds-updating"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-bayes-theorem.tex > Looking forward: from events to numbers": {
+   "skip": "A bridge paragraph to the next chapter with nothing of its own to practise."
+  },
+  "06-random-variables.tex > From outcomes to numbers": {
+   "skills": [
+    "rv-as-function",
+    "function-of-rv"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-random-variables.tex > Why bother with the function?": {
+   "skills": [
+    "rv-as-function"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-random-variables.tex > The distribution of a random variable": {
+   "skills": [
+    "rv-as-function",
+    "reading-cdf"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-random-variables.tex > The dice sum, fully worked": {
+   "skills": [
+    "reading-cdf",
+    "cdf-or-not"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-random-variables.tex > Same distribution, different worlds": {
+   "skills": [
+    "rv-as-function",
+    "which-model"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-random-variables.tex > A first look at the CDF": {
+   "skills": [
+    "cdf-or-not",
+    "reading-cdf"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-random-variables.tex > Indicator random variables: small but mighty": {
+   "skills": [
+    "indicator-algebra",
+    "indicators"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "06-random-variables.tex > Functions of a random variable": {
+   "skills": [
+    "gathering-masses",
+    "function-of-rv"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-random-variables.tex > A subtle point: which functions are allowed?": {
+   "skills": [
+    "two-envelopes",
+    "what-you-can-tell"
+   ],
+   "lessons": [
+    "6.4",
+    "36.1"
+   ]
+  },
+  "06-random-variables.tex > Putting it together": {
+   "skills": [
+    "gathering-masses",
+    "cdf-or-not",
+    "indicator-algebra"
+   ],
+   "lessons": [
+    "6.3",
+    "6.1"
+   ]
+  },
+  "07-discrete-distributions.tex > Bernoulli: the atom of randomness": {
+   "skills": [
+    "hear-the-story",
+    "mean-variance-clues",
+    "finite-pool"
+   ],
+   "lessons": [
+    "7.3",
+    "7.5"
+   ]
+  },
+  "07-discrete-distributions.tex > Binomial: counting successes in a fixed number of trials": {
+   "skills": [
+    "hear-the-story",
+    "peak-value",
+    "discrete-links",
+    "mean-variance-clues"
+   ],
+   "lessons": [
+    "7.3",
+    "7.6"
+   ]
+  },
+  "07-discrete-distributions.tex > Mean and variance the easy way": {
+   "skills": [
+    "mean-variance-clues",
+    "finite-pool"
+   ],
+   "lessons": [
+    "7.5"
+   ]
+  },
+  "07-discrete-distributions.tex > Geometric: waiting for the first success": {
+   "skills": [
+    "waiting-memory",
+    "hear-the-story"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-discrete-distributions.tex > Mean, variance, and the memoryless property": {
+   "skills": [
+    "waiting-memory"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-discrete-distributions.tex > Negative Binomial: waiting for the $r$-th success": {
+   "skills": [
+    "pinned-trial",
+    "peak-value",
+    "mean-variance-clues"
+   ],
+   "lessons": [
+    "7.4"
+   ]
+  },
+  "07-discrete-distributions.tex > Hypergeometric: sampling without replacement": {
+   "skills": [
+    "finite-pool",
+    "which-model",
+    "peak-value"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-discrete-distributions.tex > Poisson: counting rare events in a continuum": {
+   "skills": [
+    "poisson-counts",
+    "rare-events",
+    "mean-variance-clues"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-discrete-distributions.tex > The law of rare events: Poisson as the limit of the binomial": {
+   "skills": [
+    "rare-events",
+    "poisson-counts"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-discrete-distributions.tex > Putting it together: which distribution fits?": {
+   "skills": [
+    "hear-the-story",
+    "which-model"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "07-discrete-distributions.tex > Synthesis: six views of one coin": {
+   "skills": [
+    "hear-the-story",
+    "pinned-trial",
+    "discrete-links"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "07-discrete-distributions.tex > Looking forward: the power of expectation": {
+   "skip": "A bridge paragraph to the next chapter with nothing of its own to practise."
+  },
+  "08-expectation.tex > Two pictures of the average": {
+   "skills": [
+    "balance-point"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-expectation.tex > The long-run-average picture": {
+   "skills": [
+    "balance-point"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "08-expectation.tex > The center-of-mass picture": {
+   "skills": [
+    "balance-point"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-expectation.tex > The definition": {
+   "skills": [
+    "balance-point"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-expectation.tex > First encounters with Chapter 7 distributions": {
+   "skills": [
+    "rare-events",
+    "balance-point"
+   ],
+   "lessons": [
+    "7.5",
+    "8.2"
+   ]
+  },
+  "08-expectation.tex > Expectation of an indicator is a probability": {
+   "skills": [
+    "expected-counts"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-expectation.tex > Linearity of expectation": {
+   "skills": [
+    "sums-not-products",
+    "balance-point"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-expectation.tex > Why linearity is the single most useful tool": {
+   "skills": [
+    "expected-counts",
+    "indicators"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-expectation.tex > Warm-up: the mean of a binomial without any algebra": {
+   "skills": [
+    "expected-counts"
+   ],
+   "lessons": [
+    "8.1",
+    "7.5"
+   ]
+  },
+  "08-expectation.tex > Dependent trials: the mean of a hypergeometric distribution": {
+   "skills": [
+    "indicators",
+    "finite-pool"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "08-expectation.tex > Hat-matching: linearity with dependent indicators": {
+   "skills": [
+    "expected-counts"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-expectation.tex > LOTUS: the expectation of a function": {
+   "skills": [
+    "average-of-function"
+   ],
+   "lessons": [
+    "8.4"
+   ]
+  },
+  "08-expectation.tex > A nonnegative-integer shortcut (the tail-sum formula)": {
+   "skills": [
+    "mean-by-layers",
+    "waiting-sums"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-expectation.tex > The St.\\ Petersburg paradox": {
+   "skills": [
+    "doubling-games"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "08-expectation.tex > A gallery of worked examples": {
+   "skills": [
+    "waiting-sums",
+    "expected-counts"
+   ],
+   "lessons": [
+    "8.1",
+    "8.2"
+   ]
+  },
+  "08-expectation.tex > What to carry forward": {
+   "skills": [
+    "balance-point",
+    "sums-not-products"
+   ],
+   "lessons": [
+    "8",
+    "8.1"
+   ]
+  },
+  "09-variance-and-moments.tex > The Problem: Two Distributions, One Center": {
+   "skills": [
+    "spread-rules",
+    "balance-point"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-variance-and-moments.tex > Why not just average the distance?": {
+   "skills": [
+    "spread-rules"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-variance-and-moments.tex > Variance and Standard Deviation": {
+   "skills": [
+    "variance",
+    "spread-rules"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-variance-and-moments.tex > The Computational Formula": {
+   "skills": [
+    "variance",
+    "spread-rules"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-variance-and-moments.tex > How Variance Behaves Under Shifts and Scalings": {
+   "skills": [
+    "spread-rules",
+    "variance"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-variance-and-moments.tex > Standardization and the z-Score": {
+   "skills": [
+    "standard-units"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-variance-and-moments.tex > Chebyshev's Inequality: Making ``Surprise'' Precise": {
+   "skills": [
+    "chebyshev-sharp",
+    "markov-chebyshev"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "09-variance-and-moments.tex > The Variance of a Sum and the Role of Independence": {
+   "skills": [
+    "spread-of-sums"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-variance-and-moments.tex > The \\texorpdfstring{$\\sqrt{n}$}{sqrt(n)} law and why averaging works": {
+   "skills": [
+    "root-n",
+    "spread-of-sums"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "09-variance-and-moments.tex > Moments: A Family of Summaries": {
+   "skills": [
+    "higher-moments",
+    "skew-and-tails"
+   ],
+   "lessons": [
+    "9.5"
+   ]
+  },
+  "09-variance-and-moments.tex > Skewness: the third moment, made scale-free": {
+   "skills": [
+    "skew-and-tails",
+    "higher-moments"
+   ],
+   "lessons": [
+    "9.5"
+   ]
+  },
+  "09-variance-and-moments.tex > Kurtosis: the fourth moment and the weight of the tails": {
+   "skills": [
+    "skew-and-tails",
+    "higher-moments"
+   ],
+   "lessons": [
+    "9.5"
+   ]
+  },
+  "09-variance-and-moments.tex > A Preview of Jensen's Inequality": {
+   "skills": [
+    "jensen-gap"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-variance-and-moments.tex > Why Variance Is Everywhere": {
+   "skills": [
+    "standard-units",
+    "root-n"
+   ],
+   "lessons": [
+    "9.1",
+    "9.2"
+   ]
+  },
+  "09-variance-and-moments.tex > Summary": {
+   "skip": "Repeats the results of the chapter as a list."
+  },
+  "09-variance-and-moments.tex > Looking Ahead: Crossing into the Continuum": {
+   "skip": "Leads over to chapter 10, with no new mathematics."
+  },
+  "10-continuous-random-variables.tex > From bars to curves: the central picture": {
+   "skills": [
+    "density-reading",
+    "densities"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-continuous-random-variables.tex > Why \\texorpdfstring{$\\P(X=x)=0$}{P(X=x)=0}, and why that is fine": {
+   "skills": [
+    "density-reading",
+    "jumps-and-ramps"
+   ],
+   "lessons": [
+    "10",
+    "10.1"
+   ]
+  },
+  "10-continuous-random-variables.tex > The probability density function, precisely": {
+   "skills": [
+    "density-reading",
+    "densities"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-continuous-random-variables.tex > The cumulative distribution function: the bridge": {
+   "skills": [
+    "jumps-and-ramps"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-continuous-random-variables.tex > Getting the density back from the CDF": {
+   "skills": [
+    "jumps-and-ramps"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-continuous-random-variables.tex > Expectation and variance as integrals": {
+   "skills": [
+    "mean-by-integral",
+    "densities"
+   ],
+   "lessons": [
+    "8.2",
+    "10.4"
+   ]
+  },
+  "10-continuous-random-variables.tex > The uniform distribution: the base case": {
+   "skills": [
+    "uniform-variables",
+    "named-at-random"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "10-continuous-random-variables.tex > Quantiles: inverting the CDF": {
+   "skills": [
+    "quantiles",
+    "inverse-transform"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-continuous-random-variables.tex > A cautionary paradox": {
+   "skills": [
+    "named-at-random"
+   ],
+   "lessons": [
+    "10.3"
+   ]
+  },
+  "10-continuous-random-variables.tex > Mixed and degenerate cases (a brief caveat)": {
+   "skills": [
+    "jumps-and-ramps"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-continuous-random-variables.tex > Chapter summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "11-the-big-continuous-distributions.tex > The Uniform Distribution: Pure Ignorance": {
+   "skills": [
+    "uniform-variables"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Mean and variance: the center and the spread of a rectangle": {
+   "skills": [
+    "uniform-variables"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Exponential Distribution: How Long Until It Happens?": {
+   "skills": [
+    "waits-that-age",
+    "exponentials"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > From the geometric to the exponential": {
+   "skills": [
+    "waits-that-age"
+   ],
+   "lessons": [
+    "11.3",
+    "11"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Mean and variance: the rate sets the clock": {
+   "skills": [
+    "waits-that-age",
+    "exponentials"
+   ],
+   "lessons": [
+    "11.3",
+    "11"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Memorylessness: the property that defines the exponential": {
+   "skills": [
+    "waits-that-age",
+    "longer-races",
+    "gap-you-land-in"
+   ],
+   "lessons": [
+    "11",
+    "11.1"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Gamma Distribution: Waiting for the $k$-th Event": {
+   "skills": [
+    "stacked-waits",
+    "gamma-beta"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The gamma function, briefly": {
+   "skills": [
+    "stacked-waits",
+    "gamma-beta"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The gamma as a sum of exponentials": {
+   "skills": [
+    "stacked-waits",
+    "longer-races"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Beta Distribution: A Distribution Over Probabilities": {
+   "skills": [
+    "belief-in-a-share",
+    "gamma-beta"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The beta function and the beta--gamma bridge": {
+   "skills": [
+    "belief-in-a-share",
+    "family-links"
+   ],
+   "lessons": [
+    "11.4",
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Mean, variance, and how to read the parameters": {
+   "skills": [
+    "belief-in-a-share"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Conjugacy: a preview of Bayes": {
+   "skills": [
+    "belief-in-a-share"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Cauchy Distribution: Heavy Tails and Undefined Moments": {
+   "skills": [
+    "too-heavy-to-average"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > From a spinning light to a density": {
+   "skills": [
+    "too-heavy-to-average"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > Why the mean does not exist": {
+   "skills": [
+    "too-heavy-to-average"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The averaging shock": {
+   "skills": [
+    "too-heavy-to-average",
+    "family-links"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Family Portrait": {
+   "skills": [
+    "family-links"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > The Road to Chapter 12: Convergence to the Normal": {
+   "skills": [
+    "family-links",
+    "stacked-waits"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-the-big-continuous-distributions.tex > A Quick Reference": {
+   "skip": "A table of formulas that the sections before it have already taught."
+  },
+  "12-the-normal-distribution.tex > A Curve Born From Errors": {
+   "skills": [
+    "round-hill",
+    "thin-tails"
+   ],
+   "lessons": [
+    "12.3",
+    "12.2"
+   ]
+  },
+  "12-the-normal-distribution.tex > The Standard Normal: The Simplest Bell": {
+   "skills": [
+    "bell-geometry",
+    "thin-tails"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-the-normal-distribution.tex > Why Radial Symmetry Forces the Bell: The Herschel--Maxwell Dartboard": {
+   "skills": [
+    "round-hill"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "12-the-normal-distribution.tex > Why the constant is \\texorpdfstring{$1/\\sqrt{2\\pi}$}{1/sqrt(2 pi)}": {
+   "skills": [
+    "bell-geometry"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "12-the-normal-distribution.tex > Adding Two Knobs: Mean and Variance": {
+   "skills": [
+    "bell-geometry",
+    "normal-table"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-the-normal-distribution.tex > The Geometric Meaning of $\\sigma$: The Inflection Points": {
+   "skills": [
+    "bell-geometry"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-the-normal-distribution.tex > Standardizing: the universal translator": {
+   "skills": [
+    "normal-table",
+    "normal-cut-offs"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-the-normal-distribution.tex > Why $\\mu$ and $\\sigma^2$ Really Are the Mean and Variance": {
+   "skills": [
+    "bell-geometry"
+   ],
+   "lessons": [
+    "12.4"
+   ]
+  },
+  "12-the-normal-distribution.tex > The 68--95--99.7 Rule": {
+   "skills": [
+    "bell-geometry",
+    "normal-cut-offs"
+   ],
+   "lessons": [
+    "12.1",
+    "12.2"
+   ]
+  },
+  "12-the-normal-distribution.tex > The Tails: Reading the Standard Normal Table": {
+   "skills": [
+    "normal-table",
+    "normal-cut-offs"
+   ],
+   "lessons": [
+    "12.2"
+   ]
+  },
+  "12-the-normal-distribution.tex > Closure Properties: Normality Survives Linear Operations": {
+   "skills": [
+    "sums-of-bells",
+    "normal-combinations"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-the-normal-distribution.tex > Linear transformations stay normal": {
+   "skills": [
+    "sums-of-bells"
+   ],
+   "lessons": [
+    "12.3",
+    "12"
+   ]
+  },
+  "12-the-normal-distribution.tex > Sums of independent normals are normal": {
+   "skills": [
+    "sums-of-bells",
+    "normal-combinations"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-the-normal-distribution.tex > Why Is the Normal Everywhere? A Preview of the CLT": {
+   "skills": [
+    "sums-of-bells"
+   ],
+   "lessons": [
+    "12.3"
+   ]
+  },
+  "12-the-normal-distribution.tex > A Paradox and a Caution": {
+   "skills": [
+    "thin-tails"
+   ],
+   "lessons": [
+    "12.2"
+   ]
+  },
+  "12-the-normal-distribution.tex > The Bivariate Normal, Briefly": {
+   "skills": [
+    "round-hill",
+    "normal-combinations"
+   ],
+   "lessons": [
+    "12.5"
+   ]
+  },
+  "12-the-normal-distribution.tex > What to Carry Forward": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "13-joint-distributions.tex > Two Dials at Once: The Joint PMF": {
+   "skills": [
+    "reading-joint-tables",
+    "joint-tables"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-joint-distributions.tex > Reading probabilities of events off the joint PMF": {
+   "skills": [
+    "reading-joint-tables"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-joint-distributions.tex > Marginals: Collapsing the Table": {
+   "skills": [
+    "reading-joint-tables"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-joint-distributions.tex > Conditionals: Zooming Into One Row": {
+   "skills": [
+    "joint-tables",
+    "reading-joint-tables"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-joint-distributions.tex > Independence of Random Variables": {
+   "skills": [
+    "dependence-on-sight",
+    "joint-tables"
+   ],
+   "lessons": [
+    "13.1",
+    "13.2"
+   ]
+  },
+  "13-joint-distributions.tex > Crossing to the Continuum: Joint Densities": {
+   "skills": [
+    "joint-densities",
+    "slices-of-a-density"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-joint-distributions.tex > The surface picture": {
+   "skills": [
+    "dependence-on-sight"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-joint-distributions.tex > Marginals and Conditionals in the Continuum": {
+   "skills": [
+    "slices-of-a-density"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-joint-distributions.tex > Uniform on a Region": {
+   "skills": [
+    "chance-as-area",
+    "dependence-on-sight"
+   ],
+   "lessons": [
+    "13.2"
+   ]
+  },
+  "13-joint-distributions.tex > A Fully Worked Continuous Example": {
+   "skills": [
+    "slices-of-a-density",
+    "joint-densities"
+   ],
+   "lessons": [
+    "13",
+    "13.3"
+   ]
+  },
+  "13-joint-distributions.tex > A Discrete Worked Example with Real Dependence": {
+   "skills": [
+    "mixed-pairs",
+    "joint-tables"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-joint-distributions.tex > Beyond Two: Joint Distributions of Many Variables": {
+   "skills": [
+    "dependence-on-sight",
+    "reading-joint-tables"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-joint-distributions.tex > Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "14-covariance-and-correlation.tex > The Question Covariance Answers": {
+   "skills": [
+    "covariance",
+    "covariance-rules"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-covariance-and-correlation.tex > A computational shortcut": {
+   "skills": [
+    "covariance",
+    "covariance-rules"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > First worked example: two dice": {
+   "skills": [
+    "covariance-rules"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > The Algebra of Covariance": {
+   "skills": [
+    "covariance-rules"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > The payoff: variance of a sum": {
+   "skills": [
+    "covariance-rules",
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Independence, Covariance, and a Famous Trap": {
+   "skills": [
+    "zero-but-dependent"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Standardizing: The Correlation Coefficient": {
+   "skills": [
+    "correlation",
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Why Correlation Lives in $[-1, 1]$": {
+   "skills": [
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > The elementary proof: a variance can't be negative": {
+   "skills": [
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > The structural proof: Cauchy--Schwarz": {
+   "skills": [
+    "covariance-rules",
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > What different correlations look like": {
+   "skills": [
+    "limits-of-correlation"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Worked example: correlation of two dice": {
+   "skills": [
+    "covariance-rules"
+   ],
+   "lessons": [
+    "14.3",
+    "14.1"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Correlation Versus Causation": {
+   "skills": [
+    "hidden-causes"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-covariance-and-correlation.tex > The Covariance Matrix": {
+   "skills": [
+    "covariance-matrix"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Sample Covariance and Correlation": {
+   "skills": [
+    "correlation-of-data"
+   ],
+   "lessons": [
+    "30.3"
+   ]
+  },
+  "14-covariance-and-correlation.tex > Chapter Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "15-conditional-expectation.tex > From conditioning on events to conditioning on a variable": {
+   "skills": [
+    "averages-of-averages",
+    "reading-joint-tables"
+   ],
+   "lessons": [
+    "15.1",
+    "13"
+   ]
+  },
+  "15-conditional-expectation.tex > The continuous case: dividing densities": {
+   "skills": [
+    "slices-of-a-density"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "15-conditional-expectation.tex > Conditional expectation given a value: \\texorpdfstring{$\\E[Y \\given X = x]$}{E[Y|X=x]}": {
+   "skills": [
+    "averages-of-averages",
+    "slices-of-a-density"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-conditional-expectation.tex > The leap: \\texorpdfstring{$\\E[Y\\given X]$}{E[Y|X]} as a random variable": {
+   "skills": [
+    "known-and-unknown",
+    "averages-of-averages"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-conditional-expectation.tex > Two properties you will use constantly": {
+   "skills": [
+    "known-and-unknown",
+    "averages-of-averages"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-conditional-expectation.tex > The tower property (law of total expectation)": {
+   "skills": [
+    "averages-of-averages"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-conditional-expectation.tex > Applications of the tower property": {
+   "skills": [
+    "first-step",
+    "total-variance",
+    "random-parameters"
+   ],
+   "lessons": [
+    "15.3",
+    "15"
+   ]
+  },
+  "15-conditional-expectation.tex > The law of total variance": {
+   "skills": [
+    "total-variance",
+    "random-parameters",
+    "averages-of-averages"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-conditional-expectation.tex > Confounding, Simpson's paradox, and seeing vs.~doing": {
+   "skills": [
+    "seeing-and-doing"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-conditional-expectation.tex > The clinical puzzle: Charig et al.~(1986)": {
+   "skills": [
+    "seeing-and-doing"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-conditional-expectation.tex > Unwrapping the paradox: weights, slopes, and vector addition": {
+   "skills": [
+    "seeing-and-doing"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-conditional-expectation.tex > Seeing vs.~doing: Judea Pearl's \\texorpdfstring{$\\operatorname{do}$}{do}-operator": {
+   "skills": [
+    "seeing-and-doing",
+    "hidden-causes"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-conditional-expectation.tex > Resolving the paradox on the clinical data": {
+   "skills": [
+    "seeing-and-doing"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-conditional-expectation.tex > Conditional expectation is the best predictor": {
+   "skills": [
+    "best-guess"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-conditional-expectation.tex > A fully worked, end-to-end example": {
+   "skills": [
+    "random-parameters"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-conditional-expectation.tex > The defining property, stated cleanly": {
+   "skills": [
+    "best-guess",
+    "known-and-unknown"
+   ],
+   "lessons": [
+    "15.1",
+    "38.3"
+   ]
+  },
+  "15-conditional-expectation.tex > Looking forward: transformations of random variables": {
+   "skip": "Announces the topics of chapter 16."
+  },
+  "16-transformations-of-random-variables.tex > The Core Question, and Why It Is Subtle": {
+   "skills": [
+    "moved-probability"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The CDF Method": {
+   "skills": [
+    "moved-probability"
+   ],
+   "lessons": [
+    "16.3"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > First worked example: the square of a uniform": {
+   "skills": [
+    "moved-probability"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > When $g$ is not monotone: fold the probability": {
+   "skills": [
+    "moved-probability",
+    "change-of-variable"
+   ],
+   "lessons": [
+    "16.3"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The general monotone formula, derived": {
+   "skills": [
+    "moved-probability",
+    "change-of-variable"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The Change-of-Variables (Jacobian) Method": {
+   "skills": [
+    "change-of-variable",
+    "moved-probability"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > Worked example: the lognormal": {
+   "skills": [
+    "multiplied-noise"
+   ],
+   "lessons": [
+    "16.4"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The affine case, and why normals stay normal": {
+   "skills": [
+    "bell-geometry",
+    "moved-probability"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > Several variables at once: the Jacobian determinant": {
+   "skills": [
+    "jacobian",
+    "distance-and-share"
+   ],
+   "lessons": [
+    "16.5",
+    "16.2"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > Order Statistics": {
+   "skills": [
+    "sorted-samples",
+    "order-statistics"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > Maximum and minimum: independence does the work": {
+   "skills": [
+    "sorted-samples",
+    "order-statistics"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The general $k$-th order statistic": {
+   "skills": [
+    "order-statistics",
+    "sorted-samples"
+   ],
+   "lessons": [
+    "16.6",
+    "16.1"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > The Probability Integral Transform": {
+   "skills": [
+    "percentile-ranks",
+    "inverse-transform"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > Box--Muller: Manufacturing Normals": {
+   "skills": [
+    "distance-and-share"
+   ],
+   "lessons": [
+    "16.2"
+   ]
+  },
+  "16-transformations-of-random-variables.tex > A Unifying View": {
+   "skip": "A comparison of the chapter's methods, all of which are practised above."
+  },
+  "16-transformations-of-random-variables.tex > Looking ahead: sums and convolutions": {
+   "skills": [
+    "convolution",
+    "slide-and-overlap"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-sums-and-convolutions.tex > What Is the Distribution of a Sum?": {
+   "skills": [
+    "split-the-total"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Discrete Convolution: Summing Over All the Ways": {
+   "skills": [
+    "convolution",
+    "split-the-total"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Worked example: two four-sided dice": {
+   "skills": [
+    "split-the-total"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-sums-and-convolutions.tex > A nontrivial discrete example: two Poissons": {
+   "skills": [
+    "split-the-total",
+    "stay-in-the-family"
+   ],
+   "lessons": [
+    "17.2"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Continuous Convolution: From Sums to Integrals": {
+   "skills": [
+    "slide-and-overlap"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Derivation via the CDF": {
+   "skills": [
+    "slide-and-overlap",
+    "chance-as-area"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Worked example: sum of two uniforms is a triangle": {
+   "skills": [
+    "slide-and-overlap",
+    "convolution"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Sums Within a Family: Closure Under Addition": {
+   "skills": [
+    "stay-in-the-family",
+    "closure"
+   ],
+   "lessons": [
+    "17.2"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Binomial plus binomial (same \\texorpdfstring{$p$}{p})": {
+   "skills": [
+    "stay-in-the-family",
+    "closure"
+   ],
+   "lessons": [
+    "17.2"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Normal plus normal": {
+   "skills": [
+    "closure",
+    "sums-of-bells"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Gamma plus gamma (same rate)": {
+   "skills": [
+    "closure",
+    "stay-in-the-family",
+    "stacked-waits"
+   ],
+   "lessons": [
+    "17.2",
+    "11.5"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Expectation and Variance of Sums, Revisited": {
+   "skills": [
+    "errors-that-add",
+    "covariance-rules"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-sums-and-convolutions.tex > The Cauchy Distribution and Averages": {
+   "skills": [
+    "too-heavy-to-average"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Setting Up the Limit Theorems": {
+   "skills": [
+    "errors-that-add",
+    "slide-and-overlap"
+   ],
+   "lessons": [
+    "12.3",
+    "21.3"
+   ]
+  },
+  "17-sums-and-convolutions.tex > Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "17-sums-and-convolutions.tex > Looking Forward: Generating Functions": {
+   "skip": "Announces the topics of chapter 18."
+  },
+  "18-generating-functions.tex > The Idea: Hang Probabilities on a Function": {
+   "skills": [
+    "coat-rack"
+   ],
+   "lessons": [
+    "18.3",
+    "17.1"
+   ]
+  },
+  "18-generating-functions.tex > The Probability Generating Function": {
+   "skills": [
+    "coat-rack",
+    "pgf"
+   ],
+   "lessons": [
+    "18.3"
+   ]
+  },
+  "18-generating-functions.tex > The multiplication theorem": {
+   "skills": [
+    "coat-rack",
+    "pgf"
+   ],
+   "lessons": [
+    "18.3"
+   ]
+  },
+  "18-generating-functions.tex > Reading moments off the PGF": {
+   "skills": [
+    "pgf",
+    "coat-rack",
+    "branching",
+    "lines-that-die"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-generating-functions.tex > The Moment Generating Function": {
+   "skills": [
+    "mgf",
+    "fingerprints"
+   ],
+   "lessons": [
+    "18.4"
+   ]
+  },
+  "18-generating-functions.tex > Why it is called \\emph{moment} generating": {
+   "skills": [
+    "mgf"
+   ],
+   "lessons": [
+    "18.4"
+   ]
+  },
+  "18-generating-functions.tex > How the MGF responds to shifting and scaling": {
+   "skills": [
+    "fingerprints"
+   ],
+   "lessons": [
+    "18.4"
+   ]
+  },
+  "18-generating-functions.tex > Uniqueness: Why the Transform Is Trustworthy": {
+   "skills": [
+    "fingerprints"
+   ],
+   "lessons": [
+    "18.4"
+   ]
+  },
+  "18-generating-functions.tex > Characteristic Functions: The Transform That Always Exists": {
+   "skills": [
+    "spinning-average"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-generating-functions.tex > A Preview of the Central Limit Theorem": {
+   "skills": [
+    "spinning-average"
+   ],
+   "lessons": [
+    "18.2"
+   ]
+  },
+  "18-generating-functions.tex > Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "18-generating-functions.tex > Looking ahead: inequalities and concentration": {
+   "skip": "Announces the topics of chapter 19."
+  },
+  "19-inequalities-and-concentration.tex > The Problem: Bounding the Unknown": {
+   "skills": [
+    "what-a-mean-forbids"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > Markov's Inequality: Everything From Non-Negativity": {
+   "skills": [
+    "what-a-mean-forbids",
+    "markov-chebyshev"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > Chebyshev's Inequality: Bringing In the Variance": {
+   "skills": [
+    "markov-chebyshev",
+    "what-a-mean-forbids",
+    "tail-proof",
+    "chebyshev-sharp"
+   ],
+   "lessons": [
+    "19",
+    "19.3"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > What ``Concentration'' Really Means": {
+   "skills": [
+    "best-exponential-bound",
+    "root-n"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > The Chernoff Method: Exponential Tails": {
+   "skills": [
+    "chernoff-hoeffding",
+    "best-exponential-bound"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > Hoeffding's Inequality: Concentration You Can Use": {
+   "skills": [
+    "chernoff-hoeffding",
+    "best-exponential-bound",
+    "what-a-mean-forbids"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > Jensen's Inequality: The Bound About Shape": {
+   "skills": [
+    "averages-on-a-curve",
+    "jensen-gap"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > A Field Guide to the Inequalities": {
+   "skills": [
+    "what-a-mean-forbids",
+    "markov-chebyshev",
+    "best-exponential-bound"
+   ],
+   "lessons": [
+    "19.3",
+    "19.1"
+   ]
+  },
+  "19-inequalities-and-concentration.tex > The Bridge to Chapter 20: How Inequalities Power the Laws of Large Numbers": {
+   "skills": [
+    "best-exponential-bound"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > The Question: Does the Average Settle Down?": {
+   "skills": [
+    "price-of-precision",
+    "close-for-good"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > The Engine Room: Mean and Variance of the Sample Mean": {
+   "skills": [
+    "price-of-precision",
+    "lln-rate"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > The Weak Law of Large Numbers": {
+   "skills": [
+    "lln-rate",
+    "price-of-precision"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > A worked example: how many flips for ninety-five percent confidence?": {
+   "skills": [
+    "lln-rate",
+    "price-of-precision"
+   ],
+   "lessons": [
+    "20.3",
+    "9.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > A worked example: polling an unknown proportion": {
+   "skills": [
+    "lln-rate"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > The Strong Law of Large Numbers": {
+   "skills": [
+    "close-for-good"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > Why the strong law is harder": {
+   "skills": [
+    "close-for-good"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > History: Bernoulli's Golden Theorem": {
+   "skip": "History only. The results it names are practised in the other sections."
+  },
+  "20-laws-of-large-numbers.tex > The Gambler's Fallacy: What Does \\emph{Not} Average Out": {
+   "skills": [
+    "dilution-and-drift",
+    "lln-rate"
+   ],
+   "lessons": [
+    "20",
+    "20.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > Why the Law Justifies the Frequentist Interpretation": {
+   "skills": [
+    "interpretations",
+    "close-for-good"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > Applications of the Law of Large Numbers": {
+   "skills": [
+    "dilution-and-drift",
+    "long-run-growth"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > A fully worked simulation example": {
+   "skills": [
+    "price-of-precision"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > When the Law Fails: The Cauchy Distribution": {
+   "skills": [
+    "close-for-good",
+    "too-heavy-to-average"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "20-laws-of-large-numbers.tex > Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "21-central-limit-theorem.tex > The phenomenon, first": {
+   "skills": [
+    "when-bells-appear",
+    "standard-units-and-edges"
+   ],
+   "lessons": [
+    "21",
+    "21.2"
+   ]
+  },
+  "21-central-limit-theorem.tex > Standardization: stopping the curve from running away": {
+   "skills": [
+    "standard-units-and-edges"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-central-limit-theorem.tex > The statement": {
+   "skills": [
+    "when-bells-appear",
+    "clt"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-central-limit-theorem.tex > Watching it happen": {
+   "skills": [
+    "planning-with-the-bell"
+   ],
+   "lessons": [
+    "21.2"
+   ]
+  },
+  "21-central-limit-theorem.tex > Why it is true: the moment generating function sketch": {
+   "skills": [
+    "spinning-average"
+   ],
+   "lessons": [
+    "18.2"
+   ]
+  },
+  "21-central-limit-theorem.tex > The de Moivre--Laplace special case: coins": {
+   "skills": [
+    "clt",
+    "standard-units-and-edges"
+   ],
+   "lessons": [
+    "21.1",
+    "21.3"
+   ]
+  },
+  "21-central-limit-theorem.tex > The continuity correction": {
+   "skills": [
+    "standard-units-and-edges",
+    "clt"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-central-limit-theorem.tex > How fast? The Berry--Esseen theorem": {
+   "skills": [
+    "berry-esseen",
+    "planning-with-the-bell"
+   ],
+   "lessons": [
+    "21.2"
+   ]
+  },
+  "21-central-limit-theorem.tex > Why the normal, and not some other curve?": {
+   "skills": [
+    "when-bells-appear",
+    "planning-with-the-bell"
+   ],
+   "lessons": [
+    "12.3",
+    "18.2"
+   ]
+  },
+  "21-central-limit-theorem.tex > Applications: the normal everywhere": {
+   "skills": [
+    "planning-with-the-bell",
+    "clt"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-central-limit-theorem.tex > A worked example, end to end": {
+   "skills": [
+    "planning-with-the-bell",
+    "clt"
+   ],
+   "lessons": [
+    "21.3",
+    "21.1"
+   ]
+  },
+  "21-central-limit-theorem.tex > Summary": {
+   "skip": "A list of the chapter's results, with nothing new in it."
+  },
+  "21-central-limit-theorem.tex > Looking ahead: what kind of convergence is this?": {
+   "skills": [
+    "laws-and-values",
+    "modes"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > Four questions, four answers": {
+   "skills": [
+    "modes",
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > Almost sure convergence": {
+   "skills": [
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-modes-of-convergence.tex > Reformulating a.s. convergence with $\\eps$-tubes": {
+   "skills": [
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4",
+    "20.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > Convergence in probability": {
+   "skills": [
+    "how-it-converges",
+    "modes"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > The typewriter sequence: in probability but not almost surely": {
+   "skills": [
+    "modes",
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-modes-of-convergence.tex > Convergence in \\texorpdfstring{$L^p$}{Lp} (in mean)": {
+   "skills": [
+    "how-it-converges",
+    "modes"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > Convergence in $L^p$ implies convergence in probability": {
+   "skills": [
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > In probability but not in $L^p$: the rare giant": {
+   "skills": [
+    "how-it-converges",
+    "modes"
+   ],
+   "lessons": [
+    "22.4",
+    "37.2"
+   ]
+  },
+  "22-modes-of-convergence.tex > Convergence in distribution": {
+   "skills": [
+    "laws-and-values"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > Equivalent formulations: the Portmanteau theorem": {
+   "skills": [
+    "limits-through-functions"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-modes-of-convergence.tex > The implication diagram and intuitive filters": {
+   "skills": [
+    "modes",
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > Almost sure \\texorpdfstring{$\\Rightarrow$}{=>} in probability": {
+   "skills": [
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > In probability \\texorpdfstring{$\\Rightarrow$}{=>} in distribution": {
+   "skills": [
+    "laws-and-values"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > One exception: convergence in distribution to a constant": {
+   "skills": [
+    "laws-and-values",
+    "delta-slutsky"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > Almost sure and \\texorpdfstring{$L^p$}{Lp} do not imply each other": {
+   "skills": [
+    "modes",
+    "how-it-converges"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-modes-of-convergence.tex > The continuous mapping theorem": {
+   "skills": [
+    "delta-slutsky",
+    "limits-through-functions"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-modes-of-convergence.tex > Slutsky's theorem": {
+   "skills": [
+    "delta-slutsky",
+    "laws-and-values"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-modes-of-convergence.tex > The delta method": {
+   "skills": [
+    "limits-through-functions",
+    "delta-slutsky"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-modes-of-convergence.tex > Tying in the Law of Large Numbers and the CLT": {
+   "skills": [
+    "how-it-converges",
+    "laws-and-values"
+   ],
+   "lessons": [
+    "22.4",
+    "21.3"
+   ]
+  },
+  "22-modes-of-convergence.tex > A worked synthesis": {
+   "skills": [
+    "limits-through-functions"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-modes-of-convergence.tex > From static estimators to Markov chains": {
+   "skip": "A bridge to the next chapter, with nothing of its own to practise."
+  },
+  "23-markov-chains.tex > The Markov property: the present is enough": {
+   "skills": [
+    "what-to-remember"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-markov-chains.tex > From the present to the whole future": {
+   "skills": [
+    "what-to-remember",
+    "chain-steps"
+   ],
+   "lessons": [
+    "23.3",
+    "23"
+   ]
+  },
+  "23-markov-chains.tex > Transition matrices and state diagrams": {
+   "skills": [
+    "chain-steps",
+    "what-to-remember"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-markov-chains.tex > $n$-step transitions are matrix powers": {
+   "skills": [
+    "chain-steps",
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-markov-chains.tex > Pushing a distribution forward": {
+   "skills": [
+    "chain-steps",
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "23.1",
+    "23.2"
+   ]
+  },
+  "23-markov-chains.tex > Classifying states: where can the chain go, and does it return?": {
+   "skills": [
+    "chain-structure",
+    "visits-and-returns"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "23-markov-chains.tex > Communication and irreducibility": {
+   "skills": [
+    "chain-structure"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "23-markov-chains.tex > Recurrent and transient states": {
+   "skills": [
+    "visits-and-returns",
+    "chain-structure"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "23-markov-chains.tex > Periodicity": {
+   "skills": [
+    "chain-structure",
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-markov-chains.tex > A larger worked example": {
+   "skills": [
+    "chain-steps",
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > The Long Run: A First Look": {
+   "skills": [
+    "chain-steps",
+    "settling-or-not"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Stationary Distributions": {
+   "skills": [
+    "stationary",
+    "flows-in-balance"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Finding it by hand": {
+   "skills": [
+    "stationary"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > It really is a left eigenvector": {
+   "skills": [
+    "stationary",
+    "flows-in-balance"
+   ],
+   "lessons": [
+    "24.3",
+    "40.3"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Does the Chain Converge? The Ergodic Theorem": {
+   "skills": [
+    "settling-or-not"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Failure mode 1: the chain is reducible": {
+   "skills": [
+    "settling-or-not"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Failure mode 2: the chain is periodic": {
+   "skills": [
+    "settling-or-not"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > The theorem": {
+   "skills": [
+    "settling-or-not",
+    "stationary"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Reversibility and Detailed Balance": {
+   "skills": [
+    "flows-in-balance"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Mixing Time: How Long Until ``Long Run''?": {
+   "skills": [
+    "mixing",
+    "settling-or-not"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > The spectral gap controls the rate": {
+   "skills": [
+    "mixing",
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "24.3",
+    "40.3",
+    "24"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Headline Application I: PageRank": {
+   "skills": [
+    "rhythm-and-forgetting"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Headline Application II: Markov Chain Monte Carlo": {
+   "skills": [
+    "chains-on-purpose",
+    "mixing"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Worked Examples": {
+   "skills": [
+    "stationary",
+    "flows-in-balance",
+    "chains-on-purpose"
+   ],
+   "lessons": [
+    "24.3",
+    "24.1"
+   ]
+  },
+  "24-markov-chain-steady-states.tex > Looking Ahead: From Discrete Clicks to Continuous Time": {
+   "skip": "A bridge to the next chapter, with nothing of its own to practise."
+  },
+  "25-poisson-processes.tex > Three ways to see the same thing": {
+   "skills": [
+    "count-or-wait"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-poisson-processes.tex > The infinitesimal definition: events at random, with no memory": {
+   "skills": [
+    "count-or-wait",
+    "mix-and-split"
+   ],
+   "lessons": [
+    "25.3"
+   ]
+  },
+  "25-poisson-processes.tex > From the local rule to the count": {
+   "skills": [
+    "poisson-process",
+    "count-or-wait"
+   ],
+   "lessons": [
+    "25.3",
+    "7"
+   ]
+  },
+  "25-poisson-processes.tex > The interarrival view: why the gaps are exponential": {
+   "skills": [
+    "count-or-wait"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-poisson-processes.tex > Where the $n$-th event lands: the Erlang/Gamma": {
+   "skills": [
+    "count-or-wait"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-poisson-processes.tex > Structural operations: superposition and thinning": {
+   "skills": [
+    "mix-and-split",
+    "thinning"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-poisson-processes.tex > The conditional-uniformity property": {
+   "skills": [
+    "poisson-process",
+    "count-or-wait"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-poisson-processes.tex > Nonhomogeneous Poisson processes: time-varying rates": {
+   "skills": [
+    "uneven-rates",
+    "thinning"
+   ],
+   "lessons": [
+    "25.2"
+   ]
+  },
+  "25-poisson-processes.tex > A fully worked path, end to end": {
+   "skills": [
+    "count-or-wait",
+    "poisson-process",
+    "mix-and-split"
+   ],
+   "lessons": [
+    "25.1",
+    "25"
+   ]
+  },
+  "26-random-walks.tex > The Simple Random Walk": {
+   "skills": [
+    "where-the-walk-is"
+   ],
+   "lessons": [
+    "26.3"
+   ]
+  },
+  "26-random-walks.tex > A first look at a path": {
+   "skills": [
+    "where-the-walk-is"
+   ],
+   "lessons": [
+    "26.3"
+   ]
+  },
+  "26-random-walks.tex > Expected Position and Variance": {
+   "skills": [
+    "where-the-walk-is"
+   ],
+   "lessons": [
+    "26.3"
+   ]
+  },
+  "26-random-walks.tex > Recurrence and Transience: Returning to the Origin": {
+   "skills": [
+    "coming-home",
+    "visits-and-returns"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-random-walks.tex > Two dimensions: still recurrent": {
+   "skills": [
+    "coming-home",
+    "visits-and-returns"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-random-walks.tex > Three dimensions: transient": {
+   "skills": [
+    "coming-home",
+    "visits-and-returns"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-random-walks.tex > The Reflection Principle and the Ballot Problem": {
+   "skills": [
+    "reflection",
+    "coming-home"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-random-walks.tex > Gambler's Ruin": {
+   "skills": [
+    "gamblers-ruin",
+    "stakes-and-edges"
+   ],
+   "lessons": [
+    "26.2"
+   ]
+  },
+  "26-random-walks.tex > From Random Walk to Brownian Motion": {
+   "skills": [
+    "where-the-walk-is"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > From Discrete Ticks to Continuous Flow": {
+   "skills": [
+    "rates-and-stays",
+    "waits-that-age"
+   ],
+   "lessons": [
+    "27.3"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > The two-part recipe": {
+   "skills": [
+    "rates-and-stays"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Rates and the Generator Matrix": {
+   "skills": [
+    "rates-and-stays",
+    "generators"
+   ],
+   "lessons": [
+    "27.3"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > From the generator to transition probabilities": {
+   "skills": [
+    "rates-and-stays"
+   ],
+   "lessons": [
+    "27.3"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Birth-Death Processes: Counting Up and Down": {
+   "skills": [
+    "generators",
+    "rates-and-stays"
+   ],
+   "lessons": [
+    "27.3",
+    "27"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Detailed balance and the product formula": {
+   "skills": [
+    "generators",
+    "flows-in-balance"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > The M/M/1 Queue": {
+   "skills": [
+    "queues",
+    "near-full-load"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > The traffic intensity and steady state": {
+   "skills": [
+    "queues",
+    "near-full-load"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Performance measures": {
+   "skills": [
+    "queues",
+    "near-full-load"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Little's Law": {
+   "skills": [
+    "who-is-inside"
+   ],
+   "lessons": [
+    "27.2"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Beyond One Server: Networks and Variations": {
+   "skills": [
+    "near-full-load"
+   ],
+   "lessons": [
+    "27.4"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > The M/M/$c$ queue: many servers": {
+   "skills": [
+    "near-full-load"
+   ],
+   "lessons": [
+    "27.4"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Jackson networks": {
+   "skills": [
+    "near-full-load"
+   ],
+   "lessons": [
+    "27.4"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Steady State, Stationarity, and the Balance Equations": {
+   "skills": [
+    "generators",
+    "rates-and-stays",
+    "flows-in-balance"
+   ],
+   "lessons": [
+    "27.1",
+    "24.1"
+   ]
+  },
+  "27-continuous-time-markov-queues.tex > Looking ahead: zero drift and martingales": {
+   "skip": "Announces the next chapter; martingales are taught there."
+  },
+  "28-martingales.tex > Fair games and the definition": {
+   "skills": [
+    "beat-a-fair-game",
+    "compensators"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-martingales.tex > The first and most important consequence": {
+   "skills": [
+    "beat-a-fair-game"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-martingales.tex > A gallery of martingales": {
+   "skills": [
+    "compensators",
+    "where-it-settles",
+    "beat-a-fair-game"
+   ],
+   "lessons": [
+    "28.1",
+    "28.2"
+   ]
+  },
+  "28-martingales.tex > Why you cannot beat a fair game": {
+   "skills": [
+    "beat-a-fair-game"
+   ],
+   "lessons": [
+    "28.5"
+   ]
+  },
+  "28-martingales.tex > Stopping times and optional stopping": {
+   "skills": [
+    "when-to-stop",
+    "optional-stopping"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-martingales.tex > Analysis of the doubling strategy": {
+   "skills": [
+    "beat-a-fair-game"
+   ],
+   "lessons": [
+    "28.5"
+   ]
+  },
+  "28-martingales.tex > Gambler's ruin via optional stopping": {
+   "skills": [
+    "optional-stopping"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-martingales.tex > Martingale convergence: where it all settles": {
+   "skills": [
+    "where-it-settles"
+   ],
+   "lessons": [
+    "28.3",
+    "28.1",
+    "28.2"
+   ]
+  },
+  "28-martingales.tex > A worked synthesis: the ballot problem": {
+   "skills": [
+    "reflection",
+    "coming-home"
+   ],
+   "lessons": [
+    "28.4"
+   ]
+  },
+  "29-brownian-motion.tex > From Random Walk to a Wild Curve": {
+   "skills": [
+    "root-of-time"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-brownian-motion.tex > The Defining Properties": {
+   "skills": [
+    "brownian",
+    "root-of-time"
+   ],
+   "lessons": [
+    "29.3"
+   ]
+  },
+  "29-brownian-motion.tex > Scaling, Symmetry, and Self-Similarity": {
+   "skills": [
+    "root-of-time",
+    "touching-a-level"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-brownian-motion.tex > Continuous Everywhere, Smooth Nowhere": {
+   "skills": [
+    "root-of-time"
+   ],
+   "lessons": [
+    "29",
+    "29.1"
+   ]
+  },
+  "29-brownian-motion.tex > The Heat Equation: Randomness as Diffusion": {
+   "skills": [
+    "root-of-time"
+   ],
+   "lessons": [
+    "29.2"
+   ]
+  },
+  "29-brownian-motion.tex > First Passages, the Reflection Principle, and the Maximum": {
+   "skills": [
+    "touching-a-level",
+    "brownian"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "29-brownian-motion.tex > Variations: Drift and Geometric Brownian Motion": {
+   "skills": [
+    "the-extra-term",
+    "touching-a-level",
+    "bridge-ito"
+   ],
+   "lessons": [
+    "29.3"
+   ]
+  },
+  "29-brownian-motion.tex > A First Look at Stochastic Calculus": {
+   "skills": [
+    "the-extra-term",
+    "bridge-ito"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-brownian-motion.tex > Simulating Brownian Motion": {
+   "skills": [
+    "root-of-time"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-brownian-motion.tex > What to Carry Away": {
+   "skip": "A summary of the chapter; every point in it is practised in the skills above."
+  },
+  "30-estimation-mle.tex > Statistical Models and Parameters": {
+   "skills": [
+    "best-explanation",
+    "bias-that-pays"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-estimation-mle.tex > The Method of Moments": {
+   "skills": [
+    "bias-that-pays"
+   ],
+   "lessons": [
+    "30.2"
+   ]
+  },
+  "30-estimation-mle.tex > The Likelihood Function": {
+   "skills": [
+    "best-explanation",
+    "likelihood"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-estimation-mle.tex > Maximum Likelihood Estimation": {
+   "skills": [
+    "best-explanation",
+    "likelihood"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-estimation-mle.tex > The invariance property": {
+   "skills": [
+    "best-explanation"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-estimation-mle.tex > Judging an Estimator: Bias, Variance, Consistency": {
+   "skills": [
+    "bias-that-pays",
+    "likelihood"
+   ],
+   "lessons": [
+    "30.1",
+    "30.2"
+   ]
+  },
+  "30-estimation-mle.tex > The Bias--Variance Tradeoff": {
+   "skills": [
+    "bias-that-pays"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-estimation-mle.tex > Fisher Information and the Cramer--Rao Bound": {
+   "skills": [
+    "information-kept",
+    "fisher"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-estimation-mle.tex > Multiparameter Estimation: The Fisher Information Matrix": {
+   "skills": [
+    "information-kept"
+   ],
+   "lessons": [
+    "30.4"
+   ]
+  },
+  "30-estimation-mle.tex > Putting It Together: A Full Worked Estimation": {
+   "skills": [
+    "information-kept",
+    "best-explanation",
+    "fisher"
+   ],
+   "lessons": [
+    "30",
+    "30.4"
+   ]
+  },
+  "30-estimation-mle.tex > Summary: Properties and Limitations of MLE": {
+   "skip": "A summary; the limits it names are practised in bias-that-pays and best-explanation."
+  },
+  "31-bayesian-inference.tex > The Three Words: Prior, Likelihood, Posterior": {
+   "skills": [
+    "updating-a-belief"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-bayesian-inference.tex > A First Update by Hand": {
+   "skills": [
+    "updating-a-belief"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-bayesian-inference.tex > The Beta--Binomial Conjugate Pair": {
+   "skills": [
+    "conjugate",
+    "worth-of-a-prior",
+    "updating-a-belief"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-bayesian-inference.tex > Watching the Posterior Tighten": {
+   "skills": [
+    "updating-a-belief",
+    "conjugate"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-bayesian-inference.tex > The Gamma--Poisson Conjugate Pair": {
+   "skills": [
+    "conjugate"
+   ],
+   "lessons": [
+    "31.4"
+   ]
+  },
+  "31-bayesian-inference.tex > The Normal--Normal Conjugate Pair": {
+   "skills": [
+    "conjugate",
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "31.3"
+   ]
+  },
+  "31-bayesian-inference.tex > Summarizing a Posterior: Credible Intervals and MAP": {
+   "skills": [
+    "what-to-report"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-bayesian-inference.tex > Credible Intervals": {
+   "skills": [
+    "what-to-report",
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "31.4"
+   ]
+  },
+  "31-bayesian-inference.tex > MAP versus the Full Posterior": {
+   "skills": [
+    "what-to-report",
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-bayesian-inference.tex > Bayesian versus Frequentist: An Even-Handed Comparison": {
+   "skills": [
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "31.2"
+   ]
+  },
+  "31-bayesian-inference.tex > Bayesian Ideas in Machine Learning": {
+   "skills": [
+    "ml-estimation",
+    "naive-bayes"
+   ],
+   "lessons": [
+    "34.4"
+   ]
+  },
+  "31-bayesian-inference.tex > The Posterior Predictive: Forecasting the Next Observation": {
+   "skills": [
+    "updating-a-belief",
+    "worth-of-a-prior",
+    "conjugate"
+   ],
+   "lessons": [
+    "31.4"
+   ]
+  },
+  "31-bayesian-inference.tex > What to Carry Away": {
+   "skip": "A summary of the chapter; every point in it is practised in the skills above."
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The sampling distribution: the engine underneath": {
+   "skills": [
+    "intervals",
+    "what-coverage-promises"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Confidence intervals": {
+   "skills": [
+    "intervals",
+    "what-coverage-promises"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Building one from the sampling distribution": {
+   "skills": [
+    "intervals"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > What a confidence interval means --- and does not": {
+   "skills": [
+    "evidence-against-chance",
+    "what-coverage-promises"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > When you do not know $\\sigma$: the t-interval": {
+   "skills": [
+    "what-coverage-promises"
+   ],
+   "lessons": [
+    "32.4"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Hypothesis testing": {
+   "skills": [
+    "testing",
+    "evidence-against-chance"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The null, the alternative, and the logic of contradiction": {
+   "skills": [
+    "evidence-against-chance",
+    "testing"
+   ],
+   "lessons": [
+    "32.3"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Test statistics and the null distribution": {
+   "skills": [
+    "testing",
+    "evidence-against-chance"
+   ],
+   "lessons": [
+    "32.3"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The p-value": {
+   "skills": [
+    "testing",
+    "evidence-against-chance"
+   ],
+   "lessons": [
+    "32.3"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > What the p-value is not": {
+   "skills": [
+    "evidence-against-chance",
+    "built-to-detect"
+   ],
+   "lessons": [
+    "32.3"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Two kinds of error, and the power to detect": {
+   "skills": [
+    "testing",
+    "evidence-against-chance",
+    "built-to-detect"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The optimal rejection region: the Neyman--Pearson Lemma": {
+   "skills": [
+    "built-to-detect"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The duality of intervals and tests": {
+   "skills": [
+    "evidence-against-chance"
+   ],
+   "lessons": [
+    "32.4"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > The t-test in practice": {
+   "skills": [
+    "built-to-detect",
+    "what-coverage-promises"
+   ],
+   "lessons": [
+    "32.2"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Putting it together: a complete worked study": {
+   "skills": [
+    "what-coverage-promises",
+    "testing"
+   ],
+   "lessons": [
+    "32.4",
+    "32.3"
+   ]
+  },
+  "32-confidence-intervals-hypothesis-testing.tex > Summary": {
+   "skip": "A summary of the chapter; every point in it is practised in the skills above."
+  },
+  "33-information-theory.tex > Surprise: measuring how much an outcome tells you": {
+   "skills": [
+    "surprise-in-bits"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-information-theory.tex > Entropy: the average surprise of a distribution": {
+   "skills": [
+    "entropy",
+    "surprise-in-bits"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-information-theory.tex > The atomic curve and the binary entropy function": {
+   "skills": [
+    "surprise-in-bits",
+    "shared-information"
+   ],
+   "lessons": [
+    "33.2"
+   ]
+  },
+  "33-information-theory.tex > The bounds: why uniform is the most uncertain": {
+   "skills": [
+    "surprise-in-bits",
+    "price-of-a-wrong-model"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-information-theory.tex > Source coding: entropy is the cost of description": {
+   "skills": [
+    "entropy",
+    "surprise-in-bits"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-information-theory.tex > Joint and conditional entropy": {
+   "skills": [
+    "shared-information",
+    "surprise-in-bits"
+   ],
+   "lessons": [
+    "33.2"
+   ]
+  },
+  "33-information-theory.tex > Relative entropy (KL divergence): the cost of being wrong": {
+   "skills": [
+    "divergence",
+    "price-of-a-wrong-model"
+   ],
+   "lessons": [
+    "33.1",
+    "33.3"
+   ]
+  },
+  "33-information-theory.tex > Cross-entropy: the loss that trains your models": {
+   "skills": [
+    "price-of-a-wrong-model",
+    "divergence"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-information-theory.tex > Maximum likelihood is minimum cross-entropy": {
+   "skills": [
+    "price-of-a-wrong-model"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-information-theory.tex > Mutual information: how much $Y$ tells you about $X$": {
+   "skills": [
+    "shared-information",
+    "divergence"
+   ],
+   "lessons": [
+    "33.2"
+   ]
+  },
+  "33-information-theory.tex > Continuous variables: differential entropy": {
+   "skills": [
+    "surprise-in-bits"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "33-information-theory.tex > Bringing it together": {
+   "skip": "A summary of the chapter; every point in it is practised in the skills above."
+  },
+  "34-probability-in-machine-learning.tex > The likelihood view of learning": {
+   "skills": [
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > A story: the biased coin and the spam filter": {
+   "skills": [
+    "naive-bayes",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34",
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Datasets, models, and the i.i.d.\\ assumption": {
+   "skills": [
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.4"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > The likelihood and its logarithm": {
+   "skills": [
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > MLE and MAP as training": {
+   "skills": [
+    "training-as-climbing",
+    "ml-estimation"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Maximum likelihood is minimizing surprise": {
+   "skills": [
+    "price-of-a-wrong-model",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.1",
+    "33.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Overfitting and the case for a prior": {
+   "skills": [
+    "training-as-climbing",
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "34.4"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > MAP: maximum a posteriori": {
+   "skills": [
+    "ml-estimation",
+    "worth-of-a-prior"
+   ],
+   "lessons": [
+    "34.4"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Naive Bayes: a generative classifier": {
+   "skills": [
+    "naive-bayes"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Turning Bayes' theorem into a classifier": {
+   "skills": [
+    "naive-bayes",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > The naive assumption": {
+   "skills": [
+    "naive-bayes",
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Logistic regression as a probabilistic model": {
+   "skills": [
+    "ml-estimation",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > From a line to a probability": {
+   "skills": [
+    "ml-estimation",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34",
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Why the sigmoid in particular?": {
+   "skills": [
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Training: maximum likelihood again": {
+   "skills": [
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Generative vs.\\ discriminative": {
+   "skills": [
+    "training-as-climbing",
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Gaussian mixtures and the EM algorithm": {
+   "skills": [
+    "hidden-groups"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > When the labels are hidden": {
+   "skills": [
+    "hidden-groups"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > The chicken-and-egg problem and the EM idea": {
+   "skills": [
+    "hidden-groups",
+    "ml-estimation"
+   ],
+   "lessons": [
+    "34.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > A first look at sampling and MCMC": {
+   "skills": [
+    "walks-that-sample"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > The role of sampling in Bayesian machine learning": {
+   "skills": [
+    "walks-that-sample",
+    "monte-carlo"
+   ],
+   "lessons": [
+    "35",
+    "35.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Metropolis--Hastings: a random walk targeting the posterior": {
+   "skills": [
+    "walks-that-sample",
+    "chains-on-purpose"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Calibration and uncertainty": {
+   "skills": [
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34.3"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Confidence versus calibration": {
+   "skills": [
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34.3"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Reading a reliability diagram": {
+   "skills": [
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34.3"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > Two kinds of uncertainty": {
+   "skills": [
+    "honest-probabilities"
+   ],
+   "lessons": [
+    "34.3",
+    "31.4"
+   ]
+  },
+  "34-probability-in-machine-learning.tex > The thread, pulled tight": {
+   "skip": "A summary of the chapter; every point in it is practised in the skills above."
+  },
+  "35-monte-carlo-methods.tex > The Core Idea: Estimating by Simulation": {
+   "skills": [
+    "spending-draws",
+    "monte-carlo"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Monte Carlo Integration": {
+   "skills": [
+    "monte-carlo"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-monte-carlo-methods.tex > The Error of Monte Carlo": {
+   "skills": [
+    "monte-carlo",
+    "spending-draws"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Variance Reduction: Working Smarter": {
+   "skills": [
+    "spending-draws",
+    "sampling-methods"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Importance Sampling": {
+   "skills": [
+    "spending-draws",
+    "sampling-methods"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Antithetic Variates": {
+   "skills": [
+    "sampling-methods"
+   ],
+   "lessons": [
+    "35.3"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Generating Samples: Rejection Sampling": {
+   "skills": [
+    "sampling-methods"
+   ],
+   "lessons": [
+    "25.2"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Markov Chain Monte Carlo": {
+   "skills": [
+    "walks-that-sample",
+    "chains-on-purpose"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-monte-carlo-methods.tex > The Metropolis--Hastings Algorithm": {
+   "skills": [
+    "walks-that-sample",
+    "chains-on-purpose"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Gibbs Sampling": {
+   "skills": [
+    "walks-that-sample"
+   ],
+   "lessons": [
+    "35.4"
+   ]
+  },
+  "35-monte-carlo-methods.tex > Applications Across Science and Machine Learning": {
+   "skills": [
+    "walks-that-sample",
+    "spending-draws"
+   ],
+   "lessons": [
+    "35.4",
+    "35"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > The crack in the foundation": {
+   "skills": [
+    "what-you-can-tell"
+   ],
+   "lessons": [
+    "36.2"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > $\\sigma$-algebras: the family of legitimate events": {
+   "skills": [
+    "what-you-can-tell",
+    "sigma-algebras"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Examples, from trivial to indispensable": {
+   "skills": [
+    "what-you-can-tell",
+    "sigma-algebras"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Measures and probability measures": {
+   "skills": [
+    "sizes-and-limits",
+    "what-you-can-tell"
+   ],
+   "lessons": [
+    "36",
+    "36.3"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Three measures you already know": {
+   "skills": [
+    "measure-zero",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36",
+    "36.3"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Properties that fall out for free": {
+   "skills": [
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Random variables, done right": {
+   "skills": [
+    "what-you-can-tell",
+    "sigma-algebras",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > The distribution: pushing the measure forward": {
+   "skills": [
+    "sizes-and-limits",
+    "mixed-laws"
+   ],
+   "lessons": [
+    "36.4",
+    "36.3"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > ``Almost surely'': events of probability one": {
+   "skills": [
+    "sizes-and-limits",
+    "measure-zero"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > One framework, two worlds: unifying discrete and continuous": {
+   "skills": [
+    "mixed-laws",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Putting it together: the anatomy of a probability space": {
+   "skills": [
+    "what-you-can-tell",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36.4",
+    "36.1"
+   ]
+  },
+  "36-measure-theoretic-probability.tex > Summary of measure-theoretic foundations": {
+   "skip": "Summary of the chapter; everything in it is taught above."
+  },
+  "37-lebesgue-integral-expectation.tex > Why the Riemann Integral Is Not Enough": {
+   "skills": [
+    "lebesgue-integral",
+    "where-area-escapes"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > The cashier's parable": {
+   "skills": [
+    "lebesgue-integral",
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > A function Riemann cannot touch": {
+   "skills": [
+    "measure-zero",
+    "where-area-escapes"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > The Building Blocks: Simple Functions": {
+   "skills": [
+    "lebesgue-integral",
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Step 1: indicators": {
+   "skills": [
+    "lebesgue-integral",
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Step 2: simple functions": {
+   "skills": [
+    "lebesgue-integral",
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Step 3: nonnegative measurable functions": {
+   "skills": [
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Step 4: general functions": {
+   "skills": [
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.4"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Expectation Is a Lebesgue Integral": {
+   "skills": [
+    "integrals-from-levels",
+    "lebesgue-integral"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Recovering the discrete sum": {
+   "skills": [
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1",
+    "39.4"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Recovering the continuous integral": {
+   "skills": [
+    "lebesgue-integral",
+    "average-of-function"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > The mixed case, painlessly": {
+   "skills": [
+    "mixed-laws",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > The Convergence Theorems": {
+   "skills": [
+    "where-area-escapes",
+    "limit-swap"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Monotone Convergence": {
+   "skills": [
+    "integrals-from-levels",
+    "where-area-escapes"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Fatou's Lemma": {
+   "skills": [
+    "where-area-escapes",
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.3",
+    "37.2"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Dominated Convergence": {
+   "skills": [
+    "where-area-escapes",
+    "integrals-from-levels",
+    "limit-swap"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Why probability cannot live without them": {
+   "skills": [
+    "where-area-escapes"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > Almost Everywhere, and What the Integral Cannot See": {
+   "skills": [
+    "measure-zero",
+    "where-area-escapes",
+    "sizes-and-limits"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > The Bridge to Riemann": {
+   "skills": [
+    "measure-zero",
+    "where-area-escapes"
+   ],
+   "lessons": [
+    "37.4",
+    "37"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > A Fully Worked Computation": {
+   "skills": [
+    "integrals-from-levels"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-lebesgue-integral-expectation.tex > What to Carry Forward": {
+   "skip": "Summary of the chapter; everything in it is taught above."
+  },
+  "38-conditional-expectation-rigorous.tex > Why we are doing this again": {
+   "skills": [
+    "conditions-with-care",
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38",
+    "38.2"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > The best-guess picture": {
+   "skills": [
+    "best-allowed-guess",
+    "given-sigma-algebra"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Geometric interpretation: orthogonal projection": {
+   "skills": [
+    "best-allowed-guess",
+    "given-sigma-algebra"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Conditioning on a sigma-algebra: the definition": {
+   "skills": [
+    "best-allowed-guess",
+    "given-sigma-algebra"
+   ],
+   "lessons": [
+    "38",
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Reading the definition as orthogonality": {
+   "skills": [
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Why it exists: two routes to the same object": {
+   "skills": [
+    "best-allowed-guess",
+    "conditions-with-care"
+   ],
+   "lessons": [
+    "38.4",
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Uniqueness (almost surely)": {
+   "skills": [
+    "conditions-with-care",
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38.3"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Existence the easy way: the \\texorpdfstring{$L^2$}{L2} projection": {
+   "skills": [
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Existence the general way: Radon--Nikodym": {
+   "skills": [
+    "conditions-with-care"
+   ],
+   "lessons": [
+    "38.4"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > It really does recover everything you knew": {
+   "skills": [
+    "best-allowed-guess",
+    "given-sigma-algebra",
+    "conditions-with-care"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Conditioning on a discrete partition": {
+   "skills": [
+    "given-sigma-algebra",
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Conditioning on a continuous variable": {
+   "skills": [
+    "conditions-with-care",
+    "slices-of-a-density"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > The properties, re-proved from the definition": {
+   "skills": [
+    "conditions-with-care",
+    "best-allowed-guess",
+    "doob"
+   ],
+   "lessons": [
+    "38.3",
+    "38.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > The tower property, re-proved": {
+   "skills": [
+    "best-allowed-guess",
+    "conditions-with-care"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > A picture: the conditional expectation as a step function": {
+   "skills": [
+    "best-allowed-guess",
+    "given-sigma-algebra"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > The paradox that forced this rigor": {
+   "skills": [
+    "conditions-with-care",
+    "doob"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Why this is the right notion for martingales": {
+   "skills": [
+    "doob",
+    "conditions-with-care"
+   ],
+   "lessons": [
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Why this is the right notion for Bayesian updating": {
+   "skills": [
+    "best-allowed-guess",
+    "what-to-report"
+   ],
+   "lessons": [
+    "38.4",
+    "5.2",
+    "38.1",
+    "31.1"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > A fully worked example": {
+   "skills": [
+    "conditions-with-care",
+    "doob",
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38.1",
+    "38"
+   ]
+  },
+  "38-conditional-expectation-rigorous.tex > Summary": {
+   "skip": "Summary of the chapter; everything in it is taught above."
+  },
+  "38-conditional-expectation-rigorous.tex > Epilogue: Looking Back and Looking Forward": {
+   "skip": "A look back at the book, with no new mathematics."
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Sets: the language of events": {
+   "skills": [
+    "bending-sums",
+    "event-algebra"
+   ],
+   "lessons": [
+    "39.5"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > The basic operations": {
+   "skills": [
+    "bending-sums",
+    "event-algebra"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Useful identities": {
+   "skills": [
+    "bending-sums",
+    "event-algebra"
+   ],
+   "lessons": [
+    "39.5"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Cartesian products and power sets": {
+   "skills": [
+    "count-it-twice",
+    "arrangements",
+    "sigma-algebras"
+   ],
+   "lessons": [
+    "2.6",
+    "39.5"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Sigma-notation and the sums we cannot live without": {
+   "skills": [
+    "bending-sums",
+    "sum-identities"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Reading and bending $\\sum$": {
+   "skills": [
+    "bending-sums",
+    "count-it-twice"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > The arithmetic series": {
+   "skills": [
+    "bending-sums"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > The geometric series": {
+   "skills": [
+    "bending-sums",
+    "sum-identities"
+   ],
+   "lessons": [
+    "39.4"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > The exponential series": {
+   "skills": [
+    "bending-sums",
+    "poisson-counts"
+   ],
+   "lessons": [
+    "39.4"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > The binomial theorem": {
+   "skills": [
+    "bending-sums",
+    "sum-identities",
+    "count-it-twice"
+   ],
+   "lessons": [
+    "2.3",
+    "2.6"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Combinatorial identities: counting the same thing two ways": {
+   "skills": [
+    "count-it-twice",
+    "sum-identities"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Fundamental counting principles": {
+   "skills": [
+    "count-it-twice",
+    "arrangements",
+    "stars-bars",
+    "committees"
+   ],
+   "lessons": [
+    "2.5",
+    "2.4",
+    "2"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Identities and how to read them": {
+   "skills": [
+    "count-it-twice",
+    "sum-identities"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Inclusion--exclusion": {
+   "skills": [
+    "count-it-twice",
+    "inclusion-exclusion"
+   ],
+   "lessons": [
+    "39.5"
+   ]
+  },
+  "39-appendix-sets-sums-combinatorics.tex > Asymptotic approximations: Stirling's formula": {
+   "skills": [
+    "count-it-twice"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Part I: The Calculus You Need": {
+   "skills": [
+    "calculus-at-work",
+    "key-integrals"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Functions, slopes, and the derivative": {
+   "skills": [
+    "calculus-at-work"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > The integral as accumulated area": {
+   "skills": [
+    "calculus-at-work",
+    "density-reading"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > The Fundamental Theorem of Calculus": {
+   "skills": [
+    "calculus-at-work"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Integration techniques": {
+   "skills": [
+    "key-integrals",
+    "calculus-at-work"
+   ],
+   "lessons": [
+    "40.5",
+    "40"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Improper integrals and why tails can be finite": {
+   "skills": [
+    "calculus-at-work",
+    "key-integrals"
+   ],
+   "lessons": [
+    "40.7"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Functions of several variables and multiple integrals": {
+   "skills": [
+    "calculus-at-work",
+    "joint-densities"
+   ],
+   "lessons": [
+    "40.8",
+    "40"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Gradients: derivatives in many directions": {
+   "skills": [
+    "calculus-at-work",
+    "training-as-climbing"
+   ],
+   "lessons": [
+    "40.4",
+    "34.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Part II: The Linear Algebra You Need": {
+   "skills": [
+    "matrices-at-work",
+    "covariance-matrices"
+   ],
+   "lessons": [
+    "40.2",
+    "40.3"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Vectors and the dot product": {
+   "skills": [
+    "matrices-at-work"
+   ],
+   "lessons": [
+    "40.6"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Matrices as linear transformations": {
+   "skills": [
+    "matrices-at-work"
+   ],
+   "lessons": [
+    "40.2",
+    "40.3"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Transition matrices and the stochastic special case": {
+   "skills": [
+    "chain-steps",
+    "stationary",
+    "matrices-at-work"
+   ],
+   "lessons": [
+    "23",
+    "24.3",
+    "40.3"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Eigenvectors and eigenvalues": {
+   "skills": [
+    "matrices-at-work",
+    "covariance-matrices"
+   ],
+   "lessons": [
+    "40.3"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Symmetric and positive-definite matrices": {
+   "skills": [
+    "covariance-matrices",
+    "matrices-at-work"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > Orthogonal projection": {
+   "skills": [
+    "matrices-at-work",
+    "best-allowed-guess"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "40-appendix-calculus-linear-algebra.tex > How the Pieces Fit the Book": {
+   "skip": "A list of where each tool is used in the book, with no new mathematics."
+  }
+ }
+}

@@ -1,5 +1,6 @@
 import { clamp, during, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
+import MORE from './probability-book/more.js';
 const pct = (x) => `${Math.round(x * 1000) / 10}%`;
 
 // ---------- Shared by the lessons
@@ -42,7 +43,7 @@ const DARTS = (() => { const u = uniforms(777, 4000); return range(0, 1999).map(
 const RATIONALS = range(2, 14).flatMap((q) => range(1, q - 1).filter((p) => { let a = p, b = q; while (b) [a, b] = [b, a % b]; return a === 1; }).map((p) => [p, q]));
 const SHUFFLE = (() => { const u = uniforms(29, 88), o = range(0, 87).sort((a, b) => u[a] - u[b]), r = []; o.forEach((x, i) => { r[x] = i; }); return r; })();
 
-export default {
+const FIRST = {
   1: {
     title: 'Sharing the pot of an unfinished game',
     beats: [
@@ -910,3 +911,4 @@ export default {
     },
   },
 };
+export default { ...FIRST, ...MORE };

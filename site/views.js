@@ -2,6 +2,7 @@
 // {field, panel, value(), reveal(given), hint?()} and calls changed(ready).
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
 import { exact, fmt } from './easy.js';
+import { icon } from './icons.js';
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -19,12 +20,14 @@ const fits = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((
 // The maths fonts arrive after the first formula, and change its width.
 if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll('.shown').forEach(fit));
 const formula = (t) => { const el = h('span', { class: 'shown' }), inner = h('span'); el.append(inner); try { globalThis.katex.render(t, inner, { throwOnError: false, displayMode: true }); } catch { inner.textContent = t; } fits?.observe(el); return el; };
+/** How to type an answer, which nobody needs when the answer is tapped. */
+const TYPING = /^\(?(Give|Type|Answer|Write|Name|List|Put|Enter)\b(?=.*\b(letters?|numbers? of|the numbers|none|in that order|line numbers|rows?)\b)(?!.*(decimal|percent|fraction|nearest|\$)).{0,110}$/;
 /** A long problem in three voices: the setup, the main formula on a line of its own, and what's being asked. */
-function spoken(ask) {
-  if (ask.includes('\n')) return tex(ask);
+function spoken(ask, how) {
+  if (ask.includes('\n')) return [tex(ask), how ? h('span', { class: 'note' }, how) : null];
   const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
   const lines = [[]]; for (const b of bits) { if (b) lines.at(-1).push(b); else if (lines.at(-1).length) lines.push([]); }
-  const said = lines.filter((x) => x.length), flat = said.map((x) => x.map((y) => y[1]).join('')), size = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && size(t) > 11 && (size(t) < 30 || t.includes('begin'));
+  const said = lines.filter((x) => x.length && !(how && TYPING.test(x.map((y) => y[1]).join('').trim()))), flat = said.map((x) => x.map((y) => y[1]).join('')), size = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && size(t) > 11 && (size(t) < 30 || t.includes('begin'));
   // How to write the answer is a note. Every question is asked in the same voice; with no question mark, it's the last instruction.
   const note = flat.map((t, i) => i > 0 && !/\?/.test(t) && /^\(?(Give|Answer|Round|Type|Use|Count|Write|Ignore|Within|Get within|Name)\b/.test(t) && /decimal|percent|lowest|fraction|nearest|whole number|in order|in that order|separated|clock|letters|numbers of|ignored?|overhead|[Ww]ithin/.test(t) && t.length < 110), asks = flat.map((t) => /\?["”)]?\s*$/.test(t));
   if (!asks.includes(true)) { let i = note.lastIndexOf(false); if (i < 0) i = said.length - 1; note[i] = false; asks[i] = true; }
@@ -37,7 +40,7 @@ function spoken(ask) {
       const after = j && line[j - 1][0] && run.kids.at(-1)?.className === 'shown' && !text; text += math ? `$${t}$` : after ? t.replace(/^[.,:;?]\s*/, '') : t;
     }); flush();
   });
-  return blocks.map((x) => h('span', { class: x.voice }, x.kids));
+  return [...blocks.map((x) => h('span', { class: x.voice }, x.kids)), how ? h('span', { class: 'note' }, how) : null];
 }
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
@@ -112,10 +115,10 @@ const word = (g, s, x, y, c, w) => { const n = g.measureText(s).width; g.fillSty
 // ---------- Type a number, or a few, or a short piece of text
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 const parse = (t) => { const s = t.replace(/[,\s%°£]/g, '').replace('−', '-'), f = s.match(/^(-?[\d.]+)\/([\d.]+)$/), n = f ? f[1] / f[2] : Number(s); return s && Number.isFinite(n) ? n : null; };
-function question(q) {
+function question(q, how) {
   if (typeof q.ask !== 'string') return h('h1', { class: 'ask' }, matrix(q.ask.rows), q.say ? h('p', null, `${q.say} …`) : null);
   const plain = q.ask.replace(/\\[a-z]+|[${}\\^_]/gi, ''), size = q.wordy || q.show || plain.length > 26 || (q.ask.includes('$') && !q.big) ? (plain.length > 170 ? 'long more' : 'long') : q.ask.length > 11 ? 'mid' : '';
-  return h('h1', { class: `ask ${size}` }, size.startsWith('long') ? spoken(q.ask) : tex(q.ask), q.say ? h('p', null, tex(`${q.say} …`)) : null, q.show ? picture(q.show) : null);
+  return h('h1', { class: `ask ${size}` }, size.startsWith('long') ? spoken(q.ask, how) : tex(q.ask), q.say ? h('p', null, tex(`${q.say} …`)) : null, q.show && !how ? picture(q.show) : null);
 }
 function typed(q, { changed, check }, fields) {
   let at = 0; const value = () => { const v = inputs.map((x) => parse(x.value)); return v.includes(null) ? null : v; };
@@ -128,9 +131,39 @@ function typed(q, { changed, check }, fields) {
 }
 const num = (q, on) => { const v = typed(q, on, [{ unit: q.unit }]), get = v.value; return { ...v, value: () => get()?.[0] ?? null }; };
 const nums = (q, on) => typed(q, on, q.fields);
-function text(q, { changed }) {
+/** When every row of the table has its own letter or number and the answer is made of those, the rows are the answer: tap them. */
+const labels = (q) => { const first = q.show?.table?.rows.map((r) => String(r[0])); return first && first.length > 1 && new Set(first).size === first.length && first.every((x) => /^([A-Z]|\d)$/.test(x)) ? first : null; };
+export function tapped(q) {
+  const own = q.kind === 'text' && labels(q), hint = String(q.hint); if (!own) return null;
+  const got = q.answer === 'none' ? [] : [...String(q.answer).replace(/[ ,]/g, '')], full = got.length === own.length && new Set(got).size === own.length;
+  if (!got.every((x) => own.includes(x)) || new Set(got).size !== got.length) return null;
+  const mode = /^all the letters|^four letters, (rarest first, )?like [A-Z]{4}$/.test(hint) ? (full ? 'order' : null) : /^like [A-Z]( [A-Z])+$|^letters in order, like [A-Z] [A-Z]/.test(hint) ? 'order' : /^letters in order, like [A-Z]+$|^like \d( \d)*(, or none)?$|^(visit )?numbers in order/.test(hint) ? 'some' : /^a letter(, or none)?$/.test(hint) ? 'one' : null;
+  return mode && { mode, own, all: mode === 'order' && /^(all|four)/.test(hint), none: /or none/.test(hint), gap: /\d|[A-Z] [A-Z]/.test(hint) ? ' ' : '' };
+}
+function rows(q, { changed }, { mode, own, all, none, gap }) {
+  const t = q.show.table, wide = t.head.length > 2, picked = [], cell = (x) => tex(String(x).replace(/\\[t]?frac/g, '\\dfrac').replace(/^-(?=\d)/, '−'));
+  const tap = (n) => { const i = picked.indexOf(n); if (mode === 'order') { if (i >= 0) picked.splice(i); else picked.push(n); } else if (mode === 'one') { picked.length = 0; if (i < 0) picked.push(n); } else if (i >= 0) picked.splice(i, 1); else picked.push(n); show(); };
+  const keys = t.rows.map((r, n) => h('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': wide ? `Row ${own[n]}` : undefined, onclick: (e) => { e.stopPropagation(); tap(n); } }, h('i', null, own[n]), wide ? null : h('span', null, cell(r[1])), mode === 'order' && !wide ? h('b') : null));
+  const lines = wide ? t.rows.map((r, n) => h('tr', { onclick: () => tap(n) }, h('td', null, keys[n], mode === 'order' ? h('b') : null), r.slice(1).map((x) => h('td', null, cell(x))))) : keys;
+  const show = () => { lines.forEach((x, n) => { const i = picked.indexOf(n); press(keys[n], i >= 0); x.classList.toggle('on', i >= 0); if (mode === 'order') x.querySelector('b').textContent = i >= 0 ? i + 1 : ''; }); changed(all ? picked.length === own.length : none || picked.length > 0); };
+  const box = wide ? h('div', { class: 'under scroll' }, h('table', { class: 'taps' }, h('thead', null, h('tr', null, t.head.map((x) => h('th', null, tex(x))))), h('tbody', null, lines))) : h('div', { class: 'lines taps' }, t.head[1] && !/^(statement|claim|line|case|option|set|map)s?$/i.test(t.head[1]) ? h('p', { class: 'note' }, tex(t.head[1])) : null, lines);
+  const how = mode === 'one' ? (none ? 'Tap one, or none of them.' : 'Tap one.') : mode === 'order' ? 'Tap them in order.' : none ? 'Tap every one that fits. It may be none.' : 'Tap every one that fits.';
+  setTimeout(show);
+  return { field: h('div', { class: 'asked-rows' }, question(q, how), box), panel: [], ready: none, value: () => (mode === 'some' ? (picked.length ? picked.map((n) => own[n]).sort().join(gap) : none ? 'none' : null) : picked.length ? picked.map((n) => own[n]).join(gap) : none ? 'none' : null),
+    reveal: (given, right) => {
+      const good = q.answer === 'none' ? [] : [...String(q.answer).replace(/[ ,]/g, '')].map((x) => own.indexOf(x)), best = mode === 'order' && right ? [...picked] : good;
+      lines.forEach((x, n) => { const i = best.indexOf(n), mine = picked.indexOf(n); keys[n].disabled = true; x.onclick = null; x.classList.remove('on'); press(keys[n], false); if (mode === 'order') { x.querySelector('b').textContent = i >= 0 ? i + 1 : ''; if (i >= 0) x.classList.add('true', ...(given === null || i === mine ? [] : ['missed'])); else if (mine >= 0) x.classList.add('false'); } else if (i >= 0) x.classList.add('true', ...(given !== null && mine < 0 ? ['missed'] : [])); else if (mine >= 0) x.classList.add('false'); });
+      return null;
+    } };
+}
+function text(q, on) {
+  const taps = tapped(q); if (taps) return rows(q, on, taps);
+  const { changed } = on;
   const input = h('input', { id: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, 'aria-label': 'Your answer', maxLength: 60, oninput: () => changed(Boolean(input.value.trim())) });
-  return { field: question(q), panel: [h('label', { class: 'typed words' }, input), h('p', { class: 'soft' }, tex(q.hint))], value: () => input.value.trim() || null, focus: () => input.focus({ preventScroll: true }), reveal: () => null };
+  const field = question(q);
+  // On a graph, tapping a node writes its letter.
+  if (q.show?.graph && /letter|^like [A-Z]( [A-Z])+$/.test(q.hint)) { const names = q.show.graph.nodes.map((n) => String(n.label ?? n.id)); field.querySelectorAll('.pic g:has(.node)').forEach((el, i) => { el.style.cursor = 'pointer'; el.onclick = () => { if (input.disabled || !input.isConnected) return; input.value = `${input.value.trim()} ${names[i]}`.trim(); changed(true); }; }); }
+  return { typing: true, field, panel: [h('label', { class: 'typed words' }, input), h('p', { class: 'soft' }, tex(q.hint))], value: () => input.value.trim() || null, focus: () => input.focus({ preventScroll: true }), reveal: () => null };
 }
 function pick(q, { changed }) {
   let at = null; const opts = h('div', { class: 'opts' }, q.options.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { at = i; [...opts.children].forEach((x, j) => press(x, j === i)); changed(true); } }, tex(t))));
@@ -167,7 +200,7 @@ function plane(q) {
     slide.max = stages.length; if (edit && mine) extra.append(h('p', { class: 'soft' }, 'Change yours and watch the plane follow.'), edit((m) => { mine[0] = m; set(mine); at(1); tell(); }));
     // On a phone the grid stays in view while you read and change things below it.
     requestAnimationFrame(() => { const f = b.el.closest('.field'); if (f && matchMedia('(max-width:819px)').matches) { f.style.top = `${-(b.el.getBoundingClientRect().top - f.getBoundingClientRect().top)}px`; f.classList.add('held'); } play(); });
-    return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'text', onclick: play }, 'Play again'), slide), extra);
+    return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'bare', title: 'Play again', 'aria-label': 'Play again', onclick: play }, icon('replay')), slide), extra);
   };
   return { ...b, compare };
 }
