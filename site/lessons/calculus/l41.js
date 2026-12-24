@@ -44,7 +44,7 @@ export default {
         const gap = at(4) * (1 - end); for (const [p, o] of late) { g.dot(p, { r: 5 + 4 * gap, c: 'yellow', o }); if (gap > 0) g.dot(p, { r: 6.5 * gap, c: 'back', o: gap }); }
       }, true);
       const k = Math.min(7, Math.max(0, Math.round(shown))), F = (x) => { let d = 2 ** k, p = Math.round(x * d); while (p % 2 === 0 && d > 1) { p /= 2; d /= 2; } return d === 1 ? `${p}` : `${p}/${d}`; }; hud(g);
-      g.text(F(I[k][0]), [40, 288], { size: 15, bold: true, c: 'green' }); g.text(F(I[k][1]), [360, 288], { size: 15, bold: true, c: 'red' }); g.text(end > 0.5 ? (hit > 0 ? `met exactly at halving ${hit}` : 'not met in 7 halvings') : at(4) > 0 ? 'never the number itself' : `row ${k}`, [200, 288], { size: 14, c: 'yellow', o: Math.max(at(1), end) });
+      g.text(F(I[k][0]), [40, 288], { size: 15, bold: true, c: 'green' }); g.text(F(I[k][1]), [360, 288], { size: 15, bold: true, c: 'red' }); g.text(end > 0.5 ? (hit > 0 && hit <= m ? `met exactly at halving ${hit}` : `not met in ${m} halving${m === 1 ? '' : 's'}`) : at(4) > 0 ? 'never the number itself' : `row ${k}`, [200, 288], { size: 14, c: 'yellow', o: Math.max(at(1), end) });
     },
   },
 };

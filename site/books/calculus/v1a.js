@@ -98,7 +98,7 @@ export default [
         const i = int(r, -3, 4), j = int(r, -2, 3), c = int(r, 1, 10), d = int(r, 1, 9), top = 2 ** Math.max(i, 0) * 3 ** Math.max(j, 0), bot = 2 ** Math.max(-i, 0) * 3 ** Math.max(-j, 0); if (Math.abs(i) + Math.abs(j) < 2) return null;
         const ans = c * (i * 0.6931 + j * 1.0986);
         return num(`Write $M(a)$ for the slope of $y = a^x$ at $x = 0$. You're told $M(2) = 0.6931$ and $M(3) = 1.0986$. What is the slope of $y = ${c === 1 ? '' : c + ' \\times '}${bot === 1 ? top : `\\left(${frac(top, bot)}\\right)`}^x + ${d}$ at $x = 0$, to 2 decimal places?`, round(ans, 2),
-          [`$M$ behaves like a logarithm (it is $\\ln$): $M(ab) = M(a) + M(b)$ and $M(a^k) = kM(a)$`, `$${frac(top, bot)} = 2^{${i}} \\times 3^{${j}}$, so $M = ${i}(0.6931) ${j < 0 ? '-' : '+'} ${Math.abs(j)}(1.0986) = ${round(ans / c, 4)}$`, `Multiply by ${c}; the ${d} only shifts the graph up: $${round(ans, 2)}$`], { near: 0.02 });
+          [`$M$ behaves like a logarithm (it is $\\ln$): $M(ab) = M(a) + M(b)$ and $M(a^k) = kM(a)$`, `$${frac(top, bot)} = 2^{${i}} \\times 3^{${j}}$, so $M = ${[i && `${i}(0.6931)`, j && `${i ? (j < 0 ? '- ' : '+ ') + Math.abs(j) : j}(1.0986)`].filter(Boolean).join(' ')} = ${round(ans / c, 4)}$`, `Multiply by ${c}; the ${d} only shifts the graph up: $${round(ans, 2)}$`], { near: 0.02 });
       }],
     ] },
   ] },

@@ -8,7 +8,7 @@ export default {
   'speed-graphs': [
     (q) => { const [a, b] = nums(q, /between \$t = (\d+)\$ and \$t = (\d+)\$/); return integ(curveFn(q), a, b); },
     (q) => { const f = curveFn(q), T = q.show.plot.x[1]; return { near: [integ(f, 0, T), integ((t) => Math.abs(f(t)), 0, T)], tol: 1e-4 }; },
-    (q) => { const f = curveFn(q), T = q.show.plot.x[1], h = 1e-3; let s = 0, best = 0, far = 0, back = null; for (let t = 0; t < T && back === null; t += h) { s += f(t + h / 2) * h; if (s > best + 1e-9) { best = s; far = t + h; } if (s <= 0 && t > 0.5) back = t + h; } return { near: [far, back], tol: 2e-3 }; },
+    (q) => { const f = curveFn(q), T = q.show.plot.x[1], h = 1e-3; let s = 0, best = 0, far = 0, back = null; for (let t = 0; t < T - 1e-9; t += h) { s += f(t + h / 2) * h; if (Math.abs(s) > best + 1e-6) { best = Math.abs(s); far = t + h; } if (back === null && s <= 0 && t > 0.5) back = t + h; } assert.ok(Math.abs(s) < best - 0.05, 'nearly as far at the end'); return { near: [far, back], tol: 2e-3 }; },
   ],
   'instant-reasoning': [
     (q) => {

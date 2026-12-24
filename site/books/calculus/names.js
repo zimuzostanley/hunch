@@ -27,7 +27,7 @@ export default {
   'the-right-guess': { 1450: 'This is the method of undetermined coefficients: guess the form, then find the numbers.' },
   'roots-and-motion': { 1250: 'On the border the motion is critically damped. With real, different roots it is overdamped, and with roots that are not real it is underdamped and swings.', 1550: 'This is the underdamped case.', 1800: (q) => `This is the ${/double root/.test(q.steps.join()) ? 'critically damped' : 'overdamped'} case.` },
   'far-from-rest': { 1450: 'A law without any chance in it, whose near starts still part like this, is called chaotic.', 1550: 'Such a loop is called a limit cycle.' },
-  'archimedes-nesting': { 1650: 'Intervals one inside the other, with lengths that tend to 0, are called nested. By completeness they share exactly one number.' },
+  'archimedes-nesting': { 1650: 'Intervals that lie one inside the other like this are called nested.' },
 };
 
 /** Adds the sentence as a step of its own, or to the last step when there are six already. */

@@ -34,9 +34,9 @@ export default {
       { say: 'Farther out the same tile grows much more. To add up on the right, each tile must count with its new size.' },
       { say: 'Move the tile. Where is it not stretched at all, and where does it shrink?' },
     ],
-    controls: [slider('u', 'u', 0.05, 1.3, 0.01, 0.4, n2), slider('v', 'v', 0.05, 1.3, 0.01, 0.9, n2)],
+    controls: [slider('u', 'u, middle of the tile', 0.1, 1.4, 0.01, 0.4, n2), slider('v', 'v, middle of the tile', 0.1, 1.4, 0.01, 0.9, n2)],
     draw(g, at, v) {
-      const end = at(5), T = (a, b) => [a * a - b * b, 2 * a * b], u0 = mix(mix(0.45, 1.15, at(4)), v.u, end), v0 = mix(mix(0.4, 0.8, at(4)), v.v, end), d = 0.2, go = at(1), k = (a, b) => { const [x, y] = T(a, b); return [mix(a, x, go), mix(b, y, go)]; }, grid = range(8, (i) => i * d), M = 1.4;
+      const end = at(5), T = (a, b) => [a * a - b * b, 2 * a * b], d = 0.2, u0 = mix(mix(0.45, 1.15, at(4)), v.u - d / 2, end), v0 = mix(mix(0.4, 0.8, at(4)), v.v - d / 2, end), go = at(1), k = (a, b) => { const [x, y] = T(a, b); return [mix(a, x, go), mix(b, y, go)]; }, grid = range(8, (i) => i * d), M = 1.4;
       g.panel([10, 34, 170, 200], [-0.12, 1.62, -0.12, 1.92], () => { for (const c of grid) { g.line([[c, 0], [c, M]], { c: 'blue', w: 1.5, o: 0.7, upto: at(0) }); g.line([[0, c], [M, c]], { c: 'soft', w: 1.5, o: 0.7, upto: at(0) }); } g.rect(u0, v0, d, d, { c: 'yellow', w: 2, fill: 0.6 }); });
       g.panel([190, 34, 204, 200], [-2.2, 2.3, -0.3, 4.11], () => {
         if (go <= 0) return; for (const c of grid) { g.line(range(29, (i) => k(c, (M * i) / 28)), { c: 'blue', w: 1.5, o: 0.7 * go }); g.line(range(29, (i) => k((M * i) / 28, c)), { c: 'soft', w: 1.5, o: 0.7 * go }); }

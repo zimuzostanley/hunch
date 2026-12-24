@@ -60,7 +60,7 @@ export default {
     title: 'Strips where they are needed',
     beats: [
       { say: 'A curve that is calm nearly everywhere, with one sharp peak. We want its area without wasting work.' },
-      { say: 'Many equal strips would be wasted on the calm parts. Few of them would miss the peak.', move: 4 },
+      { say: 'Many equal strips would be wasted on the calm parts. Too few strips miss the peak.', move: 4 },
       { say: 'So begin with four pieces, and test each: work it out as one piece, then as two halves. If the two values agree, it is done.' },
       { say: 'Where they differ, cut the piece in two and test the halves. The difference tells the error, though no one knows the true area.', move: 4 },
       { say: 'Again and again, but only where the test fails. The cuts crowd together round the peak.', move: 7 },

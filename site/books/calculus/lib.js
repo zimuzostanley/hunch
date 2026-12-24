@@ -5,23 +5,39 @@ export const nonzero = (r, lo, hi) => { for (let i = 0; i < 12; i++) { const x =
 export { choices, choose, fact, frac, gcd, int, pick, poly, round, sample, shuffle };
 
 // ---------- Problems
+const OVER1 = /([+-] ?)?\\frac\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\{1\}/g, TOP = /\{[^{}]*\}|\([^()]*\)/g;
+const outer = (a) => { let t = a; for (let i = 0; i < 4; i++) t = t.replace(TOP, 'x'); return t; };
+/** Writes a fraction over 1 as its top. A sum keeps brackets where something multiplies it or is taken from it. */
+export const flat = (s) => s.replace(OVER1, (m, sign = '', a, at, all) => {
+  const left = all.slice(0, at), right = all.slice(at + m.length), minus = a[0] === '-', sum = /.[+-]/.test(outer(a).trim());
+  const joins = /[\w)}\]] *$/.test(left) && !/\\(?:to|le|ge|ne|neq|approx|quad|pm) *$/.test(left), after = /^ ?(?:[\w({^]|\\(?!right|to|le|ge|ne|approx|quad|pm|end|[\\ ,;}]))/.test(right);
+  if (sign && minus && !sum && joins) return `${sign[0] === '-' ? '+' : '-'}${sign.slice(1)}${a.slice(1).trimStart()}`;
+  const before = sign ? minus || sign === '-' || sign === '- ' : joins;
+  return sign + ((sum && (before || after)) || (minus && before) ? `(${a})` : !sign && /[A-Za-z]$/.test(left) && /^\w/.test(a) ? ` ${a}` : a);
+});
+/** 1x becomes x, x^1 becomes x, and a minus after a times sign gets brackets. The 1 of a fraction, a limit or an index stays. */
+export const ONES = [
+  [/(?<![\d.^_]|frac)1(?=(?:[a-zXYTN]|\\(?:pi|left|ln|sin|cos|tan|arctan|sqrt|theta|lambda|omega))(?![a-zA-Z]))/g, ''],
+  [/(?<=[+\-=$(] ?)1\((?!\d)/g, '('],
+  [/(?<=[a-zA-Z)\]])(?<!_\w)\^(?:\{1\}|1(?![\d,./]))/g, ''],
+  [/(\\times|\\cdot) ?-(\d+(?:\.\d+)?)(?![\d.^])/g, '$1 (-$2)'],
+];
 /** Tidies generated TeX: a/1 becomes a, 1x becomes x, + -3 becomes - 3, +0 goes, and long decimals are rounded. */
 export const TIDY = [
   [/\d+\.\d{9,}/g, (x) => `${round(Number(x), 6)}`],
-  [/\\frac\{([^{}]+)\}\{1\}/g, (_, a) => (/.[+-]/.test(a) ? `(${a})` : a)],
+  [/^.*$/s, flat],
   [/\{\(([xt])\)(?=\^)/g, '{$1'],
-  [/(?<![\d.]|\\frac)1(?=(?:[a-zXYTN]|\\pi|\\left|\\ln)(?![a-zA-Z]))/g, ''],
-  [/([+-])1\((?!\d)/g, '$1('],
-  [/(?<=[a-zA-Z)\]])\^(?:\{1\}|1(?![\d,./]))/g, ''],
-  [/ ?[+-] ?0(?![\d.^]| ?\\(?:times|cdot|frac))/g, ''],
+  ...ONES,
+  [/(?<=[\w)}\]'|!]) ?[+-] ?0(?= ?(?:[$+\-)\]}=<>,|;&]|\\(?:right|to|le|ge|approx|quad|pm|end|\\|,)))/g, ''],
   [/\\left\((-?\d+)\\right\)/g, '($1)'],
   [/(?<![a-zA-Z{}')\]\\])\(([xtnk])\)/g, '$1'],
   [/\+ -(?=[\d\\a-z])/g, '- '], [/- -(?=\d)/g, '+ '],
-  [/\\times -([\d.]+)/g, '\\times (-$1)'],
   [/(= [^=$]+?) \1(?=[$,])/g, '$1'], [/\$([^=$]+?) = \1\$/g, '$$$1$$'],
   [/  +/g, ' '],
 ];
-export const once = (s) => TIDY.reduce((t, [a, b]) => t.replace(a, b), s), tidyTex = (s) => s.replace(/\$[^$]*\$/g, (m) => once(once(m)));
+/** The tests listen here: seen(before, after) hears every text that is tidied. */
+export const watch = { seen: null };
+export const once = (s) => TIDY.reduce((t, [a, b]) => t.replace(a, b), s), tidyTex = (s) => { const t = s.replace(/\$[^$]*\$/g, (m) => once(once(m))); watch.seen?.(s, t); return t; };
 export const num = (ask, answer, steps, more) => ({ kind: 'num', ask: tidyTex(ask), answer: round(answer, 9), steps: steps.map(tidyTex), ...more });
 /** fields: [label, answer, near?] */
 export const nums = (ask, fields, steps, more) => ({ kind: 'nums', ask: tidyTex(ask), fields: fields.map(([label, x, near]) => ({ label, answer: round(x, 9), ...(near && { near }) })), steps: steps.map(tidyTex), ...more });

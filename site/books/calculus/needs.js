@@ -30,7 +30,7 @@ export default {
   'choose-u': { 1600: 1, 1850: 1 },
   'parts-machines': { 1750: 1 }, 'fractions-by-insight': { 1900: 1 },
   'does-it-converge': { 1450: TWO, 1800: TWO }, 'tails-and-ends': { 1950: SPLIT },
-  'moving-the-axis': { 1900: 1 }, 'lengths-and-chances': { 1750: 1 },
+  'moving-the-axis': { 1900: 1 }, 'lengths-and-chances': { 1750: 1 }, 'bands-of-skin': { 1800: [[], [0], [0], [1, 2], [3]] },
   'design-a-rule': { 1900: TWO },
   'rates-add-over-paths': { 1600: 1 }, 'limits-from-all-sides': { 1500: 1 },
   'where-it-heads': { 1480: 1, 1550: 1 }, 'limit-game': { 1550: TWO, 1650: 1, 1850: 1, 1950: 1 },

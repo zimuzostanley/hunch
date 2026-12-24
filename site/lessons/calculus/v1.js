@@ -723,7 +723,7 @@ export default {
       { say: 'An ordinary curve has an ordinary slope. This one is $\\frac{\\partial f}{\\partial x}$: treat $y$ as a constant and differentiate.' },
       { say: 'Now hold $x$ still and move only $y$. Same point, another curve, another slope: $\\frac{\\partial f}{\\partial y}$.' },
       { say: 'The two tangent lines span a flat sheet, the tangent plane. Close to the point, the surface is nearly that sheet.' },
-      { say: 'Move the point. There’s one place on this surface where both slopes are zero. Can you find it?' },
+      { say: 'Move the point. There are two places on this surface where both slopes are zero. Find both. Is either of them a summit?' },
     ],
     controls: [slider('x', '$x$', -1.4, 1.4, 0.02, 0.4), slider('y', '$y$', -1.4, 1.4, 0.02, -0.7)],
     draw(g, at, v) {

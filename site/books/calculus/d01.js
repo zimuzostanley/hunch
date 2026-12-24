@@ -19,9 +19,9 @@ export default {
       }],
       [1750, 110, (r) => {
         const k = int(r, 2, 4), v = Array.from({ length: k }, () => int(r, 1, 9)), pts = [...v.map((y, t) => [t, y]), [k, 0]], P = area(pts, 0, k), B = pick(r, [1, 2, 3, 4, 5, 6, 8].filter((x) => (4 * P) % x === 0 && x < 2 * P)), flat = (2 * P - B) / (2 * B), back = k + 1 + flat; if (!B || back > 14 || back !== Math.round(back * 4) / 4) return null;
-        const end = Math.ceil(back) + 1; pts.push([k + 1, -B], [end, -B]);
+        const end = Math.floor(back) + 1; if ((end - back) * B >= P) return null; pts.push([k + 1, -B], [end, -B]);
         return { kind: 'nums', ask: 'The plot shows the velocity of a shuttle on a straight track in m/s against time in seconds, made of straight pieces. When is it farthest from where it started, and when is it back there?', fields: [{ label: 'Farthest at t =', answer: k }, { label: 'Back at t =', answer: back }], show: plotOf([pts], [0, end], [-B - 1, Math.max(...v) + 1]),
-          steps: [`While the velocity is positive the shuttle is still moving away, so it is farthest when the graph crosses the axis: $t = ${k}$.`, `By then it has gone the area above the axis: $${P}$ m.`, `It is back when the area below the axis matches that. The first second below the axis gives $\\tfrac12 \\times ${B} = ${B / 2}$ m.`, `The remaining $${P - B / 2}$ m at $${B}$ m/s takes $${flat}$ s, so it is back at $t = ${k + 1} + ${flat} = ${back}$.`] };
+          steps: [`While the velocity is positive the shuttle is still moving away, so it is farthest when the graph crosses the axis: $t = ${k}$.`, `By then it has gone the area above the axis: $${P}$ m.`, `It is back when the area below the axis matches that. The first second below the axis gives $\\tfrac12 \\times ${B} = ${B / 2}$ m.`, `The remaining $${P - B / 2}$ m at $${B}$ m/s takes $${flat}$ s, so it is back at $t = ${k + 1} + ${flat} = ${back}$.`, `Afterwards it goes on to the other side, but by $t = ${end}$ only $${(end - back) * B}$ m, which is less than $${P}$ m.`] };
       }],
     ] },
     { id: 'instant-reasoning', name: 'The logic of speed at an instant', lesson: 10, rungs: [

@@ -3,7 +3,7 @@ import { bare, clean, fr, int, nonzero, off, par, pick, plus, poly, round, sever
 import { flawQ, orderQ, pickQ, xm } from './dk.js';
 
 const pw = (s, n) => (n === 0 ? '' : n === 1 ? s : `${s}^{${n}}`), K = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`), U = (a) => (a ? `(${xm(a)})` : 'x');
-const LEGAL = ['Yes: $\\Delta u \\ne 0$ for every small enough $h \\ne 0$', 'No: $\\Delta u = 0$ for some $h \\ne 0$ as close to 0 as you like, though not for all small $h$', 'No: $\\Delta u = 0$ for every small $h$', 'No, and the chain rule does not apply either: $g$ has no derivative there'];
+const LEGAL = ['Yes: $\\Delta u \\ne 0$ for all small $h \\ne 0$, and $g$ has a derivative there', 'No: $\\Delta u = 0$ for some $h \\ne 0$ as near 0 as you like, but not for all. The rule still holds', 'No: $\\Delta u = 0$ for every small $h$. The rule still holds', 'No, and the chain rule does not apply either: $g$ has no derivative there'];
 
 export default {
   11: [
@@ -35,7 +35,7 @@ export default {
         }
         const c = nonzero(r, -9, 9), D = `(${poly([1, c])})`, f = (s) => `Put $f = ${pw(L, n)}$ and $g = ${poly([1, c])}$. Then $y' = ${s}$.`, F = (s) => `Here $f' = ${s}$ and $g' = 1$.`, T = (s) => `So $y' = ${s}$.`, P = `${n * a}${pw(L, n - 1)}`, right = `\\frac{${P}${D} - ${pw(L, n)}}{${D}^2}`, Z = (s) => `Factoring gives $y' = \\frac{${pw(L, n - 1)}(${s})}{${D}^2}$.`;
         return flawQ(r, { claim: `The derivative of $y = \\frac{${pw(L, n)}}{${poly([1, c])}}$`, lines: [f("\\frac{f'g - fg'}{g^2}"), F(P), T(right), Z(poly([(n - 1) * a, n * a * c - b]))], sound: 0.2, decoys, faults: [
-          { at: 0, line: f("\\frac{fg' - f'g}{g^2}"), then: [F(P), T(`\\frac{${pw(L, n)} - ${P}${D}}{${D}^2}`), Z(poly([-(n - 1) * a, b - n * a * c]))], why: 'The two terms on top are in the wrong order', fix: "Raising the top raises the fraction, so $f'g$ carries the plus sign." },
+          { at: 0, line: f("\\frac{fg' - f'g}{g^2}"), then: [F(P), T(`\\frac{${pw(L, n)} - ${a < 0 ? `(${n * a})` : n * a}${pw(L, n - 1)}${D}}{${D}^2}`), Z(poly([-(n - 1) * a, b - n * a * c]))], why: 'The two terms on top are in the wrong order', fix: "Raising the top raises the fraction, so $f'g$ carries the plus sign." },
           { at: 0, line: f("\\frac{f'}{g'}"), then: [F(P), T(P)], why: 'The derivative of a fraction is not the fraction of the derivatives', fix: "It is $\\frac{f'g - fg'}{g^2}$. Test the short version on $\\frac{x^2}{x}$: it gives $2x$, but the derivative is 1." },
           { at: 1, line: F(`${n}${pw(L, n - 1)}`), then: [T(`\\frac{${n}${pw(L, n - 1)}${D} - ${pw(L, n)}}{${D}^2}`), Z(poly([n - a, n * c - b]))], why: 'The slope of the inside has been left out', fix: `$f' = ${P}$.` },
           { at: 3, line: Z(poly([(n - 1) * a, n * a * c + b])), why: 'The minus sign has to reach every term of the bracket it stands before', fix: `$${n * a}${D} - ${L} = ${poly([(n - 1) * a, n * a * c - b])}$.` },

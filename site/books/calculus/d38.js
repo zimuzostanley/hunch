@@ -81,7 +81,7 @@ export default {
     { id: 'pushing-a-spring', name: 'Pushing a spring', lesson: '38.1', rungs: [
       [1500, 65, (r) => {
         const w = int(r, 2, 7), p = int(r, 1, 9), q = int(r, 1, 9), F = int(r, 1, 200), A = F / (w * w - p * p), B = F / (w * w - q * q); if (p === q || p === w || q === w || Math.abs(A * 100 - Math.round(A * 100)) > 1e-9 || Math.abs(B * 100 - Math.round(B * 100)) > 1e-9) return null;
-        return nums(`A spring follows $y'' + ${w * w}y = F(t)$. For $F = ${F}\\cos ${K(p)}t$ one motion is $C\\cos ${K(p)}t$. For $F = ${F}\\cos ${K(q)}t$ one is $D\\cos ${K(q)}t$. Find $C$ and $D$.`, [['$C$', N(A)], ['$D$', N(B)]], [`Put in $C\\cos ${K(p)}t$: $(${w * w} - ${p * p})C = ${F}$, so $C = ${N(A)}$.`, `In the same way $(${w * w} - ${q * q})D = ${F}$, so $D = ${N(B)}$.`, `The spring alone swings with the frequency ${w}. Pushed more slowly than that it goes along with the push. Pushed faster it goes against it, and that is the minus sign.`]);
+        return nums(`A spring follows $y'' + ${w * w}y = F(t)$. For $F = ${F}\\cos ${K(p)}t$ one motion is $C\\cos ${K(p)}t$. For $F = ${F}\\cos ${K(q)}t$ one is $D\\cos ${K(q)}t$. Find $C$ and $D$.`, [['$C$', N(A)], ['$D$', N(B)]], [`Put in $C\\cos ${K(p)}t$: $(${w * w} - ${p * p})C = ${F}$, so $C = ${N(A)}$.`, `In the same way $(${w * w} - ${q * q})D = ${F}$, so $D = ${N(B)}$.`, `The spring alone swings with the frequency ${w}. Pushed more slowly than that it goes along with the push. ${A < 0 || B < 0 ? 'Pushed faster it goes against it, and that is the minus sign.' : 'Both pushes are slower than that, so both answers are positive.'}`]);
       }],
     [1600, 75, (r) => {
         const w = int(r, 1, 12), F = int(r, 1, 12), T = int(r, 2, 60), H = (F * T) / (2 * w); if (H % 1) return null;

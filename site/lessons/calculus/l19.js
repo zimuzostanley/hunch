@@ -17,7 +17,7 @@ export default {
     ],
     controls: [slider('m', 'slope at the crossing', -1.6, 1.6, 0.01, 0.4, n2), slider('s', 'start', 0.05, 1.95, 0.01, 0.2, n2)],
     draw(p, at, v) {
-      const end = at(6), m = mix(mix(mix(mix(0.7, -0.75, at(3)), -1.15, at(4)), 0, at(5)), v.m, end), c = mix(mix(0, 0.35, at(5)), 0, end), s = mix(mix(0.15, 0.45, at(3)), v.s, end), s2 = mix(s, 0.62, at(4) * (1 - at(5))), x0 = mix(s2, 0.1, at(5) * (1 - end));
+      const end = at(6), m = mix(mix(mix(mix(0.7, -0.75, at(3)), -1.15, at(4)), 0, at(5)), v.m, end), c = mix(mix(0, 0.35, at(5)), 0, end), s = mix(mix(0.15, 0.62, at(3)), v.s, end), x0 = mix(s, 0.1, at(5) * (1 - end));
       const pts = [[x0, 0]]; let x = x0; for (let i = 0; i < 14; i++) { const y = g(x, m, c); pts.push([x, y], [y, y]); x = y; if (Math.abs(x) > 6) break; }
       const show = at(6) > 0 ? 29 : at(0) + at(1) + at(2) * 27, k = Math.min(pts.length - 1, Math.floor(show)), part = pts.slice(0, k + 1); if (k < pts.length - 1) { const t = show - k; part.push([mix(pts[k][0], pts[k + 1][0], t), mix(pts[k][1], pts[k + 1][1], t)]); }
       p.panel([82, 10, 246, 246], [-0.1, 2.1, -0.1, 2.1], () => {

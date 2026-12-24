@@ -3,9 +3,10 @@
 // `fill` puts them into the chapters, and tells every order problem which other orders are right (needs.js), and names ideas as the book does (names.js). New rungs go in by rating, so no two rungs of a skill may share one.
 import g02 from './g02.js'; import g04 from './g04.js'; import g08 from './g08.js'; import g09 from './g09.js'; import g10 from './g10.js'; import g16 from './g16.js'; import g20 from './g20.js'; import g25 from './g25.js'; import g28 from './g28.js'; import g29 from './g29.js'; import g30 from './g30.js'; import g32 from './g32.js'; import g35 from './g35.js'; import g41 from './g41.js';
 import h01 from './h01.js'; import h06 from './h06.js'; import h11 from './h11.js'; import h18 from './h18.js'; import h24 from './h24.js'; import h27 from './h27.js'; import h35 from './h35.js';
+import i26 from './i26.js';
 import needs, { withNeeds } from './needs.js'; import names, { withName } from './names.js'; import { tidy } from './tidy.js';
 
-export default [g02, g04, g08, g09, g10, g16, g20, g25, g28, g29, g30, g32, g35, g41, h01, h06, h11, h18, h24, h27, h35].flat();
+export default [g02, g04, g08, g09, g10, g16, g20, g25, g28, g29, g30, g32, g35, g41, h01, h06, h11, h18, h24, h27, h35, i26].flat();
 
 /** The lesson that teaches each older skill, where its chapter does not say so. */
 const lessons = { 'trig-equations': '4.4', 'where-smooth': '10.2', 'rules-from-data': '11.2', 'power-forms': '18.2', 'newton-trouble': '19.2', 'moving-limits': '21.2', 'trig-integrals': '24.3', 'length-work': '26.3', 'lengths-and-chances': '26.4', 'design-a-rule': '27.2', 'phase-portraits': '39.4', 'closing-in': '41.3', 'archimedes-nesting': '41.2', 'sup-inf': '41.1',

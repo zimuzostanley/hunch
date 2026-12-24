@@ -13,7 +13,7 @@ export default {
       { say: 'Take the positive terms alone: $1 + \\frac13 + \\frac15 + \\dots$ They climb past every height. The negative ones alone fall past every depth.' },
       { say: 'So aim at any height, say 1.5. Add positive terms until you have just passed it.' },
       { say: 'Then take one negative term, which drops you below. Then positive ones again. You never run out of either kind.' },
-      { say: 'You miss by less than the last term you used, and the terms tend to 0. So the totals settle on the target.' },
+      { say: 'At a crossing you miss by at most the term that crossed. Up to the next crossing you only come closer. The terms tend to 0, so the totals settle on the target.' },
       { say: 'Choose the target. Every term is used exactly once. Why does this trick fail for $1 - \\frac14 + \\frac19 - \\dots$?' },
     ],
     controls: [slider('t', 'target', -0.6, 1.7, 0.05, 0.3, n2)],

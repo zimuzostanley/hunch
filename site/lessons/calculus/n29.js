@@ -8,7 +8,7 @@ export default {
       { say: 'The terms $\\frac{1}{n^2}$ as bars, each of width 1. So the sum of the series is the total area of the bars.' },
       { say: 'Draw the curve $\\frac{1}{x^2}$. It touches each bar at its top right corner, because there $x = n$.' },
       { say: 'The curve falls. So from the second bar on, every bar lies under it, and all of them together have less area than the curve.' },
-      { say: 'The area under the curve from 1 on is 1, however far you go. So the totals never pass $1 + 1 = 2$.' },
+      { say: 'The area under the curve from 1 on is never more than 1, however far you go. So the totals never pass $1 + 1 = 2$.' },
       { say: 'The totals rise and have a ceiling. So they settle: the series converges. No sum had to be found.' },
       { say: 'Now push every bar one place to the right. The curve runs below their tops: here the bars have more area than the curve.' },
       { say: 'So bars and curve share one fate. Change the power. From where on does the area grow without end?' },

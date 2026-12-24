@@ -15,7 +15,7 @@ export default {
     ],
     controls: [slider('u', '$u$', 0, 0.9, 0.01, 0.5), slider('v', '$v$', 0, 0.9, 0.01, 0.4), slider('e', '$\\varepsilon$', 0.1, 4, 0.05, 1.2)],
     draw(g, at, s) {
-      const end = at(5), half = at(3), small = at(4), u = mix(mix(mix(0.8 * at(1), 0.4, half), 0.13, small), s.u, end), v = mix(mix(mix(0.8 * at(1), 0.4, half), 0.19, small), s.v, end), e = mix(1.2, s.e, end), gap = 0.12 * during(at(2), 0, 0.6) * (1 - 0.6 * half), cut = at(2);
+      const end = at(5), half = at(3), small = at(4), u = mix(mix(mix(0.8 * at(1), 0.4, half), 0.19, small), s.u, end), v = mix(mix(mix(0.8 * at(1), 0.4, half), 0.13, small), s.v, end), e = mix(1.2, s.e, end), gap = 0.12 * during(at(2), 0, 0.6) * (1 - 0.6 * half), cut = at(2);
       g.panel([14, 14, 236, 180], [-0.62, 4.25, -0.5, 3.22], () => {
         g.rect(0, 0, L * at(0), M * at(0), { c: 'soft', fill: 0.3, w: 1.5 });
         if (u > 0.002) g.rect(L + gap, 0, u, M, { c: 'blue', fill: 0.6, w: 1.5, o: at(1) }); if (v > 0.002) g.rect(0, M + gap, L, v, { c: 'yellow', fill: 0.6, w: 1.5, o: at(1) }); if (u > 0.002 && v > 0.002) g.rect(L + gap, M + gap, u, v, { c: 'red', fill: 0.7, w: 1.5, o: at(1) });

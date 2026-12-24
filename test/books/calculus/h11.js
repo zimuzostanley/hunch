@@ -1,6 +1,6 @@
 // Checks for chapters 11 to 17, fourth pass.
 import { diff, fun, get, near, parse, val } from './kit.js';
-import { numbers, only } from './dkit.js';
+import { assert, numbers, only } from './dkit.js';
 
 const bare = (o) => o.slice(1, -1), RAD = Math.PI / 180;
 /** The outermost step of an expression without x-free outer factors: its last operation. */
@@ -18,7 +18,13 @@ export default { rungs: {
   'error-spread': { 1300: (q) => { const [Q] = get(q.ask, /\$Q = (.*?)\$/), e = get(q.ask, /by ([\d.]+)% in \$x\$, ([\d.]+)% in \$y\$ and ([\d.]+)% in/).map(Number), n = ['x', 'y', 'z'], base = { x: 1.3, y: 1.7, z: 0.9 }, v0 = val(Q, base), part = n.map((s, i) => Math.abs(val(Q, { ...base, [s]: base[s] * (1 + e[i] * 1e-5) }) / v0 - 1) * 1e5), top = part.indexOf(Math.max(...part)); return only(q, (o) => o.startsWith(`$${n[top]}$`) && near(numbers(o)[0], part[top], 1e-2)); } },
   'mvt-point': { 1250: (q) => { const [a, b, t, lim] = get(q.ask, /kilometre (\d+) and another at kilometre ([\d.]+), (\d+) minutes later\. The limit is (\d+)/).map(Number), v = ((b - a) * 60) / t; return only(q, (o) => { const m = /exactly (\d+) km/.exec(o); return Boolean(m) && near(Number(m[1]), v, 1e-9) && (/so it broke/.test(o) === v > lim); }); } },
   'derivative-bounds': { 1500: (q) => { const [s, a, fa, ga, b] = get(q.ask, /f'\(x\) \\(ge|le) g'\(x\)\$ .* \$f\((?:-?\d+)\) = (-?\d+)\$ and/) && [get(q.ask, /\\(ge|le) g'/)[0], ...get(q.ask, /\$f\((-?\d+)\) = (-?\d+)\$ and \$g\(-?\d+\) = (-?\d+)\$\. What follows at \$x = (-?\d+)\$/)].map((x, i) => (i ? Number(x) : x)), dir = s === 'ge' ? 1 : -1, gaps = [0, 0.3, 1, 5, 40].map((k) => fa - ga + dir * k * (b - a)); return only(q, (o) => { if (/^Nothing/.test(o)) return gaps.some((g) => g > 0) && gaps.some((g) => g < 0); const [op, c = '0'] = get(o.replace(/ ([+-]) (\d+)\$/, ' $1$2$'), /\) (\\ge|\\le|=) g\(-?\d+\)(?: ([+-]\d+))?\$/), C = Number(c); return gaps.every((g) => (op === '\\ge' ? g >= C - 1e-9 : op === '\\le' ? g <= C + 1e-9 : near(g, C))); }); } },
-  'global-extremes': { 1450: (q) => { const [a, b, t] = get(q.ask, /\$\[(-?\d+), (-?\d+)\]\$, .* = (\\frac.*?)\$\./), [u, , v] = get(t, /\((x.*?)\)\}(\{)\\sqrt\[3\]\{(.*?)\}\}/), root = (s) => -(fun(s)(0)), A = Number(a), B = Number(b), z = [A, B, ...[root(u), root(v)].filter((x) => x > A && x < B)].sort((x, y) => x - y).join(); return only(q, (o) => numbers(o.replace(/\\ /g, ' ')).join() === z); } },
+  'global-extremes': { 1450: (q) => {
+    // Nothing but the two places may be told about the slope: a formula for it would rule some places out.
+    assert.ok(!/f'\(x\)/.test(q.ask)); const [A, B] = get(q.ask, /on \$\[(-?\d+), (-?\d+)\]\$/).map(Number), p = Number(get(q.ask, /f'\((-?\d+)\) = 0/)[0]), s = Number(get(q.ask, /no slope at \$(-?\d+)\$/)[0]), node = [A, B, ...[p, s].filter((x) => x > A && x < B)].sort((x, y) => x - y);
+    // Heights can be given to these places at will, with f rising or falling between them, so each can be the one highest place.
+    const can = new Set(); for (const top of node) { const h = (x) => { let i = 1; while (i < node.length - 1 && node[i] < x) i++; const [u, v] = [node[i - 1], node[i]], [y, z] = [u, v].map((n) => (n === top ? 9 : Math.abs(n - top) * -0.1)), t = (x - u) / (v - u), e = (1 - Math.cos(Math.PI * t)) / 2; return y + (z - y) * e; }; let at = A; for (let x = A; x <= B + 1e-9; x += 0.25) if (h(x) > h(at)) at = x; can.add(at); }
+    const lists = q.options.map((o) => numbers(o.replace(/\\ /g, ' '))), sure = lists.map((l) => [...can].every((x) => l.includes(x))), short = Math.min(...lists.filter((_, i) => sure[i]).map((l) => l.length)); return only(q, (_, i) => sure[i] && lists[i].length === short);
+  } },
   inflections: { 1350: (q) => { const f = fun(get(q.ask, /f''\(x\) = (.*?)\$/)[0]), z = []; for (let x = -12; x <= 12; x++) if (f(x) === 0 && f(x - 1e-3) * f(x + 1e-3) < 0) z.push(x); return only(q, (o) => numbers(o.replace(/\\ /g, ' ')).join() === z.join()); } },
   'why-the-tests-work': { 1450: (q) => { const [a, c, s] = get(q.ask, /\$f\((-?\d+)\) = (-?\d+)\$ .* know that \$(.*?)\$/), A = Number(a), C = Number(c), all = /\\[gl]e/.test(s), k = numbers(s.replace(/''\(-?\d+\)/, '')).pop(), m = all || k ? Math.sign(k) : 0;
     const fits = all ? [(x) => C + (k * (x - A) ** 2) / 2, (x) => C + (k * (x - A) ** 2) / 2 + m * (x - A) ** 4] : k ? [(x) => C + (k * (x - A) ** 2) / 2, (x) => C + (k * (x - A) ** 2) / 2 - m * (x - A) ** 4] : [(x) => C + (x - A) ** 3, (x) => C + (x - A) ** 4, (x) => C - (x - A) ** 4];
