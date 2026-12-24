@@ -89,7 +89,7 @@ export default {
     ] },
     { id: 'counting-in-brackets', name: 'Counting in brackets', lesson: '40.3', rungs: [
       [1300, 55, (r) => {
-        const pw = (x, m) => (m === 1 ? par(x) : `${par(x)}^${m}`), n = int(r, 3, 8), a = nonzero(r, -12, 12), k = int(r, 1, 30), A = k * n * a ** (n - 1), B = k * choose(n, 2) * a ** (n - 2); if (Math.abs(A) > 40000 || Math.abs(a) === 1) return null;
+        const pw = (x, m) => (m === 1 ? par(x) : `${par(x)}^${m}`), n = int(r, 3, 8), a = nonzero(r, -12, 12), k = int(r, 1, 30), A = k * n * a ** (n - 1), B = k * choose(n, 2) * a ** (n - 2); if (Math.abs(A) > 9000 || Math.abs(B) > 9000 || Math.abs(a) === 1) return null;
         return nums(`$\\frac{${K(k)}(${a} + h)^${n} - ${par(k * a ** n)}}{h} = A + Bh + \\dots$, where the dots stand for higher powers of $h$. Find $A$ and $B$.`, [['$A$', A], ['$B$', B]], [`Multiply out by choosing from each of the ${n} brackets either $${a}$ or $h$.`, `One $h$: ${n} ways, which gives $${n} \\cdot ${pw(a, n - 1)} \\cdot h$. Two $h$: ${choose(n, 2)} ways, which gives $${choose(n, 2)} \\cdot ${pw(a, n - 2)} \\cdot h^2$.`, `Dividing by $h$ ${k > 1 ? `and keeping the factor ${k} ` : ''}gives $A = ${A}$ and $B = ${B}$.`, `As $h \\to 0$ only $A$ is left: the derivative of $${K(k)}x^${n}$ at $${a}$.`]);
       }],
       [1450, 60, (r) => {

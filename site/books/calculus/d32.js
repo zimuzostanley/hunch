@@ -46,7 +46,7 @@ export default {
           { at: 2, line: `Along $y = x^2$, $f = \\frac{${c}x^4}{x^4 + ${K(d)}x^4}$, and this tends to 0 too.`, then: ['So $f$ tends to 0 along lines and along curves, and its limit is 0.'], why: 'The powers of $x$ cancel, and a constant is left', fix: `$\\frac{${c}x^4}{x^4 + ${K(d)}x^4} = ${v}$ for every $x \\ne 0$.` }] });
       }],
       [1900, 120, (r) => {
-        const m = int(r, 1, 3), n = int(r, 1, 4), c = int(r, 1, 3), b = int(r, 1, 6), [p, q] = red(2 * m * (2 * n * c - b), 2 * n), k = int(r, 2, 9); if (p <= 0) return null;
+        const m = int(r, 1, 3), n = int(r, 1, 4), c = int(r, 1, 3), b = int(r, 1, 6), [p, q] = red(2 * m * (2 * n * c - b), 2 * n), k = int(r, 2, 12); if (p <= 0) return null;
         const bot = `x^${2 * m} + ${k}y^${2 * n}`;
         return ratio(`$\\frac{|x|^a |y|${b > 1 ? `^${b}` : ''}}{${c > 1 ? `(${bot})^${c}` : bot}}$ tends to 0 as $(x, y) \\to (0, 0)$ exactly when $a > c$. Find $c$.`, p, q, [`Look for the paths on which neither part of the bottom wins: $x^${2 * m}$ and $y^${2 * n}$ of the same size, say $s$.`, `There $|x|$ is about $s^{1/${2 * m}}$ and $|y|$ about $s^{1/${2 * n}}$, so the top is about $s^{a/${2 * m} + ${b}/${2 * n}}$ and the bottom about $s${c > 1 ? `^${c}` : ''}$.`, `It tends to 0 when $\\frac{a}{${2 * m}} + ${fr(b, 2 * n)} > ${c}$, that is, $a > ${fr(p, q)}$.`, `This is enough for all paths, because $|x| \\le B^{1/${2 * m}}$ and $|y| \\le B^{1/${2 * n}}$ always, where $B$ is $${bot}$.`]);
       }],

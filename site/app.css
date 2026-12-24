@@ -122,3 +122,5 @@ a.go,a.plain{display:flex;align-items:center;justify-content:center;text-decorat
 /* The sum as a picture, under the question once it's answered. */
 canvas.sketch{flex:none;height:clamp(200px,31vh,300px);min-height:0;max-width:640px;touch-action:manipulation;cursor:pointer}.work:has(.sketch) .ask{padding:6px 0;font-size:clamp(22px,7vw,44px)}.work:has(.sketch) .ask.long{font-size:clamp(19px,5vw,28px)}
 @media(min-width:820px){canvas.sketch{height:min(46vh,380px)}}
+/* A long label, such as a nested type, wraps inside its own box. */
+.many>.typed{min-width:0}.many .typed>span:first-child:not(:last-child){min-width:0;overflow-wrap:anywhere}

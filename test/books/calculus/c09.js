@@ -23,7 +23,7 @@ export default {
   ],
   'exponential-ends': [
     (q) => { const f = fun(get(q.ask, /limits of \$(.*?)\$ as/)[0]); return { near: [f(150), f(-150)], tol: 1e-6 }; },
-    (q) => { const p = Number(get(q.claim, /\\ln x\)\^\{(\d+)\}/)[0]), K = Number(get(q.lines[1], /< (\d+)\\,x/)[0]), m = q.data.m; return [1, 2, 10, 1e3, 1e8, 1e20].every((x) => Math.log(x) < K * x ** (1 / K) && Math.log(x) ** p <= K ** p * x ** (1 / (2 * m)) * (1 + 1e-9)) && K === 2 * p * m && (m === 1 ? /\}\{x\} = 0/.test(q.claim) : q.claim.includes(`x^{1/${m}}`)) && starts(q, ['For $x', 'this says', 'raise them', 'divide by', 'squeeze']); },
+    (q) => { const p = Number(get(q.claim, /\\ln x\)\^\{(\d+)\}/)[0]), K = Number(get(q.lines[1], /< (\d+)\\,x/)[0]), m = Number(q.claim.match(/\}\{x\^\{1\/(\d+)\}\}/)?.[1] ?? 1); return [1, 2, 10, 1e3, 1e8, 1e20].every((x) => Math.log(x) < K * x ** (1 / K) && Math.log(x) ** p <= K ** p * x ** (1 / (2 * m)) * (1 + 1e-9)) && K === 2 * p * m && (m === 1 ? /\}\{x\} = 0/.test(q.claim) : q.claim.includes(`x^{1/${m}}`)) && starts(q, ['For $x', 'this says', 'raise them', 'divide by', 'squeeze']); },
     (q) => { const [p, a] = get(q.claim, /x\^\{(\d+)\}\}\{([\d.]+)\^x\}/).map(Number), g = (x) => p * Math.log(x) - x * Math.log(a); return [1, 3, 50, 1e6].every((x) => Math.log(x) < 2 * Math.sqrt(x)) && [10, 1e3].every((x) => near(g(x), x * ((p * Math.log(x)) / x - Math.log(a)))) && g(1e6) < -100 && starts(q, ['For $x', 'Hence', 'Now take', 'That number', 'The ratio']); },
   ],
 };

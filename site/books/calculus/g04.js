@@ -1,0 +1,73 @@
+// Chapter 4, third pass: all six circular functions, why an inverse needs a branch, and the addition formulas from a turned picture.
+import { TRIPLES, fr, int, nonzero, nums, pick, ratio, red, round, term, plus, triple } from './lib.js';
+import { flawQ, orderQ, pickQ, plotOf } from './dk.js';
+
+const K = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`), sq = (n, d) => `\\frac{${n}^2}{${d}^2}`;
+/** k pi / d as TeX. */
+const pi = (n, d) => { [n, d] = red(n, d); const t = `${Math.abs(n) === 1 ? '' : Math.abs(n)}\\pi`; return n === 0 ? '0' : `${n < 0 ? '-' : ''}${d === 1 ? t : `\\frac{${t}}{${d}}`}`; };
+
+export default { n: 4,
+  rungs: {
+    'circle-measure': [
+      [1150, 45, (r) => {
+        const m = int(r, 1, 4), [x, y, z] = pick(r, [...TRIPLES, [9, 40, 41], [12, 35, 37], [11, 60, 61]]), [p, q, c] = r() < 0.5 ? [m * x, m * y, m * z] : [m * y, m * x, m * z], a = p * (r() < 0.5 ? 1 : -1), b = q * (r() < 0.5 ? 1 : -1), V = { sin: [b, c], cos: [a, c], tan: [b, a], sec: [c, a], csc: [c, b], cot: [a, b] }, names = Object.keys(V), w = pick(r, names), N = (n) => `$\\${n} t$`, S = 1.35 * c;
+        return pickQ(r, `The radius to $P = (${a}, ${b})$ has the length ${c} and makes the angle $t$ with the positive $x$-axis. Which of these is equal to $${fr(...V[w])}$?`, N(w), names.filter((n) => n !== w).map(N), [
+          `Shrunk to the unit circle, $P$ becomes $(\\cos t, \\sin t)$. So $\\cos t = ${fr(a, c)}$ and $\\sin t = ${fr(b, c)}$.`, `The tangent is height over width: $\\tan t = \\frac{\\sin t}{\\cos t} = ${fr(b, a)}$.`, `The other three are these turned over. Secant: $\\sec t = \\frac{1}{\\cos t} = ${fr(c, a)}$. Cosecant: $\\csc t = \\frac{1}{\\sin t} = ${fr(c, b)}$. Cotangent: $\\cot t = ${fr(a, b)}$.`, 'Each of them has no value where its bottom is 0.'], { show: plotOf([Array.from({ length: 73 }, (_, i) => [round(c * Math.cos((i * Math.PI) / 36), 3), round(c * Math.sin((i * Math.PI) / 36), 3)]), [[0, 0], [a, b]], [[a, 0], [a, b]]], [-S, S], [-S, S], [[a, b, 'P']]) });
+      }],
+      [1300, 60, (r) => {
+        const [p, q] = red(int(r, 1, 40), int(r, 1, 40)), co = r() < 0.5; if (p === q) return null; const [T, S, one, two, bot] = co ? ['\\cot', '\\csc', '\\sin', '\\cos', 'sin'] : ['\\tan', '\\sec', '\\cos', '\\sin', 'cos'], v = fr(p, q);
+        return orderQ(`If $${T} t = ${v}$, then $${S}^2 t = ${fr(p * p + q * q, q * q)}$.`, [
+          'The point at the angle $t$ on the unit circle is $(\\cos t, \\sin t)$, at the distance 1 from the centre.', 'By Pythagoras, that says $\\cos^2 t + \\sin^2 t = 1$.',
+          `As $${T} t$ exists, $${one} t$ is not 0. So every term of this may be divided by $${one}^2 t$.`, `With $\\frac{${two} t}{${one} t} = ${T} t$ and $\\frac{1}{${one} t} = ${S} t$ the result reads $1 + ${T}^2 t = ${S}^2 t$.`, `Put in the given value: $${S}^2 t = 1 + ${sq(p, q)} = ${fr(p * p + q * q, q * q)}$.`], ['There is only one theorem behind all three identities: Pythagoras on the unit circle.', `Dividing it by $\\cos^2 t$ gives $1 + \\tan^2 t = \\sec^2 t$. Dividing by $\\sin^2 t$ gives $1 + \\cot^2 t = \\csc^2 t$.`, 'So they need not be learnt separately.']);
+      }],
+    ],
+    'inverse-branches': [
+      [1300, 60, (r) => {
+        const T = pick(r, ['sin', 'cos', 'tan']), k = int(r, 1, 5), a = nonzero(r, -9, 9), c = int(r, -9, 9), n = int(r, -2, 3), at = (x) => pi(x, 2 * k), f = plus(term(a, `\\${T} ${K(k)}x`), term(c));
+        const s = T === 'cos' ? 2 * n : 2 * n - 1, [L, R] = T === 'tan' ? ['(', ')'] : ['[', ']'], I = (p, q) => `$${L}${at(p)},\\ ${at(q)}${R}$`;
+        return pickQ(r, `$f(x) = ${f}$ has no inverse, because it takes its values again and again. Keep only an interval on which it takes each of its values exactly once. Which one does?`, I(s, s + 2), T === 'tan' ? [I(s, s + 4), I(s + 1, s + 2), I(s - 2, s + 2), I(s, s + 1)] : [I(s - 1, s + 1), I(s + 1, s + 3), I(s, s + 4), I(s, s + 1), I(s - 2, s + 2)], [
+          'On the right interval $f$ only goes one way, so no value comes twice. And it goes all the way, so none is missing.', T === 'tan' ? 'The tangent climbs from $-\\infty$ to $\\infty$ between two neighbouring places where the cosine is 0.' : `The ${T === 'sin' ? 'sine goes one way from one of its extreme heights to the next, at odd multiples of $\\frac{\\pi}{2}$' : 'cosine goes one way from one of its extreme heights to the next, at whole multiples of $\\pi$'}.`, k > 1 ? `Here the angle is $${k}x$, so these places are ${k} times closer together.` : `The usual choice for $\\arc${T}$ is ${T === 'cos' ? '$[0, \\pi]$' : T === 'sin' ? '$\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$' : '$\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$'}. Any other full run would do as well.`, `That is ${I(s, s + 2)}.`]);
+      }],
+    ],
+  },
+  skills: [
+    { id: 'angles-that-add', name: 'Angles that add', lesson: '4.3', rungs: [
+      [1200, 55, (r) => {
+        const [a, b, c] = triple(r, 1), [p, q, d] = pick(r, [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]]), k = int(r, 1, 20), D = c * d; if (c === d && a !== p && a !== q) return null;
+        return nums(`$u$ and $v$ are acute angles with $\\cos u = ${fr(a, c)}$, $\\sin u = ${fr(b, c)}$, $\\cos v = ${fr(p, d)}$ and $\\sin v = ${fr(q, d)}$. Find $A$ and $B$ with $${K(k)}\\sin(u+v) = \\frac{A}{${D}}$ and $${K(k)}\\cos(u+v) = \\frac{B}{${D}}$.`, [['$A$', k * (b * p + a * q)], ['$B$', k * (a * p - b * q)]], [
+          `$\\sin(u+v) = \\sin u\\cos v + \\cos u\\sin v = \\frac{${b} \\cdot ${p} + ${a} \\cdot ${q}}{${D}} = \\frac{${b * p + a * q}}{${D}}$.`, `$\\cos(u+v) = \\cos u\\cos v - \\sin u\\sin v = \\frac{${a} \\cdot ${p} - ${b} \\cdot ${q}}{${D}} = \\frac{${a * p - b * q}}{${D}}$.`, `${a * p - b * q < 0 ? 'The cosine is negative, so together the two angles are more than a right angle.' : 'Both are positive, so together the two angles are still less than a right angle.'}${k > 1 ? ` Times ${k} gives $A$ and $B$.` : ''}`]);
+      }],
+      [1350, 70, (r) => {
+        const th = pick(r, [15, 75, 105, 165, 195, 255, 285, 345]), [u, v] = { 15: [45, -30], 75: [45, 30], 105: [60, 45], 165: [120, 45], 195: [150, 45], 255: [210, 45], 285: [240, 45], 345: [300, 45] }[th], a = 4 * nonzero(r, -6, 6), sn = r() < 0.5, x = (th * Math.PI) / 180;
+        const s = 4 * (sn ? Math.sin(x) : Math.cos(x)), e = [[1, 1], [1, -1], [-1, 1], [-1, -1]].find(([i, j]) => Math.abs(i * Math.sqrt(6) + j * Math.sqrt(2) - s) < 1e-9), m = a / 4, n = nonzero(r, -9, 9);
+        return nums(`Without a calculator: $${K(a)}\\${sn ? 'sin' : 'cos'} ${th}° ${n < 0 ? '-' : '+'} ${K(Math.abs(n))}\\sqrt2 = A\\sqrt6 + B\\sqrt2$ with whole numbers $A$ and $B$. Find them.`, [['$A$', e[0] * m], ['$B$', e[1] * m + n]], [
+          `Split the angle into two that are known: $${th}° = ${u}° ${v < 0 ? '-' : '+'} ${Math.abs(v)}°$.`, sn ? `$\\sin(u+v) = \\sin u\\cos v + \\cos u\\sin v$. The values needed are $\\pm\\frac12$, $\\pm\\frac{\\sqrt2}{2}$ and $\\pm\\frac{\\sqrt3}{2}$.` : `$\\cos(u+v) = \\cos u\\cos v - \\sin u\\sin v$. The values needed are $\\pm\\frac12$, $\\pm\\frac{\\sqrt2}{2}$ and $\\pm\\frac{\\sqrt3}{2}$.`, `Since $\\sqrt2\\sqrt3 = \\sqrt6$, this gives $\\${sn ? 'sin' : 'cos'} ${th}° = \\frac{${e[0] < 0 ? '-' : ''}\\sqrt6 ${e[1] < 0 ? '-' : '+'} \\sqrt2}{4}$.`, `Times $${a}$, and ${n < 0 ? 'minus' : 'plus'} $${K(Math.abs(n))}\\sqrt2$: $A = ${e[0] * m}$ and $B = ${e[1] * m + n}$.`]);
+      }],
+      [1450, 90, (r) => {
+        const a = int(r, 5, 80), b = int(r, 5, 80), s = a + b, sn = r() < 0.5; if (a === b) return null;
+        return orderQ(sn ? `$\\sin ${s}° = \\sin ${a}°\\cos ${b}° + \\cos ${a}°\\sin ${b}°$` : `$\\cos ${s}° = \\cos ${a}°\\cos ${b}° - \\sin ${a}°\\sin ${b}°$`, [
+          `On the unit circle take the point at $${b}°$. It lies $\\cos ${b}°$ along the $x$-axis and $\\sin ${b}°$ along the $y$-axis.`, `Turn the plane by $${a}°$ about the centre, axes and all. The point is now at $${s}°$.`, `The turned $x$-axis points along $(\\cos ${a}°, \\sin ${a}°)$, and the turned $y$-axis along $(-\\sin ${a}°, \\cos ${a}°)$.`,
+          `The point is still $\\cos ${b}°$ along the first of these and $\\sin ${b}°$ along the second. Add the two pieces.`, sn ? `Their heights add up to $\\cos ${b}°\\sin ${a}° + \\sin ${b}°\\cos ${a}°$. But the height of the point at $${s}°$ is $\\sin ${s}°$.` : `Across they add up to $\\cos ${b}°\\cos ${a}° - \\sin ${b}°\\sin ${a}°$. But the point at $${s}°$ is $\\cos ${s}°$ across.`], ['The same point is described twice: once by its angle, once by its place in the turned axes.', 'Turning changes no lengths. So the two distances along the axes stay what they were.', 'The other addition formula comes out of the same picture, from the other coordinate.']);
+      }],
+      [1550, 70, (r) => {
+        const q = int(r, 3, 60), p = int(r, 1, q - 1), T = int(r, 0, 3), neg = r() < 0.4, [n, d] = red(neg ? -p : p, q), c = fr(n, d);
+        const [what, A, B, how] = [['\\cos 2t', 2 * n * n - d * d, d * d, `$\\cos 2t = \\cos^2 t - \\sin^2 t = 2\\cos^2 t - 1$. Only the square of the cosine counts.`], ['\\cos^2 \\frac t2', d + n, 2 * d, `$\\cos 2s = 2\\cos^2 s - 1$ holds for every angle $s$. Take $s = \\frac t2$: $\\cos^2 \\frac t2 = \\frac{1 + \\cos t}{2}$.`], ['\\sin^2 \\frac t2', d - n, 2 * d, `$\\cos 2s = 1 - 2\\sin^2 s$ holds for every angle $s$. Take $s = \\frac t2$: $\\sin^2 \\frac t2 = \\frac{1 - \\cos t}{2}$.`], ['\\tan^2 \\frac t2', d - n, d + n, `With $\\cos 2s = 2\\cos^2 s - 1 = 1 - 2\\sin^2 s$ and $s = \\frac t2$: $\\sin^2\\frac t2 = \\frac{1 - \\cos t}{2}$ and $\\cos^2\\frac t2 = \\frac{1 + \\cos t}{2}$. Divide.`]][T];
+        return ratio(`$t$ is an angle with $\\cos t = ${c}$. Find $${what}$.`, A, B, ['Put $u = v$ in $\\cos(u + v) = \\cos u\\cos v - \\sin u\\sin v$. That gives the double angle, and with $\\cos^2 + \\sin^2 = 1$ its two other forms.', how, `With $\\cos t = ${c}$ the result is $${fr(A, B)}$.`]);
+      }],
+      [1700, 100, (r) => {
+        const k = int(r, 2, 40), sn = r() < 0.5, c = nonzero(r, -9, 9), C = c < 0 ? ` - ${-c}` : ` + ${c}`, X = sn ? '\\sin' : '\\cos', full = sn ? `$\\sin 3t = 3\\sin t - 4\\sin^3 t$` : `$\\cos 3t = 4\\cos^3 t - 3\\cos t$`;
+        const L = sn ? ['$\\sin 3t = \\sin(2t + t) = \\sin 2t\\cos t + \\cos 2t\\sin t$.', '$\\sin 2t = 2\\sin t\\cos t$ and $\\cos 2t = 1 - 2\\sin^2 t$.', 'Put these in: $\\sin 3t = 2\\sin t\\cos^2 t + \\sin t - 2\\sin^3 t$.', `Replace $\\cos^2 t$ by $1 - \\sin^2 t$: ${full}.`, `So $${k}\\sin 3t${C} = ${3 * k}\\sin t - ${4 * k}\\sin^3 t${C}$.`] : ['$\\cos 3t = \\cos(2t + t) = \\cos 2t\\cos t - \\sin 2t\\sin t$.', '$\\sin 2t = 2\\sin t\\cos t$ and $\\cos 2t = 2\\cos^2 t - 1$.', 'Put these in: $\\cos 3t = 2\\cos^3 t - \\cos t - 2\\sin^2 t\\cos t$.', `Replace $\\sin^2 t$ by $1 - \\cos^2 t$: ${full}.`, `So $${k}\\cos 3t${C} = ${4 * k}\\cos^3 t - ${3 * k}\\cos t${C}$.`];
+        const end = (a, b) => (sn ? [`Replace $\\cos^2 t$ by $1 - \\sin^2 t$: $\\sin 3t = ${a}\\sin t ${b < 0 ? '-' : '+'} ${K(Math.abs(b))}\\sin^3 t$.`, `So $${k}\\sin 3t${C} = ${a * k}\\sin t ${b < 0 ? '-' : '+'} ${Math.abs(b) * k}\\sin^3 t${C}$.`] : [`Replace $\\sin^2 t$ by $1 - \\cos^2 t$: $\\cos 3t = ${K(b)}\\cos^3 t ${a < 0 ? '-' : '+'} ${K(Math.abs(a))}\\cos t$.`, `So $${k}\\cos 3t${C} = ${b * k}\\cos^3 t ${a < 0 ? '-' : '+'} ${Math.abs(a) * k}\\cos t${C}$.`]);
+        return flawQ(r, { claim: `Write $${k}${X} 3t${C}$ with powers of $${X} t$ only.`, lines: L, sound: 0.15, decoys: ['The addition formula holds only for acute angles', '$\\cos 2t$ has just one correct form', 'Squares of sine and cosine may not be exchanged for each other', 'The angle $3t$ may not be split into two different parts'], faults: [
+          sn ? { at: 0, line: '$\\sin 3t = \\sin(2t + t) = \\sin 2t\\cos t - \\cos 2t\\sin t$.', then: [L[1], 'Put these in: $\\sin 3t = 2\\sin t\\cos^2 t - \\sin t + 2\\sin^3 t$.', 'Replace $\\cos^2 t$ by $1 - \\sin^2 t$: $\\sin 3t = \\sin t$.', `So $${k}\\sin 3t${C} = ${k}\\sin t${C}$.`], why: 'The sign between the products is wrong for the sine of a sum', fix: 'In the sine of a sum both parts are added. The minus sign belongs to the cosine of a sum.' } : { at: 0, line: '$\\cos 3t = \\cos(2t + t) = \\cos 2t\\cos t + \\sin 2t\\sin t$.', then: [L[1], 'Put these in: $\\cos 3t = 2\\cos^3 t - \\cos t + 2\\sin^2 t\\cos t$.', 'Replace $\\sin^2 t$ by $1 - \\cos^2 t$: $\\cos 3t = \\cos t$.', `So $${k}\\cos 3t${C} = ${k}\\cos t${C}$.`], why: 'The sign between the products is wrong for the cosine of a sum', fix: 'It is $\\cos u\\cos v - \\sin u\\sin v$. A check: at $u = v = 90°$ it must give $\\cos 180° = -1$.' },
+          sn ? { at: 1, line: '$\\sin 2t = 2\\sin t$ and $\\cos 2t = 1 - 2\\sin^2 t$.', then: ['Put these in: $\\sin 3t = 2\\sin t\\cos t + \\sin t - 2\\sin^3 t$.', 'So one factor $\\cos t$ is left over, and no form with powers of $\\sin t$ exists.'], why: 'Doubling an angle does not double its sine', fix: 'The addition formula with both angles equal gives $\\sin 2t = 2\\sin t\\cos t$.' } : { at: 1, line: '$\\sin 2t = 2\\sin t\\cos t$ and $\\cos 2t = 1 - 2\\cos^2 t$.', then: ['Put these in: $\\cos 3t = \\cos t - 2\\cos^3 t - 2\\sin^2 t\\cos t$.', 'Replace $\\sin^2 t$ by $1 - \\cos^2 t$: $\\cos 3t = -\\cos t$.', `So $${k}\\cos 3t${C} = -${k}\\cos t${C}$.`], why: 'This form of $\\cos 2t$ has the wrong sign', fix: '$\\cos 2t = \\cos^2 t - \\sin^2 t = 2\\cos^2 t - 1$. At $t = 0$ it must be 1.' },
+          { at: 3, line: end(...(sn ? [3, -2] : [-3, 2]))[0], then: [end(...(sn ? [3, -2] : [-3, 2]))[1]], why: 'A cube has been lost when the bracket was multiplied out', fix: `The product gives a second cube, and the two together make $${sn ? '-4\\sin^3 t' : '4\\cos^3 t'}$.` }] });
+      }],
+      [1800, 100, (r) => {
+        const [a, b, c] = triple(r, 9), s = r() < 0.5 ? 1 : -1, k = int(r, -20, 20);
+        return nums(`Find the largest value of $${a}\\cos t ${s < 0 ? '-' : '+'} ${b}\\sin t${k ? (k < 0 ? ` - ${-k}` : ` + ${k}`) : ''}$, and the value of $${c}\\sin t$ at the place where it occurs.`, [['largest value', c + k], [`$${c}\\sin t$`, s * b]], [
+          `Look for an angle $d$ with $\\cos d = ${fr(a, c)}$ and $\\sin d = ${fr(s * b, c)}$. It exists, because $${a}^2 + ${b}^2 = ${c}^2$.`, `Then $${a}\\cos t ${s < 0 ? '-' : '+'} ${b}\\sin t = ${c}(\\cos d\\cos t + \\sin d\\sin t) = ${c}\\cos(t - d)$, by the addition formula with $-d$.`, `A cosine is at most 1. So the largest value is $${c}${k ? (k < 0 ? ` - ${-k}` : ` + ${k}`) : ''}$${k ? ` $= ${c + k}$` : ''}, at $t = d$.`, `There $${c}\\sin t = ${c}\\sin d = ${s * b}$. A mixture of a sine and a cosine with the same angle is always one single wave.`]);
+      }],
+    ] },
+  ],
+};

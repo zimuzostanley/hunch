@@ -37,4 +37,16 @@ import l38 from './l38.js';
 import l39 from './l39.js';
 import l40 from './l40.js';
 import l41 from './l41.js';
-export default [l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l12, l13, l15, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41];
+// The third pass: pictures for what an independent review found missing.
+import n04 from './n04.js';
+import n08 from './n08.js';
+import n10 from './n10.js';
+import n18 from './n18.js';
+import n24 from './n24.js';
+import n26 from './n26.js';
+import n29 from './n29.js';
+import n34 from './n34.js';
+import n35 from './n35.js';
+import n41 from './n41.js';
+export default [l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l12, l13, l15, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41,
+  n04, n08, n10, n18, n24, n26, n29, n34, n35, n41];
