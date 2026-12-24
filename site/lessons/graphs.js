@@ -1,6 +1,7 @@
 // Lessons for the graph algorithms book. Everything drawn is computed from the graph on screen.
 import { during, mix, INK } from './stage.js';
 import { seeded } from '../books/kit.js';
+import partA from './graphs/a-index.js'; import partB from './graphs/b-index.js';
 
 // ---------- Drawing helpers. All lessons work in stage pixels: x 0 to 400, y 0 to 300 downwards.
 const px = (g) => g.view([0, 400, 300, 0], true);
@@ -51,7 +52,7 @@ const flood = (n, E, s, t) => { const h = Array(n).fill(0), x = Array(n).fill(0)
 const two = (x) => x.toFixed(2).replace('-', '−'), one = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '').replace('-', '−');
 const letter = (i) => 'ABCDEFGHIJKLMNOP'[i];
 
-export default {
+const first = {
   1: {
     title: 'Why powers of a matrix count walks',
     beats: [
@@ -1046,3 +1047,5 @@ export default {
     },
   },
 };
+
+export default { ...first, ...partA, ...partB };

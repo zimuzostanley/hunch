@@ -43,7 +43,7 @@ export function make(id, at = 0, r = Math.random, seen = []) {
     // A level that can't make anything hands over to an easier one instead of trying for ever.
     if (!q) { if (++empty < 5000) continue; if (at > 0) return make(id, at - 1, r, seen); throw new Dry(`${id} made nothing`); }
     // Not a sum you've just had, unless this level has nothing else.
-    if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
+    if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask} ${q.show ? JSON.stringify(q.show) : ''}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
     if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (judge(q, q.mix)); }
     return { skill: id, rating, secs, ...q };
   }

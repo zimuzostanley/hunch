@@ -14,7 +14,7 @@ for (const id of ids) {
     skills++; if (seenIds.has(s.id) || !/^[a-z0-9-]+$/.test(s.id)) say(s.id, 'id repeated or not lower-case-with-dashes'); seenIds.add(s.id);
     if (!s.name || s.name.length > 44) say(s.id, 'name missing or over 44 characters'); if (!ch.title || !Number.isFinite(ch.n)) say(s.id, 'chapter needs n and title');
     s.rungs.forEach(([rating, secs, make], at) => {
-      const w = `ch${ch.n} ${s.id}[${at}]`, seen = new Set(), t0 = performance.now(); rungs++; if (rating >= 1900) hard++;
+      const w = `ch${ch.n} ${s.id}[${at}]`, seen = new Set(), t0 = process.cpuUsage().user; rungs++; if (rating >= 1900) hard++;
       if (!(rating >= 800 && rating <= 2600) || !(secs >= 5 && secs <= 900)) say(w, 'rating or seconds out of range'); if (at && rating <= s.rungs[at - 1][0]) say(w, 'rungs must rise');
       for (let i = 0; i < 400; i++) {
         const r = seeded(i * 7919 + at + 1); let q = null, n = 0; try { while (!q && n++ < 5000) q = make(r); } catch (e) { say(w, `threw ${e.message}`); break; }
@@ -34,7 +34,7 @@ for (const id of ids) {
         if (q.show) { const k = Object.keys(q.show); if (k.length !== 1 || !SHOWS.includes(k[0])) say(w, 'show must have exactly one known key'); if (q.show.code && (q.show.code.split('\n').length > 16 || q.show.code.split('\n').some((l) => l.length > 46))) say(w, 'code too long or too wide'); if (q.show.graph) { const n = new Set(q.show.graph.nodes.map((x) => x.id)); if (q.show.graph.nodes.some((x) => !(x.x >= 0 && x.x <= 1 && x.y >= 0 && x.y <= 1)) || q.show.graph.edges.some(([a, b]) => !n.has(a) || !n.has(b))) say(w, 'graph nodes or edges'); } }
         if (i < 60) for (const t of [q.ask, q.say, q.claim, ...(q.steps ?? []), ...(q.options ?? []), ...(q.lines ?? []), ...(q.because ?? []), ...(q.fields ?? []).map((f) => f.label), ...(q.show?.table ? [q.show.table.head, ...q.show.table.rows].flat().map(String) : [])]) { if (typeof t !== 'string') continue; const p = t.split('$'); if (p.length % 2 === 0) { say(w, `odd number of dollar signs: ${t.slice(0, 80)}`); continue; } p.forEach((x, j) => { if (j % 2) try { katex.renderToString(x, { throwOnError: true, strict: 'error' }); } catch (e) { say(w, `TeX: ${e.message.slice(0, 120)}`); } else if (/\\[a-z]|\^\{|_\{/.test(x)) say(w, `TeX outside dollar signs: ${x.slice(0, 80)}`); }); }
       }
-      if (seen.size && seen.size < 340) say(w, `only ${seen.size} different problems in 400`); const ms = (performance.now() - t0) / 400; if (ms > 25) say(w, `slow: ${ms.toFixed(0)} ms each`);
+      if (seen.size && seen.size < 340) say(w, `only ${seen.size} different problems in 400`); const ms = (process.cpuUsage().user - t0) / 1000 / 400; if (ms > 25) say(w, `slow: ${ms.toFixed(0)} ms each`);
     });
   }
   const total = Object.values(kinds).reduce((a, b) => a + b, 0) || 1;

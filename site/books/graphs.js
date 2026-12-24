@@ -1,265 +1,12 @@
 // Graph algorithms, chapters 1 to 42 of the book. Every problem is built from a random graph, tree or table.
 // Pictures: `net` places nodes at random and only keeps edges that miss every other node, so nothing is hidden on a phone.
-import { int, pick, shuffle, sample, choices, round, choose, gcd } from './kit.js';
-
-const L = 'ABCDEFGHIJ', INF = Infinity;
-const sum = (a) => a.reduce((x, y) => x + y, 0);
-const range = (n) => Array.from({ length: n }, (_, i) => i);
-const uniq = (a) => [...new Set(a)];
-const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-const plural = (n, w, ws = `${w}s`) => `${n} ${n === 1 ? w : ws}`;
-const key = (u, v) => (u < v ? u + v : v + u);
-const signed = (x) => (x < 0 ? `−${-x}` : `${x}`);
-const lines = (parts, n = 5, sep = '; ') => { // folds a long trace into at most n steps
-  const per = Math.ceil(parts.length / n); return range(Math.ceil(parts.length / per)).map((i) => `${parts.slice(i * per, (i + 1) * per).join(sep)}.`);
-};
-const subsets = (a) => range(2 ** a.length).map((m) => a.filter((_, i) => m >> i & 1));
-
-// ---------- Layout
-const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const off = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); };
-const side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
-const crosses = (a, b, c, d) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
-const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-const tidy = (nodes, edges) => { const at = Object.fromEntries(nodes.map((p) => [p.id, p])); return nodes.every((p, i) => nodes.every((q, j) => j <= i || away(p, q) >= 0.17) && edges.every(([a, b]) => a === p.id || b === p.id || off(p, at[a], at[b]) >= 0.07)); };
-const GAP = { 4: 0.42, 5: 0.36, 6: 0.32, 7: 0.29, 8: 0.265, 9: 0.24, 10: 0.225 };
-function points(r, n) {
-  for (;;) { const ps = []; for (let t = 0; t < 400 && ps.length < n; t++) { const p = { x: round(0.06 + 0.88 * r(), 3), y: round(0.06 + 0.88 * r(), 3) }; if (ps.every((q) => away(p, q) >= GAP[n])) ps.push(p); } if (ps.length === n) return ps; }
-}
-/** A random undirected picture with n nodes and m edges. Connected unless `loose`; edges never cross unless `cross`. */
-function net(r, n, m, { ids = L.slice(0, n).split(''), loose = false, cross = false, bySide = false, not = () => false } = {}) {
-  for (;;) {
-    let ps = points(r, n); if (bySide) ps = ps.sort((a, b) => a.x - b.x); ps = ps.map((p, i) => ({ id: ids[i], ...p }));
-    const cand = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (!not(ids[i], ids[j]) && ps.every((p, k) => k === i || k === j || off(p, ps[i], ps[j]) >= 0.085)) cand.push([i, j, away(ps[i], ps[j]) * (0.5 + r())]);
-    cand.sort((a, b) => a[2] - b[2]);
-    const got = [], comp = range(n), fits = ([i, j]) => { const M = mid(ps[i], ps[j]); return got.every(([a, b]) => { const s = a === i || a === j || b === i || b === j; return (s || cross || !crosses(ps[i], ps[j], ps[a], ps[b])) && (cross || (away(M, mid(ps[a], ps[b])) >= 0.1 && off(M, ps[a], ps[b]) >= 0.055 && off(mid(ps[a], ps[b]), ps[i], ps[j]) >= 0.055)); }); };
-    if (!loose) for (const c of cand) if (comp[c[0]] !== comp[c[1]] && fits(c)) { got.push(c); const from = comp[c[0]], to = comp[c[1]]; comp.forEach((x, k) => { if (x === from) comp[k] = to; }); }
-    if (!loose && got.length < n - 1) continue;
-    for (const c of cand) if (got.length < m && !got.includes(c) && fits(c)) got.push(c);
-    if (got.length === m) return graph(ps, got.map(([i, j]) => [ids[i], ids[j]]));
-  }
-}
-const graph = (nodes, edges, directed = false) => ({ directed, nodes: [...nodes].sort((a, b) => (a.id < b.id ? -1 : 1)), edges: edges.map(([u, v, ...w]) => (directed || u < v ? [u, v, ...w] : [v, u, ...w])).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)) });
-const ids = (G) => G.nodes.map((p) => p.id);
-/** Distinct weights if there's room, otherwise any. */
-const weigh = (r, G, lo, hi, distinct = false) => { const ws = distinct ? sample(r, range(hi - lo + 1).map((i) => i + lo), G.edges.length) : G.edges.map(() => int(r, lo, hi)); return graph(G.nodes, G.edges.map(([u, v], i) => [u, v, ws[i]]), G.directed); };
-const orient = (G, before) => graph(G.nodes, G.edges.map(([u, v, ...w]) => (before(u, v) ? [u, v, ...w] : [v, u, ...w])), true);
-const digraph = (r, n, m, o) => orient(net(r, n, m, o), () => r() < 0.5);
-const dag = (r, n, m, o) => { const G = net(r, n, m, o), p = shuffle(r, ids(G)); return orient(G, (u, v) => p.indexOf(u) < p.indexOf(v)); };
-/** A flow network: S on the left, T on the right, edges mostly going right, every vertex on some S to T route. */
-function flowNet(r, n, m, lo = 1, hi = 9) {
-  const names = ['S', ...shuffle(r, L.slice(0, n - 2).split('')), 'T'];
-  for (;;) {
-    const G = net(r, n, m, { ids: names, bySide: true, not: (a, b) => (a === 'S' && b === 'T') || (a === 'T' && b === 'S') }), x = Object.fromEntries(G.nodes.map((p) => [p.id, p.x]));
-    const D = orient(G, (u, v) => u === 'S' || v === 'T' || (v !== 'S' && u !== 'T' && (x[u] < x[v]) === (r() < 0.85)));
-    const f = bfs(D, ['S']).d, b = bfs(flip(D), ['T']).d; if (names.every((v) => v in f && v in b) && nb(D).S.length > 1 && nb(flip(D)).T.length > 1) return weigh(r, D, lo, hi);
-  }
-}
-/** A rooted tree drawn top down, children in alphabetical order from left to right. */
-function rooted(r, n, { kids = 3, deep = 5, wide = 5 } = {}) {
-  for (;;) {
-    const names = shuffle(r, L.slice(0, n).split('')), up = {}, ch = { [names[0]]: [] }, dep = { [names[0]]: 0 };
-    names.slice(1).forEach((v, i) => { let p; do p = names[int(r, 0, i)]; while (ch[p].length >= kids); up[v] = p; ch[v] = []; ch[p].push(v); dep[v] = dep[p] + 1; });
-    const H = Math.max(...Object.values(dep)), leaves = names.filter((v) => !ch[v].length).length; if (H > deep || H < 2 || leaves > wide || leaves < 2) continue;
-    let k = 0; const at = {}, put = (v) => { ch[v].sort(); ch[v].forEach(put); at[v] = { id: v, x: ch[v].length ? round((at[ch[v][0]].x + at[ch[v].at(-1)].x) / 2, 3) : round(0.07 + (0.86 * k++) / (leaves - 1), 3), y: round(0.07 + (0.86 * dep[v]) / H, 3) }; };
-    put(names[0]); const nodes = Object.values(at), edges = names.slice(1).map((v) => [up[v], v]); if (!tidy(nodes, edges)) continue;
-    const size = {}, sz = (v) => (size[v] = 1 + sum(ch[v].map(sz))); sz(names[0]);
-    return { ...graph(nodes, edges), root: names[0], up, ch, dep, size, vs: [...names].sort() };
-  }
-}
-
-// ---------- Problems
-const show = (G) => (!G ? {} : G.nodes ? { show: { graph: { directed: G.directed, nodes: G.nodes, edges: G.edges } } } : { show: G });
-const num = (ask, answer, steps, G, more = {}) => ({ kind: 'num', ask, answer: more.near ? round(answer, 5) : answer, steps, ...show(G), ...more });
-const nums = (ask, fields, steps, G, more = {}) => ({ kind: 'nums', ask, fields: fields.map(([label, answer, near]) => ({ label, answer: near ? round(answer, 5) : answer, ...(near ? { near } : {}) })), steps, ...show(G), ...more });
-const text = (ask, answer, hint, steps, G, more = {}) => (hint.includes(answer) ? null : { kind: 'text', ask, answer, hint, steps, ...show(G), ...more }); // never let the hint be the answer
-const ORDER = 'letters in order, like C A B';
-const spell = (a) => a.join(' ');
-
-// ---------- Algorithms the problems are built from
-const nb = (G) => { const a = Object.fromEntries(ids(G).map((v) => [v, []])); for (const [u, v, w = 1] of G.edges) { a[u].push([v, w]); if (!G.directed) a[v].push([u, w]); } for (const v in a) a[v].sort((x, y) => (x[0] < y[0] ? -1 : 1)); return a; };
-const flip = (G) => graph(G.nodes, G.edges.map(([u, v, ...w]) => [v, u, ...w]), true);
-const without = (G, gone) => graph(G.nodes.filter((p) => !gone.includes(p.id)), G.edges.filter(([u, v]) => !gone.includes(u) && !gone.includes(v)), G.directed);
-const cut = (G, e) => graph(G.nodes, G.edges.filter((x) => key(x[0], x[1]) !== key(e[0], e[1])), G.directed);
-function bfs(G, from) { const a = nb(G), d = {}, up = {}, order = [...from]; from.forEach((s) => { d[s] = 0; }); for (const u of order) for (const [v] of a[u]) if (!(v in d)) { d[v] = d[u] + 1; up[v] = u; order.push(v); } return { d, up, order }; }
-const levels = (d) => range(Math.max(...Object.values(d)) + 1).map((k) => Object.keys(d).filter((v) => d[v] === k).sort());
-const comps = (G) => { const U = { ...G, directed: false }, seen = new Set(), out = []; for (const v of ids(G)) if (!seen.has(v)) { const c = bfs(U, [v]).order.sort(); c.forEach((x) => seen.add(x)); out.push(c); } return out; };
-function dijkstra(G, s, { h = () => 0, stop } = {}) { const a = nb(G), d = { [s]: 0 }, up = {}, order = [], snaps = []; for (;;) { const u = Object.keys(d).filter((v) => !order.includes(v)).sort((x, y) => d[x] + h(x) - d[y] - h(y) || (x < y ? -1 : 1))[0]; if (!u) break; order.push(u); if (u === stop) break; for (const [v, w] of a[u]) if (!order.includes(v) && !(d[v] <= d[u] + w)) { d[v] = d[u] + w; up[v] = u; } snaps.push({ ...d }); } return { d, up, order, snaps }; }
-function allPairs(G, doors = ids(G)) { const V = ids(G), D = Object.fromEntries(V.map((u) => [u, Object.fromEntries(V.map((v) => [v, u === v ? 0 : INF]))])); for (const [u, v, w = 1] of G.edges) { D[u][v] = Math.min(D[u][v], w); if (!G.directed) D[v][u] = Math.min(D[v][u], w); } for (const k of doors) for (const i of V) for (const j of V) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]); return D; }
-const route = (up, v) => { const p = [v]; while (up[p[0]]) p.unshift(up[p[0]]); return p; };
-const arrow = (p) => p.join('→');
-function dfs(G) { const a = nb(G), d = {}, f = {}, up = {}, roots = []; let t = 0; const go = (u) => { d[u] = ++t; for (const [v] of a[u]) if (!(v in d)) { up[v] = u; go(v); } f[u] = ++t; }; for (const v of ids(G)) if (!(v in d)) { roots.push(v); go(v); } const type = ([u, v]) => (up[v] === u ? 'tree' : d[v] <= d[u] && f[u] <= f[v] ? 'back' : d[u] < d[v] ? 'forward' : 'cross'); return { d, f, up, roots, type }; }
-function sccs(G) { const V = ids(G), R = Object.fromEntries(V.map((v) => [v, bfs(G, [v]).d])), out = []; for (const v of V) if (!out.some((c) => c.includes(v))) out.push(V.filter((u) => u in R[v] && v in R[u])); return out; }
-function mst(G) { const c = {}; ids(G).forEach((v) => { c[v] = v; }); const tree = [], trace = []; for (const e of [...G.edges].sort((x, y) => x[2] - y[2])) { if (c[e[0]] === c[e[1]]) { trace.push(`skip ${e[0]}${e[1]} (${e[2]})`); continue; } const k = c[e[0]]; for (const v in c) if (c[v] === k) c[v] = c[e[1]]; tree.push(e); trace.push(`take ${e[0]}${e[1]} (${e[2]})`); } return { tree, w: sum(tree.map((e) => e[2])), trace }; }
-const treePath = (G, edges, u, v) => { const T = graph(G.nodes, edges); return route(bfs(T, [u]).up, v); };
-const between = (edges, p) => p.slice(1).map((v, i) => edges.find((e) => key(e[0], e[1]) === key(p[i], v)));
-/** Max flow by shortest augmenting paths, neighbours scanned alphabetically. edges are [u, v, cap]. */
-function flow(edges, s = 'S', t = 'T') {
-  const c = {}, V = uniq(edges.flatMap((e) => [e[0], e[1]])).sort(); V.forEach((u) => { c[u] = {}; V.forEach((v) => { c[u][v] = 0; }); }); edges.forEach(([u, v, w]) => { c[u][v] += w; }); let value = 0; const rounds = [];
-  for (;;) { const up = {}, q = [s]; for (const u of q) for (const v of V) if (c[u][v] > 0 && v !== s && !(v in up)) { up[v] = u; q.push(v); } if (!(t in up)) return { value, rounds, c, reach: q.sort() }; const p = route(up, t), k = Math.min(...p.slice(1).map((v, i) => c[p[i]][v])); p.slice(1).forEach((v, i) => { c[p[i]][v] -= k; c[v][p[i]] += k; }); value += k; rounds.push([p, k]); }
-}
-const cutEdges = (G, S) => G.edges.filter(([u, v]) => S.includes(u) && !S.includes(v) || (!G.directed && S.includes(v) && !S.includes(u)));
-const wt = (es) => sum(es.map((e) => e[2] ?? 1));
-/** Largest matching, as edges, by trying each vertex in turn. */
-function match(vs, edges) { const has = new Set(edges.map((e) => key(e[0], e[1]))), go = (rest) => { if (rest.length < 2) return []; const [v, ...more] = rest; let best = go(more); if (best.length >= Math.floor(rest.length / 2)) return best; for (const u of more) if (has.has(key(u, v))) { const m = [v + u, ...go(more.filter((x) => x !== u))]; if (m.length > best.length) best = m; } return best; }; return go(vs); }
-const indep = (G, S) => G.edges.every(([u, v]) => !(S.includes(u) && S.includes(v)));
-const linked = (G) => { const s = new Set(G.edges.map(([u, v]) => key(u, v))); return (u, v) => s.has(key(u, v)); };
-const clique = (adj, S) => S.every((u, i) => S.every((v, j) => j <= i || adj(u, v)));
-function solve(A, b) { const n = b.length, M = A.map((row, i) => [...row, b[i]]); for (let i = 0; i < n; i++) { let p = i; for (let j = i; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; [M[i], M[p]] = [M[p], M[i]]; for (let j = 0; j < n; j++) if (j !== i) { const k = M[j][i] / M[i][i]; for (let c = i; c <= n; c++) M[j][c] -= k * M[i][c]; } } return M.map((row, i) => row[n] / row[i]); }
-function det(A) { const M = A.map((x) => [...x]), n = M.length; let d = 1; for (let i = 0; i < n; i++) { let p = i; for (let j = i; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; if (Math.abs(M[p][i]) < 1e-9) return 0; if (p !== i) { [M[i], M[p]] = [M[p], M[i]]; d = -d; } d *= M[i][i]; for (let j = i + 1; j < n; j++) { const k = M[j][i] / M[i][i]; for (let c = i; c < n; c++) M[j][c] -= k * M[i][c]; } } return d; }
-const laplacian = (G) => { const V = ids(G), M = V.map(() => V.map(() => 0)); for (const [u, v, w = 1] of G.edges) { const i = V.indexOf(u), j = V.indexOf(v); M[i][i] += w; M[j][j] += w; M[i][j] -= w; M[j][i] -= w; } return M; };
-const trees = (G) => Math.round(det(laplacian(G).slice(1).map((x) => x.slice(1))));
-/** Values fixed at the pins, the average of the neighbours everywhere else. */
-function harmonic(G, pins) { const V = ids(G), M = laplacian(G), A = [], b = []; V.forEach((v, i) => { if (v in pins) { A.push(V.map((_, j) => +(i === j))); b.push(pins[v]); } else { A.push(M[i]); b.push(0); } }); const x = solve(A, b); return Object.fromEntries(V.map((v, i) => [v, x[i]])); }
-const resist = (G, s, t) => { const V = ids(G), M = laplacian(G), i = V.indexOf(t), x = solve(M.map((row, k) => (k === i ? V.map((_, j) => +(j === i)) : row)), V.map((v) => +(v === s))); return { R: x[V.indexOf(s)], x: Object.fromEntries(V.map((v, k) => [v, x[k]])) }; };
-const hitting = (G, t) => { const V = ids(G), a = nb(G), x = solve(V.map((v) => V.map((u) => (v === t ? +(u === v) : +(u === v) - (a[v].some((e) => e[0] === u) ? 1 / a[v].length : 0)))), V.map((v) => +(v !== t))); return Object.fromEntries(V.map((v, k) => [v, x[k]])); };
-const deg = (G) => Object.fromEntries(Object.entries(nb(G)).map(([v, a]) => [v, a.length]));
-const say = (o, f = (x) => x) => Object.entries(o).map(([v, x]) => `${v} ${f(x)}`).join(', ');
-const vs = (n, d) => `$\\frac{${n}}{${d}}$`;
-const two = (x) => x.toFixed(2), three = (x) => x.toFixed(3);
-const chapter = (n, title, ...skills) => ({ n, title, skills: skills.map(([id, name, ...rungs]) => ({ id, name, rungs })) });
-
-// ---------- Helpers for chapters 4 to 14
-const flowNetDag = (r, n, m) => { for (;;) { const G = flowNet(r, n, m, 1, 9); if (sccs(G).length === n) return G; } };
-const lit = ([v, s], neg = false) => `${s !== neg ? '' : '¬'}${v}`;
-const clauses = (r, V, k) => { for (;;) { const c = range(k).map(() => sample(r, V, 2).sort().map((v) => [v, r() < 0.5])); if (uniq(c.map((x) => x.map((y) => y[0]).join(''))).length === k) return c; } };
-const formula = (cl) => cl.map((c) => `(${c.map((x) => lit(x)).join(' ∨ ')})`).join(' ∧ ');
-const par = (x) => (x < 0 ? `(−${-x})` : `${x}`);
-/** A lightest path, negative edges allowed, with fewest edges among the lightest. */
-function bellPath(G, s, t) { const best = { [s]: [0, [s]] }; for (let i = 0; i < G.nodes.length; i++) for (const [u, v, w] of G.edges) if (best[u] && !best[u][1].includes(v) && !(best[v] && best[v][0] <= best[u][0] + w)) best[v] = [best[u][0] + w, [...best[u][1], v]]; return best[t][1]; }
-function signedNet(r, n, m) { const G0 = digraph(r, n, m), G = graph(G0.nodes, G0.edges.map(([u, v]) => [u, v, r() < 0.45 ? -int(r, 1, 6) : int(r, 1, 9)]), true), D = allPairs(G); return ids(G).some((v) => D[v][v] < 0) ? null : G; }
-const johnson = (G) => { const D = allPairs(G); return Object.fromEntries(ids(G).map((v) => [v, Math.min(...ids(G).map((u) => D[u][v]))])); };
-function contract(G, x) {
-  const rest = without(G, [x]), D = allPairs(rest), a = nb(G)[x], add = [], log = [];
-  a.forEach(([u, p], i) => a.slice(i + 1).forEach(([v, q]) => { if (D[u][v] <= p + q) log.push(`${u}${v}: ${p + q}, but ${D[u][v]} without ${x}, no`); else { add.push([u, v, p + q]); log.push(`${u}${v}: ${p + q}, ${D[u][v] === INF ? 'no other route' : `best other is ${D[u][v]}`}, add`); } }));
-  return { add, log, H: graph(rest.nodes, [...rest.edges.filter((e) => !add.some((f) => key(e[0], e[1]) === key(f[0], f[1]))), ...add]) };
-}
-const bridges = (G) => G.edges.filter((e) => comps(cut(G, e)).length > comps(G).length);
-function lows(G, s) { const a = nb(G), d = {}, low = {}, up = {}; let t = 0; const go = (u) => { d[u] = low[u] = ++t; for (const [v] of a[u]) if (!d[v]) { up[v] = u; go(v); low[u] = Math.min(low[u], low[v]); } else if (v !== up[u]) low[u] = Math.min(low[u], d[v]); }; go(s); return { d: Object.fromEntries(Object.entries(d).sort((x, y) => x[1] - y[1])), low, up }; }
-/** Blocks: split at a cut vertex until none is left. */
-function blocks(G) { const c = ids(G).find((v) => comps(without(G, [v])).length > 1); return c ? comps(without(G, [c])).flatMap((k) => blocks(without(G, ids(G).filter((v) => v !== c && !k.includes(v))))) : [ids(G)]; }
-const minCut = (G) => { const V = ids(G); return subsets(V.slice(1)).filter((S) => S.length).map((S) => ({ S: S.length > V.length / 2 ? V.filter((v) => !S.includes(v)) : S, w: wt(cutEdges(G, S)) })).sort((a, b) => a.w - b.w || a.S.length - b.S.length)[0]; };
-/** Exact chance that random contraction ends with S on one side. */
-function survive(G, S) { const go = (part) => { const live = G.edges.filter(([u, v]) => part[u] !== part[v]), k = uniq(Object.values(part)).length; if (k === 2) return 1; return sum(live.map(([u, v]) => (S.includes(u) !== S.includes(v) ? 0 : go(Object.fromEntries(Object.entries(part).map(([x, p]) => [x, p === part[u] ? part[v] : p])))))) / live.length; }; return go(Object.fromEntries(ids(G).map((v) => [v, v]))); }
-const residual = (c, rev) => { const V = Object.keys(c); return graph(V.map((id) => ({ id })), V.flatMap((u) => V.filter((v) => c[u][v] > 0).map((v) => (rev ? [v, u] : [u, v]))), true); };
-const paths = (c, V, s = 'S', t = 'T') => { const out = [], go = (p) => { const u = p.at(-1); if (u === t) return out.push(p); for (const v of V) if (c[u][v] > 0 && !p.includes(v)) go([...p, v]); }; go([s]); return out; };
-function preflow(G) { const V = ids(G), P = { V, c: {}, h: {}, e: {}, queue: [], log: [] }; V.forEach((u) => { P.c[u] = {}; P.h[u] = 0; P.e[u] = 0; V.forEach((v) => { P.c[u][v] = 0; }); }); G.edges.forEach(([u, v, w]) => { P.c[u][v] = w; }); P.h.S = V.length; for (const v of V) if (P.c.S[v]) { P.e[v] = P.c.S[v]; P.c[v].S = P.c.S[v]; P.c.S[v] = 0; P.queue.push(v); } return P; }
-function discharge(P, u) { while (P.e[u] > 0) { const v = P.V.find((x) => P.c[u][x] > 0 && P.h[u] === P.h[x] + 1); if (!v) { P.h[u] = 1 + Math.min(...P.V.filter((x) => P.c[u][x] > 0).map((x) => P.h[x])); P.log.push(`relabel ${u} to ${P.h[u]}`); continue; } const k = Math.min(P.e[u], P.c[u][v]); P.c[u][v] -= k; P.c[v][u] += k; P.e[u] -= k; if (!P.e[v] && v !== 'S' && v !== 'T' && !P.queue.includes(v)) P.queue.push(v); P.e[v] += k; P.log.push(`push ${k} to ${v}`); } }
-/** Successive shortest paths on arcs [u, v, cap, cost]: rounds are [path, cost per unit, units]. */
-function ssp(A, want = INF) {
-  const f = A.map(() => 0), rounds = []; let value = 0, cost = 0, pi = {};
-  while (value < want) {
-    const best = { S: [0, ['S'], []] }, V = uniq(A.flatMap((e) => [e[0], e[1]])); for (let i = 0; i < V.length; i++) A.forEach(([u, v, c, w], j) => { for (const [x, y, ok, z, s] of [[u, v, f[j] < c, w, 1], [v, u, f[j] > 0, -w, -1]]) if (ok && best[x] && !(best[y] && best[y][0] <= best[x][0] + z)) best[y] = [best[x][0] + z, [...best[x][1], y], [...best[x][2], [j, s]]]; });
-    if (!best.T) break; pi = Object.fromEntries(Object.entries(best).map(([v, x]) => [v, x[0]]).sort()); const [w, p, steps] = best.T, k = Math.min(want - value, ...steps.map(([j, s]) => (s > 0 ? A[j][2] - f[j] : f[j]))); steps.forEach(([j, s]) => { f[j] += s * k; }); value += k; cost += k * w; rounds.push([p, w, k]);
-  }
-  return { value, cost, rounds, f, pi };
-}
-function negCycle(A, f) { const arcs = A.flatMap(([u, v, c, w], i) => [...(f[i] < c ? [[u, v, w]] : []), ...(f[i] > 0 ? [[v, u, -w]] : [])]); let best = null; const go = (p, w) => { for (const [u, v, z] of arcs) if (u === p.at(-1)) { if (v === p[0] && p.length > 2 && w + z < (best?.w ?? 0)) best = { p: [...p, v], w: w + z }; if (v > p[0] && !p.includes(v)) go([...p, v], w + z); } }; uniq(arcs.map((a) => a[0])).forEach((s) => go([s], 0)); return best; }
-
-// ---------- Helpers for chapters 15 to 28
-/** Two columns: letters on the left, numbers on the right. */
-function columns(r, a, b, lo, hi) { const A = L.slice(0, a).split(''), B = range(b).map((i) => `${i + 1}`), y = (i, n) => round(0.08 + (0.84 * i) / (n - 1), 3); for (;;) { const E = A.flatMap((u) => sample(r, B, int(r, lo, hi)).map((v) => [u, v])); if (B.every((v) => E.some((e) => e[1] === v))) return { ...graph([...A.map((id, i) => ({ id, x: 0.12, y: y(i, a) })), ...B.map((id, i) => ({ id, x: 0.88, y: y(i, b) }))], E.map(([u, v]) => [v, u])), A, B, opts: Object.fromEntries(A.map((u) => [u, E.filter((e) => e[0] === u).map((e) => e[1]).sort()])) }; } }
-const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
-const P4 = perms([0, 1, 2, 3]);
-const assign = (C) => P4.map((p) => ({ p, w: sum(p.map((j, i) => C[i][j])) })).sort((a, b) => a.w - b.w)[0];
-const cells = (C, p) => p.map((j, i) => C[i][j]).join(' + ');
-/** Largest matching size after deleting each vertex: which vertices can be left out? */
-const spare = (G) => { const n = match(ids(G), G.edges).length; return ids(G).filter((v) => { const H = without(G, [v]); return match(ids(H), H.edges).length === n; }); };
-/** Alternating search from a free vertex until two even vertices are joined. */
-function blossom(G, mate, root) {
-  const a = nb(G), up = {}, even = new Set([root]), q = [root], tree = [];
-  const walk = (v) => { const p = [v]; while (p.at(-1) !== root) p.push(up[p.at(-1)]); return p; };
-  for (const u of q) for (const [v] of a[u]) { if (v === mate[u] || v === up[u]) continue; if (even.has(v)) { const p = walk(u), s = walk(v), base = p.find((x) => s.includes(x)); return { base, on: uniq([...p.slice(0, p.indexOf(base) + 1), ...s.slice(0, s.indexOf(base) + 1)]), edge: [u, v], tree }; } if (v in up) continue; if (!mate[v]) return null; up[v] = u; up[mate[v]] = v; even.add(mate[v]); q.push(mate[v]); tree.push(`${u}–${v}=${mate[v]}`); } return null;
-}
-const rootPath = (T, v) => route(T.up, v);
-const lca = (T, u, v) => { const p = rootPath(T, u), q = rootPath(T, v); return p.filter((x) => q.includes(x)).at(-1); };
-const under = (T, v) => [v, ...T.ch[v].flatMap((c) => under(T, c))];
-const heavy = (T, v) => [...T.ch[v]].sort((a, b) => T.size[b] - T.size[a] || (a < b ? -1 : 1))[0];
-function hld(T) { const top = {}, pos = {}; let t = 0; const go = (v, h) => { top[v] = h; pos[v] = t++; const k = heavy(T, v); if (k) go(k, h); for (const c of T.ch[v]) if (c !== k) go(c, c); }; go(T.root, T.root); return { top, pos }; }
-/** The same tree hung from another vertex. */
-function rehang(T, root) { const a = nb(T), up = {}, dep = { [root]: 0 }, order = [root]; for (const u of order) for (const [v] of a[u]) if (!(v in dep)) { dep[v] = dep[u] + 1; up[v] = u; order.push(v); } const ch = Object.fromEntries(order.map((v) => [v, order.filter((c) => up[c] === v).sort()])), size = {}; [...order].reverse().forEach((v) => { size[v] = 1 + sum(ch[v].map((c) => size[c])); }); return { ...T, root, up, dep, ch, size }; }
-const branches = (G, v) => comps(without(G, [v]));
-const centroidOf = (G) => ids(G).find((v) => branches(G, v).every((c) => 2 * c.length <= G.nodes.length));
-const keep = (G, S) => without(G, ids(G).filter((v) => !S.includes(v)));
-const tourOf = (T, v = T.root) => T.ch[v].flatMap((c) => [v, ...tourOf(T, c)]).concat(v);
-/** Eliminate vertices in order, joining the later neighbours of each. */
-function eliminate(G, order) { const E = new Set(G.edges.map((e) => key(e[0], e[1]))), log = [], fill = []; let width = 0; order.forEach((v, i) => { const N = order.slice(i + 1).filter((u) => E.has(key(u, v))).sort(), f = []; N.forEach((a, x) => N.slice(x + 1).forEach((b) => { if (!E.has(key(a, b))) { E.add(key(a, b)); f.push(key(a, b)); } })); width = Math.max(width, N.length); fill.push(...f); log.push(`${v}: ${N.length ? N.join(' ') : 'none left'}${f.length ? `, fill ${f.join(' ')}` : ''}`); }); return { width, fill, log }; }
-/** Faces of the drawing, traced from the coordinates. */
-function faces(G) { const at = Object.fromEntries(G.nodes.map((p) => [p.id, p])), a = nb(G), turn = Object.fromEntries(ids(G).map((v) => [v, a[v].map((e) => e[0]).sort((x, y) => Math.atan2(at[x].y - at[v].y, at[x].x - at[v].x) - Math.atan2(at[y].y - at[v].y, at[y].x - at[v].x))])), seen = new Set(), out = []; for (const [p, q] of G.edges.flatMap(([u, v]) => [[u, v], [v, u]])) { if (seen.has(p + q)) continue; const w = []; let u = p, v = q, area = 0; while (!seen.has(u + v)) { seen.add(u + v); w.push(u); area += at[u].x * at[v].y - at[v].x * at[u].y; const t = turn[v], n = t[(t.indexOf(u) + t.length - 1) % t.length]; [u, v] = [v, n]; } out.push({ w, area }); } const outer = out.reduce((x, y) => (Math.abs(y.area) > Math.abs(x.area) ? y : x)); return { all: out, outer }; }
-const joinEnds = (E, a, b) => uniq(E.map(([u, v]) => [u === b ? a : u, v === b ? a : v]).filter(([u, v]) => u !== v).map(([u, v]) => key(u, v))).map((s) => s.split(''));
-/** Wagner: planar unless some contraction contains K5 or K3,3. For at most 7 vertices. */
-function planar(V, E, memo = new Map()) {
-  const n = V.length; if (n < 5 || E.length < 9) return true; if (E.length > 3 * n - 6) return false; const id = V.join('') + E.map((e) => e.join('')).sort().join(); if (memo.has(id)) return memo.get(id); const s = new Set(E.map((e) => key(...e))), j = (u, v) => s.has(key(u, v)); let ok = true;
-  if (n >= 5 && subsets(V).some((S) => S.length === 5 && S.every((u, i) => S.every((v, k) => k <= i || j(u, v))))) ok = false; const T = ok ? subsets(V).filter((S) => S.length === 3) : [];
-  if (ok && T.some((A) => T.some((B) => B[0] > A[0] && A.every((u) => B.every((v) => u !== v && j(u, v)))))) ok = false;
-  if (ok && n > 5) ok = E.every(([a, b]) => planar(V.filter((v) => v !== b), joinEnds(E, a, b), memo)); memo.set(id, ok); return ok;
-}
-function skew(G) { const V = ids(G), E = G.edges.map(([u, v]) => [u, v]), memo = new Map(), go = (E, k, from) => (k ? range(E.length - from).map((i) => i + from).map((i) => go([...E.slice(0, i), ...E.slice(i + 1)], k - 1, i)).find(Boolean) ?? null : planar(V, E, memo) ? E : null); for (let k = 0; ; k++) { const left = go(E, k, 0); if (left) return { k, gone: E.filter((e) => !left.includes(e)) }; } }
-const greedy = (G, order) => { const a = nb(G), c = {}; order.forEach((v) => { c[v] = 1; while (a[v].some(([u]) => c[u] === c[v])) c[v]++; }); return c; };
-const colourings = (G, k) => { const V = ids(G), a = nb(G), go = (i, c) => (i === V.length ? 1 : sum(range(k).map((x) => (a[V[i]].some(([u]) => c[u] === x) ? 0 : go(i + 1, { ...c, [V[i]]: x }))))); return go(0, {}); };
-const chromatic = (G) => { let k = 1; while (!colourings(G, k)) k++; return k; };
-const lineGraph = (G) => { const N = G.edges.map(([u, v]) => ({ id: u + v })); return graph(N, N.flatMap((a, i) => N.slice(i + 1).filter((b) => [...a.id].some((x) => b.id.includes(x))).map((b) => [a.id, b.id]))); };
-const edgeOrder = (G) => { const L2 = nb(lineGraph(G)), E = Object.keys(L2); return (k) => { const c = {}, go = () => { const left = E.filter((e) => !(e in c)); if (!left.length) return true; const free = (e) => range(k).filter((x) => !L2[e].some(([f]) => c[f] === x)), e = left.sort((a, b) => free(a).length - free(b).length)[0], used = Math.max(-1, ...Object.values(c)); for (const x of free(e)) if (x <= used + 1) { c[e] = x; if (go()) return true; delete c[e]; } return false; }; return go() ? c : null; }; };
-const degenerate = (G) => { let H = G, d = 0; const out = []; while (H.nodes.length) { const g = deg(H), v = ids(H).sort((a, b) => g[a] - g[b] || (a < b ? -1 : 1))[0]; d = Math.max(d, g[v]); out.push([v, g[v]]); H = without(H, [v]); } return { d, out }; };
-const reduce = (C) => { const u = C.map((row) => Math.min(...row)), v = C.map((_, j) => Math.min(...C.map((row, i) => row[j] - u[i]))); return { u, v }; };
-const tutte = (G) => subsets(ids(G)).map((S) => ({ S, odd: comps(without(G, S)).filter((c) => c.length % 2) })).sort((a, b) => b.odd.length - b.S.length - a.odd.length + a.S.length || a.S.length - b.S.length)[0];
-function stamps(T) { const tin = {}, tout = {}; let t = 0; const go = (v) => { tin[v] = ++t; T.ch[v].forEach(go); tout[v] = ++t; }; go(T.root); return { tin, tout }; }
-const centroidish = (G) => { const d = deg(G); return ids(G).sort((a, b) => d[b] - d[a] || (a < b ? -1 : 1))[0]; };
-const forest = (G) => G.edges.length === G.nodes.length - comps(G).length;
-const proper = (G, k) => { const V = ids(G), a = nb(G), go = (i, c) => { if (i === V.length) return c; for (let x = 0; x < k; x++) if (!a[V[i]].some(([u]) => c[u] === x)) { const d = go(i + 1, { ...c, [V[i]]: x }); if (d) return d; } return null; }; return go(0, {}); };
-/** Preferred paths after a few accesses, starting with no preferred edges. */
-function accessing(r, k) {
-  const T = rooted(r, 10), xs = sample(r, T.vs.filter((v) => T.dep[v] > 1), k); if (xs.length < k) return null; const pref = {}, hops = [], log = [];
-  xs.forEach((x) => { const p = rootPath(T, x), light = p.slice(1).filter((v) => pref[T.up[v]] !== v); hops.push(light.length); p.slice(1).forEach((v) => { pref[T.up[v]] = v; }); delete pref[x]; const es = Object.entries(pref).map(([u, v]) => u + v).sort(); log.push(`Access(${x}): path ${p.join(' ')}, ${plural(light.length, 'edge')} not yet preferred. Preferred edges now: ${es.join(', ')}.`); });
-  const e = Object.keys(pref).length, last = xs.at(-1); if (hops[k - 1] === T.dep[last] || !hops[k - 1]) return null;
-  return nums(`Root ${T.root}, no preferred edges yet. Run ${xs.map((x) => `Access(${x})`).join(', ')}. An access makes the edges from the root down to the vertex preferred and leaves that vertex with no preferred child. How many edges does the ${k === 2 ? 'second' : 'third'} access newly turn preferred, and how many preferred paths are there at the end, counting single vertices?`, [['edges turned', hops[k - 1]], ['preferred paths', 10 - e]], [...log, `Each preferred edge joins two paths into one: 10 − ${e} = ${10 - e} paths.`], T, { data: { root: T.root, xs } });
-}
-function colourful(r, k) {
-  const G = net(r, 8, int(r, 12, 14)), V = ids(G), names = ['red', 'blue', 'green', 'yellow'].slice(0, k), c = Object.fromEntries(V.map((v, i) => [v, i < k ? i : int(r, 0, k - 1)])), order = shuffle(r, V), col = Object.fromEntries(V.map((v, i) => [order[i], c[v]])), a = nb(G), P = []; const go = (p) => { if (p.length === k) { if (p[0] < p[k - 1]) P.push(p.join('')); return; } for (const [v] of a[p.at(-1)]) if (!p.some((u) => col[u] === col[v])) go([...p, v]); }; V.forEach((v) => go([v])); if (P.length < 4 || P.length > 16) return null;
-  return num(`The vertices are coloured ${names.map((n, i) => `${n}: ${V.filter((v) => col[v] === i).join(' ')}`).join('; ')}. How many colourful paths with ${k} vertices are there, that is, paths using each colour once? A path and its reverse count as one.`, P.length, [`Extend paths only to colours not used yet. Then no vertex can repeat, so every colourful walk is a path.`, ...lines(P.sort(), 3, ', '), `That is ${P.length}.`, `A given path is colourful with probability $${k}!/${k}^${k} = ${k === 3 ? '2/9' : '3/32'}$ under a random colouring.`], G, { data: { col } });
-}
-
-// ---------- Helpers for chapters 29 to 42
-/** Symmetric eigenvalues and vectors by Jacobi rotations, smallest first. */
-function eigen(A) { const n = A.length, M = A.map((x) => [...x]), V = range(n).map((i) => range(n).map((j) => +(i === j))); for (let s = 0; s < 60; s++) { let o = 0; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { o += M[p][q] ** 2; if (Math.abs(M[p][q]) < 1e-14) continue; const t = 0.5 * Math.atan2(2 * M[p][q], M[q][q] - M[p][p]), c = Math.cos(t), z = Math.sin(t); for (let k = 0; k < n; k++) { const a = M[k][p], b = M[k][q]; M[k][p] = c * a - z * b; M[k][q] = z * a + c * b; } for (let k = 0; k < n; k++) { const a = M[p][k], b = M[q][k]; M[p][k] = c * a - z * b; M[q][k] = z * a + c * b; } for (let k = 0; k < n; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - z * b; V[k][q] = z * a + c * b; } } if (o < 1e-22) break; } return range(n).map((i) => ({ w: M[i][i], v: V.map((row) => row[i]) })).sort((a, b) => a.w - b.w); }
-const vol = (G, S) => { const d = deg(G); return sum(S.map((v) => d[v])); };
-const phi = (G, S) => cutEdges(G, S).length / Math.min(vol(G, S), 2 * G.edges.length - vol(G, S));
-const maximal = (V, adj) => { const all = subsets(V).filter((S) => S.length && clique(adj, S)); return all.filter((S) => !V.some((v) => !S.includes(v) && S.every((u) => adj(u, v)))); };
-const biggest = (a) => a.reduce((x, y) => (y.length > x.length ? y : x));
-/** Laplacian spectra of small building blocks: [name, n, eigenvalues]. */
-function block(r) { const a = int(r, 2, 7), b = int(r, 1, 5), K = (n) => [0, ...Array(n - 1).fill(n)], up = (x) => [...x].sort((p, q) => p - q); return pick(r, [[`$K_{${a}}$`, a, K(a)], [`${a} separate vertices`, a, Array(a).fill(0)], [`the disjoint union of $K_{${a}}$ and $K_{${b}}$`, a + b, up([...K(a), ...K(b)])], [`the star $K_{1,${a}}$`, a + 1, [0, ...Array(a - 1).fill(1), a + 1]], [`the complete bipartite graph $K_{${a},${b + 1}}$`, a + b + 1, up([0, ...Array(a - 1).fill(b + 1), ...Array(b).fill(a), a + b + 1])]]); }
-const joinSpec = (a, na, b, nb2) => [0, ...a.slice(1).map((x) => x + nb2), ...b.slice(1).map((x) => x + na), na + nb2].sort((x, y) => x - y);
-/** The spectrum of a random connected graph made by unions and joins. */
-function cograph(r, n, connected) { if (n === 1) return [0]; const k = int(r, 1, n - 1), a = cograph(r, k, connected ? k === 1 || r() < 0.4 : r() < 0.5), b = cograph(r, n - k, connected ? n - k === 1 || r() < 0.4 : r() < 0.5); return connected ? joinSpec(a, k, b, n - k) : [...a, ...b].sort((x, y) => x - y); }
-const lcmAll = (xs) => { for (let D = 1; D < 500; D++) if (xs.every((x) => Math.abs(x * D - Math.round(x * D)) < 1e-6)) return D; return 0; };
-const cycleRank = (G) => G.edges.length - G.nodes.length + 1;
-const walkStep = (G, p, lazy) => { const a = nb(G), q = Object.fromEntries(ids(G).map((v) => [v, lazy ? (p[v] ?? 0) / 2 : 0])); for (const v in p) for (const [u] of a[v]) q[u] += p[v] / a[v].length / (lazy ? 2 : 1); return q; };
-const metric = (r, n) => { const w = range(n).map(() => Array(n).fill(0)); for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) w[i][j] = w[j][i] = int(r, 3, 20); for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) w[i][j] = Math.min(w[i][j], w[i][k] + w[k][j]); return w; };
-const full = (D, names) => ({ directed: false, nodes: names.map((id) => ({ id })), edges: names.flatMap((u, i) => names.slice(i + 1).map((v, j) => [u, v, D[i][i + 1 + j]])) });
-const mstUnique = (G) => { const T = mst(G); return G.edges.every((f) => T.tree.includes(f) || between(T.tree, treePath(G, T.tree, f[0], f[1])).every((g) => g[2] < f[2])); };
-const PRIMES = { lo: 2, hi: 60 };
-const bits = (n) => n.toString(2).split('1').length - 1;
-const treeLinked = (G, F, e) => e[1] in bfs(graph(G.nodes, F), [e[0]]).d;
-/** Splits a family into k cliques (chains), by trying each in turn. */
-function cover(S, adj, k) { const go = (i, c) => { if (i === S.length) return c; for (let j = 0; j < c.length; j++) if (c[j].every((x) => adj(x, S[i]))) { const d = go(i + 1, c.map((x, t) => (t === j ? [...x, S[i]] : x))); if (d) return d; } return c.length < k ? go(i + 1, [...c, [S[i]]]) : null; }; return go(0, []); }
-/** Two cycles that share a path: the three routes between the vertices where they meet. */
-function thetaText(G, n) { let H = G; for (;;) { const d = deg(H), v = ids(H).find((x) => d[x] < 2); if (!v) break; H = without(H, [v]); } const d = deg(H), a = nb(H), [s, t] = ids(H).filter((v) => d[v] === 3), len = a[s].map(([v]) => { let p = s, u = v, k = 1; while (u !== t) { const w = a[u].map((e) => e[0]).find((x) => x !== p); p = u; u = w; k++; } return k; }); const [x, y, z] = len; return `The cycles share a path. Three routes of ${x}, ${y} and ${z} edges join ${s} to ${t}. Remove one edge from two of the routes: ${x} × ${y} + ${x} × ${z} + ${y} × ${z} = ${n}.`; }
-/** Resistance between consecutive cut vertices on the way from s to t. */
-function seriesParts(G, s, t) { const p = route(bfs(G, [s]).up, t), stops = [s, ...p.slice(1, -1).filter((v) => !(t in bfs(without(G, [v]), [s]).d)), t]; return stops.slice(1).map((v, i) => [stops[i], v, resist(G, stops[i], v).R]); }
-function lazy(r, k) {
-  const G = net(r, 7, int(r, 9, 11)), [s] = sample(r, ids(G), 1); let p = { [s]: 1 }; const log = []; for (let i = 0; i < k; i++) { p = walkStep(G, p, true); log.push(`After ${plural(i + 1, 'step')}: ${ids(G).filter((v) => p[v]).map((v) => `${v} ${three(p[v])}`).join(', ')}.`); }
-  const x = pick(r, ids(G).filter((v) => p[v] > 0.04)), d = deg(G);
-  return num(`A lazy random walk starts at ${s}. At each step it stays put with probability 1/2, and otherwise moves to a uniformly random neighbour. What is the probability that it is at ${x} after ${k} steps? Give it to 3 decimal places.`, p[x], [`Half of each vertex's probability stays, and the other half is split equally over its neighbours.`, ...log, `In the long run ${x} would get its degree over 2m: ${d[x]}/${2 * G.edges.length} ≈ ${three(d[x] / (2 * G.edges.length))}.`], G, { near: 0.0011, data: { s, x, k } });
-}
-function surfing(r, k) {
-  const n = 5, G = digraph(r, n, int(r, 6, 8)), V = ids(G), a = nb(G), b = nb(flip(G)), al = pick(r, [0.5, 0.6, 0.8, 0.85, 0.9]), dead = V.filter((v) => !a[v].length); if (dead.length > 1) return null; let p = Object.fromEntries(V.map((v) => [v, 1 / n])); const log = [];
-  for (let i = 0; i < k; i++) { const hang = sum(dead.map((v) => p[v])), q = Object.fromEntries(V.map((v) => [v, (1 - al) / n + al * (hang / n + sum(b[v].map(([u]) => p[u] / a[u].length)))])); p = q; log.push(`After ${plural(i + 1, 'step')}: ${V.map((v) => `${v} ${p[v].toFixed(4)}`).join(', ')}.`); }
-  const x = pick(r, V.filter((v) => b[v].length > 1)); if (!x) return null;
-  return num(`PageRank with damping α = ${al}: a surfer follows a random out-link with probability α and otherwise jumps to one of the five pages at random. ${dead.length ? `Page ${dead[0]} has no out-link, so from there every page is equally likely next. ` : ''}Start with score 0.2 everywhere. What is the score of ${x} after ${k === 1 ? 'one step' : 'two steps'} of power iteration? Give it to 3 decimal places.`, p[x], [`New score = ${round(1 - al, 2)} ÷ 5 + ${al} × (the shares arriving by links${dead.length ? `, plus a fifth of the score of ${dead[0]}` : ''}).`, `${x} is linked from ${b[x].map(([u]) => `${u} (${a[u].length > 1 ? `1/${a[u].length}` : 'all'} of its score)`).join(', ')}.`, ...log, `So ${x} has ${three(p[x])}.`], G, { near: 0.0021, data: { al, x, k } });
-}
-const threes = (r, V, m) => { for (;;) { const c = range(m).map(() => sample(r, V, 3).sort().map((v) => [v, r() < 0.5])); if (uniq(c.map((x) => x.map((l) => lit(l)).join())).length === m) return c; } };
-const conflicts = (cl) => cl.flatMap((c, i) => cl.slice(i + 1).flatMap((d) => c.flatMap((a) => d.filter((b) => a[0] === b[0] && a[1] !== b[1]).map((b) => [a, b]))));
-const mean = (parts) => (parts.length > 1 ? `(${parts.join(' + ')}) ÷ ${parts.length}` : parts[0]);
+import { GAP, INF, L, ORDER, P4, PRIMES, accessing, allPairs, arrow, assign, away, bellPath, between, bfs, biggest, bits, block, blocks, blossom, branches, bridges, cells, centroidOf, centroidish, chapter, choices, choose, chromatic, clauses, clique, cograph, colourful, colourings, columns, comps, conflicts, contract, cover, crosses, cut, cutEdges, cycleRank, dag, deg, degenerate, det, dfs, digraph, dijkstra, discharge, edgeOrder, eigen, eliminate, faces, flip, flow, flowNet, flowNetDag, forest, formula, full, gcd, graph, greedy, harmonic, heavy, hitting, hld, ids, indep, int, johnson, joinEnds, joinSpec, keep, key, laplacian, lazy, lca, lcmAll, levels, lineGraph, lines, linked, list, lit, lows, match, maximal, mean, metric, mid, minCut, mst, mstUnique, nb, negCycle, net, num, nums, off, orient, par, paths, perms, phi, pick, planar, plural, points, preflow, proper, range, reduce, rehang, residual, resist, rootPath, rooted, round, route, sample, say, sccs, seriesParts, show, shuffle, side, signed, signedNet, skew, solve, spare, spell, ssp, stamps, subsets, sum, surfing, survive, text, thetaText, three, threes, tidy, tourOf, treeLinked, treePath, trees, tutte, two, under, uniq, vol, vs, walkStep, weigh, without, wt } from './graphs/lib.js';
+import da from './graphs/a.js'; import db from './graphs/b.js'; import dc from './graphs/c.js'; import dd from './graphs/d.js'; import de from './graphs/e.js'; import df from './graphs/f.js';
+import * as partA from './graphs/a-index.js'; import * as partB from './graphs/b-index.js';
+const deep = { ...da, ...db, ...dc, ...dd, ...de, ...df };
+const added = { ...partA.skills, ...partB.skills }, harder = { ...partA.levels, ...partB.levels };
+// Which lesson teaches each older skill (newer skills name theirs where they are defined).
+const LESSON = { ...partA.lessons, ...partB.lessons };
 
 const part1 = [
   chapter(1, 'Graphs and how we represent them',
@@ -575,11 +322,11 @@ const part2 = [
       return num(`Six pixels lie in a row, p1 to p6. Labelling a pixel background costs a, labelling it object costs b, and each neighbouring pair with different labels costs ${lam}. What is the lowest total cost, which is the capacity of the minimum cut?`, E(x), [`Choosing the cheaper label pixel by pixel costs ${E(naive)}, because of the changes of label.`, `Work along the row, keeping the best cost for each label of the last pixel.`, `Best labels: ${x.map((o) => (o ? 'O' : 'B')).join(' ')} (O object, B background).`, `Label costs ${x.map((o, i) => (o ? b[i] : a[i])).join(' + ')}, plus ${flips} × ${lam}, gives ${E(x)}.`], { table: { head: ['pixel', 'a', 'b'], rows: a.map((p, i) => [`p${i + 1}`, p, b[i]]) } }, { data: { lam } });
     }]],
     ['menger', 'Disjoint paths and vertex capacities', [1500, 90, (r) => {
-      const G = net(r, 9, int(r, 14, 17)), [s, t] = sample(r, ids(G), 2); if (linked(G)(s, t)) return null; const e = flow(G.edges.flatMap(([u, v]) => [[u, v, 1], [v, u, 1]]), s, t).value, sep = subsets(ids(G).filter((v) => v !== s && v !== t)).filter((S) => !(t in bfs(without(G, S), [s]).d)).sort((a, b) => a.length - b.length)[0]; if (e === sep.length || sep.length < 2 && r() < 0.8) return null;
+      const G = net(r, 9, int(r, 14, 17)), [s, t] = sample(r, ids(G), 2); if (linked(G)(s, t)) return null; const e = flow(G.edges.flatMap(([u, v]) => [[u, v, 1], [v, u, 1]]), s, t).value, sep = subsets(ids(G).filter((v) => v !== s && v !== t)).sort((a, b) => a.length - b.length).find((S) => !(t in bfs(without(G, S), [s]).d)); if (e === sep.length || sep.length < 2 && r() < 0.8) return null;
       const EC = cutEdges(G, flow(G.edges.flatMap(([u, v]) => [[u, v, 1], [v, u, 1]]), s, t).reach);
       return nums(`How many paths from ${s} to ${t} can you find that share no edge, and how many that share no vertex other than ${s} and ${t}?`, [['edge-disjoint', e], ['vertex-disjoint', sep.length]], [`By Menger's theorem each number equals the size of a smallest cut.`, `Edges: removing ${EC.map((x) => x[0] + x[1]).join(', ')} separates ${s} from ${t}, so at most ${e}. Unit capacities give a flow of ${e}.`, `Vertices: removing ${list(sep)} separates them, so at most ${sep.length}.`, `Splitting every inner vertex with capacity 1 gives a flow of ${sep.length}.`], G);
     }], [1700, 130, (r) => {
-      const G = flowNet(r, 8, int(r, 12, 13)), H = graph(G.nodes, G.edges.map(([u, v]) => [u, v]), true), V = ids(G).filter((v) => v !== 'S' && v !== 'T'), c = Object.fromEntries(V.map((v) => [v, int(r, 1, 9)])), all = subsets(V).filter((S) => !('T' in bfs(without(H, S), ['S']).d)).sort((a, b) => sum(a.map((v) => c[v])) - sum(b.map((v) => c[v])) || a.length - b.length), S = all[0], w = sum(S.map((v) => c[v])), first = sum(nb(H).S.map(([v]) => c[v])), last = sum(nb(flip(H)).T.map(([v]) => c[v])); if (S.length < 2 || w === first || w === last) return null;
+      const G = flowNet(r, 8, int(r, 12, 13)), H = graph(G.nodes, G.edges.map(([u, v]) => [u, v]), true), V = ids(G).filter((v) => v !== 'S' && v !== 'T'), c = Object.fromEntries(V.map((v) => [v, int(r, 1, 9)])), S = subsets(V).sort((a, b) => sum(a.map((v) => c[v])) - sum(b.map((v) => c[v])) || a.length - b.length).find((S) => !('T' in bfs(without(H, S), ['S']).d)), w = sum(S.map((v) => c[v])), first = sum(nb(H).S.map(([v]) => c[v])), last = sum(nb(flip(H)).T.map(([v]) => c[v])); if (S.length < 2 || w === first || w === last) return null;
       return num(`The edges have unlimited capacity, but each vertex can pass on only a limited amount: ${say(c)}. What is the maximum flow from S to T?`, w, [`Split each vertex v into v-in and v-out joined by an edge with v's capacity.`, `A finite cut can use only those inner edges, so it is a set of vertices that blocks every path from S to T.`, `The cheapest such set is ${list(S)}.`, `Its capacity is ${S.map((v) => c[v]).join(' + ')} = ${w}, which is the maximum flow.`], H, { data: { c } });
     }]],
     ['baseball', 'Baseball elimination', [1750, 170, (r) => {
@@ -717,7 +464,8 @@ const part2 = [
 
   chapter(28, 'Graph colouring',
     ['greedy-colouring', 'Greedy colouring and counting', [1350, 90, (r) => {
-      const G = net(r, 8, int(r, 12, 15)), o = shuffle(r, ids(G)), c = greedy(G, o), g = Math.max(...Object.values(c)), x = chromatic(G); if (g === x) return null; const adj = linked(G), big = subsets(ids(G)).filter((S) => S.length === x && clique(adj, S))[0], k = proper(G, x);
+      const n = int(r, 7, 8), G = net(r, n, int(r, n, 2 * n - 1)); if (r() < 0.3) { const left = sample(r, ids(G), n >> 1); G.edges = G.edges.filter(([u, v]) => left.includes(u) !== left.includes(v)); if (Object.values(deg(G)).includes(0)) return null; }
+      const o = shuffle(r, ids(G)), c = greedy(G, o), g = Math.max(...Object.values(c)); if (g < 3 || g === 4 && r() < 0.6) return null; const x = chromatic(G); if (g === x) return null; const adj = linked(G), big = subsets(ids(G)).filter((S) => S.length === x && clique(adj, S))[0], k = proper(G, x); if (!big && x > 3) return null;
       return nums(`Colour greedily in the order ${o.join(', ')}, giving each vertex the smallest colour not used by its coloured neighbours. How many colours does this use, and what is the chromatic number?`, [['greedy', g], ['chromatic number', x]], [`Greedy colours: ${o.map((v) => `${v} ${c[v]}`).join(', ')}. That is ${g} colours.`, `A better colouring: ${range(x).map((i) => `{${ids(G).filter((v) => k[v] === i).join(', ')}}`).join(' ')}.`, big ? `The clique {${big.join(', ')}} needs ${x} colours, so ${x} is the minimum.` : `There is no clique of ${x} vertices, but an odd cycle rules out 2 colours, so ${x} is the minimum.`], G);
     }], [1650, 140, (r) => {
       const G = net(r, 7, int(r, 7, 10)), n = colourings(G, 3); if (!n) return null; let H = G, f = 3; const st = []; while (H.nodes.length) { const d = deg(H), v = ids(H).find((x) => d[x] < 2); if (!v) break; st.push([v, d[v]]); H = without(H, [v]); } const core = H.nodes.length ? colourings(H, 3) : 1; f = st.map(([, d]) => 3 - d);
@@ -735,15 +483,15 @@ const part2 = [
 const part3 = [
   chapter(29, 'Independent sets, cliques and vertex covers',
     ['trinity', 'Independent sets, covers and cliques', [1400, 100, (r) => {
-      const G = net(r, 9, int(r, 14, 17)), V = ids(G), I = biggest(subsets(V).filter((S) => indep(G, S))), K = biggest(maximal(V, linked(G))), M = match(V, G.edges); if (M.length === V.length - I.length && r() < 0.7) return null;
-      return nums('Find the size of the largest independent set (α), of the smallest vertex cover (τ) and of the largest clique (ω).', [['α', I.length], ['τ', V.length - I.length], ['ω', K.length]], [`Largest independent set: {${I.join(', ')}}, so α = ${I.length}.`, `By Gallai, the complement of an independent set is a vertex cover: τ = 9 − ${I.length} = ${9 - I.length}, for example {${V.filter((v) => !I.includes(v)).join(', ')}}.`, `Largest clique: {${K.join(', ')}}, so ω = ${K.length}.`], G);
+      const n = int(r, 7, 9), G = net(r, n, int(r, n + 1, 2 * n - 1)), V = ids(G), I = biggest(subsets(V).filter((S) => indep(G, S))), K = biggest(maximal(V, linked(G))), M = match(V, G.edges); if (M.length === V.length - I.length && r() < 0.7) return null;
+      return nums('Find the size of the largest independent set (α), of the smallest vertex cover (τ) and of the largest clique (ω).', [['α', I.length], ['τ', V.length - I.length], ['ω', K.length]], [`Largest independent set: {${I.join(', ')}}, so α = ${I.length}.`, `By Gallai, the complement of an independent set is a vertex cover: τ = ${n} − ${I.length} = ${n - I.length}, for example {${V.filter((v) => !I.includes(v)).join(', ')}}.`, `Largest clique: {${K.join(', ')}}, so ω = ${K.length}.`], G);
     }], [1750, 160, (r) => {
       const G = net(r, 7, int(r, 9, 12)), V = ids(G), adj = linked(G), C = maximal(V, adj), I = maximal(V, (u, v) => !adj(u, v));
       return nums('A clique is maximal if no vertex can be added to it, and an independent set is maximal in the same sense. How many maximal cliques and how many maximal independent sets does this graph have?', [['maximal cliques', C.length], ['maximal independent sets', I.length]], [`Cliques: ${C.map((c) => c.join('')).sort().join(', ')}. That is ${C.length}.`, `An edge in no triangle is itself a maximal clique.`, `Independent sets: ${I.map((c) => c.join('')).sort().join(', ')}. That is ${I.length}.`, `These are the maximal cliques of the complement graph.`], G);
     }]],
     ['cover-lp', 'The vertex cover relaxation', [1700, 140, (r) => {
-      const G = net(r, 7, int(r, 9, 11)), V = ids(G), t = V.length - biggest(subsets(V).filter((S) => indep(G, S))).length; let best = INF, x = null; const go = (i, c, s) => { if (s >= best) return; if (i === 7) { best = s; x = { ...c }; return; } const min = Math.max(0, ...nb(G)[V[i]].filter(([u]) => u in c).map(([u]) => 2 - c[u])); for (const h of [0, 1, 2]) if (h >= min) go(i + 1, { ...c, [V[i]]: h }, s + h); }; go(0, {}, 0); if (best / 2 === t) return null;
-      return nums('Give every vertex a value between 0 and 1 so that the two ends of every edge add up to at least 1. What is the smallest possible total, and what is the smallest total when every value must be 0 or 1?', [['fractional', best / 2], ['whole numbers', t]], [`By Nemhauser and Trotter, some best solution uses only 0, 1/2 and 1.`, `One such solution: ${V.map((v) => `${v} ${['0', '1/2', '1'][x[v]]}`).join(', ')}, total ${best / 2}.`, `Odd cycles are what make halves worthwhile: a triangle costs 3/2 instead of 2.`, `With 0 and 1 only, this is a smallest vertex cover, of size ${t}.`], G);
+      const n = int(r, 6, 9), G = net(r, n, n + int(r, 0, 4)), V = ids(G), t = V.length - biggest(subsets(V).filter((S) => indep(G, S))).length; let best = INF, x = null; const go = (i, c, s) => { if (s >= best) return; if (i === n) { best = s; x = { ...c }; return; } const min = Math.max(0, ...nb(G)[V[i]].filter(([u]) => u in c).map(([u]) => 2 - c[u])); for (const h of [0, 1, 2]) if (h >= min) go(i + 1, { ...c, [V[i]]: h }, s + h); }; go(0, {}, 0); if (best / 2 === t && r() < 0.6) return null;
+      return nums('Give every vertex a value between 0 and 1 so that the two ends of every edge add up to at least 1. What is the smallest possible total, and what is the smallest total when every value must be 0 or 1?', [['fractional', best / 2], ['whole numbers', t]], [`By Nemhauser and Trotter, some best solution uses only 0, 1/2 and 1.`, `One such solution: ${V.map((v) => `${v} ${['0', '1/2', '1'][x[v]]}`).join(', ')}, total ${best / 2}.`, best / 2 === t ? `Halves pay off only with odd cycles, and here they save nothing.` : `Odd cycles are what make halves worthwhile: a triangle costs 3/2 instead of 2.`, `With 0 and 1 only, this is a smallest vertex cover, of size ${t}.`], G);
     }]]),
 
   chapter(30, 'Perfect graphs',
@@ -774,7 +522,7 @@ const part3 = [
       const G = net(r, 7, 8), n = trees(G), B = bridges(G), C = G.edges.length - B.length; if (n < 8 || B.length > 3) return null; const bl = blocks(G).filter((b) => b.length > 2);
       return num('How many spanning trees does this graph have?', n, [`It has 7 vertices and 8 edges, so a spanning tree leaves out exactly two edges.${B.length ? ` Bridges (${B.map((e) => e[0] + e[1]).join(', ')}) must stay.` : ''}`, bl.length === 2 ? `The two cycles share no edge, so remove one edge from each: ${bl.map((b) => b.length).join(' × ')} = ${n}.` : thetaText(G, n), `The matrix-tree theorem gives the same: any cofactor of the Laplacian is ${n}.`], G);
     }], [1750, 160, (r) => {
-      const G = net(r, 5, int(r, 7, 8)), n = trees(G), M = laplacian(G), V = ids(G), d = deg(G), k = V.sort((a, b) => d[b] - d[a])[0], i = ids(G).indexOf(k), R = M.filter((_, x) => x !== i).map((row) => row.filter((_, y) => y !== i)), e = G.edges[0], a = trees(cut(G, e));
+      const G = net(r, int(r, 5, 6), int(r, 7, 8)), n = trees(G), M = laplacian(G), V = ids(G), d = deg(G), k = V.sort((a, b) => d[b] - d[a])[0], i = ids(G).indexOf(k), R = M.filter((_, x) => x !== i).map((row) => row.filter((_, y) => y !== i)), e = G.edges[0], a = trees(cut(G, e));
       return num('How many spanning trees does this graph have?', n, [`By the matrix-tree theorem, delete one vertex's row and column from the Laplacian and take the determinant.`, `Deleting ${k}, which has the largest degree, leaves rows ${R.map((row) => `(${row.map(signed).join(', ')})`).join(', ')}.`, `The determinant is ${n}.`, `Check with edge ${e[0]}${e[1]}: ${a} trees avoid it and ${n - a} use it.`], G);
     }]]),
 
@@ -941,4 +689,4 @@ const part3 = [
     }]]),
 ];
 
-export default { id: 'graphs', name: 'Graph algorithms', chapters: [...part1, ...part2, ...part3] };
+export default { id: 'graphs', name: 'Graph algorithms', chapters: [...part1, ...part2, ...part3].map((c) => ({ ...c, skills: [...c.skills, ...(deep[c.n] ?? []), ...(added[c.n] ?? [])].map((k) => ({ ...k, ...(LESSON[k.id] ? { lesson: LESSON[k.id] } : {}), rungs: [...k.rungs, ...(harder[k.id] ?? [])].map(([rating, secs, f], at) => [rating, secs, partA.shape(k.id, at, f)]) })) })) };

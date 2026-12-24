@@ -7,6 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import book from '../../site/books/graphs.js';
 import { seeded } from '../../site/books/kit.js';
+import { D } from './graphs/deep.js';
+import partA, { also, more as moreA } from './graphs/a-index.js';
+import partB, { more as moreB } from './graphs/b-index.js';
 
 // ---------- Tools
 const INF = 1e15, add = (a) => a.reduce((x, y) => x + y, 0), upTo = (n) => [...Array(n).keys()], uniq = (a) => [...new Set(a)], has = (m, i) => (m >> i) & 1;
@@ -105,7 +108,12 @@ const C = {
     (q, G) => { const D = floyd(G.n, G.arcs), c = G.V.map((_, u) => G.V.filter((__, v) => D[u][v] < INF && D[v][u] < INF).length); return [Math.round(add(c.map((x) => 1 / x))), Math.max(...c)]; },
     (q, G) => {
       const strong = (more) => { const D = floyd(G.n, [...G.arcs, ...more]); return D.every((r) => r.every((x) => x < INF)); }, all = upTo(G.n).flatMap((a) => upTo(G.n).filter((b) => b !== a).map((b) => [a, b, 1])), D = floyd(G.n, G.arcs), out = uniq(upTo(G.n).map((u) => upTo(G.n).filter((v) => D[u][v] < INF).join())).filter((s) => { const r = s.split(',').map(Number); return r.every((u) => r.every((v) => D[u][v] < INF)); }).length, inn = uniq(upTo(G.n).map((u) => upTo(G.n).filter((v) => D[v][u] < INF).join())).filter((s) => { const r = s.split(',').map(Number); return r.every((u) => r.every((v) => D[u][v] < INF)); }).length, need = Math.max(out, inn);
-      if (need === 1) assert.ok(all.some((e) => strong([e]))); if (need === 2 && G.E.length % 3 === 0) assert.ok(!all.some((e) => strong([e])) && all.some((e, i) => all.slice(i).some((f) => strong([e, f])))); return need;
+      // Exhaustive, with no theory: no set of need - 1 new edges works, and some set of need edges does (sets of up to 3).
+      const fast = (more) => { const f = Array(G.n).fill(0), b = Array(G.n).fill(0); [...G.arcs, ...more].forEach(([x, y]) => { f[x] |= 1 << y; b[y] |= 1 << x; }); return [f, b].every((adj) => { let c = 1, was = 0; while (c !== was) { was = c; for (let i = 0; i < G.n; i++) if ((c >> i) & 1) c |= adj[i]; } return c === (1 << G.n) - 1; }); };
+      const some = (k, from, got) => (k === 0 ? fast(got) : all.some((e, i) => i >= from && some(k - 1, i + 1, [...got, e])));
+      assert.equal(fast([]), strong([]));
+      if (need <= 3) { assert.ok(need === 0 || !some(need - 1, 0, []), 'fewer edges are enough'); assert.ok(some(need, 0, []), 'that many edges are not enough'); }
+      return need;
     },
     (q, G) => { const { d, up } = dfs(G), id = rank(d), D = floyd(G.n, G.arcs); return q.fields.map((f) => { const u = G.at[f.label[4]]; return Math.min(id[u], ...G.E.filter(([a, b]) => above(up, a).includes(u) && D[b][a] < INF).map(([, b]) => id[b])); }); },
   ],
@@ -438,15 +446,21 @@ function layout({ nodes, edges }, columns) {
 }
 
 // ---------- Run them
-const SLOW = { 'karger/1': 12, 'treewidth/1': 25, 'duality/1': 40, 'degeneracy/1': 25, 'greedy-colouring/1': 25, 'mst-change/1': 30, 'order-counting/1': 30, 'scc/1': 45 }, DRAWS = 60;
-for (const ch of book.chapters) test(`chapter ${ch.n}: ${ch.title}`, () => {
+for (const P of [D, partA, partB]) for (const k in P) { assert.ok(!C[k], `${k} is checked twice`); C[k] = P[k]; }
+for (const P of [moreA, moreB]) for (const k in P) C[k] = [...C[k], ...P[k]];
+// A level may draw from a second source; those problems say which proof they are.
+for (const k in also) for (const at in also[k]) { const old = C[k][at]; C[k][at] = (q, G) => (q.data?.proof === undefined ? old : also[k][at])(q, G); }
+/** ONLY=8,9 checks just those chapters; SEED=7 draws other problems. */
+const only = process.env.ONLY?.split(',').map(Number), SEED = Number(process.env.SEED ?? 4242);
+const SLOW = { 'karger/1': 12, 'treewidth/1': 25, 'duality/1': 40, 'degeneracy/1': 25, 'greedy-colouring/1': 25, 'mst-change/1': 30, 'order-counting/1': 30, 'scc/1': 45, 'two-pass/5': 400, 'low-pile/2': 400, 'low-pile/3': 200, 'topo-proofs/2': 240 }, DRAWS = 60;
+for (const ch of book.chapters) if (!only || only.includes(ch.n)) test(`chapter ${ch.n}: ${ch.title}`, () => {
   for (const s of ch.skills) { assert.equal(C[s.id]?.length, s.rungs.length, `${s.id} has no check for every rung`); s.rungs.forEach(([, , make], i) => {
-    const r = seeded(4242 + i), tries = SLOW[`${s.id}/${i}`] ?? DRAWS;
+    const r = seeded(SEED + i), tries = SLOW[`${s.id}/${i}`] ?? DRAWS;
     for (let k = 0; k < tries; k++) {
       let q = null; while (!q) q = make(r); const where = `${s.id}[${i}] #${k}: ${q.ask} ${JSON.stringify(q.show ?? '')}`; let want;
       try { if (q.show?.graph) layout(q.show.graph, ch.n === 15); want = C[s.id][i](q, q.show?.graph && read(q)); } catch (e) { e.message = `${where}\n${e.message}`; throw e; }
       const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${where}\nbook ${a}, check ${b}`);
-      if (q.kind === 'num') near(q.answer, want, q.near && 1e-4); else if (q.kind === 'nums') { assert.equal(want?.length, q.fields.length, where); q.fields.forEach((f, j) => near(f.answer, want[j], f.near && 1e-4)); } else if (q.kind === 'text') assert.equal(q.answer.replace(/ /g, ''), String(want).replace(/ /g, ''), where); else assert.equal(q.options[q.right], want, where);
+      if (q.kind === 'num') near(q.answer, want, q.near && 1e-4); else if (q.kind === 'nums') { assert.equal(want?.length, q.fields.length, where); q.fields.forEach((f, j) => near(f.answer, want[j], f.near && 1e-4)); } else if (q.kind === 'text') assert.equal(q.answer.replace(/ /g, ''), String(want).replace(/ /g, ''), where); else if (q.kind === 'flaw') { assert.equal(q.bad, want, where); assert.ok(q.bad < 0 ? q.right === -1 : q.because[q.right], where); assert.equal(q.data.lines.length, q.lines.length, where); } else if (q.kind === 'order') assert.equal(want, true, where); else assert.equal(q.options[q.right], want, where);
       assert.ok(q.kind !== 'text' || !q.hint.includes(q.answer) , where);
     }
   }); }

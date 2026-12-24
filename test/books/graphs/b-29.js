@@ -1,0 +1,32 @@
+// Checks for chapter 29, independent sets, cliques and covers.
+import { add, assert, grab, graphOf, ints, judgeFlaw, marked, plain, proved, subsetsOf } from './b-kit.js';
+
+const bare = (s) => plain(s).replace(/,(?=\d{3}\b)/g, '');
+const near = (E, v) => E.filter((e) => e[0] === v || e[1] === v).map((e) => (e[0] === v ? e[1] : e[0]));
+const inner = (E, S) => E.filter((e) => S.includes(e[0]) && S.includes(e[1])).length;
+const powers = (V) => Array.from({ length: V.length + 1 }, (_, k) => subsetsOf(V, k)).flat();
+const isClique = (E, S) => inner(E, S) === (S.length * (S.length - 1)) / 2;
+/** Smallest cover by branching on an edge. */
+const least = (E) => (E.length ? 1 + Math.min(...E[0].slice(0, 2).map((v) => least(E.filter((e) => e[0] !== v && e[1] !== v)))) : 0);
+/** Largest matching in the doubled graph, whose half is the optimum of the relaxation. */
+const halves = (V, E) => { const to = {}, go = (v, seen) => { for (const u of near(E, v)) if (!seen.has(u)) { seen.add(u); if (!to[u] || go(to[u], seen)) { to[u] = v; return true; } } return false; }; return V.filter((v) => go(v, new Set())).length / 2; };
+const names = (s) => s.match(/\b[A-J]\b/g) ?? [];
+
+export default {
+  'bron-kerbosch': [(q) => { const { E } = graphOf(q), done = names(/listed\. (.*?) (?:are|is) done/.exec(q.ask)[1]), [v] = grab(q.ask, /Now (\w) is put/), N = near(E, v), P = N.filter((x) => !done.includes(x)), X = N.filter((x) => done.includes(x)); return [P.length, X.length, Math.min(...N.map((u) => P.filter((x) => x === u || !near(E, u).includes(x)).length))]; },
+    // Runs the algorithm and counts.
+    (q) => { const { V, E } = graphOf(q); let calls = 0, hits = 0; const run = (P, X) => { calls++; if (!P.length && !X.length) hits++; const p = [...P], x = [...X]; while (p.length) { const v = p[0], N = near(E, v); run(p.filter((y) => N.includes(y)), x.filter((y) => N.includes(y))); x.push(p.shift()); } }; run(V, []); return [calls, hits]; },
+    (q) => { const [n, m, k] = grab(q.ask, /for (\d+) vertices\? And what is it for (\d+) vertices with exactly (\d+) groups/), best = [1]; for (let i = 1; i <= n; i++) best[i] = Math.max(...Array.from({ length: i }, (_, j) => (j + 1) * best[i - j - 1])); let T = Array(m + 1).fill(0); T[0] = 1; for (let g = 0; g < k; g++) T = T.map((_, i) => Math.max(0, ...Array.from({ length: i }, (__, j) => (j + 1) * T[i - j - 1]))); return [best[n], T[m]]; }],
+  'half-values': [(q) => { const s = /pieces: (.*?)\. Give/.exec(q.ask)[1]; let a = 0, b = 0, k = 0; for (const m of s.matchAll(/a cycle of (\d+)|(a triangle)|complete graph on (\d+)|groups of (\d+) and (\d+)/g)) { k++; const V = m[2] ? 3 : +(m[1] ?? m[3] ?? 0); if (m[4]) { a += Math.min(+m[4], +m[5]); b += Math.min(+m[4], +m[5]); } else { a += V / 2; b += m[3] ? V - 1 : Math.ceil(V / 2); } } assert.equal(k, 3); return [a, b]; },
+    (q) => { const { V, E } = graphOf(q), m = /relaxation (.*?) gets? 1, (.*?) gets? 0/.exec(q.ask), one = names(m[1]), zero = names(m[2]), x = (v) => (one.includes(v) ? 1 : zero.includes(v) ? 0 : 0.5); assert.ok(E.every((e) => x(e[0]) + x(e[1]) >= 1)); const t = add(V.map(x)); assert.equal(t, halves(V, E)); return [t, least(E)]; }],
+  'cover-ratio': [(q) => { const { E } = graphOf(q), L = E.map((e) => [e[0], e[1]].sort().join('')).sort(), used = new Set(); L.forEach((e) => { if (![...e].some((x) => used.has(x))) [...e].forEach((x) => used.add(x)); }); return [used.size, least(E)]; },
+    (q) => { const [n, t, k] = grab(q.ask, /has (\d+) vertices, and its smallest vertex cover has (\d+)\..*at least 1\/(\d) of/); return [n > 2 * t ? n - 2 * t : 0, n - (n - t) / k]; },
+    // Builds the graph and lets the rule run, always choosing on the right when tied.
+    (q) => { const [k, m] = grab(q.ask, /There are (\d+) vertices on the left.*from 2 to (\d+)/), R = []; for (let i = 2; i <= m; i++) for (let j = 0; (j + 1) * i <= k; j++) R.push(Array.from({ length: i }, (_, x) => j * i + x)); const L = Array(k).fill(0); R.forEach((x) => x.forEach((v) => L[v]++)); const top = Math.max(...L); let left = [...R].sort((a, b) => b.length - a.length); while (left.length) { const x = left.shift(); assert.ok(x.length > Math.max(...L)); x.forEach((v) => L[v]--); } return [R.length, top]; }],
+  'formula-cover': [(q) => { const [n, m, w] = grab(q.ask, /has (\d+) variables and (\d+) clauses with (\d) literals/); let E = n; for (let i = 0; i < w; i++) E += m * (i + 1); return [E, n + m * w - m]; },
+    (q) => { const cl = [...q.ask.matchAll(/\((not )?([xyz]) or (not )?([xyz])\)/g)].map((m) => [(m[1] ? '-' : '') + m[2], (m[3] ? '-' : '') + m[4]]), E = [...'xyz'].map((v) => [v, `-${v}`]); cl.forEach(([a, b], i) => E.push([`p${i}`, `q${i}`], [`p${i}`, a], [`q${i}`, b])); return [3 + cl.length, least(E)]; }],
+  'trio-facts': [(q) => marked(q, [[/^(\d+) vertices, and a smallest cover has (\d+): then a largest independent set has (\d+)/, (m) => m[1] - m[2] === +m[3]], [/a largest clique has/, false], [/^A set is a clique exactly/, true], [/^A program that finds/, true], [/^If a matching has/, true], [/a smallest cover has \d+ vertices, in every graph/, false], [/^If a largest matching has (\d+) edges, some cover has at most (\d+)/, (m) => +m[2] === 2 * m[1]], [/^A two-sided graph with (\d+) vertices and a largest matching of (\d+) has an independent set of (\d+)/, (m) => m[1] - m[2] === +m[3]], [/^In a graph with a cover of (\d+) vertices, a vertex with (\d+)/, (m) => +m[2] > +m[1]], [/^A clique that can.t be enlarged/, false], [/^Finding a cover at most/, false], [/^A star/, true]])],
+  'cover-proof': [(q) => proved(q, [/smallest vertex cover of a graph/.test(q.claim) ? [/has (\d+) - (\d+) = (\d+) vertices/, (m) => m[1] - m[2] === +m[3]] : /R is a clique/.test(q.claim) ? [/All (\d+) vertices of R/, (m) => +m[1] === ints(q.claim)[0]] : /just one neighbour/.test(q.claim) ? [/If w is not in C, then v is/, () => true] : [/C has (\d+) vertices, twice/, (m) => +m[1] === 2 * grab(q.claim, /takes (\d+) rounds/)[0]]]),
+    (q) => judgeFlaw(q, [[/^Let C be/, true], [/^D is a cover: an edge from B must lead to A/, true], [/^D is a cover: an edge from B must lead to H/, false, /partner with value 1/], [/^D arises from C by taking out the part/, true], [/^D arises from C by taking out all/, false, /Only what really changes/], [/^Then lower/, true], [/^Then raise/, false, /total goes up/], [/other end is in C\. If/, true], [/other end is in C, so it was raised/, false, /slack/], [/^So this would/, true]])],
+};
+void bare; void powers; void isClique;
