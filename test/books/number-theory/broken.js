@@ -112,4 +112,8 @@ export default {
   // Chapter 11
   'ostrowski-small 1': 'two sizes such as 0.9 and 0.9 add up to more than 1', 'two-unit-squares 2': 'the condition of the lemma has the square of the derivative; 1/2 is not its size squared', 'no-field-order 2': 'the squares of odd 2-adic numbers are 1 mod 8',
   'root-at-each-place 0': 'if the first two symbols are -1, only the third is 1', 'root-at-each-place 1': '3 is odd and no square mod 8', 'root-at-each-place 2': 'the prime divides the number exactly once, and squares have even valuation',
+  // Chapter 12
+  'descent-finishes 1': 'a point with height 0 can be followed by one of positive height, up to a quarter of the constant',
+  'symmetry 1': 'the numbers dN are at least N, and the list contains numbers below N', 'between-squares 0': 'the remainder kx + c is not 0 as a polynomial, so its sign cannot be changed',
+  'between-squares 2': 'if both sides are Q^2, the remainder is 0', 'between-squares 3': ([k, c]) => c % k !== 0,
 };
