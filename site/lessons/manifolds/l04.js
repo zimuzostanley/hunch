@@ -111,7 +111,7 @@ export default {
     { say: t`Now all arrows at all points of a circle. At each point there is a line of them. Turn each line upright: a cylinder. This is the tangent bundle $TS^1$.`, move: 5 },
     { say: t`In general a tangent vector takes $n$ numbers for the point and $n$ for the arrow. A change of charts acts by $(a, v) \mapsto (\tau(a), J_\tau(a)v)$, so $TM$ is a $2n$-manifold.` },
     { say: t`$TS^1$ is a product because a field without zeros runs round the circle. On $S^3$, quaternions give three: $q \mapsto qi, qj, qk$. So $TS^3$ is a product too.` },
-    { say: t`On $S^2$ this fails: every tangent field has a zero, so $TS^2$ is no product. That is not proved here.`, move: 4 },
+    { say: t`On $S^2$ this fails: every tangent field has a zero, so $TS^2$ is no product. The proof comes in chapter 14.`, move: 4 },
     { say: 'Move the point and the speed. One point of the cylinder is one tangent vector of the circle.' },
   ], controls: [slider('a', 'place', 0, 360, 1, 60, (x) => `${n0(x)}°`), slider('s', 'speed', -0.8, 0.8, 0.02, 0.5, n2)],
   draw(g, at, v) {

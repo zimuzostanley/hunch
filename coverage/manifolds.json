@@ -1,9 +1,9 @@
 {
  "sources": [
-  "../hunch-work/manifolds/manifolds-1-10.md"
+  "../hunch-work/syllabus/manifolds.md"
  ],
  "sections": {
-  "manifolds-1-10.md > 1 Curves": {
+  "manifolds.md > 1 Curves": {
    "skills": [
     "width-and-parallels",
     "planar-spherical"
@@ -12,7 +12,7 @@
     "1.12"
    ]
   },
-  "manifolds-1-10.md > Regular curves and arc length": {
+  "manifolds.md > Regular curves and arc length": {
    "skills": [
     "regular-or-cusp",
     "arc-lengths",
@@ -23,7 +23,7 @@
     "1.1"
    ]
   },
-  "manifolds-1-10.md > Curvature of plane curves": {
+  "manifolds.md > Curvature of plane curves": {
    "skills": [
     "plane-curvature",
     "circle-of-curvature",
@@ -37,7 +37,7 @@
     "1.5"
    ]
   },
-  "manifolds-1-10.md > Space curves and the Frenet frame": {
+  "manifolds.md > Space curves and the Frenet frame": {
    "skills": [
     "curvature-and-torsion",
     "planar-spherical",
@@ -49,7 +49,7 @@
     "1.8"
    ]
   },
-  "manifolds-1-10.md > Global theorems on curves": {
+  "manifolds.md > Global theorems on curves": {
    "skills": [
     "rotation-index",
     "isoperimetric-numbers",
@@ -64,7 +64,7 @@
     "1.13"
    ]
   },
-  "manifolds-1-10.md > 2 Surfaces in space": {
+  "manifolds.md > 2 Surfaces in space": {
    "skills": [
     "maps-of-the-globe",
     "one-side-or-two"
@@ -73,7 +73,7 @@
     "2.7"
    ]
   },
-  "manifolds-1-10.md > Regular surfaces": {
+  "manifolds.md > Regular surfaces": {
    "skills": [
     "regular-level-sets",
     "patches",
@@ -85,7 +85,7 @@
     "2.8"
    ]
   },
-  "manifolds-1-10.md > Tangent planes, normals and orientation": {
+  "manifolds.md > Tangent planes, normals and orientation": {
    "skills": [
     "tangent-planes",
     "one-side-or-two",
@@ -96,7 +96,7 @@
     "2.3"
    ]
   },
-  "manifolds-1-10.md > The first fundamental form": {
+  "manifolds.md > The first fundamental form": {
    "skills": [
     "first-form",
     "isometric-or-not",
@@ -110,7 +110,7 @@
     "2.7"
    ]
   },
-  "manifolds-1-10.md > 3 Curvature of surfaces": {
+  "manifolds.md > 3 Curvature of surfaces": {
    "skills": [
     "tubes-and-parallels",
     "closed-surface-proofs"
@@ -120,7 +120,7 @@
     "3.11"
    ]
   },
-  "manifolds-1-10.md > The Gauss map and second fundamental form": {
+  "manifolds.md > The Gauss map and second fundamental form": {
    "skills": [
     "second-form",
     "normal-curvature",
@@ -131,7 +131,7 @@
     "3.1"
    ]
   },
-  "manifolds-1-10.md > Gaussian and mean curvature": {
+  "manifolds.md > Gaussian and mean curvature": {
    "skills": [
     "gauss-and-mean",
     "point-types",
@@ -144,7 +144,7 @@
     "3.4"
    ]
   },
-  "manifolds-1-10.md > Theorema egregium": {
+  "manifolds.md > Theorema egregium": {
    "skills": [
     "christoffel-symbols",
     "curvature-from-lengths",
@@ -157,7 +157,7 @@
     "3.7"
    ]
   },
-  "manifolds-1-10.md > Minimal surfaces": {
+  "manifolds.md > Minimal surfaces": {
    "skills": [
     "minimal-surfaces",
     "minimal-proofs"
@@ -167,7 +167,7 @@
     "3.9"
    ]
   },
-  "manifolds-1-10.md > 4 Smooth manifolds": {
+  "manifolds.md > 4 Smooth manifolds": {
    "skills": [
     "curves-as-manifolds",
     "differentials",
@@ -179,7 +179,7 @@
     "4.13"
    ]
   },
-  "manifolds-1-10.md > Charts and smooth structures": {
+  "manifolds.md > Charts and smooth structures": {
    "skills": [
     "transition-maps",
     "which-structures-agree",
@@ -192,7 +192,7 @@
     "4.2"
    ]
   },
-  "manifolds-1-10.md > Smooth maps": {
+  "manifolds.md > Smooth maps": {
    "skills": [
     "smooth-in-charts",
     "atlas-proofs"
@@ -202,7 +202,7 @@
     "4.1"
    ]
   },
-  "manifolds-1-10.md > Tangent spaces and differentials": {
+  "manifolds.md > Tangent spaces and differentials": {
    "skills": [
     "vectors-in-charts",
     "differentials",
@@ -214,7 +214,7 @@
     "4.6"
    ]
   },
-  "manifolds-1-10.md > Bump functions and partitions of unity": {
+  "manifolds.md > Bump functions and partitions of unity": {
    "skills": [
     "bump-functions",
     "bump-proofs"
@@ -224,7 +224,7 @@
     "4.8"
    ]
   },
-  "manifolds-1-10.md > Vector bundles": {
+  "manifolds.md > Vector bundles": {
    "skills": [
     "transition-functions",
     "bundle-proofs"
@@ -234,7 +234,7 @@
     "4.10"
    ]
   },
-  "manifolds-1-10.md > New bundles from old": {
+  "manifolds.md > New bundles from old": {
    "skills": [
     "build-new-bundles",
     "new-bundle-proofs"
@@ -244,7 +244,7 @@
     "4.12"
    ]
   },
-  "manifolds-1-10.md > One-dimensional manifolds": {
+  "manifolds.md > One-dimensional manifolds": {
    "skills": [
     "curves-as-manifolds",
     "atlas-proofs"
@@ -253,7 +253,7 @@
     "4.13"
    ]
   },
-  "manifolds-1-10.md > 5 Submanifolds and regular values": {
+  "manifolds.md > 5 Submanifolds and regular values": {
    "skills": [
     "hard-submanifolds",
     "immersion-or-submersion",
@@ -265,7 +265,7 @@
     "5.3"
    ]
   },
-  "manifolds-1-10.md > The rank theorem": {
+  "manifolds.md > The rank theorem": {
    "skills": [
     "immersion-or-submersion",
     "rank-proofs"
@@ -275,7 +275,7 @@
     "5.1"
    ]
   },
-  "manifolds-1-10.md > Regular level sets": {
+  "manifolds.md > Regular level sets": {
    "skills": [
     "level-set-dimensions",
     "regular-value-proofs"
@@ -285,7 +285,7 @@
     "5.3"
    ]
   },
-  "manifolds-1-10.md > Null sets on manifolds": {
+  "manifolds.md > Null sets on manifolds": {
    "skills": [
     "null-sets",
     "null-set-proofs"
@@ -294,7 +294,7 @@
     "5.4"
    ]
   },
-  "manifolds-1-10.md > Sard's theorem, the easy cases": {
+  "manifolds.md > Sard's theorem, the easy cases": {
    "skills": [
     "critical-values-small",
     "sard-easy-proofs"
@@ -304,7 +304,7 @@
     "5.6"
    ]
   },
-  "manifolds-1-10.md > Sard's theorem, the general case": {
+  "manifolds.md > Sard's theorem, the general case": {
    "skills": [
     "peel-the-critical-set",
     "sard-proofs"
@@ -314,7 +314,7 @@
     "5.8"
    ]
   },
-  "manifolds-1-10.md > Embeddings and tubular neighbourhoods": {
+  "manifolds.md > Embeddings and tubular neighbourhoods": {
    "skills": [
     "embed-and-project",
     "embedding-proofs"
@@ -324,7 +324,7 @@
     "5.10"
    ]
   },
-  "manifolds-1-10.md > Transversality and degree": {
+  "manifolds.md > Transversality and degree": {
    "skills": [
     "transverse-crossings",
     "degree-of-a-map",
@@ -337,7 +337,7 @@
     "5.13"
    ]
   },
-  "manifolds-1-10.md > Morse functions": {
+  "manifolds.md > Morse functions": {
    "skills": [
     "morse-index",
     "morse-proofs"
@@ -347,7 +347,7 @@
     "5.15"
    ]
   },
-  "manifolds-1-10.md > 6 Vector fields and flows": {
+  "manifolds.md > 6 Vector fields and flows": {
    "skills": [
     "hard-fields",
     "characteristic-proofs"
@@ -357,7 +357,7 @@
     "6.12"
    ]
   },
-  "manifolds-1-10.md > Vector fields and the Lie bracket": {
+  "manifolds.md > Vector fields and the Lie bracket": {
    "skills": [
     "brackets",
     "related-fields",
@@ -368,7 +368,7 @@
     "6.1"
    ]
   },
-  "manifolds-1-10.md > Flows": {
+  "manifolds.md > Flows": {
    "skills": [
     "flows",
     "straightening",
@@ -381,7 +381,7 @@
     "6.4"
    ]
   },
-  "manifolds-1-10.md > Lie derivatives and commuting flows": {
+  "manifolds.md > Lie derivatives and commuting flows": {
    "skills": [
     "lie-derivatives",
     "gap-and-commuting",
@@ -393,7 +393,7 @@
     "6.7"
    ]
   },
-  "manifolds-1-10.md > Distributions and Frobenius' theorem": {
+  "manifolds.md > Distributions and Frobenius' theorem": {
    "skills": [
     "plane-fields",
     "reachable-points",
@@ -407,7 +407,7 @@
     "6.11"
    ]
   },
-  "manifolds-1-10.md > 7 Lie groups": {
+  "manifolds.md > 7 Lie groups": {
    "skills": [
     "hard-lie-groups",
     "hard-group-proofs"
@@ -416,7 +416,7 @@
     "7.13"
    ]
   },
-  "manifolds-1-10.md > Matrix Lie groups": {
+  "manifolds.md > Matrix Lie groups": {
    "skills": [
     "matrix-groups",
     "connected-proofs",
@@ -428,7 +428,7 @@
     "7.2"
    ]
   },
-  "manifolds-1-10.md > The Lie algebra and the exponential map": {
+  "manifolds.md > The Lie algebra and the exponential map": {
    "skills": [
     "matrix-exponentials",
     "lie-brackets",
@@ -441,7 +441,7 @@
     "7.5"
    ]
   },
-  "manifolds-1-10.md > Homomorphisms, covers and adjoint actions": {
+  "manifolds.md > Homomorphisms, covers and adjoint actions": {
    "skills": [
     "torus-maps",
     "adjoint-action",
@@ -456,7 +456,7 @@
     "7.9"
    ]
   },
-  "manifolds-1-10.md > 8 Differential forms": {
+  "manifolds.md > 8 Differential forms": {
    "skills": [
     "hard-forms",
     "hard-form-proofs",
@@ -467,7 +467,7 @@
     "8.15"
    ]
   },
-  "manifolds-1-10.md > The cotangent bundle": {
+  "manifolds.md > The cotangent bundle": {
    "skills": [
     "covectors-in-charts",
     "covector-proofs",
@@ -479,7 +479,7 @@
     "8.2"
    ]
   },
-  "manifolds-1-10.md > Tensors and tensor fields": {
+  "manifolds.md > Tensors and tensor fields": {
    "skills": [
     "tensor-components",
     "tensor-proofs",
@@ -492,7 +492,7 @@
     "8.5"
    ]
   },
-  "manifolds-1-10.md > Alternating algebra": {
+  "manifolds.md > Alternating algebra": {
    "skills": [
     "wedge-products",
     "wedge-proofs"
@@ -502,7 +502,7 @@
     "8.7"
    ]
   },
-  "manifolds-1-10.md > Forms on manifolds and the exterior derivative": {
+  "manifolds.md > Forms on manifolds and the exterior derivative": {
    "skills": [
     "exterior-derivative",
     "form-pullbacks",
@@ -515,7 +515,7 @@
     "8.10"
    ]
   },
-  "manifolds-1-10.md > Interior products and Cartan's formula": {
+  "manifolds.md > Interior products and Cartan's formula": {
    "skills": [
     "cartan-proofs",
     "lie-of-forms",
@@ -529,7 +529,7 @@
     "8.14"
    ]
   },
-  "manifolds-1-10.md > 9 Integration and Stokes' theorem": {
+  "manifolds.md > 9 Integration and Stokes' theorem": {
    "skills": [
     "degree-and-linking",
     "ball-volumes",
@@ -542,7 +542,7 @@
     "9.13"
    ]
   },
-  "manifolds-1-10.md > Orientation": {
+  "manifolds.md > Orientation": {
    "skills": [
     "orientable-or-not",
     "boundary-signs",
@@ -556,7 +556,7 @@
     "9.3"
    ]
   },
-  "manifolds-1-10.md > Integrating forms": {
+  "manifolds.md > Integrating forms": {
    "skills": [
     "integrate-forms",
     "volume-forms",
@@ -567,7 +567,7 @@
     "9.5"
    ]
   },
-  "manifolds-1-10.md > Stokes' theorem": {
+  "manifolds.md > Stokes' theorem": {
    "skills": [
     "cells-and-rims",
     "easier-side",
@@ -583,7 +583,7 @@
     "9.10"
    ]
   },
-  "manifolds-1-10.md > 10 De Rham cohomology": {
+  "manifolds.md > 10 De Rham cohomology": {
    "skills": [
     "hard-cohomology",
     "obstruction-proofs"
@@ -592,7 +592,7 @@
     "10.15"
    ]
   },
-  "manifolds-1-10.md > Closed and exact forms": {
+  "manifolds.md > Closed and exact forms": {
    "skills": [
     "closed-or-exact",
     "periods",
@@ -606,7 +606,7 @@
     "10.3"
    ]
   },
-  "manifolds-1-10.md > Homotopy invariance and Mayer-Vietoris": {
+  "manifolds.md > Homotopy invariance and Mayer-Vietoris": {
    "skills": [
     "betti-numbers",
     "ring-products",
@@ -621,7 +621,7 @@
     "10.7"
    ]
   },
-  "manifolds-1-10.md > Top degree, degree and duality": {
+  "manifolds.md > Top degree, degree and duality": {
    "skills": [
     "top-cohomology",
     "duality-counts",
@@ -639,7 +639,7 @@
     "10.12"
    ]
   },
-  "manifolds-1-10.md > De Rham's theorem": {
+  "manifolds.md > De Rham's theorem": {
    "skills": [
     "torus-periods",
     "de-rham-proofs"
@@ -649,7 +649,7 @@
     "10.14"
    ]
   },
-  "manifolds-1-10.md > Homogeneous spaces and invariant integration": {
+  "manifolds.md > Homogeneous spaces and invariant integration": {
    "skills": [
     "orbits",
     "group-averages",
@@ -661,6 +661,263 @@
     "7.10",
     "7.11",
     "7.12"
+   ]
+  },
+  "manifolds.md > 11 Riemannian metrics and connections": {
+   "skills": [
+    "use-the-symmetry"
+   ],
+   "lessons": [
+    "11.13"
+   ]
+  },
+  "manifolds.md > Riemannian metrics": {
+   "skills": [
+    "metric-lengths",
+    "metric-proofs",
+    "flat-in-disguise",
+    "torus-distances",
+    "gradient-and-trace"
+   ],
+   "lessons": [
+    "11",
+    "11.1",
+    "11.2",
+    "11.3"
+   ]
+  },
+  "manifolds.md > Connections and parallel transport": {
+   "skills": [
+    "connection-or-not",
+    "levi-civita",
+    "levi-civita-proofs",
+    "arrow-comes-home",
+    "transport-proofs"
+   ],
+   "lessons": [
+    "11.4",
+    "11.5",
+    "11.6",
+    "11.7"
+   ]
+  },
+  "manifolds.md > Covariant derivatives of tensors": {
+   "skills": [
+    "differentiate-tensors",
+    "transport-proofs",
+    "laplacians",
+    "laplacian-proofs"
+   ],
+   "lessons": [
+    "11.8",
+    "11.9"
+   ]
+  },
+  "manifolds.md > Geodesics": {
+   "skills": [
+    "geodesic-curvature",
+    "geodesic-proofs",
+    "how-far-it-climbs",
+    "closed-and-crossing"
+   ],
+   "lessons": [
+    "11.10",
+    "11.11",
+    "11.12"
+   ]
+  },
+  "manifolds.md > 12 Geodesics, completeness and the hyperbolic plane": {
+   "skills": [
+    "hard-hyperbolic"
+   ],
+   "lessons": [
+    "12.13"
+   ]
+  },
+  "manifolds.md > The exponential map": {
+   "skills": [
+    "exponential-map",
+    "normal-proofs",
+    "shortest-proofs",
+    "small-circles"
+   ],
+   "lessons": [
+    "12",
+    "12.1",
+    "12.2",
+    "12.3"
+   ]
+  },
+  "manifolds.md > Completeness and Hopf-Rinow": {
+   "skills": [
+    "complete-or-not",
+    "hopf-rinow-proofs"
+   ],
+   "lessons": [
+    "12.4",
+    "12.5"
+   ]
+  },
+  "manifolds.md > The hyperbolic plane": {
+   "skills": [
+    "hyperbolic-distances",
+    "three-models",
+    "model-proofs",
+    "isometry-types",
+    "isometry-proofs",
+    "triangle-numbers",
+    "triangle-proofs"
+   ],
+   "lessons": [
+    "12.6",
+    "12.7",
+    "12.8",
+    "12.9",
+    "12.10"
+   ]
+  },
+  "manifolds.md > Hyperbolic surfaces": {
+   "skills": [
+    "tilings-and-gluings",
+    "surface-lengths",
+    "triangle-proofs"
+   ],
+   "lessons": [
+    "12.11",
+    "12.12"
+   ]
+  },
+  "manifolds.md > 13 Curvature of Riemannian manifolds": {
+   "skills": [
+    "hard-curvature"
+   ],
+   "lessons": [
+    "13.13"
+   ]
+  },
+  "manifolds.md > The curvature tensor": {
+   "skills": [
+    "curvature-components",
+    "curvature-tensor-proofs",
+    "symmetries-of-r",
+    "flat-or-not",
+    "flat-proofs",
+    "bent-in-space"
+   ],
+   "lessons": [
+    "13",
+    "13.1",
+    "13.2",
+    "13.3",
+    "13.4"
+   ]
+  },
+  "manifolds.md > Sectional, Ricci and scalar curvature": {
+   "skills": [
+    "ricci-and-scalar",
+    "bianchi-proofs",
+    "conformal-curvature",
+    "formula-proofs",
+    "groups-and-lines"
+   ],
+   "lessons": [
+    "13.5",
+    "13.6",
+    "13.7",
+    "13.8"
+   ]
+  },
+  "manifolds.md > Jacobi fields and conjugate points": {
+   "skills": [
+    "jacobi-fields",
+    "cut-points",
+    "jacobi-proofs"
+   ],
+   "lessons": [
+    "13.9",
+    "13.10"
+   ]
+  },
+  "manifolds.md > Curvature and topology": {
+   "skills": [
+    "space-form-proofs",
+    "which-curvature",
+    "positive-proofs"
+   ],
+   "lessons": [
+    "13.11",
+    "13.12"
+   ]
+  },
+  "manifolds.md > 14 The Gauss-Bonnet theorem": {
+   "skills": [
+    "hard-gauss-bonnet",
+    "hard-proofs"
+   ],
+   "lessons": [
+    "14.13"
+   ]
+  },
+  "manifolds.md > The local theorem": {
+   "skills": [
+    "corners-and-areas",
+    "angle-sums",
+    "local-proofs",
+    "caps-and-cones"
+   ],
+   "lessons": [
+    "14",
+    "14.1",
+    "14.2",
+    "14.3"
+   ]
+  },
+  "manifolds.md > The global theorem": {
+   "skills": [
+    "total-curvature-of-surfaces",
+    "global-proofs",
+    "signs-and-shapes",
+    "corner-defects"
+   ],
+   "lessons": [
+    "14.4",
+    "14.5",
+    "14.6"
+   ]
+  },
+  "manifolds.md > Vector fields and the Poincaré-Hopf theorem": {
+   "skills": [
+    "index-of-a-zero",
+    "field-proofs",
+    "lists-of-indices"
+   ],
+   "lessons": [
+    "14.7",
+    "14.8",
+    "14.9"
+   ]
+  },
+  "manifolds.md > Connections on plane bundles": {
+   "skills": [
+    "change-of-frame",
+    "connection-proofs",
+    "round-a-loop",
+    "euler-numbers",
+    "euler-proofs"
+   ],
+   "lessons": [
+    "14.10",
+    "14.11",
+    "14.12"
+   ]
+  },
+  "manifolds.md > Beyond surfaces": {
+   "skills": [
+    "hard-gauss-bonnet",
+    "hard-proofs"
+   ],
+   "lessons": [
+    "14.13"
    ]
   }
  }

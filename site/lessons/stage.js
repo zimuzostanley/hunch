@@ -2,7 +2,7 @@
 // the lesson, so it can play, pause and scrub either way. Drawn on a 400 x 300
 // canvas with maths labels laid over it.
 import { icon } from '../icons.js';
-import { h, tex } from '../views.js';
+import { h, tex, quotes } from '../views.js';
 
 export const W = 400, H = 300;
 export const INK = { ink: '#f4f3ee', soft: '#8b93a1', faint: '#2c3440', blue: '#58c4dd', yellow: '#ffd866', red: '#fc6255', green: '#83c167', pink: '#e48bc0', back: '#0e1116' };
@@ -44,7 +44,7 @@ export function painter(c, layer) {
     /** Grid lines moved by a matrix [a, b, c, d] with rows (a b), (c d). */
     grid(m = [1, 0, 0, 1], { n = 8, c: col = 'blue', o = 0.35, w = 1 } = {}) { const f = (x, y) => [m[0] * x + m[1] * y, m[2] * x + m[3] * y]; for (let i = -n; i <= n; i++) { g.line([f(i, -n), f(i, n)], { c: col, o: i ? o : o * 2, w }); g.line([f(-n, i), f(n, i)], { c: col, o: i ? o : o * 2, w }); } },
     /** Plain words. dx and dy nudge it in pixels. align: left, center or right. */
-    text(s, p, { size = 14, dx = 0, dy = 0, align = 'center', bold, mono, ...o } = {}) { if ((o.o ?? 1) <= 0) return; pen(o); c.font = `${bold ? 700 : 400} ${size}px ${mono ? 'ui-monospace, Menlo, monospace' : 'KaTeX_Main, serif'}`; c.textAlign = align; c.textBaseline = 'middle'; const lines = String(s).split('\n'); lines.forEach((t, i) => c.fillText(t, X(p[0]) + dx, Y(p[1]) + dy + (i - (lines.length - 1) / 2) * size * 1.3)); },
+    text(s, p, { size = 14, dx = 0, dy = 0, align = 'center', bold, mono, ...o } = {}) { if ((o.o ?? 1) <= 0) return; if (!mono) s = quotes(String(s)); pen(o); c.font = `${bold ? 700 : 400} ${size}px ${mono ? 'ui-monospace, Menlo, monospace' : 'KaTeX_Main, serif'}`; c.textAlign = align; c.textBaseline = 'middle'; const lines = String(s).split('\n'); lines.forEach((t, i) => c.fillText(t, X(p[0]) + dx, Y(p[1]) + dy + (i - (lines.length - 1) / 2) * size * 1.3)); },
     /** Typeset maths: g.tex('\\frac{dy}{dx}', [x, y]). */
     tex(s, p, { size = 16, dx = 0, dy = 0, align = 'center', c: col, o = 1 } = {}) { layer.put(used++, s, X(p[0]) + dx, Y(p[1]) + dy, { size, align, colour: colour(col), o: clamp(o) }); },
     /** Values as bars standing side by side: bars([3, 1, 4], {x, w, scale}). */

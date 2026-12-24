@@ -90,7 +90,7 @@ x4 So $q1, qi, qj, qk$ are perpendicular unit vectors, as any four different qua
 x5 These are four independent vectors, so all four are tangent to $S^3$ at $q$: a frame of $TS^3$. ;; $q1 = q$ points straight out of the sphere, and $T_qS^3$ has dimension 3 ;; Leave out the first.
 x1 On $S^1$ the field $(x, y)$ at $(x, y)$ is tangent and never 0, so it is a frame. ;; This field points outwards ;; Turn it by a right angle: $(-y, x)$.
 u4 that multiplying by $q$ keeps products of vectors
-T $S^2$ has no such multiplication. That $TS^2$ is not trivial comes from the hairy ball theorem, which is not proved here.`);
+T $S^2$ has no such multiplication. That $TS^2$ is not trivial comes from the hairy ball theorem in chapter 14.`);
 export const bump = P('f k m s u P:P|Q|R|A', t`
 C $f(s) = e^{-1/s}$ for $s > 0$ and $f(s) = 0$ for $s \le 0$ is smooth on $\mathbb R$.
 > For $s > 0$ the $k$th derivative has the form $P_k\left(\frac1s\right)e^{-1/s}$ with a polynomial $P_k$, by induction on $k$.

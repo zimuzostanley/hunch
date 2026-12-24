@@ -217,7 +217,7 @@ export default {
     { say: 'On a torus take a constant field. If its slope is a fraction, every curve closes up.' },
     { say: 'If the slope is not a fraction, no curve closes, and each comes near every point. The torus is filled with threads, called leaves.', move: 5 },
     { say: 'How few zeros can a field on a sphere have? Take the even wind on the plane and lift it to the sphere through the north pole. It fades towards the pole.' },
-    { say: 'This gives a field with a single zero. All its curves are circles through the pole. Every smooth field on the sphere has a zero somewhere. That is not proved here.' },
+    { say: 'This gives a field with a single zero. All its curves are circles through the pole. Every smooth field on the sphere has a zero somewhere. The proof is in chapter 14.' },
     { say: t`The unit quaternions $q$ form the sphere $S^3$. There $qi$, $qj$, $qk$ are three fields, perpendicular to each other everywhere. None of them has a zero.` },
     { say: t`Their brackets follow from $ij - ji = 2k$: turning the letters in a circle gives the other two. They are not 0, so these fields come from no coordinates.` },
     { say: 'Choose the slope and let the curve run on.' },

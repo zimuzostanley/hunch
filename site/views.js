@@ -47,9 +47,11 @@ function spoken(ask, how) {
 export const minus = (t) => t.replace(/(?<!\b(?:kill|head|tail|nice|gzip|zip|ls|diff|git \w+)\s)(?<=[\s(\[{,=:+×÷·→≤≥<>|])-(?=\.?\d)/g, '−');
 /** Numbers such as 0x7f3a, and code between backticks, stand in even-width type. */
 const digits = (t) => t.split(/(`[^`]+`|\b0[xb][0-9a-fA-F_]+\b)/).map((x, i) => (i % 2 ? h('span', { class: x.length < 21 ? 'hexa whole' : 'hexa' }, x.replace(/`/g, '')) : minus(i ? x : ` ${x}`).slice(i ? 0 : 1))).filter((x) => x !== '');
+/** Straight quotes become opening and closing ones. Maths and code between backticks keep theirs. */
+export const quotes = (t) => (t.includes('"') ? t.split(/(\$[^$]*\$|`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(/"/g, (_, at) => (/[\s([{–—/]/.test(at ? x[at - 1] : i ? 'x' : ' ') ? '“' : '”')))).join('') : t);
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
-  const parts = String(text).split('$');
+  const parts = quotes(String(text)).split('$');
   return parts.flatMap((part, i) => {
     if (!(i % 2)) return digits((i ? part.replace(TAIL, '') : part).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b'));
     // A full stop or comma stays with the maths before it.
