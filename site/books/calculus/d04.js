@@ -72,7 +72,7 @@ export default {
         return { kind: 'nums', ask: `A calculator gives $\\arc${F}(${c}) = ${al}$. Using $\\pi \\approx 3.1416$, find both solutions of $\\${F} t = ${c}$ with $0 \\le t < 2\\pi$, to 3 decimal places.`, fields: [{ label: 'Smaller', answer: round(x, 4), near: 0.0015 }, { label: 'Larger', answer: round(y, 4), near: 0.0015 }],
           steps: [`The inverse reports only the one angle in its own branch, here $${al}$. The circle's symmetry gives the rest.`, how, `In order: $${round(x, 3)}$ and $${round(y, 3)}$.`] };
       }],
-      [1600, 100, (r) => {
+    [1600, 100, (r) => {
         const q = int(r, 2, 27), p = int(r, 1, q - 1), s = pick(r, [1, -1]), kind = int(r, 0, 4), x = `${s < 0 ? '-' : ''}\\frac{${p}}{${q}}`, X = s < 0 ? `\\left(${x}\\right)` : x; if (gcd(p, q) > 1 || (kind === 2 && p === q)) return null;
         const h = p * p + q * q, [expr, n, d, a, b] = [
           [`\\sin\\left(2\\arctan${X}\\right)`, s * 2 * p * q, h, `$\\theta = \\arctan${X}$ is in $(-\\frac{\\pi}{2}, \\frac{\\pi}{2})$, with $\\tan\\theta = ${x}$: a triangle with legs $${p}$ and $${q}$ and hypotenuse $\\sqrt{${h}}$. So $\\sin\\theta = ${s < 0 ? '-' : ''}\\frac{${p}}{\\sqrt{${h}}}$ and $\\cos\\theta = \\frac{${q}}{\\sqrt{${h}}}$.`, '$\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$'],

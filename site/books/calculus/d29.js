@@ -56,7 +56,7 @@ export default {
         return { kind: 'num', ask: `$${S(`\\frac{(-1)^{n-1}}{${p === 1 ? B : b || a > 1 ? `(${B})^${p}` : `n^${p}`}}`)}$ is worked out by adding up the first $N$ terms. What is the smallest $N$ for which the error bound for alternating series promises an error of at most $\\frac{1}{${e}}$?`, answer: n - 1, steps: [
           'The sizes fall steadily to 0 and the signs alternate. So the true sum always lies between one total and the next.', 'The error after $N$ terms is therefore at most the first term left out, number $N + 1$.', `Term number ${n} is $\\frac{1}{${d(n)}}$, the first that is small enough.`, `So $N + 1 = ${n}$ and $N = ${n - 1}$.`] };
       }],
-      [1550, 75, (r) => {
+    [1550, 75, (r) => {
         const a = int(r, 0, 5), b = int(r, 1, 6), root = r() < 0.5, c = int(r, 1, 9), k = int(r, 1, 9), top = root ? `\\sqrt{${a > 1 ? `n^${a}` : a ? 'n' : ''}${a ? '+' : ''}${c}}` : `${a ? `(n^${a}+${c})` : c}`.replace('n^1', 'n'), al = root ? a / 2 : a, [p, q] = red(root ? a + 2 : a + 1, root ? 2 * b : b);
         return ratio(`$${S(`\\frac{${top}}{(${b === 1 ? 'n' : `n^${b}`}+${k})^{p}}`)}$ converges exactly when $p > c$. Find $c$.`, p, q, [`Far out the top behaves like ${al ? `$n^{${al}}$`.replace('{1}', '{1}') : 'a constant'} and the bottom like $n^{${b === 1 ? '' : b}p}$.`, `So the term behaves like $\\frac{1}{n^{${b === 1 ? '' : b}p${al ? ` - ${al}` : ''}}}$, up to a constant factor.`, `That power must be above 1: $${b === 1 ? '' : b}p > ${al + 1}$, so $p > ${fr(p, q)}$.`, 'At the edge itself the terms behave like $\\frac1n$, and the series diverges.']);
       }],

@@ -29,7 +29,7 @@ export default {
       [1750, 100, (r) => {
         const a = int(r, 2, 6), hN = int(r, 1, 3), hD = pick(r, [2, 4, 5, 10]), s = r() < 0.5 ? 1 : -1, k = int(r, 1, 9), h = hN / hD; if (h >= a - 0.5) return null; const x = N(a + s * h), m = Math.min(a, x), M = Math.max(a, x), B = (z, pw = 3, f = 6) => (6 * k * h ** pw) / z ** 4 / f, S = (v) => `$${N(v, 7)}$`;
         const l0 = `$f'''(x) = -\\frac{${6 * k}}{x^4}$, whose size falls as $x$ grows.`, l1 = (z) => `So between ${m} and ${M} its size is at most $\\frac{${6 * k}}{${z}^4}$.`, l2 = (f = '3!', pw = 3) => `The error is at most that number times $\\frac{${h}^${pw}}{${f}}$.`, l3 = (v) => `This comes to about ${S(v)}.`;
-        if (new Set([B(m), B(M), B(m, 3, 2), B(m, 2)].map((v) => N(v, 7))).size < 4) return null;
+        if (Math.min(B(m), B(M)) < 2e-6 || new Set([B(m), B(M), B(m, 3, 2), B(m, 2)].map((v) => N(v, 7))).size < 4) return null;
         return flawQ(r, { claim: `Bound the error when $\\frac{${k}}{x}$ is replaced by its Taylor polynomial of degree 2 about ${a}, at $x = ${x}$.`, lines: [l0, l1(m), l2(), l3(B(m))], sound: 0.2, decoys: ['The minus sign makes the error negative, so it cannot be bounded', 'The point $c$ must be found first', 'The bound holds only when the derivatives grow', 'A bound needs the derivative at the centre only'], faults: [
           { at: 1, line: l1(M), then: [l2(), l3(B(M))], why: 'A falling function has its greatest value at the left end', fix: `The bound must hold on the whole interval, so use $x = ${m}$.` },
           { at: 2, line: l2('2!'), then: [l3(B(m, 3, 2))], why: 'The factorial belongs to the next derivative, the third', fix: 'The error looks like the next term, so it has $3!$.' },

@@ -12,11 +12,11 @@ export default {
         const b = pick(r, [2, 3, 4, 5, 6]), d = pick(r, [2, 3, 4, 5, 6]), a = nonzero(r, -7, 7), c = nonzero(r, -7, 7), e = nonzero(r, -5, 5), f = pick(r, [2, 3, 4, 6]), D = b * d * f, n = a * d * f + c * b * f - e * b * d; if (a % b === 0 || c % d === 0 || e % f === 0 || !n) return null;
         return ratio(`For $x > 0$, $\\frac{x^{${fr(a, b, 1)}} \\cdot \\sqrt[${d}]{x^{${c}}}}{x^{${fr(e, f, 1)}}}$ is one power $x^k$. Find $k$.`.replace('\\sqrt[2]', '\\sqrt'), n, D, [`A root is a fraction in the exponent: $\\sqrt[${d}]{x^{${c}}} = x^{${fr(c, d)}}$.`.replace('\\sqrt[2]', '\\sqrt'), 'Multiplying adds the exponents, and dividing takes them away.', `$k = ${fr(a, b)} ${sg(c)} ${fr(Math.abs(c), d)} ${sg(-e)} ${fr(Math.abs(e), f)} = ${fr(n, D)}$.`]);
       }],
-      [1300, 50, (r) => {
+      [1350, 50, (r) => {
         const s = int(r, -12, 12), p = int(r, -20, 20); if (!s || !p || Math.abs(s ** 3 - 3 * p * s) > 1500) return null;
         return nums(`Two numbers have the sum $${s}$ and the product $${p}$. Without finding them, give the sum of their squares and the sum of their cubes.`, [['squares', s * s - 2 * p], ['cubes', s ** 3 - 3 * p * s]], [`$(x + y)^2 = x^2 + y^2 + 2xy$. So the squares add up to $${s * s} - 2 \\cdot ${par(p)} = ${s * s - 2 * p}$.`, `$(x + y)^3 = x^3 + y^3 + 3xy(x + y)$.`, `So the cubes add up to $${s ** 3} - 3 \\cdot ${par(p)} \\cdot ${par(s)} = ${s ** 3 - 3 * p * s}$.`]);
       }],
-      [1400, 60, (r) => {
+    [1400, 60, (r) => {
         const p = int(r, 1, 30), w = p + int(r, 1, 60), q = p * w, u = (p + w) / 2;
         return nums(`$\\sqrt a - \\sqrt b = ${p}$ and $a - b = ${q}$. Find $\\sqrt a + \\sqrt b$ and $a$.`, [['sum', w], ['$a$', N(u * u)]], [`$a - b$ is a difference of squares: $(\\sqrt a - \\sqrt b)(\\sqrt a + \\sqrt b)$.`, `So the sum of the roots is $\\frac{${q}}{${p}} = ${w}$.`, `Add the two: $2\\sqrt a = ${p + w}$, so $\\sqrt a = ${N(u)}$ and $a = ${N(u * u)}$.`, 'This is the step that turns a small difference of roots into something you can divide.']);
       }],
@@ -39,11 +39,11 @@ export default {
         const [e, i, why] = pick(r, [[`\\sqrt{(x - ${a})^2} = x - ${a}`, 2, 'The left side is $|x - A|$, which is never negative. The right side may be.'], [`|x - ${a}| = |x| - ${a}`, 2, 'The right side is the way from 0 to $x$, less the way from 0 to $A$. They agree when $x$ lies on the far side of $A$.'], [`|x + ${a}| = |x| + ${a}`, 3, 'Equality in the triangle inequality needs two numbers that do not have different signs.'], [`|${b}x - ${a * b}| = ${b}|x - ${a}|`, 0, 'A positive factor may always be taken out of a distance.'], [`\\sqrt{x^2 + ${a * a}} = |x| + ${a}`, 1, 'Square both sides. The right side has the extra term $2A|x|$, which must be 0.'], [`(x + ${a})^2 = x^2 + ${a * a}`, 1, 'The left side has the extra term $2Ax$, which must be 0.'], [`|x - ${a}| = |x + ${a}|`, 1, 'The point $x$ is as far from $A$ as from $-A$. So it is the middle.'], [`|${b}x - ${a * b}| = ${a * b} - ${b}x`, 4, 'A distance is minus the number inside just when that number is not positive.']]);
         return pickQ(r, `For which real numbers $x$ is $${e}$ true?`, S[i], shuffle(r, S.filter((_, j) => j !== i)).slice(0, 3), [why.replace(/\$[^$]*\$/g, (x) => x.replace(/\bA\b/g, a)).replace('2A', `${2 * a}`), 'To check, try a number far to the left, 0, and one far to the right.']);
       }],
-      [1400, 60, (r) => {
+      [1450, 60, (r) => {
         const a = int(r, -12, 10), b = a + int(r, 1, 12), c = b - a + 2 * int(r, 1, 10) - (r() < 0.3 ? 1 : 0); if (c <= b - a || !a || !b) return null;
         return nums(`Find the two solutions of $${dist('x', a)} + ${dist('x', b)} = ${c}$.`, [['smaller', (a + b - c) / 2], ['larger', (a + b + c) / 2]], [`The left side is the way from $x$ to $${a}$ and to $${b}$ together. Between the two points it is always ${b - a}.`, `${c} is ${c - b + a} more. So $x$ lies outside, and it counts its extra distance twice.`, `Go ${(c - b + a) / 2} beyond each end: $${a} - ${(c - b + a) / 2} = ${(a + b - c) / 2}$ and $${b} + ${(c - b + a) / 2} = ${(a + b + c) / 2}$.`]);
       }],
-      [1500, 60, (r) => {
+    [1500, 60, (r) => {
         const a = int(r, -20, 20), b = int(r, -20, 20), s = int(r, 1, 9), t = int(r, 1, 9), g = Math.abs(a - b); if (!a || !b || a === b) return null;
         return nums(`All you know is that $${dist('x', a)} \\le ${s}$ and $${dist('y', b)} \\le ${t}$. What are the smallest and the largest possible values of $|x - y|$?`, [['smallest', Math.max(0, g - s - t)], ['largest', g + s + t]], [`The centres are ${g} apart. $x$ can be up to ${s} away from its centre, and $y$ up to ${t}.`, `Both away from each other: $${g} + ${s} + ${t} = ${g + s + t}$. More is not possible, by the triangle inequality.`, g > s + t ? `Both towards each other: $${g} - ${s} - ${t} = ${g - s - t}$.` : `Towards each other they can meet, since $${s} + ${t} \\ge ${g}$. So the smallest value is 0.`]);
       }],

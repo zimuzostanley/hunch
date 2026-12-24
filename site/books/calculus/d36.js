@@ -28,7 +28,7 @@ export default {
         const M = 20 * int(r, 2, 90), D = pick(r, [10, 20, 25, 40, 50, 80, 100, 125, 160, 200, 250, 400, 500, 800, 1000]), top = (M * M) / 4 / D; if (Math.abs(top * 10 - Math.round(top * 10)) > 1e-9 || top > 20000) return null;
         return nums(`Fish in a lake follow $P' = \\frac{P(${M} - P)}{${D}}$. A few fish are put in. At what number does the population level off? How large is it when it grows fastest, and how fast does it grow then?`, [['levels off at', M], ['fastest at', M / 2], ['rate then', N(top)]], [`The rate is 0 at $P = 0$ and at $P = ${M}$. In between it is positive. So the population climbs towards ${M}.`, `The rate is a parabola in $P$ with these two zeros. So its top is half-way, at $P = ${M / 2}$.`, `There $P' = \\frac{${M / 2} \\times ${M / 2}}{${D}} = ${N(top)}$. No solving was needed.`]);
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const m = nonzero(r, -6, 6), b = int(r, -9, 9), k = nonzero(r, -6, 6);
         return nums(`All the curves $y = ${plus(term(m, 't'), term(b))} + Ce^{${K(k)}t}$ are solutions of one law $y' = Ay + Bt + D$. Find $A$, $B$ and $D$.`, [['$A$', k], ['$B$', -k * m], ['$D$', m - k * b]], [`$y' = ${m} ${k < 0 ? '-' : '+'} ${K(Math.abs(k))}Ce^{${K(k)}t}$. The law may not contain $C$, so replace $Ce^{${K(k)}t}$ by $y ${m < 0 ? '+' : '-'} ${K(Math.abs(m))}t${b ? ` ${b < 0 ? '+' : '-'} ${Math.abs(b)}` : ''}$.`, `$y' = ${m} ${k < 0 ? '-' : '+'} ${K(Math.abs(k)) || ''}(y ${m < 0 ? '+' : '-'} ${K(Math.abs(m))}t${b ? ` ${b < 0 ? '+' : '-'} ${Math.abs(b)}` : ''})$.`, `Multiply out: $A = ${k}$, $B = ${-k * m}$, $D = ${m - k * b}$.`]);
       }],
@@ -38,11 +38,11 @@ export default {
         const a = nonzero(r, -6, 6), b = nonzero(r, -6, 6), t = int(r, -6, 8), y = int(r, -9, 9), c = -a * t - b * y;
         return num(`A solution of $y' = ${plus(term(a, 't'), term(b, 'y'), term(c))}$ has its ${a > 0 ? 'lowest' : 'highest'} point at $t = ${t}$. How high is it there?`, y, ['At such a point the curve runs level. So the law must give the slope 0 there.', `$${plus(term(b, 'y'), term(a * t + c))} = 0$ at $t = ${t}$.`, `So $y = ${y}$. All points where solutions run level lie on one line, and we just read off that line.`]);
       }],
-      [1400, 60, (r) => {
+      [1350, 60, (r) => {
         const a = nonzero(r, -6, 6), b = nonzero(r, -5, 5), t = int(r, -4, 5), y = int(r, -6, 6), sq = r() < 0.4, s = sq ? a * t + b * y * y : a * t + b * y, dd = sq ? a + 2 * b * y * s : a + b * s; if (!s) return null;
         return nums(`A solution of $y' = ${plus(term(a, 't'), term(b, sq ? 'y^2' : 'y'))}$ passes through $(t, y) = (${t}, ${y})$. Find $y'$ and $y''$ at that point.`, [["$y'$", s], ["$y''$", dd]], [`The slope is what the law says: $y' = ${s}$.`, `The law holds at every $t$. So both sides may be differentiated: $y'' = ${sq ? plus(term(a), term(2 * b, "y\\,y'")) : plus(term(a), term(b, "y'"))}$.`, `$y'' = ${sq ? `${a} ${b < 0 ? '-' : '+'} ${2 * Math.abs(b)} \\times ${par(y)} \\times ${par(s)}` : `${a} ${b < 0 ? '-' : '+'} ${Math.abs(b)} \\times ${par(s)}`} = ${dd}$. So the curve ${dd > 0 ? 'bends upwards' : dd < 0 ? 'bends downwards' : 'has no bend'} there.`]);
       }],
-      [1500, 60, (r) => {
+    [1500, 60, (r) => {
         const [a, b, c] = sample(r, [-9, -7, -5, -3, -1, 0, 2, 4, 6, 8, 10, 12], 3).sort((x, y) => x - y), s = r() < 0.3 ? 1 : -1, k = int(r, 1, 6), lim = (y) => (s > 0 ? (y > a && y < c ? b : null) : y < b ? a : y > b ? c : b), u = int(r, a - 3, c), v = int(r, a, c + 3), good = [u, v].every((y) => ![a, b, c].includes(y) && lim(y) !== null); if (!good || u === v) return null;
         const f = `${s * k === 1 ? '' : K(s * k)}${[a, b, c].map((x) => off('y', x)).join('')}`;
         return nums(`Follow two solutions of $y' = ${f}$ as $t \\to \\infty$: one starts at $y(0) = ${u}$, the other at $y(0) = ${v}$. To which values do they tend?`, [['from the first start', lim(u)], ['from the second start', lim(v)]], [`The slope is 0 at $${a}$, $${b}$ and $${c}$. These three heights are solutions themselves, and no other solution can cross them.`, `At $y = ${u}$ the slope is ${lim(u) > u ? 'positive' : 'negative'}. So that solution moves ${lim(u) > u ? 'up' : 'down'}, towards $${lim(u)}$.`, `At $y = ${v}$ the slope is ${lim(v) > v ? 'positive' : 'negative'}. So that one goes ${lim(v) > v ? 'up' : 'down'}, towards $${lim(v)}$.`]);
@@ -68,11 +68,11 @@ export default {
         const a = nonzero(r, -4, 4), b = nonzero(r, -3, 3), h = pick(r, [0.5, 0.5, 1]), t0 = int(r, 0, 3), y0 = int(r, -6, 6), n = 2 + (r() < 0.5 ? 1 : 0), s = [[t0, y0]]; for (let i = 0; i < n; i++) { const [t, y] = s[i]; s.push([N(t + h), N(y + h * (a * t + b * y))]); } if (s.some((x) => Math.abs(x[1]) > 200)) return null;
         return num(`Walk along $y' = ${plus(term(a, 't'), term(b, 'y'))}$ from $(${t0}, ${y0})$ in ${n} straight steps of width ${h}. Each step takes the slope from the point where it starts. At what height do you end?`, s[n][1], [...Array.from({ length: n }, (_, i) => `At $(${s[i][0]}, ${s[i][1]})$ the slope is $${N(a * s[i][0] + b * s[i][1])}$. So the step leads to $${s[i][1]} + ${h} \\times ${par(N(a * s[i][0] + b * s[i][1]))} = ${s[i + 1][1]}$.`), `You had no choice at any step. With smaller and smaller steps this path tends to the solution through $(${t0}, ${y0})$.`]);
       }],
-      [1450, 80, (r) => {
+      [1350, 80, (r) => {
         const v = int(r, 5, 45), x0 = int(r, 0, 60), t1 = int(r, 1, 3), t2 = t1 + int(r, 1, 3), x = (t) => x0 + v * t - 5 * t * t; if (x(t2) < 0) return null;
         return nums(`A stone moves straight up and down with $x'' = -10$ (metres and seconds). It is at the height ${x(t1)} at $t = ${t1}$ and at the height ${x(t2)} at $t = ${t2}$. Find its height and its upward speed at $t = 0$.`, [['height', x0], ['speed', v]], ['Integrate twice: $x = -5t^2 + vt + h$. There are two constants, so two facts are needed.', `The facts are: $${t1 === 1 ? '' : t1}v + h = ${x(t1) + 5 * t1 * t1}$ and $${t2}v + h = ${x(t2) + 5 * t2 * t2}$.`, `Subtract: $${t2 - t1 === 1 ? '' : t2 - t1}v = ${v * (t2 - t1)}$, so $v = ${v}$ and $h = ${x0}$.`]);
       }],
-      [1650, 80, (r) => {
+    [1650, 80, (r) => {
         const a = int(r, -5, 9), D = nonzero(r, -5, 5), Y1 = int(r, -20, 40), E = Math.sign(D) * int(r, 1, 9), m = pick(r, [-3, -2, -1, 2, 3, 4, 5]), T = int(r, 2, 9), b = a + D, Y2 = Y1 + E, c = a + m * D;
         return num(`$y' + p(t)y = q(t)$, with $p$ and $q$ not known. The solution with $y(0) = ${a}$ has $y(${T}) = ${Y1}$, and the one with $y(0) = ${b}$ has $y(${T}) = ${Y2}$. What is $y(${T})$ for the solution with $y(0) = ${c}$?`, Y1 + m * E, ['Take the difference $d$ of two solutions. The unknown $q$ cancels, and $d\' + p(t)d = 0$.', 'This law is linear with the right side 0. So if the start of $d$ is multiplied by a number, all of $d$ is.', `The first two start $${D}$ apart and end $${E}$ apart.`, `The third starts $${m * D}$ from the first, which is $${m}$ times as much. So it ends $${m * E}$ from it: $${Y1} + ${par(m * E)} = ${Y1 + m * E}$.`]);
       }],

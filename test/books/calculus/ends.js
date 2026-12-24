@@ -5,7 +5,7 @@
 // problem, not by the clock, so a busy machine is not taken for a hang.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setPriority } from 'node:os';
+import { getPriority, setPriority } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { seeded } from '../../../site/books/kit.js';
 import book, { ending } from '../../../site/books/calculus.js';
@@ -29,7 +29,7 @@ function watch(data, cpu) {
 
 export function ends(part, of, seeds = 150) {
   if (process.env.HUNCH_CALCULUS !== '1' && !process.argv[1]?.includes('/calculus/')) return;
-  setPriority(10);
+  setPriority(Math.max(10, getPriority()));
   test(`every maker ends, part ${part + 1} of ${of}`, async () => assert.deepEqual(await watch({ part, of, seeds }, CPU_MS), []));
   if (part === 0) test('the watch sees a stuck maker', async () => { for (const [i, re] of [/still drawing/, /no end after/, /turns down every draw/].entries()) { const bad = await watch({ stuck: true, part: i, of: STUCK.length, seeds: 1 }, 1000); assert.match(bad.join(), re); assert.ok(bad[0].startsWith(STUCK[i].name)); } });
 }

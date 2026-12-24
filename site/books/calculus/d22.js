@@ -54,7 +54,7 @@ export default {
         return { kind: 'num', ask: `Find $${I(p * p - c, q * q - c, `\\frac{${3 * k}x}{\\sqrt{${bare(-c)}}}`)}$.`, answer: v, steps: [
           `Name the root: $u = \\sqrt{${bare(-c)}}$, so $x = u^2${term(-c).replace(/^(?!-)/, '+')}$ and $dx = 2u\\,du$.`, `The $u$ below cancels the $u$ in $dx$: the integrand is $${3 * k} \\cdot 2(u^2${term(-c).replace(/^(?!-)/, '+')})$.`, `The limits become $u = ${p}$ and $u = ${q}$.`, `$${I(p, q, `(${6 * k}u^2${term(-6 * k * c).replace(/^(?!-)/, '+')})`, 'u')} = ${2 * k * (q ** 3 - p ** 3)} ${c < 0 ? '+' : '-'} ${A(6 * k * c * (q - p))} = ${v}$.`] };
       }],
-      [1600, 110, (r) => {
+    [1600, 110, (r) => {
         const a = int(r, 1, 8), t = int(r, 1, 8), k = a * t, m = int(r, 1, 9), cube = r() < 0.4; if (cube && (m * 3 * k * k) % 2) return null; const C = t + 1, [P, Q] = cube ? [3 * m * (k * k / 2 - a * k), 3 * m * a * a] : [2 * m * k, -2 * m * a], root = cube ? '\\sqrt[3]{x}' : '\\sqrt{x}';
         return nums(`$${I(0, cube ? k ** 3 : k * k, `\\frac{${m}}{${a} + ${root}}`)} = A + B\\ln ${C}$, with $A$ and $B$ whole numbers. Find them.`, [['A', P], ['B', Q]], cube ? [
           `Put $u = \\sqrt[3]{x}$, so $x = u^3$ and $dx = 3u^2\\,du$. The limits become 0 and $${k}$.`, `The integrand is $\\frac{${3 * m}u^2}{u + ${a}}$. Divide: $\\frac{u^2}{u + ${a}} = u - ${a} + \\frac{${a * a}}{u + ${a}}$.`, `So the value is $${3 * m}\\left[\\frac{u^2}{2} - ${K(a)}u + ${K(a * a)}\\ln(u + ${a})\\right]_0^{${k}}$.`, `The logarithms give $\\ln \\frac{${a + k}}{${a}} = \\ln ${C}$, so $A = ${P}$ and $B = ${Q}$.`] : [

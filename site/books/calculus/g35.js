@@ -16,7 +16,7 @@ export default { n: 35, lessons: { 'skins-and-rims': '35.4', 'line-integrals': '
     }],
   ],
   'skins-and-rims': [
-    [1200, 50, (r) => {
+    [1250, 50, (r) => {
       const [n, L] = pick(r, [[[1, 2, 2], 3], [[2, 1, 2], 3], [[2, 2, 1], 3], [[2, 3, 6], 7], [[6, 2, 3], 7], [[1, 4, 8], 9], [[4, 4, 7], 9], [[3, 4, 0], 5], [[0, 3, 4], 5], [[-2, 1, 2], 3], [[1, -2, 2], 3], [[2, 6, -3], 7]]), v = [int(r, -6, 6), int(r, -6, 6), int(r, -6, 6)], A = L * int(r, 1, 8), d = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; if (v.every((x) => !x)) return null; const ans = (A / L) * d;
       return num(`Water flows everywhere with the velocity $${vec3(v)}$ in metres per second. A flat window of ${A} square metres stands at a right angle to $${vec3(n)}$. How many cubic metres pass through it each second, counted as positive in the direction of that arrow?`, ans, ['Water that slides along the window does not pass through it. Only the part of the velocity at a right angle to the window counts.', `The arrow has the length ${L}. So the unit normal is $\\mathbf n = \\frac{1}{${L}}${vec3(n)}$.`, `$\\mathbf v \\cdot \\mathbf n = \\frac{${v.map((x, i) => `${i ? par(x) : x} \\cdot ${par(n[i])}`).join(' + ')}}{${L}} = \\frac{${d}}{${L}}$. Times the area ${A}: ${ans}.`, 'For a curved surface the same is done on each small piece, and the pieces are added up: $\\iint_S \\mathbf F \\cdot \\mathbf n\\,dS$.']);
     }],

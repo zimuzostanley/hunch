@@ -31,11 +31,11 @@ export default {
       }],
     ] },
     { id: 'rates-add-over-paths', name: 'Rates that add over paths', lesson: '33.1', rungs: [
-      [1300, 50, (r) => {
+      [1250, 50, (r) => {
         const [a, b, c, d] = [0, 0, 0, 0].map(() => nonzero(r, -9, 9)), v = a * c + b * d, t = r() < 0.5;
         return num(`${t ? 'A beetle crosses a warm floor.' : 'A boat crosses a lake with a sloping bed.'} Under it, $f_x = ${a}$ and $f_y = ${b}$. Its $x$ changes at the rate ${c}, and ${t ? 'it warms up' : 'the depth $f$ grows'} at the rate ${v}. At what rate does its $y$ change?`.replace(/rate (-\d+)/g, 'rate $$$1$$'), d, ["Both movements count, and they add: $\\frac{df}{dt} = f_xx' + f_yy'$.", `$${v} = ${a} \\times ${par(c)} ${b < 0 ? '-' : '+'} ${K(Math.abs(b))}y'$.`, `So $${K(b)}y' = ${v - a * c}$ and $y' = ${d}$.`]);
       }],
-      [1500, 70, (r) => {
+    [1500, 70, (r) => {
         const [p0, q0, h] = TRI[int(r, 0, 3)], p = p0 * sgn(r), q = q0 * sgn(r), a = nonzero(r, -9, 9), b = nonzero(r, -9, 9), R = (a * p + b * q) / h, T = b * p - a * q;
         return nums(`At the point $(${p}, ${q})$, $f_x = ${a}$ and $f_y = ${b}$. Now describe points by the distance $r$ from the origin and the angle $\\theta$. Find $\\frac{\\partial f}{\\partial r}$ and $\\frac{\\partial f}{\\partial \\theta}$ there.`, [['$\\frac{\\partial f}{\\partial r}$', N(R)], ['$\\frac{\\partial f}{\\partial \\theta}$', T]], [`$x = r\\cos\\theta$ and $y = r\\sin\\theta$, with $r = ${h}$ here. Each of $r$ and $\\theta$ reaches $f$ by two paths, one through $x$ and one through $y$.`, `Through $r$: $f_x\\cos\\theta + f_y\\sin\\theta = ${a} \\times ${par(p / h)} + ${par(b)} \\times ${par(q / h)} = ${N(R)}$. This is the slope straight away from the origin.`, `Through $\\theta$: $x$ changes at the rate $-r\\sin\\theta = ${-q}$ and $y$ at the rate $r\\cos\\theta = ${p}$.`, `$${a} \\times ${par(-q)} + ${par(b)} \\times ${par(p)} = ${T}$. It is per radian, so it is ${h} times the slope sideways.`]);
       }],
@@ -62,7 +62,7 @@ export default {
         if (back) return num(`Somewhere $${G}$ and $L = ${L}$. One step of gradient descent brings $L$ to about ${N(L - D)}. About which learning rate was used?`, e, [`The square of the gradient's length is $${(h * k) ** 2}$.`, `A small step with rate $\\eta$ lowers $L$ by about $\\eta$ times that square.`, `$\\eta = \\frac{${N(D)}}{${(h * k) ** 2}} = ${e}$.`]);
         return num(`Somewhere $${G}$ and $L = ${L}$. By about how much does $L$ fall in one step of gradient descent with learning rate ${e}?`, N(D), [`The step is $-${e}\\nabla L$, so its length is ${e} times the length of the gradient, $${h * k}$.`, `It goes straight down the steepest way, where the slope is $-${h * k}$.`, `The fall is about $${e} \\times ${h * k} \\times ${h * k} = ${N(D)}$. On steep ground a step gains more, for two reasons at once.`], { near: Math.max(0.0005, D * 0.005) });
       }],
-      [1550, 65, (r) => {
+    [1550, 65, (r) => {
         const a = pick(r, [0.5, 1, 2, 2.5, 4, 5, 10]), f = pick(r, [0.9, 0.8, 0.6, 0.5, 0.2, -0.2, -0.4, -0.5, -0.6, -0.8, -0.9, -1, -1, -1.1, -1.2, -1.4, -1.5, -2]), e = (1 - f) / (2 * a), s = nonzero(r, -9, 9), c = int(r, -5, 9); if (Math.abs(e * 1e4 - Math.round(e * 1e4)) > 1e-9) return null;
         const O = ['It creeps down one side towards the bottom', 'It jumps from side to side and closes in on the bottom', 'It jumps from side to side for ever, always as far out', 'It jumps from side to side, farther out each time'], i = f > 0 ? 0 : f > -1 ? 1 : f === -1 ? 2 : 3;
         return pickQ(r, `Gradient descent runs on $L(x) = ${plus(term(a, 'x^2'), term(c))}$ from $x = ${s}$ with learning rate ${N(e)}. What does it do?`, O[i], O.filter((_, j) => j !== i), [`$L'(x) = ${K(2 * a)}x$. So one step takes $x$ to $x - ${N(e)} \\times ${K(2 * a)}x = ${K(N(f))}x$.`, `Every step multiplies by $${N(f)}$.`, ['That is between 0 and 1: the same side, and nearer.', 'That is between $-1$ and 0: the other side, but nearer.', 'That only changes the sign.', 'That is below $-1$: the other side, and farther out.'][i], 'The slope can be trusted only for a short step. A long one lands on the far wall.']);
@@ -93,7 +93,7 @@ export default {
         return pickQ(r, `$f(x, y) = ${plus(...f, term(d))}$ is flat at the origin, and there $f_{xx}f_{yy} - f_{xy}^2 = 0$. What is the origin?`, O[i], O.filter((_, j) => j !== i), ['The test is silent. That says nothing about the function: just look at it directly.', d ? `Compare with $f(0, 0) = ${d}$, so leave out the constant.` : 'Compare with $f(0, 0) = 0$.', why]);
       }],
       [1800, 100, (r) => {
-        const b = nonzero(r, -6, 6), m1 = int(r, -7, 6), m2 = m1 + int(r, 1, 8); if (!m1 || !m2) return null; const a = b * m1 * m2, k = -b * (m1 + m2), up = b > 0;
+        const b = nonzero(r, -6, 6), m1 = int(r, -9, 7), m2 = m1 + int(r, 1, 9); if (!m1 || !m2) return null; const a = b * m1 * m2, k = -b * (m1 + m2), up = b > 0;
         return nums(`$f(x, y) = ${quad2(a, k, b)}$ has a saddle at the origin. Along the lines $y = mx$ with $m$ between $m_1$ and $m_2$ it ${up ? 'falls' : 'rises'} as you leave the origin. Find $m_1$ and $m_2$, the smaller first.`, [['$m_1$', m1], ['$m_2$', m2]], [`On the line, $f(x, mx) = (${plus(term(a), term(k, 'm'), term(b, 'm^2'))})x^2$. The bracket decides.`, `It is $${K(b)}(m ${m1 < 0 ? '+' : '-'} ${Math.abs(m1)})(m ${m2 < 0 ? '+' : '-'} ${Math.abs(m2)})$, which is 0 at $m = ${m1}$ and $m = ${m2}$.`, `Between them it is ${up ? 'negative, so there you go down' : 'positive, so there you go up'}.`, 'The two lines where it is 0 are the level curve through the saddle. They cut the plane into parts that go up and parts that go down.']);
       }],
     ] },

@@ -24,7 +24,8 @@ export const g33 = { n: 33, rungs: { 'rates-add-over-paths': [[1600, 110, (r) =>
     'So the rates over the two paths add, because the tangent plane itself is a sum of two parts.', 'If the point stands still for a moment, then $s = 0$ and $E = 0$, and the last product is taken as 0.', 'Partial derivatives alone would not be enough. Without a tangent plane $\\frac Es$ need not tend to 0.']);
 }]] } };
 
-export const g41b = { n: 41, rungs: { 'what-sup-promises': [[1550, 110, (r) => {
+
+export const g41b = { n: 41, rungs: { 'what-sup-promises': [[1500, 110, (r) => {
   const k = pick(r, [1, 1, 2, 3, -1, -2]), c = int(r, k < 0 ? 0 : -5, 9), cuts = [-int(r, 1, 4)]; for (let i = 0; i < 3; i++) cuts.push(cuts[i] + int(r, 1, 4)); if (cuts[3] <= 0) return null;
   const f = (x) => k * x * x + c, ends = [0, 1, 2].map((i) => { const [a, b] = [cuts[i], cuts[i + 1]], v = [f(a), f(b), ...(a < 0 && b > 0 ? [f(0)] : [])]; return [b - a, Math.min(...v), Math.max(...v)]; }), tot = (j) => ends.reduce((s, e) => s + e[0] * e[j], 0), show = (j) => ends.map((e) => `${e[0]} \\cdot ${paren(e[j])}`).join(' + '), over = [0, 1, 2].find((i) => cuts[i] < 0 && cuts[i + 1] > 0);
   return { kind: 'nums', ask: `Cut $[${cuts[0]}, ${cuts[3]}]$ at $${cuts[1]}$ and $${cuts[2]}$. On each of the three pieces take the greatest lower bound of $f(x) = ${join(times(k, 'x^2'), c ? `${c}` : '')}$ as a height, and add up the rectangles. This is the lower sum. With the least upper bounds you get the upper sum. Find both.`, fields: [{ label: 'Lower', answer: tot(1) }, { label: 'Upper', answer: tot(2) }], steps: [

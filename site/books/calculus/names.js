@@ -2,7 +2,7 @@
 // the book will know it again. [skill][rating] is the sentence, or a function of the problem that returns one or nothing.
 export default {
   'false-alarms': { 1200: "Fermat's theorem: if $f$ has an extreme inside an interval and a slope there, that slope is 0. It does not say the converse, so every candidate has to be tested." },
-  'does-a-best-exist': { 1500: 'What one more lamp would bring, $P\'(x)$, is called the marginal profit.' },
+  'does-a-best-exist': { 1500: 'What one more lamp would bring, $P\'(x)$, is called the marginal profit.', 1400: 'In economics $R\'(x)$ is the marginal revenue and $C\'(x)$ the marginal cost. Profit is greatest where they are equal.' },
   'rates-in-shapes': { 1300: 'Problems of this kind are called related rates: one equation ties two quantities, and its derivative in time ties their rates.' },
   'growth-race': { 1550: 'For the cost of an algorithm this is written with a big O: $O(n\\ln n)$ beats $O(n^2)$ on every large enough input, whatever the constant factors are.' },
   'tails-and-ends': { 1850: 'What equal ends give is called the principal value. It can exist although the integral does not.' },
@@ -17,10 +17,10 @@ export default {
   'skins-and-rims': { 1300: 'That all six fluxes together give the divergence added up inside is the divergence theorem.', 1800: "That the work round a rim is the flux of the curl through any surface on it is Stokes' theorem." },
   'big-theorems': { 2100: 'The first step is the divergence theorem. It needs a closed surface, and so the two ends.' },
   'running-total': { 1700: 'The $t$ inside is a dummy variable. Any other letter there would give the same number.' },
-  'derivative-bounds': { 1300: 'A function whose change is at most a fixed multiple of the step is called Lipschitz continuous. A bound on the slope is enough for that.' },
+  'derivative-bounds': { 1750: 'A function whose change is at most a fixed multiple of the step is called Lipschitz continuous. A bound on the slope is enough for that.' },
   'one-start-one-curve': { 1250: "This walk is called Euler's method." },
   'why-series-tests-work': { 1250: 'Read the other way round, the contrapositive: if a series converges, its terms tend to 0.' },
-  'complex-loops': { 1550: 'The two equations $u_x = v_y$ and $u_y = -v_x$ are the Cauchy-Riemann equations.', 1450: 'The number that belongs to the power $-1$ is called the residue at that point.', 1750: 'So $K$ is the residue at the point inside. In general the integral round a loop is $2\\pi i$ times the sum of the residues inside.' },
+  'complex-loops': { 1500: 'The number that belongs to the power $-1$ is called the residue at that point.', 1550: 'The two equations $u_x = v_y$ and $u_y = -v_x$ are the Cauchy-Riemann equations.', 1450: 'The two equations $u_x = v_y$ and $u_y = -v_x$ are the Cauchy-Riemann equations. A map that keeps all angles is called conformal.', 1750: 'The number that belongs to the power $-1$ is called the residue at that point. So $K$ is the residue at the point inside. In general the integral round a loop is $2\\pi i$ times the sum of the residues inside.' },
   'phase-line': { 1350: 'Mark the resting points on a line, and draw an arrow for each sign between them. That picture is the phase line.', 1700: 'Such a value, where two resting points meet and vanish, is called a bifurcation.', 1800: 'The largest number it can hold is called the carrying capacity.' },
   'characteristic': { 1450: 'The equation for $k$ is the characteristic equation. With $A$ and $B$ left free, the formula is the general solution.' },
   'what-linear-gives': { 1600: 'With $A$ and $B$ free this is the general solution: one particular solution, plus all solutions of the homogeneous equation.', 1700: '$W$ is called the Wronskian of the two solutions.' },

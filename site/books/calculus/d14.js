@@ -58,7 +58,7 @@ export default {
         const x0 = int(r, -6, 9), m = nonzero(r, -9, 9), d = pick(r, [0.1, 0.2, 0.25, 0.5, 1, 2, -0.1, -0.2, -0.5, -1, -2, 0.4, 1.5]), y = -m * d; if (!dec(y, 2)) return null; const x1 = round(x0 + d, 2);
         return { kind: 'num', ask: `$f(${x0}) = ${round(y, 3)}$, and the tangent to $f$ there meets the $x$-axis at $x = ${x1}$. Find $f'(${x0})$.`, answer: m, steps: [`From $(${x0}, ${round(y, 3)})$ to $(${x1}, 0)$ the tangent runs $${d}$ and rises $${round(-y, 3)}$.`, `Its slope is $\\frac{${round(-y, 3)}}{${d}} = ${m}$.`, `Read the other way round, this is Newton's step: to lose the height $f(x)$ along a slope $f'(x)$, move by $-\\frac{f(x)}{f'(x)}$.`] };
       }],
-      [1700, 100, (r) => {
+    [1700, 100, (r) => {
         const a = int(r, -9, 9), p = int(r, -9, 9), m = nonzero(r, -9, 9), T = `${p} ${S(m)} ${A(m) === 1 ? '' : A(m)}h`;
         return orderQ(`If the line of slope $${m}$ through $(${a}, ${p})$ misses $f(${a} + h)$ by $E(h)$, where $f(${a}) = ${p}$ and $\\frac{E(h)}{h} \\to 0$ as $h \\to 0$, then $f'(${a})$ exists and is $${m}$.`, [`By the definition of $E$, $f(${a} + h) = ${T} + E(h)$.`, `Subtract $f(${a}) = ${p}$ from both sides: $f(${a} + h) - f(${a}) = ${A(m) === 1 ? (m < 0 ? '-' : '') : m}h + E(h)$.`, `Divide by $h \\ne 0$: the difference quotient of $f$ at $${a}$ is $${m} + \\frac{E(h)}{h}$.`, `Let $h \\to 0$. The last term tends to 0 by assumption, so the quotient tends to $${m}$, which is what $f'(${a}) = ${m}$ means.`], ['So hugging a line this closely and having a derivative are the same thing.', 'It also shows there is only one such line: two slopes would both have to be the limit.']);
       }],

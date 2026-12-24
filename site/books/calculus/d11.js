@@ -51,7 +51,7 @@ export default {
         ][kind](); if ((kind === 1 && !clean(c, 2 * s)) || Math.abs(ans) > 999) return null;
         return { kind: 'num', ask: `Find $\\lim_{${lim}$.`, answer: round(ans, 6), steps: [`Do not expand. This is the difference quotient of $f(x) = ${f}$ at $x = ${at}$, so the limit is $f'(${at})$.`, `The rules give $f'(x) = ${steps}$.`, `At $x = ${at}$ that is $${kind === 1 ? fr(c, 2 * s) : ans}$.`, 'To spot one: is the top a function at a moving point minus the same function at a fixed one?'] };
       }],
-      [1550, 75, (r) => {
+    [1550, 75, (r) => {
         const n = pick(r, [3, 4]), F = shuffle(r, [1, 2, 3, 4, 5].map((x) => (r() < 0.3 ? int(r, 1, 5) : x))), D = Array.from({ length: 5 }, () => nonzero(r, -4, 4)), s = int(r, 1, 5), orb = [s]; for (let i = 1; i < n; i++) orb.push(F[orb[i - 1] - 1]); if (new Set(orb).size < 3) return null; const ans = orb.reduce((p, x) => p * D[x - 1], 1), nest = (x) => 'f('.repeat(n) + x + ')'.repeat(n);
         return { kind: 'num', ask: `Let $h(x) = ${nest('x')}$. Use the table to find $h'(${s})$.`, show: { table: { head: ['$x$', '$f(x)$', "$f'(x)$"], rows: [1, 2, 3, 4, 5].map((x) => [x, F[x - 1], D[x - 1]]) } }, answer: ans, steps: [
           `Follow the number in: $${orb.join(' \\to ')}$. Each layer of $f$ is entered at its own point.`, `The chain rule takes the slope of $f$ at each of those points: $${orb.map((x) => par(D[x - 1])).join(' \\times ')} = ${ans}$.`, 'Each layer stretches a small step by its own slope, and stretches in a row multiply. Training a neural network is this calculation, with many layers and millions of numbers.'] };

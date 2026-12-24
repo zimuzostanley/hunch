@@ -109,6 +109,9 @@
    "skills": [
     "natural-domain",
     "function-families"
+   ],
+   "lessons": [
+    "2.3"
    ]
   },
   "02-functions-language-of-change.tex > Graphs: Seeing a Function": {
@@ -220,6 +223,9 @@
   "03-exponentials-and-e.tex > From repeated multiplication to a smooth curve": {
    "skills": [
     "exponent-law"
+   ],
+   "lessons": [
+    "3.3"
    ]
   },
   "03-exponentials-and-e.tex > The shape of the graph": {
@@ -293,11 +299,13 @@
   "03-exponentials-and-e.tex > Second face: the base whose derivative is itself": {
    "skills": [
     "faces-of-e",
-    "starting-slope"
+    "starting-slope",
+    "hyperbolic"
    ],
    "lessons": [
     "3",
-    "3.1"
+    "3.1",
+    "3.4"
    ]
   },
   "03-exponentials-and-e.tex > Third face: the infinite sum $\\sum 1/n!$": {
@@ -1383,6 +1391,9 @@
     "log-differentiation",
     "growth-and-slope",
     "round-the-circle"
+   ],
+   "lessons": [
+    "12.2"
    ]
   },
   "12-derivatives-exp-log-trig.tex > Sine and Cosine: the Two Limits That Decide Everything": {
@@ -2249,6 +2260,9 @@
     "integral-properties",
     "without-computing",
     "running-total"
+   ],
+   "lessons": [
+    "20.2"
    ]
   },
   "20-the-integral-area-accumulation.tex > The average value of a function": {
@@ -2532,6 +2546,9 @@
    "skills": [
     "reduction",
     "parts-machines"
+   ],
+   "lessons": [
+    "23.2"
    ]
   },
   "23-integration-by-parts.tex > The Recurring-Integral Trick": {
@@ -2761,6 +2778,9 @@
   "25-improper-integrals.tex > Exponential tails and rapid decay": {
    "skills": [
     "tails-and-ends"
+   ],
+   "lessons": [
+    "25.3"
    ]
   },
   "25-improper-integrals.tex > Both ends infinite: split, don't straddle": {
@@ -2924,7 +2944,8 @@
     "length-work"
    ],
    "lessons": [
-    "26.3"
+    "26.3",
+    "26.5"
    ]
   },
   "26-applications-of-integration.tex > Surface Area of Revolution": {
@@ -4113,6 +4134,9 @@
    "skills": [
     "fit-solution",
     "one-start-one-curve"
+   ],
+   "lessons": [
+    "36.3"
    ]
   },
   "36-what-a-differential-equation-is.tex > Why we expect exactly one": {
@@ -4350,6 +4374,9 @@
    "skills": [
     "one-start-one-curve",
     "what-linear-gives"
+   ],
+   "lessons": [
+    "36.3"
    ]
   },
   "38-second-order-linear-odes.tex > The Harmonic Oscillator: Our Running Example": {

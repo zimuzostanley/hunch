@@ -66,7 +66,7 @@ export default {
       [1700, 90, (r) => {
         const a = int(r, 0, 3), F = Array.from({ length: 6 }, () => int(r, -9, 12)), x = [0, 1, 2, 3, 4, 5].map((i) => a + i); F[0] = 0; const i = int(r, 1, 3), j = int(r, i + 1, 5), k = nonzero(r, -4, 4), c = nonzero(r, -5, 5);
         return { kind: 'num', ask: `The table gives values of $A(x) = ${I(a, 'x', 'f(t)', 't')}$. Find $${I(x[j], x[i], `(${plus(`${K(k)}f(t)`, term(c))})`, 't')}$.`, show: { table: { head: ['$x$', '$A(x)$'], rows: x.map((z, m) => [z, F[m]]) } }, answer: k * (F[i] - F[j]) + c * (x[i] - x[j]), steps: [
-          `$${I(x[i], x[j], 'f(t)', 't')} = A(${x[j]}) - A(${x[i]}) = ${F[j]} - ${par(F[i])} = ${F[j] - F[i]}$: the total up to $${x[j]}$ without the total up to $${x[i]}$.`, `The integral asked for runs backwards, which changes the sign: $${F[i] - F[j]}$.`, `The constant also runs backwards: $${c} \\times (${x[i]} - ${x[j]}) = ${c * (x[i] - x[j])}$.`, `Altogether $${K(k) || ''}${k === 1 || k === -1 ? '' : ' \\times '}${par(F[i] - F[j])} + ${par(c * (x[i] - x[j]))} = ${k * (F[i] - F[j]) + c * (x[i] - x[j])}$.`] };
+          `$${I(x[i], x[j], 'f(t)', 't')} = A(${x[j]}) - A(${x[i]}) = ${F[j]} - ${par(F[i])} = ${F[j] - F[i]}$: the total up to $${x[j]}$ without the total up to $${x[i]}$.`, `The integral asked for runs backwards, which changes the sign: $${F[i] - F[j]}$.`, `The constant also runs backwards: $${c} \\times (${x[i]} - ${x[j]}) = ${c * (x[i] - x[j])}$.`, `Altogether $${k === -1 && F[i] === F[j] ? '' : K(k) || ''}${k === 1 || k === -1 ? '' : ' \\times '}${par(F[i] - F[j])} + ${par(c * (x[i] - x[j]))} = ${k * (F[i] - F[j]) + c * (x[i] - x[j])}$.`] };
       }],
     ] },
   ],

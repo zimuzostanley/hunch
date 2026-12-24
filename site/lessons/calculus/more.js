@@ -48,5 +48,8 @@ import n29 from './n29.js';
 import n34 from './n34.js';
 import n35 from './n35.js';
 import n41 from './n41.js';
+// The fourth pass: lessons for skills that had none, and what the book says about hyperbolic functions, the catenary and the Laplace transform.
+import m02 from './m02.js';
+import m20 from './m20.js';
 export default [l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l12, l13, l15, l17, l18, l19, l20, l21, l22, l23, l24, l25, l26, l27, l28, l29, l30, l31, l32, l33, l34, l35, l36, l37, l38, l39, l40, l41,
-  n04, n08, n10, n18, n24, n26, n29, n34, n35, n41];
+  n04, n08, n10, n18, n24, n26, n29, n34, n35, n41, m02, m20];

@@ -7,11 +7,11 @@ const N = (x) => round(x, 6), par = (x) => (x < 0 ? `(${x})` : `${x}`), K = (k) 
 export default {
   37: [
     { id: 'gaps-and-factors', name: 'Gaps that shrink by factors', lesson: '37', rungs: [
-      [1150, 45, (r) => {
+      [1200, 45, (r) => {
         const n = int(r, 2, 6), H = int(r, 2, 40), left = int(r, 1, 25), t = int(r, 0, 2), u = pick(r, ['days', 'hours', 'minutes', 'years']), A = left * 2 ** n;
         return num(t === 0 ? `A radioactive sample has a half-life of ${H} ${u}. Now it holds ${A} mg. In how many ${u} will it hold ${left} mg?` : t === 1 ? `A radioactive sample fell from ${A} mg to ${left} mg in ${n * H} ${u}. What is its half-life in ${u}?` : `A radioactive sample with a half-life of ${H} ${u} now holds ${left} mg. How many mg did it hold ${n * H} ${u} ago?`, [n * H, H, A][t], ['In every half-life the amount is halved, however much there is.', `$${A} \\div ${left} = ${2 ** n} = 2^${n}$. So this is ${n} halvings.`, t === 0 ? `${n} halvings take $${n} \\times ${H} = ${n * H}$ ${u}.` : t === 1 ? `One takes $${n * H} \\div ${n} = ${H}$ ${u}.` : `Going back in time, double ${n} times: $${left} \\times ${2 ** n} = ${A}$.`]);
       }],
-      [1300, 50, (r) => {
+    [1300, 50, (r) => {
         const p = int(r, 1, 4), q = int(r, p + 1, 5), A = int(r, -10, 30), k = (r() < 0.3 ? -1 : 1) * int(r, 1, 6), T = [q * q, p * q, p * p].map((x) => A + k * x), m = pick(r, [2, 5, 10, 12, 15, 20]); if (Math.max(...T) > 130 || gcd(p, q) > 1 || Math.min(...T) < -25) return null;
         return num(`A drink stands in a room that stays at ${A} degrees. It has ${T[0]} degrees now and ${T[1]} degrees after ${m} minutes. What will it have after ${2 * m} minutes?`, T[2], ['Watch the gap to the room, not the temperature. The rate is proportional to the gap, so the gap shrinks by the same factor in equal times.', `The gaps: $${T[0] - A}$ now, $${T[1] - A}$ after ${m} minutes. The factor is $${fr(p, q)}$.`, `After another ${m} minutes the gap is $${T[1] - A} \\times ${fr(p, q)} = ${T[2] - A}$. So the drink has $${A} + ${par(T[2] - A)} = ${T[2]}$ degrees.`]);
       }],
@@ -34,14 +34,14 @@ export default {
         const [f, w] = [[[`${a}${x}y + ${b * a}${x}`, `This is $${a}${x}(y + ${b})$, a function of $x$ times a function of $y$. And $y$ stands to the first power.`], [`xy + ${a}x + ${b}y + ${a * b}`, `This is $(x + ${b})(y + ${a})$. So it separates, and $y$ stands to the first power.`], [`(${a} + ${x})y`, 'This is a function of $x$ times $y$. So it is both.'], [`${a}y + ${b}`, 'There is no $x$ at all. So the factor with $x$ is just 1, and $y$ stands to the first power.']], [[`${a}${x}y^2 + ${b * a}${x}`, `This is $${a}${x}(y^2 + ${b})$. It separates, but $y^2$ makes it not linear.`], [`${a}e^{${K(k)}x + ${b}y}`, `This is $${a}e^{${K(k)}x} \\cdot e^{${b}y}$. It separates, but $y$ sits in an exponent.`], [`\\frac{${a}${x}}{y + ${b}}`, `It is a function of $x$ times $\\frac{1}{y + ${b}}$. That is not a multiple of $y$.`]], [[`${a}${x} + ${b}y`, `A sum with both letters does not factor. But $y' - ${b}y = ${a}${x}$ has the linear shape.`], [`${a}y\\cos x + ${P('x', k)}`, `It does not factor. But $y' - (${a}\\cos x)y = ${x}$ has the linear shape.`], [`\\frac{y}{x} + ${a}x^${k + 1}`, `It does not factor. But $y' - \\frac1x y = ${a}x^${k + 1}$ has the linear shape.`]], [[`${a}${x} + ${b}y^2`, 'A sum with both letters does not factor, and $y^2$ makes it not linear.'], [`${a}\\sin(${K(k)}x + ${b}y)`, 'A sine of a sum does not factor, and $y$ sits inside the sine.'], [`${a}${x}y + ${b}y^3 + 1`, 'It does not factor, and $y^3$ makes it not linear.']]][t].map((z) => z)[int(r, 0, 2)];
         return pickQ(r, `What kind of equation is $y' = ${f}$?`, O[t], O.filter((_, i) => i !== t), ['Separable: the right side is a function of $x$ times a function of $y$. Linear: it is a function of $x$ times $y$, plus a function of $x$.', w]);
       }],
-      [1450, 65, (r) => {
+      [1500, 65, (r) => {
         for (let i = 0; i < 60; i++) {
           const a = nonzero(r, -6, 6), b = int(r, 1, 5), p = int(r, 0, 7), s = int(r, 0, 9), q = int(r, 1, 9), Y2 = q * q + (a * (s * s - p * p)) / b, y = Math.sqrt(Y2); if (p === s || gcd(Math.abs(a), b) > 1 || !(Y2 > 0) || !Number.isInteger(y)) continue;
           return num(`$y' = ${a < 0 ? '-' : ''}\\frac{${K(Math.abs(a)) || ''}x}{${K(b)}y}$ and $y(${p}) = ${q}$. Find $y(${s})$.`, y, [`Bring each letter to its own side: $${K(b)}y\\,y' = ${K(a)}x$. Both sides are derivatives.`, `So $${K(b)}y^2 ${a > 0 ? '-' : '+'} ${K(Math.abs(a))}x^2$ never changes. The solution moves on one curve of this family.`, `At $x = ${p}$ it is $${b * q * q - a * p * p}$. At $x = ${s}$: $${K(b)}y^2 = ${b * q * q - a * p * p} ${a > 0 ? '+' : '-'} ${Math.abs(a) * s * s} = ${b * Y2}$.`, `So $y^2 = ${Y2}$. Since $y$ starts positive and never passes 0, $y = ${y}$.`]);
         }
         return null;
       }],
-      [1600, 85, (r) => {
+    [1600, 85, (r) => {
         const a = int(r, 1, 9), c = nonzero(r, -9, 9), Y = off('y', c), F = `${K(a)}x^2`, S = (s) => `$y = ${c} ${s} \\frac{1}{${F} + C}$`;
         return flawQ(r, { claim: `Find all solutions of $y' = ${2 * a}x${Y}^2$.`, lines: [`Divide by $${Y}^2$: $\\frac{y'}{${Y}^2} = ${2 * a}x$.`, `Integrate both sides: $-\\frac{1}{${Y.slice(1, -1)}} = ${F} + C$.`, `So ${S('-')}.`, `The division has lost $y = ${c}$, which also solves the equation. This one and the formula are all solutions.`], sound: 0.12, decoys: ['This equation is not separable', `The factor $x$ must be moved to the left side too`, 'Each side needs its own constant, and they may not be joined into one', 'The constant may only be found from a starting value'], faults: [
           { at: 1, line: `Integrate both sides: $\\ln ${Y}^2 = ${F} + C$.`, then: [`So $y = ${c} \\pm e^{(${F} + C)/2}$.`, `The division has lost $y = ${c}$. This one and the formula are all solutions.`], why: 'The integral of a power $-2$ is not a logarithm', fix: `It is $-\\frac{1}{${Y.slice(1, -1)}}$.` },
@@ -53,16 +53,16 @@ export default {
         return ratio(`$y' = ${K(k)}${off('y', c)}^${n}$ and $y(0) = ${c + d}$. At what time does $y$ run off to infinity?`, ...red(1, D), [`Put $u = ${off('y', c).replace(/[()]/g, '')}$. Then $u' = ${K(k)}u^${n}$ and $u(0) = ${d}$.`, `Divide by $u^${n}$ and integrate: $${n === 2 ? '\\frac1u' : '\\frac{1}{u^2}'}$ falls at the steady rate $${(n - 1) * k}$.`, `It starts at $${fr(1, d ** (n - 1))}$. So it reaches 0 at $t = ${fr(1, D)}$, and there $u$ has become infinite.`, 'The slope is smooth everywhere, and still the solution does not live for all time.']);
       }],
       [1900, 115, (r) => {
-        const n = int(r, 1, 2), a = int(r, 1, 6), k = nonzero(r, -9, 12), m = int(r, 1, 4), v = a ** (n + 1) + (n + 1) * k * m; if (v <= 0) return null;
+        const n = int(r, 1, 2), a = int(r, 1, 7), k = nonzero(r, -12, 16), m = int(r, 1, 5), v = a ** (n + 1) + (n + 1) * k * m; if (v <= 0) return null;
         return num(`$y' = \\frac yx ${k < 0 ? '-' : '+'} ${K(Math.abs(k))}${n === 1 ? '\\frac xy' : '\\left(\\frac xy\\right)^2'}$ for $x > 0$, and $y(1) = ${a}$. Then $y(${m === 1 ? 'e' : `e^${m}`}) = B${m === 1 ? 'e' : `e^${m}`}$. Find $B^${n + 1}$.`, v, ['Only the ratio $\\frac yx$ occurs on the right. So give it a name: $y = vx$, and then $y\' = v + xv\'$.', `The $v$ cancels: $xv' = ${k}${n === 1 ? '\\cdot\\frac1v' : '\\cdot\\frac{1}{v^2}'}$. This one separates.`, `$${n === 1 ? 'v' : 'v^2'}\\,v' = \\frac{${k}}{x}$, so $v^${n + 1} = ${(n + 1) * k}\\ln x + ${a ** (n + 1)}$.`, `At $x = ${m === 1 ? 'e' : `e^${m}`}$ the logarithm is ${m}: $B^${n + 1} = ${(n + 1) * k * m} + ${a ** (n + 1)} = ${v}$.`]);
       }],
     ] },
     { id: 'factor-that-folds', name: 'The factor that folds two terms into one', lesson: '37.1', rungs: [
-      [1450, 65, (r) => {
+      [1500, 65, (r) => {
         const b = int(r, 1, 5), p = nonzero(r, -4, 6), a = b * p, m = int(r, 1, 6), k = nonzero(r, -6, 6), c = k * (b * m + a); if (!c || (b === 1 && p === 1 && r() < 0.5)) return null;
         return nums(`Divide $${K(b)}xy' ${a < 0 ? '-' : '+'} ${K(Math.abs(a))}y = ${K(c)}${P('x', m)}$ (with $x > 0$) by $${K(b)}x$. After that the factor $x^p$ turns the left side into the derivative of $x^py$. Find $p$, and the $K$ for which $y = Kx^${m}$ is a solution.`, [['$p$', p], ['$K$', k]], [`After dividing: $y' ${a < 0 ? '-' : '+'} \\frac{${Math.abs(p)}}{x}y = \\ldots$ The factor of $y$ must be read off here, not before.`, `$(x^py)' = x^py' + px^{p-1}y$. Compare with $x^p$ times the left side: $p = ${p}$.`, `Put $y = Kx^${m}$ into the first form: $(${b * m} ${a < 0 ? '-' : '+'} ${Math.abs(a)})K = ${c}$, so $K = ${k}$.`]);
       }],
-      [1550, 75, (r) => {
+    [1550, 75, (r) => {
         const a = int(r, 1, 6), m = nonzero(r, -5, 5), k = int(r, -6, 6), C = nonzero(r, -9, 9), b = a * m, c = a * k + m;
         return nums(`$y' + ${K(a)}y = ${plus(term(b, 'x'), term(c))}$ and $y(0) = ${k + C}$. The solution is $y = mx + k + Ce^{-${K(a)}x}$. Find $m$, $k$ and $C$.`, [['$m$', m], ['$k$', k], ['$C$', C]], [`The line alone must solve the equation: $m + ${K(a)}(mx + k) = ${plus(term(b, 'x'), term(c))}$ for every $x$.`, `Compare the $x$ terms: $m = ${m}$. Compare the numbers: $${m} + ${K(a)}k = ${c}$, so $k = ${k}$.`, `At $x = 0$: $${k} + C = ${k + C}$, so $C = ${C}$.`, 'The last part dies out. In the end every solution runs along the same line, wherever it started.']);
       }],
@@ -84,7 +84,7 @@ export default {
         const a = int(r, -8, 4), b = a + int(r, 1, 5), c = b + int(r, 1, 5), s = r() < 0.5 ? 1 : -1, k = int(r, 1, 4), at = s > 0 ? b : r() < 0.5 ? a : c, L = -s * k * (at === a ? (a - b) * (a - c) : at === b ? (b - a) * (b - c) : (c - a) * (c - b));
         return num(`$y' = ${K(s * k)}${off('y', a)}${off('y', b)}${off('y', c)}$. A solution that starts very near $y = ${at}$ closes in on it. Its distance shrinks almost like $e^{-\\lambda t}$. Find $\\lambda$.`, L, [`Close to $${at}$ replace the right side by its tangent line. Its slope there is $f'(${at})$.`, `So the distance $u$ follows $u' = f'(${at})u$, nearly.`, `In a product only one term of $f'(${at})$ survives: leave out the factor that is 0 and put in $${at}$ for the rest.`, `$f'(${at}) = ${s * k} \\times ${[a, b, c].filter((x) => x !== at).map((x) => par(at - x)).join(' \\times ')} = ${-L}$, so $\\lambda = ${L}$.`]);
       }],
-      [1700, 90, (r) => {
+    [1700, 90, (r) => {
         const D = pick(r, [10, 20, 50, 100]), p = 10 * int(r, 1, 30), q = p + 10 * int(r, 1, 40), h = (p * q) / D, S = p + q, mx = (S * S) / 4 / D; if (h % 1 || Math.abs(mx * 10 - Math.round(mx * 10)) > 1e-9) return null;
         return nums(`A lake follows $P' = \\frac{P(${S} - P)}{${D}}$. From now on ${h} fish a year are caught as well. Below which number of fish does the stock die out? At what level does it settle otherwise? And above which yearly catch would every stock die out?`, [['dies out below', p], ['settles at', q], ['largest catch', N(mx)]], [`Now $P' = \\frac{P(${S} - P)}{${D}} - ${h}$. It is 0 where $P(${S} - P) = ${h * D}$.`, `Two numbers with the sum ${S} and the product ${h * D}: ${p} and ${q}. Between them the stock grows, outside it shrinks.`, `So ${p} is unstable and ${q} is stable.`, `The growth without fishing is largest half-way, at ${S / 2}: $\\frac{${S / 2}^2}{${D}} = ${N(mx)}$. If more is caught, $P'$ is negative everywhere.`]);
       }],

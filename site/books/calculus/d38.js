@@ -20,15 +20,15 @@ export default {
         if (i === 3) { let lo = 1; for (let t = 1; t < T; t++) if (Math.abs(f(t)) < Math.abs(f(lo))) lo = t; if (lo < 2 || lo > 8 || Math.abs(f(lo)) < 0.12 * H || Math.abs(f(lo)) > 0.6 * H) return null; }
         return pickQ(r, "The curve is a solution of $y'' + by' + cy = 0$. What does it tell you about $b$ and $c$?", W[i], W.filter((_, j) => j !== i), i === 3 ? [`Look at the point where the curve is nearest to the axis. There $y' = 0$, so $y'' = -cy$.`, `The curve turns away from the axis there: $y''$ and $y$ have the same sign. So $-c$ is positive.`, 'With $c > 0$ every level point is a turn back towards the axis.'] : ['It swings, so the roots are not real, and $c$ must be positive.', ["The swings keep their height, so nothing takes energy out or puts it in: $b = 0$.", "The swings shrink like $e^{-bt/2}$. So $b$ is positive.", "The swings grow like $e^{-bt/2}$. So $b$ is negative: the term pushes along instead of holding back."][i]], { show: plotOf([f], [0, T], [-H, H], [], 160), data: { i, k, w } });
       }],
-      [1400, 60, (r) => {
+      [1450, 60, (r) => {
         const t = int(r, 0, 2), p = nonzero(r, -8, 8), q = t === 0 ? nonzero(r, -8, 8) : int(r, 1, 9), A = nonzero(r, -9, 9), B = nonzero(r, -9, 9); if (t === 0 && p === q) return null; const [b, c, y] = t === 0 ? [-(p + q), p * q, plus(term(A, ex(p)), term(B, ex(q)))] : t === 1 ? [-2 * p, p * p, `(${plus(term(A), term(B, 't'))})${ex(p)}`] : [-2 * p, p * p + q * q, `${K(A)}${ex(p)}\\${r() < 0.5 ? 'cos' : 'sin'} ${K(q)}t`];
         return nums(`$y = ${y}$ is a solution of $y'' + by' + cy = 0$. Find $b$ and $c$.`, [['$b$', b], ['$c$', c]], [t === 0 ? `The exponents $${p}$ and $${q}$ must be the roots of $r^2 + br + c$.` : t === 1 ? `The factor $t$ appears only when $${p}$ is a double root.` : `A wave with the frequency ${q} inside $${ex(p)}$ comes from the roots $${p} \\pm ${K(q)}i$.`, `The sum of the roots is $-b$, and their product is $c$.`, t === 2 ? `Sum $${2 * p}$, product $${par(p)}^2 + ${q}^2 = ${c}$. So $b = ${b}$, $c = ${c}$.` : `Sum $${t ? 2 * p : p + q}$, product $${c}$. So $b = ${b}$, $c = ${c}$.`]);
       }],
-      [1500, 65, (r) => {
+    [1525, 65, (r) => {
         const T = pick(r, TR), s = int(r, 1, 5), w = int(r, 2, 12), [a, b, A] = T.map((x) => x * s), y0 = (r() < 0.5 ? -1 : 1) * a, v0 = (r() < 0.5 ? -1 : 1) * b * w;
         return nums(`A weight on a spring follows $y'' + ${w * w}y = 0$. At time 0 it is at $y = ${y0}$ and moves with $y' = ${v0}$. How far from the middle does it get, and what is its greatest speed?`, [['distance', A], ['speed', A * w]], [`The motion is $C\\cos ${w}t + D\\sin ${w}t$ with $C = ${y0}$ and $${w}D = ${v0}$, so $D = ${v0 / w}$.`, `This is one wave with the height $\\sqrt{C^2 + D^2} = \\sqrt{${a * a} + ${b * b}} = ${A}$.`, `Its slope is a wave of the height $${w} \\times ${A} = ${A * w}$. It moves fastest in the middle.`]);
       }],
-      [1550, 75, (r) => {
+    [1550, 75, (r) => {
         const w = pick(r, [1, 2, 4, 5, 8, 10]), a = int(r, 1, 40) / 2, m = int(r, 1, 12), T = 2 / w;
         return nums(`$${L(N(2 * a * m), N((a * a + w * w) * m), 'y', m)} = 0$. The solutions swing and die out. The time from one top to the next is $T\\pi$, and each top is $e^{-k\\pi}$ times as high as the one before. Find $T$ and $k$.`, [['$T$', N(T)], ['$k$', N(a * T)]], [`${m > 1 ? `Divide by ${m}: ` : ''}$r^2 + ${N(2 * a)}r + ${N(a * a + w * w)} = 0$ has the roots $-${N(a)} \\pm ${K(w)}i$.`, `The imaginary part ${w} is the frequency. One full swing takes $\\frac{2\\pi}{${w}}$, so $T = ${N(T)}$.`, `The real part shrinks everything like $e^{-${N(a)}t}$. Over the time $${N(T)}\\pi$ this is $e^{-${N(a * T)}\\pi}$, so $k = ${N(a * T)}$.`]);
       }],
@@ -42,11 +42,11 @@ export default {
       }],
     ] },
     { id: 'what-linear-gives', name: 'What linearity gives you', lesson: '38.2', rungs: [
-      [1450, 70, (r) => {
+      [1500, 70, (r) => {
         const b = int(r, -5, 5), c = nonzero(r, -9, 9), P = (x) => x * x + b * x + c, p = nonzero(r, -3, 4), q = nonzero(r, -3, 4), C = nonzero(r, -6, 6), D = nonzero(r, -6, 6); if (p === q || !P(p) || !P(q)) return null;
         return nums(`$y = Ce^{${K(p)}t} + De^{${K(q)}t}$ is one solution of $${L(b, c)} = ${plus(term(C * P(p), ex(p)), term(D * P(q), ex(q)))}$. Find $C$ and $D$.`, [['$C$', C], ['$D$', D]], ['The left side is linear. So the two parts of the right side can be treated one at a time, and the answers added.', `Put $e^{rt}$ into the left side: it comes back multiplied by $${plus('r^2', term(b, 'r'), term(c))}$.`, `At $r = ${p}$ this is $${P(p)}$, so $C = \\frac{${C * P(p)}}{${P(p)}} = ${C}$. At $r = ${q}$ it is $${P(q)}$, so $D = \\frac{${D * P(q)}}{${P(q)}} = ${D}$.`]);
       }],
-      [1550, 90, (r) => {
+    [1550, 90, (r) => {
         const k = nonzero(r, -7, 7), a = nonzero(r, -9, 9), v = int(r, -15, 15); if (k * a === v) return null; const F = `(A + Bt)${ex(k)}`, l0 = (s) => `Try $e^{rt}$: $r^2 ${sg(-2 * k)} ${2 * Math.abs(k)}r + ${k * k} = 0$. So $r = ${s * k}$, twice.`;
         return flawQ(r, { claim: `Solve $${L(-2 * k, k * k)} = 0$ with $y(0) = ${a}$, $y'(0) = ${v}$.`, lines: [l0(1), `The solutions are $y = ${F}$.`, `$y(0) = ${a}$ gives $A = ${a}$.`, `$y'(0) = B ${sg(k)} ${K(Math.abs(k))}A = ${v}$, so $B = ${v - k * a}$.`], sound: 0.12, decoys: ['A double root means that the solutions swing', '$e^{rt}$ may only be tried when both roots are different', 'The second condition is not needed for a double root', 'The factor $t$ must stand in the exponent'], faults: [
           { at: 0, line: l0(-1), then: [`The solutions are $y = (A + Bt)${ex(-k)}$.`, `$y(0) = ${a}$ gives $A = ${a}$.`, `$y'(0) = B ${sg(-k)} ${K(Math.abs(k))}A = ${v}$, so $B = ${v + k * a}$.`], why: 'The root has the wrong sign', fix: `$r^2 ${sg(-2 * k)} ${2 * Math.abs(k)}r + ${k * k} = (r ${sg(-k)} ${Math.abs(k)})^2$, so $r = ${k}$.` },
@@ -63,11 +63,11 @@ export default {
       }],
     ] },
     { id: 'the-right-guess', name: 'The right guess', lesson: '38.2', rungs: [
-      [1450, 75, (r) => {
+      [1500, 75, (r) => {
         const b = int(r, -4, 4), c = nonzero(r, -5, 5), A = nonzero(r, -4, 4), B = int(r, -5, 5), C = int(r, -6, 6), f = plus(term(c * A, 't^2'), term(c * B + 2 * b * A, 't'), term(c * C + b * B + 2 * A));
         return nums(`$y = At^2 + Bt + C$ solves $${L(b, c)} = ${f}$. Find $A$, $B$ and $C$.`, [['$A$', A], ['$B$', B], ['$C$', C]], [`Put it in. Derivatives lower the degree, so $t^2$ comes only from $${K(c)}y$: $${K(c)}A = ${c * A}$${c === 1 ? '' : `, $A = ${A}$`}.`, `The $t$ terms: $${K(c)}B${b ? ` ${sg(b)} ${2 * Math.abs(b)}A` : ''} = ${c * B + 2 * b * A}$, so $B = ${B}$.`, `The numbers: $${K(c)}C${b ? ` ${sg(b)} ${K(Math.abs(b))}B` : ''} + 2A = ${c * C + b * B + 2 * A}$, so $C = ${C}$.`]);
       }],
-      [1550, 55, (r) => {
+    [1550, 55, (r) => {
         const osc = r() < 0.4, F = int(r, 2, 20);
         if (osc) { const w = int(r, 1, 9), res = r() < 0.6, b = res ? 0 : int(r, 1, 6), c = res ? w * w : nonzero(r, 1, 20), a = `${K(w)}t`, right = res ? `$t(C\\cos ${a} + D\\sin ${a})$` : `$C\\cos ${a} + D\\sin ${a}$`; return pickQ(r, `Which form surely contains a solution of $${L(b, c)} = ${F}\\cos ${a}$?`, right, [res ? `$C\\cos ${a} + D\\sin ${a}$` : `$t(C\\cos ${a} + D\\sin ${a})$`, `$C\\cos ${a}$`, `$Ct\\cos ${a}$`], res ? [`Without the right side the spring swings with the frequency ${w} all by itself. So $C\\cos ${a} + D\\sin ${a}$ gives 0 on the left.`, 'The usual cure is a factor $t$. Both waves are needed, because derivatives turn one into the other.'] : [`The left side turns waves of the frequency ${w} into waves of the frequency ${w}.`, `But $${b === 1 ? '' : b}y'$ turns a cosine into a sine. So both are needed. A factor $t$ is not, since friction leaves no free swing that lasts.`]); }
         const k = nonzero(r, -6, 6), t = int(r, 0, 2), q = t === 2 ? k : nonzero(r, -6, 6), p = t === 0 ? nonzero(r, -6, 6) : k; if ((t < 2 && q === k) || p + q === 0 || (t === 0 && p === k)) return null; const O = [`$C${ex(k)}$`, `$Ct${ex(k)}$`, `$Ct^2${ex(k)}$`, `$C${ex(-k)}$`];
@@ -79,11 +79,11 @@ export default {
       }],
     ] },
     { id: 'pushing-a-spring', name: 'Pushing a spring', lesson: '38.1', rungs: [
-      [1450, 65, (r) => {
+      [1500, 65, (r) => {
         const w = int(r, 2, 7), p = int(r, 1, 9), q = int(r, 1, 9), F = int(r, 1, 200), A = F / (w * w - p * p), B = F / (w * w - q * q); if (p === q || p === w || q === w || Math.abs(A * 100 - Math.round(A * 100)) > 1e-9 || Math.abs(B * 100 - Math.round(B * 100)) > 1e-9) return null;
         return nums(`A spring follows $y'' + ${w * w}y = F(t)$. For $F = ${F}\\cos ${K(p)}t$ one motion is $C\\cos ${K(p)}t$. For $F = ${F}\\cos ${K(q)}t$ one is $D\\cos ${K(q)}t$. Find $C$ and $D$.`, [['$C$', N(A)], ['$D$', N(B)]], [`Put in $C\\cos ${K(p)}t$: $(${w * w} - ${p * p})C = ${F}$, so $C = ${N(A)}$.`, `In the same way $(${w * w} - ${q * q})D = ${F}$, so $D = ${N(B)}$.`, `The spring alone swings with the frequency ${w}. Pushed more slowly than that it goes along with the push. Pushed faster it goes against it, and that is the minus sign.`]);
       }],
-      [1600, 75, (r) => {
+    [1600, 75, (r) => {
         const w = int(r, 1, 12), F = int(r, 1, 12), T = int(r, 2, 60), H = (F * T) / (2 * w); if (H % 1) return null;
         return num(`A spring at rest is pushed in its own rhythm: $y'' + ${w * w > 1 ? w * w : ''}y = ${K(F)}\\cos ${K(w)}t$. Its swings lie between two straight lines that open up from 0. At what time do these lines reach $${H}$ and $-${H}$?`, T, [`The plain guess fails, so take $y = t(A\\cos ${K(w)}t + B\\sin ${K(w)}t)$.`, `On the left everything with a factor $t$ cancels. $${2 * w}B\\cos ${K(w)}t - ${2 * w}A\\sin ${K(w)}t$ is left.`, `So $A = 0$ and $B = ${fr(F, 2 * w)}$. The motion is $${fr(F, 2 * w)}t\\sin ${K(w)}t$, and the lines are $\\pm${fr(F, 2 * w)}t$.`.replace(/\\pm1t/, '\\pm t').replace('$1t\\sin', '$t\\sin'), `$${fr(F, 2 * w)}t = ${H}$ at $t = ${T}$.`.replace('$1t', '$t')]);
       }],

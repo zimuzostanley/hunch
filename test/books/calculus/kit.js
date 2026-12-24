@@ -117,7 +117,7 @@ export const settle = (g, n) => { let t = [1, 2, 4, 8].map((k) => g(n * k)); for
 export const lnv = (t, env) => { const [op, a, b] = t; switch (op) { case '*': return lnv(a, env) + lnv(b, env); case '/': return lnv(a, env) - lnv(b, env); case '^': return run(b, env) * lnv(a, env); case '!': { let s = 0; for (let k = 2, n = run(a, env); k <= n; k++) s += Math.log(k); return s; } default: return Math.log(Math.abs(run(t, env))); } };
 /** Complex roots of a polynomial given by TeX, by Durand and Kerner's method. */
 export const cpoles = (tex) => { const c = coefs(tex); while (Math.abs(c.at(-1)) < 1e-9) c.pop(); const n = c.length - 1, mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], div = (a, b) => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }; const R = 1 + Math.max(...c.slice(0, n).map((x, i) => Math.abs(x / c[n]) ** (1 / (n - i)))); let z = Array.from({ length: n }, (_, k) => [R * Math.cos(2 * k + 0.4), R * Math.sin(2 * k + 0.4)]); for (let i = 0; i < 500; i++) z = z.map((p, k) => { let v = [0, 0]; for (let j = n; j >= 0; j--) { v = mul(v, p); v[0] += c[j] / c[n]; } let d = [1, 0]; z.forEach((q, j) => { if (j !== k) d = mul(d, [p[0] - q[0], p[1] - q[1]]); }); const w = div(v, d); return [p[0] - w[0], p[1] - w[1]]; }); return z; };
-export const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
+export const near = (a, b, tol = 1e-6) => Number.isFinite(a - b) && Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 
 // ---------- Reading the question
 export const get = (s, re) => { const m = s.match(re); assert.ok(m, `${re} is not in "${s}"`); return m.slice(1); };
@@ -204,20 +204,24 @@ export function induct(q) {
 const few = new Set(['recursive-limits', 'strips-needed', 'classify-critical', 'big-theorems', 'taylor-error']);
 /** True when this file should really run: started on its own, or by ../calculus.test.js. Found by a bare `node --test`, it stays quiet, so nothing runs twice. */
 export const live = () => Boolean(process.env.HUNCH_CALCULUS) || !process.env.NODE_TEST_CONTEXT;
-/** One test per skill of chapters lo to hi: every rung drawn many times and each answer compared with its check. */
+/** Another seed, and more draws, for a second look: HUNCH_SEED=2 HUNCH_DRAWS=150 node --test test/books/calculus.test.js */
+const SEED = Number(process.env.HUNCH_SEED ?? 0), DRAWS = Number(process.env.HUNCH_DRAWS ?? 0);
+/** One test per skill of chapters lo to hi: every rung drawn many times and each answer compared with its check. All rungs that fail are named. */
 export function suite(checks, lo, hi, draws = 40) {
   if (!live()) return;
   for (const c of book.chapters) if (c.n >= lo && c.n <= hi) for (const s of c.skills) test(`${c.n} ${s.id}`, () => {
     assert.equal(checks[s.id]?.length, s.rungs.length, 'a check for every rung');
-    s.rungs.forEach(([, , make], at) => {
-      for (let i = 0; i < (few.has(s.id) ? 20 : draws); i++) {
-        const r = seeded(i * 104729 + at * 31 + c.n * 7 + 3); let q = null; for (let t = 0; !q && t < 5000; t++) q = make(r); assert.ok(q);
+    const bad = [];
+    s.rungs.forEach(([, , make], at) => { try {
+      for (let i = 0; i < (DRAWS || (few.has(s.id) ? 20 : draws)); i++) {
+        const r = seeded(i * 104729 + at * 31 + c.n * 7 + 3 + SEED * 15485863); let q = null; for (let t = 0; !q && t < 5000; t++) q = make(r); assert.ok(q);
         const a = q.kind === 'pick' ? [q.options[q.right]] : q.kind === 'text' ? [q.answer] : q.kind === 'num' || q.kind === 'nums' ? given(q) : [], where = (w) => `${s.id}[${at}] ${q.ask} ${q.claim ?? ''} gives ${JSON.stringify(a)}, checked ${JSON.stringify(w)}`; let want; try { want = checks[s.id][at](q, a); } catch (e) { e.message += ` in ${where()}`; throw e; }
         if (typeof want === 'boolean' || want === undefined) { assert.equal(want, true, where(want)); continue; }
         if (typeof want === 'string') { assert.equal(a[0], want, where(want)); continue; }
         const { near: w, tol, round } = want?.near !== undefined ? want : { near: want, tol: 1e-7 }, y = [w].flat(), slack = q.fields?.map((f) => f.near) ?? [q.near]; assert.equal(a.length, y.length, where(want));
         a.forEach((x, k) => assert.ok(Math.abs(x - y[k]) <= (round ? 0.5001 : slack[k] ?? tol * Math.max(1, Math.abs(x))), where(want)));
       }
-    });
+    } catch (e) { bad.push(e.message.slice(0, 900)); } });
+    assert.equal(bad.length, 0, bad.join('\n'));
   });
 }

@@ -74,7 +74,7 @@ export default {
         const [a, b, c, d] = [nonzero(r, -6, 6), nonzero(r, -6, 6), nonzero(r, -6, 6), nonzero(r, -6, 6)], x = a * c - b * d, y = a * d + b * c;
         return nums(`Work out $(${cx(a, b)})(${cx(c, d)}) = A + Bi$.`, [['A', x], ['B', y]], [`Multiply out: $${a * c} ${a * d < 0 ? '-' : '+'} ${Math.abs(a * d)}i ${b * c < 0 ? '-' : '+'} ${Math.abs(b * c)}i ${b * d < 0 ? '-' : '+'} ${Math.abs(b * d)}i^2$.`, `$i^2 = -1$, so the last part is $${-b * d}$.`, `That gives $${cx(x, y)}$.`, `Check by lengths, which multiply: $${a * a + b * b} \\times ${c * c + d * d} = ${x * x + y * y}$, and $${par(x)}^2 + ${par(y)}^2 = ${x * x + y * y}$.`]);
       }],
-      [1450, 65, (r) => {
+    [1450, 65, (r) => {
         const [cx0, cy, u, v] = [int(r, -6, 6), int(r, -6, 6), nonzero(r, -6, 6), nonzero(r, -6, 6)], t = int(r, 0, 2), [m, w] = [['a quarter turn counterclockwise', [-v, u]], ['a quarter turn clockwise', [v, -u]], ['a half turn', [-u, -v]]][t], M = ['$i$', '$-i$', '$-1$'][t]; if (!cx0 && !cy) return null;
         return nums(`The point $(${cx0 + u}, ${cy + v})$ is given ${m} about the point $(${cx0}, ${cy})$. Where does it land?`, [['$x$', cx0 + w[0]], ['$y$', cy + w[1]]], [`Multiplying by ${M} turns about 0, not about $(${cx0}, ${cy})$. So first look from there: the arrow is $${cx(u, v)}$.`, `Multiply it by ${M}: $${cx(...w)}$.`, `Add the centre back: $${cx(cx0 + w[0], cy + w[1])}$, the point $(${cx0 + w[0]}, ${cy + w[1]})$.`]);
       }],

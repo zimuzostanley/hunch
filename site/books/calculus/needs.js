@@ -8,6 +8,7 @@ export default {
   'sum-derivation': { 1400: 1 },
   'function-tests': { 1300: 1 }, 'inverse-reasoning': { 1300: 1 },
   'faces-of-e': { 1950: [[], [0], [1], [0], [2, 3]] },
+  hyperbolic: { 1650: 1 },
   'circle-measure': { 1300: 1 }, 'angles-that-add': { 1450: 1 },
   'limit-meaning': { 1300: 1 },
   'epsilon-proofs': { 1450: 1 }, 'limit-law-proofs': { 1600: [[/^If \$f\(x\)/, [[], [0], [1], [], [2, 3]]], [/./, 1]] },

@@ -11,7 +11,7 @@ export const g30 = { n: 30, rungs: { 'series-at-work': [
     return nums(`Write $${f}$ as a power series about 0. Do not differentiate: use $\\frac{1}{1-u} = 1 + u + u^2 + \\dots$`, (lead ? [0, 1, 2] : [1, 2, 3]).map((k) => [L(k), c * b ** k]), [
       `Read the bottom as $1 - u$. So $u = ${co(b)}${X(m)}$.`, `Then $\\frac{1}{1-u} = 1 ${b < 0 ? '-' : '+'} ${co(Math.abs(b))}${X(m)} + ${co(b * b)}${X(2 * m)} ${b < 0 ? '-' : '+'} \\dots$`, `Multiply by $${co(c) || (lead ? '' : 1)}${X(lead)}$${lead ? '. This also moves every power up' : ''}.`, `It is valid for $|${co(b)}${X(m)}| < 1$. By uniqueness this is the Taylor series, though not one derivative was taken.`]); void C;
   }],
-  [1800, 110, (r) => {
+    [1800, 110, (r) => {
     const q = int(r, 2, 40), at1 = r() < 0.12, a = int(r, 1, 99), v = at1 ? '1' : `\\frac{1}{${q}}`, e = (k) => (at1 ? `\\frac{${1}}{${k}}` : `\\frac{1}{${k} \\cdot ${q}^${k}}`), A = co(a), val = `${A}\\arctan ${at1 ? 1 : v}`;
     return orderQ(`$${at1 ? `${a === 1 ? '\\frac{\\pi}{4}' : `\\frac{${a}\\pi}{4}`}` : val} = ${a === 1 ? '' : a}\\left(${at1 ? '1' : v} - ${e(3)} + ${e(5)} - ${e(7)} + \\dots\\right)$`, [
       'Start with $\\frac{1}{1-u} = 1 + u + u^2 + \\dots$, which is valid for $|u| < 1$.', 'Put $u = -t^2$: $\\frac{1}{1+t^2} = 1 - t^2 + t^4 - t^6 + \\dots$ for $|t| < 1$.', `Integrate each term from 0 to $x$. On the left this gives $\\arctan x$.`, 'So $\\arctan x = x - \\frac{x^3}{3} + \\frac{x^5}{5} - \\frac{x^7}{7} + \\dots$ for $|x| < 1$.', at1 ? `At $x = 1$ the series still converges, and Abel's theorem lets the equation reach that end. As $\\arctan 1 = \\frac{\\pi}{4}$, ${a === 1 ? 'that is the claim' : `multiplying by ${a} gives the claim`}.` : `Now put $x = ${v}$, which is inside the interval${a === 1 ? '' : `, and multiply by ${a}`}.`], ['Arctan has awkward derivatives, but its slope is a geometric series. So build that and integrate.', at1 ? 'This is the series of Madhava and Leibniz. It is beautiful but slow: after $n$ terms the error is still about $\\frac{1}{4n}$.' : `A small $x$ makes the terms shrink fast. At $x = 1$ the same series gives $\\frac{\\pi}{4} = 1 - \\frac13 + \\frac15 - \\dots$, but very slowly.`, 'Madhava found such series in India about three hundred years before Newton.']);
@@ -53,13 +53,11 @@ export const g38 = { n: 38, rungs: { 'what-linear-gives': [
   }],
 ] } };
 
-export const g39 = { n: 39, rungs: { 'far-from-rest': [
-  [1500, 90, (r) => {
+export const g39 = { n: 39, rungs: { 'far-from-rest': [[1525, 90, (r) => {
     const a = nonzero(r, -5, 5), b = nonzero(r, -5, 5), m = nonzero(r, -4, 4), n = nonzero(r, -4, 4), k = nonzero(r, -4, 4); if (m * b + n * a === 0) return null;
     const f = plus(term(m, `(${xm(a)})`), term(k, `(${xm(a)})(${xm(b, 'y')})`)), g = plus(term(n, `(${xm(b, 'y')})`), term(k, `(${xm(a)})^2`));
     return nums(`$x' = ${f}$ and $y' = ${g}$ rest at $(${a}, ${b})$. Very near this point the flow is like that of a linear system $\\begin{pmatrix} p & 0 \\\\ 0 & q \\end{pmatrix}$ for the distances $u = ${xm(a)}$ and $v = ${xm(b, 'y')}$. Find $p$ and $q$.`, [['p', m], ['q', n]], [
       `In $u$ and $v$ the equations are $u' = ${plus(term(m, 'u'), term(k, 'uv'))}$ and $v' = ${plus(term(n, 'v'), term(k, 'u^2'))}$.`, 'Near the point $u$ and $v$ are small. Then $uv$ and $u^2$ are much smaller still, and can be left out.', `What is left is $u' = ${co(m)}u$, $v' = ${co(n)}v$. This is the linearization, and its matrix holds the partial derivatives at the point.`, m > 0 && n > 0 ? 'Both directions grow: everything leaves the point.' : m < 0 && n < 0 ? 'Both directions fade: everything near is drawn in.' : 'One direction grows and one fades: a saddle.']); void par;
-  }],
-] } };
+  }]] } };
 export default [g30, g31, g34, g37, g38, g39];
 void pick; void round;

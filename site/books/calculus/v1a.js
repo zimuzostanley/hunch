@@ -20,7 +20,7 @@ export default [
         return num(`The area under $y = ${poly([m, c])}$ from $x = 0$ to $x = ${b}$ is estimated with ${n} rectangles of equal width, each as tall as the line at its right-hand edge. What is the total area of the rectangles?`, ans,
           [`Each width is $${w}$, and the heights are $${m}(${w}k)${c ? sg(c) : ''}$ for $k = 1, \\dots, ${n}$`, `The $k$s add to $\\frac{${n} \\times ${n + 1}}{2} = ${n * (n + 1) / 2}$, so the heights add to $${m * w * n * (n + 1) / 2 + c * n}$`, `Times $${w}$: $${ans}$. The true area is $${m * b * b / 2 + c * b}$`]);
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const a = int(r, 1, 6), c = int(r, 0, 9), p = int(r, 0, 3), q = p + int(r, 1, 4), e = pick(r, [0.1, 0.2, 0.5, 0.05, 0.3, 0.7]), rise = a * (q * q - p * p), n = Math.floor(rise * (q - p) / e + 1e-9) + 1;
         return num(`$f(x) = ${poly([a, 0, c])}$ is increasing on $[${p}, ${q}]$, so the true area lies between the left-endpoint and right-endpoint sums. With $n$ equal rectangles, what is the smallest $n$ for which those two sums differ by less than ${e}?`, n,
           ['The two sums share every rectangle except the first left one and the last right one', `So they differ by $(f(${q}) - f(${p})) \\times \\frac{${q - p}}{n} = \\frac{${rise * (q - p)}}{n}$`, `$\\frac{${rise * (q - p)}}{n} < ${e}$ needs $n > ${round(rise * (q - p) / e, 2)}$, so $n = ${n}$`]);
@@ -34,7 +34,7 @@ export default [
         return num(`How many integers are in the natural domain of $f(x) = \\frac{\\sqrt{${poly([-1, p + q, -p * q])}}}{${bare(c)}}$?`, q - p + 1 - out,
           [`Under the root: $${off(p)}${off(q)} \\le 0$, so $${p} \\le x \\le ${q}$: ${q - p + 1} integers`, out ? `$x = ${c}$ makes the denominator 0, so remove it` : `$x = ${c}$ makes the denominator 0, but it's already outside`, `That leaves ${q - p + 1 - out}`]);
       }],
-      [1550, 80, (r) => {
+    [1550, 80, (r) => {
         const a = int(r, 0, 15), b = int(r, 2, 6), k = int(r, 3, 45), bad = b * b - a; if (k < 1 - a) return null; const out = bad <= k ? 1 : 0, all = k + a;
         return num(`How many integers are in the natural domain of $f(x) = \\frac{\\ln(${bare(-a)})\\sqrt{${k}-x}}{\\sqrt{${bare(-a)}} - ${b}}$?`, all - out,
           [`The logarithm needs $x > ${-a || 0}$ and $\\sqrt{${k}-x}$ needs $x \\le ${k}$: that's ${all} integers`, `The denominator is 0 when $x${a ? sg(a) : ''} = ${b * b}$, at $x = ${bad}$`, out ? `That's in the range, so remove it: ${all - 1}` : `That's outside the range already, so the count stays ${all}`]);
@@ -46,7 +46,7 @@ export default [
         return nums(`The point $(${B * x + C}, ${q})$ is on the graph of $y = f(x)$. Which point does it move to on the graph of $y = ${co(A)}f(${poly([B, C])})${sg(E)}$?`, [['x', x], ['y', A * q + E]],
           [`Inside: $${poly([B, C])}$ must equal $${B * x + C}$, so $x = ${x}$`, `Outside: $y = ${A} \\times ${par(q)}${sg(E)} = ${A * q + E}$`]);
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const B = int(r, 2, 4), lo = int(r, -5, 2), hi = lo + int(r, 1, 6), E = int(r, -6, 9), p = E - B * hi, q = E - B * lo, m = int(r, -6, 3), M = m + int(r, 2, 8), A = int(r, 1, 4), K = int(r, -5, 12);
         return nums(`$f$ has domain $[${p}, ${q}]$ and range $[${m}, ${M}]$. Let $g(x) = ${K || ''} - ${co(A)}f(${plus(term(E), `-${B}x`)})$. Find the domain and range of $g$.`, [['Domain from', lo], ['Domain to', hi], ['Range from', K - A * M], ['Range to', K - A * m]],
           [`Domain: $${p} \\le ${plus(term(E), `-${B}x`)} \\le ${q}$. Dividing by $-${B}$ flips the order: $${lo} \\le x \\le ${hi}$`, `Range: the minus sign swaps the ends. The least value comes from $f = ${M}$: $${K - A * M}$`, `The greatest comes from $f = ${m}$: $${K - A * m}$`]);
@@ -59,7 +59,7 @@ export default [
         return num(`Let $f(x) = \\frac{${poly([a, b])}}{${poly([c, d])}}$. What is $f^{-1}(${k})$?`, x,
           [`$f^{-1}(${k})$ is the $x$ with $f(x) = ${k}$`, `$${poly([a, b])} = ${k}(${poly([c, d])})$`, a - k * c === 1 ? `Collect the $x$ terms: $x = ${x}$` : `$${poly([a - k * c, 0])} = ${k * d - b}$, so $x = ${x}$`]);
       }],
-      [1500, 80, (r) => {
+    [1500, 80, (r) => {
         const a = nonzero(r, -6, 6), c = int(r, 1, 4), b = int(r, -6, 6), d = int(r, 0, 9);
         return ratio(`Let $f(x) = x${sg(a)}$ and $g(x) = ${poly([c, b, d])}$. Find the only $x$ for which $f(g(x)) = g(f(x))$.`, 1 - b - c * a, 2 * c,
           [`$f(g(x)) = ${poly([c, b, d + a])}$`, `$g(f(x)) = ${poly([c, 2 * a * c + b, c * a * a + b * a + d])}$`, `The $x^2$ terms cancel: $${2 * a * c}x = ${a - c * a * a - b * a}$, so $x = ${fr(1 - b - c * a, 2 * c)}$`]);
@@ -74,7 +74,7 @@ export default [
         return num(`Solve $\\log_{${a}}${off(s) === 'x' ? '(x)' : off(s)} + \\log_{${a}}${off(t) === 'x' ? '(x)' : off(t)} = ${n}$ for real $x$.`, p + v,
           [`Add the logs: $${off(s)}${off(t)} = ${a}^{${n}} = ${N}$`, `$${poly([1, -s - t, s * t - N])} = 0$, so $x = ${p + v}$ or $x = ${p - u}$`, `$x = ${p - u}$ makes both logs negative inside, so only $x = ${p + v}$ works`]);
       }],
-      [1600, 110, (r) => {
+    [1600, 110, (r) => {
         const b = pick(r, [2, 3]), pool = b === 2 ? [2, 4, 6] : [2, 4], i = pick(r, pool), j = pick(r, pool), [p, q, s, t] = Array.from({ length: 4 }, () => int(r, 1, 5)); if (4 * p * t + q * s === 0) return null;
         const m = p * i + q * j / 2, n = s * i / 2 - t * j;
         return nums(`Solve $${co(p)}\\log_{${b}} x + ${co(q)}\\log_{${b * b}} y = ${m}$ and $${co(s)}\\log_{${b * b}} x - ${co(t)}\\log_{${b}} y = ${n}$.`, [['x', b ** i], ['y', b ** j]],
@@ -87,7 +87,7 @@ export default [
         return ratio(left ? `A radioactive sample decays exponentially. After ${h} hours, $\\frac{1}{${b ** i}}$ of it is left. After how many hours in all is $\\frac{1}{${b ** j}}$ of it left?` : `A culture grows exponentially and is ${b ** i} times its starting size after ${h} hours. After how many hours is it ${b ** j} times its starting size?`, h * j, i,
           [`$${b ** i} = ${b}^{${i}}$, so a factor of ${b} takes $\\frac{${h}}{${i}}$ hours`, `$${b ** j} = ${b}^{${j}}$, so the time is $${j} \\times \\frac{${h}}{${i}} = ${fr(h * j, i)}$`], { unit: 'hours' });
       }],
-      [1650, 100, (r) => {
+    [1650, 100, (r) => {
         const p = int(r, 2, 12), q = p + int(r, 1, 12), k = int(r, 1, 6), N = 50 * int(r, 1, 12);
         return ratio(`Culture A starts with ${N} cells and doubles every ${p} hours. Culture B starts with ${N * 2 ** k} cells and doubles every ${q} hours. After how many hours are they the same size?`, k * p * q, q - p,
           [`$${N} \\times 2^{t/${p}} = ${N * 2 ** k} \\times 2^{t/${q}}$, and $\\frac{${N * 2 ** k}}{${N}} = 2^{${k}}$`, `Compare exponents: $\\frac{t}{${p}} - \\frac{t}{${q}} = ${k}$`, `$t = \\frac{${k} \\times ${p} \\times ${q}}{${q - p}} = ${fr(k * p * q, q - p)}$`], { unit: 'hours' });
@@ -110,7 +110,7 @@ export default [
         return num(`How many solutions does $${d} + 2\\${sin ? 'sin' : 'cos'} ${b}t = ${/[12]$/.test(tex) && !tex.includes('q') ? d + Number(tex) : `${d}${tex[0] === '-' ? '' : '+'}${tex}`}$ have with $0 \\le t < ${m === 1 ? '' : m}\\pi$?`, count,
           [`$\\${sin ? 'sin' : 'cos'} ${b}t = ${Math.abs(v) === 4 ? v / 4 : `${tex[0] === '-' ? '-' : ''}\\frac{${tex.replace('-', '')}}{2}`}$`, `As $t$ runs over the interval, $${b}t$ runs from 0 up to $${b * m}\\pi$: ${b * m / 2} full turns`, `In one turn the angle is ${angles.map((a) => `$${fr(a, 12)}\\pi$`).join(' or ')}`, `Counting those below $${b * m}\\pi$ gives ${count}`]);
       }],
-      [1700, 120, (r) => {
+    [1700, 120, (r) => {
         const sin = r() < 0.5, u = pick(r, [1, -1]), v = r() < 0.6 ? pick(r, [1, -1]) : nonzero(r, -9, 9), n = int(r, 1, 12), k = int(r, 1, 6), f = sin ? 'sin' : 'cos';
         const one = (w) => (sin ? { 0.5: [2, 10], '-0.5': [14, 22], 1: [6], '-1': [18] } : { 0.5: [4, 20], '-0.5': [8, 16], 1: [0], '-1': [12] })[w] ?? [];
         let s = 0; const base = [...one(u / 2), ...one(v)]; for (const a of base) for (let i = 0; i < n; i++) s += a + 24 * i;
@@ -156,7 +156,7 @@ export default [
         return num(`Find $${lim(`${a}^${right ? '+' : '-'}`)} \\frac{|${poly([k, -k * (a + b), k * a * b])}|}{${bare(a)}}$.`, ans,
           [`Factorise: $\\frac{${k > 1 ? k : ''}|${bare(a)}|\\,|${bare(b)}|}{${bare(a)}}$`, `Just ${right ? 'right' : 'left'} of ${a}, $\\frac{|${bare(a)}|}{${bare(a)}} = ${right ? 1 : -1}$`, `The rest tends to $${k > 1 ? `${k} \\times ` : ''}|${a}${sg(-b)}| = ${k * Math.abs(a - b)}$, so the limit is $${ans}$`]);
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const a = nonzero(r, -5, 6), p = int(r, -6, 6), q = int(r, -9, 9), v = a * a + p * a + q; if (!v) return null;
         return nums(`Let $H$ be the step function: $H(t) = 0$ for $t < 0$ and $H(t) = 1$ for $t \\ge 0$. Find the $k$ for which $f(x) = \\frac{(${poly([1, p, q])})\\,|${bare(a)}|}{${bare(a)}} + k\\,H(${bare(a)})$ has a two-sided limit at $x = ${a}$, and find that limit.`, [['k', -2 * v], ['Limit', -v]],
           [`At $x = ${a}$ the bracket is $${v}$`, `From the left the ratio is $-1$ and $H = 0$: the limit is $${-v}$`, `From the right the ratio is $1$ and $H = 1$: the limit is $${v} + k$`, `They agree when $k = ${-2 * v}$, and the limit is $${-v}$`]);
@@ -170,7 +170,7 @@ export default [
         return num(`$${lim(a)} (${poly([m, c])}) = ${m * a + c}$. For $\\varepsilon = ${e}$, what is the largest $\\delta$ such that $0 < |${bare(a)}| < \\delta$ guarantees $|(${poly([m, c])})${sg(-(m * a + c)).replace('+0', '').replace('-0', '')}| < ${e}$?`, d,
           [`$|(${poly([m, c])})${sg(-(m * a + c)).replace('+0', '').replace('-0', '')}| = ${Math.abs(m)}\\,|${bare(a)}|$`, `That's below $${e}$ exactly when $|${bare(a)}| < \\frac{${e}}{${Math.abs(m)}} = ${d}$`]);
       }],
-      [1550, 80, (r) => {
+    [1550, 80, (r) => {
         const p = nonzero(r, -4, 4), q = int(r, -8, 8), s = int(r, -9, 9), a = int(r, -5, 5), c = pick(r, [1, 1, 2, 3]), x = p * (2 * a - c) + q, y = p * (2 * a + c) + q, K = Math.max(Math.abs(x), Math.abs(y)), L = p * a * a + q * a + s;
         return num(`To prove $${lim(a)} (${poly([p, q, s])}) = ${L}$ you first insist that $|${bare(a)}| < ${c}$. What is the smallest constant $K$ for which $|f(x)${L ? sg(-L) : ''}| \\le K\\,|${bare(a)}|$ holds for all those $x$, where $f(x) = ${poly([p, q, s])}$?`, K,
           [`Factorise: $f(x)${L ? sg(-L) : ''} = ${off(a)}(${poly([p, p * a + q])})$`, `For $x$ between $${a - c}$ and $${a + c}$, the second factor runs between $${x}$ and $${y}$`, `Its largest size is $K = ${K}$, so $\\delta = \\min(${c}, \\varepsilon/${K})$ would finish the proof`]);
@@ -222,12 +222,12 @@ export default [
   ] },
   { n: 7, title: 'Computing limits', skills: [
     { id: 'zero-over-zero', name: 'Limits that start as 0/0', rungs: [
-      [1300, 45, (r) => {
+      [1350, 45, (r) => {
         const a = nonzero(r, -6, 6), [b, c] = several(r, -7, 7, 2), k = int(r, 1, 3), m = int(r, 1, 3); if (a === b || a === c || gcd(k, m) > 1) return null;
         return ratio(`Find $${lim(a)} \\frac{${poly([k, -k * (a + b), k * a * b])}}{${poly([m, -m * (a + c), m * a * c])}}$.`, k * (a - b), m * (a - c),
           [`Both are 0 at $x = ${a}$, so $${off(a)}$ is a factor of each`, `$\\frac{${k > 1 ? k : ''}${off(a)}${off(b)}}{${m > 1 ? m : ''}${off(a)}${off(c)}}$: cancel, then put $x = ${a}$`, `$${fr(k * (a - b), m * (a - c))}$`]);
       }],
-      [1500, 70, (r) => {
+    [1500, 70, (r) => {
         const kind = int(r, 0, 2), k = int(r, 1, 9), a = nonzero(r, -6, 8);
         if (kind === 2) { const c = int(r, -9, 9), v = a + c; if (Math.abs(v) < 2) return null; return ratio(`Find $${lim(a)} \\frac{\\frac{${k}}{${poly([1, c])}} - ${fr(k, v)}}{${bare(a)}}$.`.replace('- -', '+ '), -k, v * v, [`Combine the top: $\\frac{${k}(${v} - (${poly([1, c])}))}{${v}(${poly([1, c])})} = \\frac{${-k}${off(a)}}{${v}(${poly([1, c])})}$`, `Cancel $${off(a)}$ and put $x = ${a}$: $${fr(-k, v * v)}$`]); }
         const m = int(r, 1, 7), s = int(r, 2, 8), c = s * s - m * a, root = `\\sqrt{${poly([m, c])}}`;
@@ -248,7 +248,7 @@ export default [
         if (c + d * b === 0) return null;
         return ratio(`Find $${lim(0)} \\frac{\\sin ${a}x}{${plus(term(c, 'x'), term(d, `\\sin ${b}x`))}}$.`, a, c + d * b, ['Divide top and bottom by $x$', `The top tends to $${a}$, the bottom to $${c} ${sg(d)} \\times ${b} = ${c + d * b}$`, `The limit is $${fr(a, c + d * b)}$`]);
       }],
-      [1600, 70, (r) => {
+    [1600, 70, (r) => {
         const a = int(r, 1, 9), b = int(r, 1, 9), c = int(r, 1, 7), k = int(r, 0, 2);
         if (k === 0) return ratio(`Find $${lim(0)} \\frac{1-\\cos ${co(a)}x}{${co(b)}x\\sin ${co(c)}x}$.`, a * a, 2 * b * c, ['Multiply by $\\frac{1+\\cos}{1+\\cos}$: $1-\\cos u = \\frac{\\sin^2 u}{1+\\cos u}$, which behaves like $\\frac{u^2}{2}$', `The top behaves like $${fr(a * a, 2)}x^2$, the bottom like $${b * c}x^2$`, `The limit is $${fr(a * a, 2 * b * c)}$`]);
         if (a === b) return null;
@@ -277,7 +277,7 @@ export default [
         return num(`$f$ is continuous on $[${a}, ${a + n - 1}]$ and takes the values in the table. At least how many solutions must $f(x) = ${N}$ have in that interval?`, c,
           [`Compare each value with ${N}: above, below or equal`, 'Each switch from above to below, or back, forces a crossing in between by the IVT', `Count those and any value equal to ${N}: ${c}`], { show: { table: { head: ['x', 'f(x)'], rows: v.map((y, i) => [a + i, y]) } } });
       }],
-      [1600, 60, (r) => {
+    [1600, 60, (r) => {
         const n = 7, a = int(r, -3, 1), m = pick(r, [1, 1, 2, -1, -2]), b = int(r, -3, 4), v = Array.from({ length: n }, () => int(r, -7, 9)), g = v.map((y, i) => y - m * (a + i) - b); let c = 0; for (let i = 0; i < n; i++) { if (!g[i]) c++; else if (i && g[i - 1] && g[i] * g[i - 1] < 0) c++; } if (c < 2 || (m === 1 && !b && r() < 0.5)) return null;
         return num(`$f$ is continuous on $[${a}, ${a + n - 1}]$ and takes the values in the table. At least how many times must its graph meet the line $y = ${poly([m, b])}$ in that interval?`, c,
           [`Let $g(x) = f(x) - (${poly([m, b])})$, which is continuous too`, `Its values are $${g.join(',\\ ')}$`, `Count sign changes, and zeros: ${c}`], { show: { table: { head: ['x', 'f(x)'], rows: v.map((y, i) => [a + i, y]) } } });
@@ -291,7 +291,7 @@ export default [
         return ratio(`Find $${lim(neg ? '-\\infty' : '\\infty')} \\frac{${plus(term(p, 'x'), `\\sqrt{${poly([q * q, b, c])}}`)}}{${poly([m, s])}}$.`, n, m,
           [`For large $|x|$ the root behaves like $\\sqrt{${q * q > 1 ? q * q : ''}x^2} = ${co(q)}|x|$`, neg ? `$x$ is negative, so $|x| = -x$ and the root is about $${term(-q, 'x')}$` : `$x$ is positive, so that is $${term(q, 'x')}$`, `The limit is $\\frac{${plus(term(p), `${neg ? -q : q}`)}}{${m}} = ${fr(n, m)}$`]);
       }],
-      [1650, 80, (r) => {
+    [1650, 80, (r) => {
         const a = int(r, 1, 5), b = nonzero(r, -9, 9), c = int(r, -9, 9), e = int(r, 1, 9), h = int(r, 1, 9); if (b === c) return null;
         if (r() < 0.5) return ratio(`Find $${lim('\\infty')} \\left(\\sqrt{${poly([a * a, b, e])}} - \\sqrt{${poly([a * a, c, h])}}\\right)$.`, b - c, 2 * a, ['Multiply by the sum of the roots over itself', `The top becomes $${poly([b - c, e - h])}$. The bottom behaves like $${2 * a}x$`, `The limit is $${fr(b - c, 2 * a)}$`]);
         return ratio(`Find $${lim('-\\infty')} \\left(\\sqrt{${poly([a * a, b, e])}} + ${poly([a, c])}\\right)$.`, 2 * a * c - b, 2 * a, [`Work on $\\sqrt{${poly([a * a, b, e])}} + ${co(a)}x$ first. Multiply by $\\sqrt{\\cdots} - ${co(a)}x$ over itself`, `Top: $${poly([b, e])}$. Bottom: since $x < 0$ the root is about $${term(-a, 'x')}$, so it behaves like $${-2 * a}x$`, `That part tends to $${fr(-b, 2 * a)}$${c ? `; add $${c}$` : ''}: $${fr(2 * a * c - b, 2 * a)}$`]);
@@ -303,7 +303,7 @@ export default [
         return nums(`Find the slant asymptote $y = mx + c$ of $f(x) = \\frac{${poly([m * d, m * e + c * d, c * e + R])}}{${poly([d, e])}}$.`, [['m', m], ['c', c]],
           [`Divide: $${poly([m * d, m * e + c * d, c * e + R])} = (${poly([d, e])})(${poly([m, c])}) ${sg(R)}$`, `So $f(x) = ${poly([m, c])} + \\frac{${R}}{${poly([d, e])}}$, and the last part tends to 0`, `The asymptote is $y = ${poly([m, c])}$`]);
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const a = nonzero(r, -5, 7), c = int(r, -9, 9), g = nonzero(r, -20, 20), e = pick(r, [0.5, 0.2, 0.1, 0.05, 0.04, 0.02, 0.01]), b = a * c + g, M = round(Math.abs(g) / e - c, 6);
         return num(`$${lim('\\infty')} \\frac{${poly([a, b])}}{${poly([1, c])}} = ${a}$. For $\\varepsilon = ${e}$, what is the smallest $M$ for which every $x > M$ brings the fraction within $\\varepsilon$ of the limit?`, M,
           [`$\\left|\\frac{${poly([a, b])}}{${poly([1, c])}} - ${par(a)}\\right| = \\frac{${Math.abs(g)}}{|${poly([1, c])}|}$`, `For $${poly([1, c])} > 0$ this is below $${e}$ when $${poly([1, c])} > ${round(Math.abs(g) / e, 4)}$`, `So $M = ${M}$`]);

@@ -14,11 +14,11 @@ const path = ([a, b, c, d], [x, y], T, H, n = 240) => { const out = [[x, y]], h 
 export default {
   39: [
     { id: 'a-state-that-moves', name: 'A state that moves', lesson: '39.1', rungs: [
-      [1150, 45, (r) => {
+      [1200, 45, (r) => {
         const m = int(r, 1, 6), p = nonzero(r, -9, 9), q = nonzero(r, -9, 9);
         return nums(`Put $x = y_0$ and $v = y_0'$, where $${plus(term(m, "y_0''"), term(-q * m, "y_0'"), term(-p * m, 'y_0'))} = 0$. Then $x' = v$ and $v' = px + qv$. Find $p$ and $q$.`, [['$p$', p], ['$q$', q]], [`$v'$ is $y_0''$. Solve the equation for it.`, `${m > 1 ? `Divide by ${m} and bring` : 'Bring'} the other terms across, which changes their signs: $v' = ${plus(term(p, 'x'), term(q, 'v'))}$.`, 'So one equation of the second order is the same as two of the first order. The state is the pair of place and speed.']);
       }],
-      [1300, 50, (r) => {
+    [1300, 50, (r) => {
         const cw = r() < 0.5, a = int(r, 20, 45), b = int(r, 20, 45), cx = 60, cy = 60, L = ['A', 'B', 'C', 'D'], th = [45, 135, 225, 315].map((x) => ((x + int(r, -22, 22)) * Math.PI) / 180), P = th.map((t) => [round(cx + a * Math.cos(t), 1), round(cy + b * Math.sin(t), 1)]), lab = shuffle(r, L), i = int(r, 0, 3), s = cw ? -1 : 1, up = [-Math.sin(th[i]) * s > 0, Math.cos(th[i]) * s > 0], W = (x) => (x ? 'more and more' : 'fewer and fewer');
         return pickQ(r, `Rabbits are counted to the right and foxes upwards. The state runs round this loop ${cw ? 'clockwise' : 'anticlockwise'}. At which marked point are there ${W(up[0])} rabbits and ${W(up[1])} foxes?`, `At ${lab[i]}`, L.filter((x) => x !== lab[i]).map((x) => `At ${x}`), [`More rabbits means that the point moves to the right, and more foxes that it moves up.`, `So look for the place where the loop is run through towards the ${up[1] ? 'upper' : 'lower'} ${up[0] ? 'right' : 'left'}. That is at ${lab[i]}.`, 'Where the point lies tells you how many there are. Which way it moves tells you what is changing.'], { show: plotOf([Array.from({ length: 73 }, (_, j) => [round(cx + a * Math.cos((j * Math.PI) / 36), 2), round(cy + b * Math.sin((j * Math.PI) / 36), 2)])], [0, 120], [0, 120], P.map((p, j) => [...p, lab[j]])) });
       }],
@@ -52,11 +52,11 @@ export default {
         const M = [0, 0, 0, 0].map(() => nonzero(r, -12, 12)), T = M[0] + M[3], D = M[0] * M[3] - M[1] * M[2]; if (D >= 0 || !T) return null;
         return orderQ(`A point moves by ${sys(M)}. Then some starts as near to the origin as you like run away from it.`, [`Look at $q(r) = ${quad(T, D)}$. Its roots are the growth rates, and $q(0) = ${D}$ is negative.`, '$q$ is positive far out on both sides. So it has a negative root $s$ and a positive root $p$.', 'Since $p$ is a root, there is a direction $v$ on which the system only stretches by $p$.', 'So $e^{pt}v$ is a solution, and so is $ce^{pt}v$ for every number $c > 0$, however small.', 'It starts at $cv$, close to the origin, and grows without limit, because $p > 0$.'], ['First the sign of one root, then its direction, then a motion along it.', 'A negative determinant is enough. The trace does not matter at all.']);
       }],
-      [1500, 75, (r) => {
+      [1525, 75, (r) => {
         const a = nonzero(r, -15, 15), m = int(r, 1, 7), f = pick(r, [1, 2, 3, 4, 6].filter((x) => (m * m) % x === 0)), s = r() < 0.5 ? 1 : -1, b = s * f, c = (-s * m * m) / f, last = r() < 0.5, S = last ? `$x' = ${lin(a, b)}$ and $y' = ${K(c)}x + ky$` : `$x' = kx ${sg(b)} ${K(Math.abs(b))}y$ and $y' = ${lin(c, a)}$`;
         return nums(`A point moves by ${S}. For which $k$ does it go round the origin? The answer is an interval. Give its ends.`, [['from', a - 2 * m], ['to', a + 2 * m]], [`It goes round when the growth rates are not real: $T^2 < 4D$, with $T = ${plus('k', term(a))}$ and $D = ${plus(term(a, 'k'), term(m * m))}$.`, `$T^2 - 4D = (k ${sg(-a)} ${Math.abs(a)})^2 - ${4 * m * m}$.`, `This is negative when $k$ is less than ${2 * m} away from $${a}$: from $${a - 2 * m}$ to $${a + 2 * m}$.`]);
       }],
-      [1550, 85, (r) => {
+    [1550, 85, (r) => {
         const a = -int(r, 1, 9), d = -int(r, 1, 9), s = r() < 0.5 ? 1 : -1, b = s * int(r, 1, 9), c = s * int(r, 1, 9), T = a + d, D = a * d - b * c, E = a * d + b * c; if (D >= 0) return null; const l0 = (x) => `The trace is $T = ${T}$ and the determinant is $D = ${x}$.`, l1 = (t, x) => `The growth rates are the roots of $${quad(t, x)}$.`, ok2 = `Their product is $${D}$. So they are real and have different signs.`;
         return flawQ(r, { claim: `A point moves by ${sys([a, b, c, d])}. Does it tend to the origin from every start?`, lines: [l0(D), l1(T, D), ok2, 'One of them is positive. So the answer is no.'], sound: 0.12, decoys: ['Trace and determinant say nothing about the long run', 'The growth rates must be found exactly before anything can be said', 'A system can only be judged from a picture', 'A negative product means that the rates are not real'], faults: [
           { at: 0, line: l0(E), then: [l1(T, E), `Their product is $${E}$ and their sum is $${T}$. So both have a negative real part.`, 'Both parts of the motion shrink. So the answer is yes.'], why: 'The determinant has a minus sign between the two products', fix: `$D = ${par(a)} \\times ${par(d)} - ${par(b)} \\times ${par(c)} = ${D}$.` },

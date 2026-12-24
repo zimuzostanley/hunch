@@ -18,7 +18,7 @@ export default [
         const s = pick(r, [1, 2, 4, 5]), m = 2 * s * int(r, 1, 4), p = int(r, -3, 6), c = s * s - m * p, sl = m / (2 * s);
         return nums(`The tangent to $y = \\sqrt{${poly([m, c])}}$ at $x = ${p}$ is $y = mx + c$. Find $m$ and $c$.`, [['m', sl], ['c', s - sl * p]], [`The conjugate trick gives slope $\\frac{${m}}{2\\sqrt{${poly([m, c])}}}$`, `At $x = ${p}$ the root is ${s}, so $m = ${sl}$`, `$c = ${s} - ${sl} \\times ${par(p)} = ${s - sl * p}$`]);
       }],
-      [1600, 100, (r) => {
+    [1600, 100, (r) => {
         const a = nonzero(r, -3, 4), c = int(r, -9, 9), s = int(r, -7, 6), t = s + int(r, 1, 8); if ((s + t) % 2) return null; const p = (s + t) / 2, q = a * s * t + c;
         return nums(`Two lines through $(${p}, ${q})$ are tangent to the curve $y = ${poly([a, 0, c])}$. Find the $x$-coordinates of the two points where they touch it.`, [['Smaller x', s], ['Larger x', t]],
           [`At $x = t$ the tangent is $y = ${2 * a}t(x - t) ${a < 0 ? '' : '+ '}${poly([a, 0, c], 't')}$`, `Passing through $(${p}, ${q})$: $${q} = ${plus(term(2 * a * p, 't'), term(-a, 't^2'), term(c))}$`, `$${poly([1, -2 * p, s * t], 't')} = 0$, so $t = ${s}$ or $t = ${t}$`]);
@@ -52,7 +52,7 @@ export default [
         if (r() < 0.5) return ratio(`The table gives values at $x = ${x}$. Let $h(x) = \\frac{${a}f(x)${sg(b)}}{g(x)}$. Find $h'(${x})$.`, a * df * g - (a * f + b) * dg, g * g, [`$h' = \\frac{(${a}f${sg(b)})'g - (${a}f${sg(b)})g'}{g^2}$`, `$= \\frac{${a * df} \\times ${par(g)} - ${par(a * f + b)} \\times ${par(dg)}}{${g * g}}$`, `$= ${fr(a * df * g - (a * f + b) * dg, g * g)}$`], { show });
         return num(`The table gives values at $x = ${x}$. Let $h(x) = (${co(1)}f(x)${sg(b)})(${a}g(x)+x^2)$. Find $h'(${x})$.`, df * (a * g + x * x) + (f + b) * (a * dg + 2 * x), [`$h' = f'(x)(${a}g+x^2) + (f${sg(b)})(${a}g'+2x)$`, `At $x = ${x}$: $${df} \\times ${par(a * g + x * x)} + ${par(f + b)} \\times ${par(a * dg + 2 * x)}$`, `$= ${df * (a * g + x * x) + (f + b) * (a * dg + 2 * x)}$`], { show });
       }],
-      [1600, 80, (r) => {
+    [1600, 80, (r) => {
         const rows = [1, 2, 3, 4].map((x) => [x, nonzero(r, -6, 8), nonzero(r, -6, 6), int(r, 1, 4), nonzero(r, -6, 6)]), x = int(r, 1, 4), [, f, df, g, dg] = rows[x - 1], [, fg, dfg] = rows[g - 1], n = int(r, 2, 3), k = int(r, 0, 2), show = { table: { head: ['$x$', '$f(x)$', "$f'(x)$", '$g(x)$', "$g'(x)$"], rows } };
         if (g === x) return null;
         const [tex, ans, s] = k === 0 ? [`x^${n}f(g(x))`, n * x ** (n - 1) * fg + x ** n * dfg * dg, `$h' = ${n}${pw('x', n - 1)}f(g(x)) + x^${n}f'(g(x))g'(x)$`] : k === 1 ? [`[f(g(x))]^${n}`, n * fg ** (n - 1) * dfg * dg, `$h' = ${n}${pw('[f(g(x))]', n - 1)}\\,f'(g(x))\\,g'(x)$`] : [`f(g(x))\\,f(x)`, dfg * dg * f + fg * df, "$h' = f'(g(x))g'(x)f(x) + f(g(x))f'(x)$"];
@@ -78,7 +78,7 @@ export default [
         return num(`Let $f(x) = (${poly([a, b])})^${n}${m > 1 ? `(${poly([c, 0, d])})^${m}` : `(${poly([c, 0, d])})`}$. Find $f'(${x})$.`, ans,
           [`At $x = ${x}$ the brackets are $${u}$ and $${v}$`, `First bracket, chain rule: $${n} \\times ${pw(par(u), n - 1)} \\times ${par(a)} = ${n * u ** (n - 1) * a}$. Second: $${m} \\times ${par(v ** (m - 1))} \\times ${par(2 * c * x)} = ${m * v ** (m - 1) * 2 * c * x}$`, `Product rule: $${n * u ** (n - 1) * a} \\times ${par(v ** m)} + ${par(u ** n)} \\times ${par(m * v ** (m - 1) * 2 * c * x)} = ${ans}$`]);
       }],
-      [1550, 80, (r) => {
+    [1550, 80, (r) => {
         if (r() < 0.35) { const m = int(r, 1, 6), c = int(r, 2, 30), k = int(r, 2, 5); return ratio(`The curve $y = ${pw('x', m)}\\,\\sqrt[${k}]{${c}-x}$ has exactly one point with $0 < x < ${c}$ where its slope is 0. Find $x$ there.`.replace('\\sqrt[2]', '\\sqrt'), m * k * c, m * k + 1, [`$y' = ${m === 1 ? '' : m + pw('x', m - 1) + ''}(${c}-x)^{1/${k}} - \\frac{1}{${k}}${pw('x', m)}(${c}-x)^{1/${k}-1}$`, `Multiply by $${k}(${c}-x)^{1-1/${k}}$${m === 1 ? '' : ` and divide by $${pw('x', m - 1)}$`}: $${m * k}(${c}-x) - x = 0$`, `$x = ${fr(m * k * c, m * k + 1)}$`]); }
         const [p, q] = several(r, -6, 8, 2), m = int(r, 2, 7), n = int(r, 2, 7), k = int(r, 1, 3);
         return ratio(`The curve $y = ${co(k)}${pw(off(p), m)}${pw(off(q), n)}$ is flat at $x = ${p}$, at $x = ${q}$ and at one other point. Find $x$ at that point.`, m * q + n * p, m + n,
@@ -93,7 +93,7 @@ export default [
         return num(`Let $f(x) = e^{${co(a)}x}(${plus(term(b, `\\cos ${co(c)}x`), term(d, `\\sin ${co(c)}x`))}) ${sg(m).replace(/^([+-])1$/, '$1')}\\ln(1+${co(k)}x)$. Find $f'(0)$.`, a * b + c * d + m * k,
           [`Product rule: $f'(x) = ${co(a)}e^{${co(a)}x}(\\cdots) + e^{${co(a)}x}(${plus(term(-b * c, `\\sin ${co(c)}x`), term(d * c, `\\cos ${co(c)}x`))}) ${sg(m * k)}\\cdot\\frac{1}{1+${co(k)}x}$`, `At 0, $\\cos = 1$, $\\sin = 0$ and $e^0 = 1$`, `$${a * b} ${sg(c * d)} ${sg(m * k)} = ${a * b + c * d + m * k}$`]);
       }],
-      [1550, 70, (r) => {
+    [1550, 70, (r) => {
         const k = int(r, 0, 2), x = int(r, -4, 5), a = nonzero(r, -4, 5), b = int(r, 1, 5), u = nonzero(r, -6, 6), c = u - a * x, m = int(r, 1, 6);
         if (k === 0) return ratio(`Let $f(x) = ${co(m)}\\arctan\\left(\\frac{${poly([a, c])}}{${b}}\\right)$. Find $f'(${x})$.`.replace(/\\left\(\\frac\{([^}]*)\}\{1\}\\right\)/, '($1)'), m * a * b, b * b + u * u, [`$\\frac{d}{dx}\\arctan w = \\frac{w'}{1+w^2}$ with $w = ${b > 1 ? `\\frac{${poly([a, c])}}{${b}}` : poly([a, c])}$`, `At $x = ${x}$, $w = ${fr(u, b)}$ and $w' = ${fr(a, b)}$`, `$f'(${x}) = ${fr(m * a * b, b * b + u * u)}$`]);
         if (k === 1) { const q = P([1, a, 0], x), s = int(r, 1, 9) - q, v = q + s; return ratio(`Let $f(x) = ${co(m)}\\ln\\sqrt{${poly([1, a, s])}}$. Find $f'(${x})$.`, m * (2 * x + a), 2 * v, [`Flatten it first: $f(x) = ${fr(m, 2)}\\ln(${poly([1, a, s])})$`, `$f'(x) = ${fr(m, 2)} \\cdot \\frac{${poly([2, a])}}{${poly([1, a, s])}}$`, `At $x = ${x}$: $${fr(m, 2)} \\times \\frac{${2 * x + a}}{${v}} = ${fr(m * (2 * x + a), 2 * v)}$`]); }
@@ -112,7 +112,7 @@ export default [
         return ratio(`Let $y = \\frac{${pw(off(-a), p)}${half ? `\\sqrt{${bare(-b)}}` : pw(off(-b), q)}}{${pw(off(-c), s)}}$. Find $\\frac{y'}{y}$ at $x = ${x}$.`, n, 2 * u * v * w,
           [`Take logs: $\\ln y = ${p}\\ln${off(-a)} + ${half ? '\\frac12' : q}\\ln${off(-b)} - ${s}\\ln${off(-c)}$`.replace(/\\lnx/g, '\\ln x'), `Differentiate: $\\frac{y'}{y} = \\frac{${p}}{${bare(-a)}} + \\frac{${half ? 1 : q}}{${half ? `2${off(-b)}` : bare(-b)}} - \\frac{${s}}{${bare(-c)}}$`, `At $x = ${x}$: $${fr(p, u)} + ${half ? fr(1, 2 * v) : fr(q, v)} - ${fr(s, w)} = ${fr(n, 2 * u * v * w)}$`]);
       }],
-      [1650, 80, (r) => {
+    [1650, 80, (r) => {
         const x = int(r, -3, 4), m = int(r, -5, 6), n = 1 - x * x - m * x, c = nonzero(r, -5, 6), d = int(r, -9, 9), du = 2 * x + m; if (!du || c * x + d === 0) return null;
         return num(`Let $f(x) = (${poly([1, m, n])})^{${poly([c, d])}}$. Find $f'(${x})$.`, (c * x + d) * du,
           ['Both the base $u$ and the exponent $v$ vary, so take logs: $\\ln f = v \\ln u$', "$\\frac{f'}{f} = v'\\ln u + v\\frac{u'}{u}$", `At $x = ${x}$: $u = 1$, $u' = ${du}$, $v = ${c * x + d}$, $v' = ${c}$, and $\\ln 1 = 0$`, `$f = 1$ there, so $f'(${x}) = ${c * x + d} \\times ${par(du)} = ${(c * x + d) * du}$`]);
@@ -127,7 +127,7 @@ export default [
         const d = a * x * x * y + b * y ** 3 + c * x, n = -(2 * a * x * y + c), m = a * x * x + 3 * b * y * y; if (!m) return null;
         return ratio(`Find the slope of the curve $${plus(term(a, 'x^2y'), term(b, 'y^3'), term(c, 'x'))} = ${d}$ at $(${x}, ${y})$.`, n, m, [`Differentiate, with the product rule on $${co(a)}x^2y$: $${2 * a}xy ${sg(c)} + (${plus(term(a, 'x^2'), term(3 * b, 'y^2'))})\\frac{dy}{dx} = 0$`, `At $(${x}, ${y})$: $${-n} ${sg(m)}\\frac{dy}{dx} = 0$`, `$\\frac{dy}{dx} = ${fr(n, m)}$`]);
       }],
-      [1800, 140, (r) => {
+    [1800, 140, (r) => {
         const x = nonzero(r, -4, 4), y = nonzero(r, -4, 4), a = int(r, 1, 3), b = int(r, -3, 3), c = nonzero(r, -2, 3), d = a * x * x + b * x * y + c * y * y, m = b * x + 2 * c * y; if (!m || Math.abs(m) > 6 || !d || b * b === 4 * a * c) return null; const n = -(2 * a * x + b * y);
         const top = -2 * (a * m * m + b * n * m + c * n * n), [tn, td] = red(top, m ** 3); if (Math.abs(td) > 64) return null;
         return ratio(`Find $\\frac{d^2y}{dx^2}$ on the curve $${plus(term(a, 'x^2'), term(b, 'xy'), term(c, 'y^2'))} = ${d}$ at $(${x}, ${y})$.`, tn, td,
@@ -162,7 +162,7 @@ export default [
         return ratio(`What exact estimate does the tangent line to $y = ${name}$ at $x = ${a}$ give for the value at $x = ${x}$?`, n, m,
           [`At $x = ${a}$ the value is $${fr(p >= 0 ? s ** p : 1, b)}$`, `The slope there is $${fr(p, q)}x^{${fr(p - q, q)}} = ${fr(p * M, q * s ** N)}$`, `Step $${round(h / 10, 1)}$: $${fr(p >= 0 ? s ** p : 1, b)} + ${par(round(h / 10, 1))} \\times ${p < 0 ? `\\left(${fr(p * M, q * s ** N)}\\right)` : fr(p * M, q * s ** N)} = ${fr(n, m)}$`]);
       }],
-      [1650, 110, (r) => {
+    [1650, 110, (r) => {
         const k = int(r, 0, 2), c = int(r, 1, 20), d = pick(r, [2, 4, 5, 8, 10, 16, 20, 25, 40, 50]), s = int(r, 2, 8);
         const [tex, a, n, m, dd, why] = k === 0 ? [`${co(c)}\\sqrt{x}`, s * s, c, 8 * s ** 3 * d * d, `\\frac{${c}}{4}x^{-3/2}`, fr(c, 4 * s ** 3)] : k === 1 ? [`${co(c)}\\ln x`, s, c, 2 * s * s * d * d, `\\frac{${c}}{x^2}`, fr(c, s * s)] : [`\\frac{${c}}{x}`, s, c, s ** 3 * d * d, `\\frac{${2 * c}}{x^3}`, fr(2 * c, s ** 3)];
         const [N, M] = red(m, n); if (M !== 1) return null;
@@ -176,7 +176,7 @@ export default [
         return num(`$Q = \\frac{k\\,x${e(a)}y${e(b)}}{z${e(c)}}$, with $k$ an exact constant. The possible errors are ${p}% in $x$, ${q}% in $y$ and ${s}% in $z$. To first order, what is the largest possible percentage error in $Q$?`, ans,
           [`Take logs, then differentials: $\\frac{dQ}{Q} = ${plus(term(a, '\\frac{dx}{x}'), term(b, '\\frac{dy}{y}'), term(-c, '\\frac{dz}{z}'))}$`, 'In the worst case every part pushes the same way, so add the sizes', `$${a} \\times ${p} + ${b} \\times ${q} + ${c} \\times ${s} = ${ans}$`], { unit: '%' });
       }],
-      [1500, 70, (r) => {
+    [1500, 70, (r) => {
         const k = int(r, 0, 1), R = int(r, 2, 12), h = int(r, 3, 20), dr = pick(r, [0.1, 0.2, 0.3, 0.05]), dh = pick(r, [0.1, 0.2, 0.3, 0.5]);
         if (k) { const cone = r() < 0.5, d = cone ? 3 : 1, n = Math.round(100 * (2 * R * h * dr + R * R * dh)); return ratio(`A ${cone ? 'cone' : 'cylinder'} has radius ${R} cm and height ${h} cm, each measured with a possible error: up to ${dr} cm in the radius and ${dh} cm in the height. By differentials, the largest error in its volume is $K\\pi$ cm³. Find $K$.`, n, 100 * d, [`$V = ${cone ? '\\frac13' : ''}\\pi r^2h$, so $dV = ${cone ? '\\frac13' : ''}\\pi(2rh\\,dr + r^2\\,dh)$`, `$2 \\times ${R} \\times ${h} \\times ${dr} + ${R * R} \\times ${dh} = ${n / 100}$`, `$K = ${fr(n, 100 * d)}$`]); }
         const a = int(r, 2, 5), b = int(r, 1, 3), q = int(r, 1, 9) / 10, p = int(r, 1, 20) / 10, T = round(a * p + b * q, 4);
@@ -192,7 +192,7 @@ export default [
         const u = int(r, 0, 7), v = u + int(r, 1, 6), g = nonzero(r, -6, 6);
         return ratio(`$f(x) = ${plus(term(g, '\\sqrt{x}'), term(m, 'x'), term(n))}$ on $[${u * u}, ${v * v}]$. Find the $c$ that the Mean Value Theorem promises.`, (u + v) ** 2, 4, [`Average slope: $${m} + ${par(g)} \\times \\frac{${v} - ${u}}{${v * v} - ${u * u}} = ${m} + \\frac{${g}}{${u + v}}$`, `$f'(c) = ${m} + \\frac{${g}}{2\\sqrt{c}}$`, `So $2\\sqrt{c} = ${u + v}$ and $c = ${fr((u + v) ** 2, 4)}$`]);
       }],
-      [1650, 90, (r) => {
+    [1650, 90, (r) => {
         const a = int(r, 0, 6), b = a + int(r, 1, 6), p = nonzero(r, -5, 5), s = nonzero(r, -4, 4), q = int(r, -9, 9), t = int(r, -9, 9);
         return ratio(`Let $f(x) = ${poly([p, 0, q])}$ and $g(x) = ${poly([s, 0, 0, t])}$ on $[${a}, ${b}]$. Find the $c$ in the open interval with $\\frac{f(${b})-f(${a})}{g(${b})-g(${a})} = \\frac{f'(c)}{g'(c)}$, as Cauchy's Mean Value Theorem promises.`, 2 * (b ** 3 - a ** 3), 3 * (b * b - a * a),
           [`Left side: $\\frac{${p}(${b * b - a * a})}{${s}(${b ** 3 - a ** 3})}$`, `Right side: $\\frac{${2 * p}c}{${3 * s}c^2} = \\frac{${2 * p}}{${3 * s}c}$`, `$c = \\frac{2 \\times ${b ** 3 - a ** 3}}{3 \\times ${b * b - a * a}} = ${fr(2 * (b ** 3 - a ** 3), 3 * (b * b - a * a))}$`]);
@@ -204,7 +204,7 @@ export default [
         return nums(`$f$ is differentiable everywhere, $f(${back ? b : a}) = ${v}$, and $${m} \\le f'(x) \\le ${M}$ for all $x$. Find the smallest and largest possible values of $f(${back ? a : b})$.`, [['Smallest', lo], ['Largest', hi]],
           [`$f(${b}) - f(${a}) = f'(c) \\times ${h}$ for some $c$ in between`, `So $${m * h} \\le f(${b}) - f(${a}) \\le ${M * h}$`, back ? `$f(${a}) = ${v} - (\\text{that change})$, from $${lo}$ to $${hi}$` : `Add ${v}: from $${lo}$ to $${hi}$. Straight lines reach both ends`]);
       }],
-      [1750, 110, (r) => {
+    [1750, 110, (r) => {
         const b = int(r, 2, 12), a = int(r, -3, 3), M = int(r, 2, 7), u = int(r, -9, 9), v = int(r, -9, 9); if (Math.abs(u - v) >= M * b || u === v) return null; const top = (u + v + M * b) / 2, x = a + (v - u + M * b) / (2 * M); if (!clean(v - u + M * b, 2 * M)) return null;
         return nums(`$f$ is differentiable with $|f'(x)| \\le ${M}$ everywhere, $f(${a}) = ${u}$ and $f(${a + b}) = ${v}$. No such $f$ can go above height $H$ on $[${a}, ${a + b}]$, and $H$ is the smallest number with that property. Find $H$, and the $x$ where such functions come closest to it.`, [['H', top], ['x', x]],
           [`From the left, $f(x) \\le ${u} + ${M}${off(a)}$. From the right, $f(x) \\le ${v} + ${M}(${a + b}-x)$`, `The first rises and the second falls, so the ceiling is highest where they cross`, `$${2 * M}x = ${v - u + M * (2 * a + b)}$ gives $x = ${x}$ and height $${top}$`]);
@@ -233,7 +233,7 @@ export default [
         return nums(`Find the greatest and least values of $f(x) = ${poly(c)}$ on $[${a}, ${b}]$.`, [['Greatest', Math.max(...v)], ['Least', Math.min(...v)]],
           [`$f'(x) = ${poly(D(c))} = ${6 * m}${off(p)}${off(q)}$`, `Check the ends and any critical point inside: $x = ${pts.join(',\\ ')}$`, `The values are $${v.join(',\\ ')}$`]);
       }],
-      [1700, 110, (r) => {
+    [1700, 110, (r) => {
         const [p, q] = inOrder(several(r, -4, 5, 2)), m = pick(r, [1, 1, 2, -1]), s = int(r, -9, 9), c = [2 * m, -3 * m * (p + q), 6 * m * p * q, s], u = P(c, p), v = P(c, q), lo = Math.min(u, v) + 1, hi = Math.max(u, v) - 1; if (hi < lo + 3) return null;
         return nums(`Find the smallest and largest integers $k$ for which $${poly(c)} = k$ has three different real solutions.`, [['Smallest k', lo], ['Largest k', hi]],
           [`The left side has derivative $${6 * m}${off(p)}${off(q)}$, so it turns at $x = ${p}$ and $x = ${q}$`, `Its heights there are $${u}$ and $${v}$`, 'The horizontal line at height $k$ cuts the curve three times only strictly between those heights', `So $k$ runs from $${lo}$ to $${hi}$`]);
@@ -245,7 +245,7 @@ export default [
         return nums(`Find the $x$-coordinates of the two inflection points of $y = ${poly(f)}$.`, [['Smaller x', p], ['Larger x', q]],
           [`$y'' = ${poly(D(D(f)))}$`, `$= ${12 * m}${off(p)}${off(q)}$`, `It changes sign at both $x = ${p}$ and $x = ${q}$, so both are inflections`]);
       }],
-      [1650, 100, (r) => {
+    [1650, 100, (r) => {
         const s = int(r, 1, 3), n = s * s, m = int(r, 2, 24), A = int(r, 2, 20);
         return nums(`A drug's concentration $t$ hours after a dose is $C(t) = ${A}${pw('t', n)}e^{-t/${m}}$. When does it peak, and when, after the peak, is it falling fastest? Answer in hours.`, [['Peak', n * m], ['Falling fastest', (n + s) * m]],
           [`$C'(t) = ${A}${n === 1 ? '' : pw('t', n - 1)}e^{-t/${m}}\\left(${n} - \\frac{t}{${m}}\\right)$, which is 0 at $t = ${n * m}$`, `It falls fastest where $C'$ is least, so where $C'' = 0$`, `$C'' = 0$ gives $\\left(\\frac{t}{${m}}\\right)^2 - ${2 * n}\\left(\\frac{t}{${m}}\\right)${n * n - n ? `+${n * n - n}` : ''} = 0$, so $\\frac{t}{${m}} = ${n} \\pm ${s}$`, `After the peak: $t = ${(n + s) * m}$`]);
@@ -259,7 +259,7 @@ export default [
         return num(`A farmer has ${F} m of fencing for a rectangular field${river ? ' beside a straight river. The river side needs no fence' : ''}. ${d ? `${d === 1 ? 'One extra fence divides' : `${d} extra fences divide`} the field, ${d === 1 ? '' : 'each '}${river ? 'running at right angles to the river' : 'parallel to one pair of sides'}. ` : ''}What is the largest total area, in m²?`, x * y,
           [`Let $x$ be the length of the ${s} parallel fences and $y$ the other side: $${s}x + ${co(t)}y = ${F}$`, `Area $= x \\times \\frac{${F}-${s}x}{${t}}$, whose derivative is 0 when $${2 * s}x = ${F}$, so $x = ${x}$`, `Then $y = ${y}$ and the area is $${x * y}$`], { unit: 'm²' });
       }],
-      [1700, 130, (r) => {
+    [1700, 130, (r) => {
         const k = r(), p = int(r, 1, 30), q = int(r, 1, 30);
         if (k < 0.2) { const [a, b, c] = pick(r, [[3, 8, 7], [5, 8, 7], [7, 15, 13], [8, 15, 13], [5, 21, 19], [16, 21, 19]]), g = int(r, 1, 6), x = g * (a + b - c); return ratio(`Equal squares are cut from the corners of a sheet ${g * a} cm by ${g * b} cm and the sides are folded up to make an open box. What cut length, in cm, gives the largest volume?`, x, 6, [`$V = x(${g * a}-2x)(${g * b}-2x)$ for $0 < x < ${g * a / 2}$`, `$V' = ${poly([12, -4 * g * (a + b), g * g * a * b])} = 0$`, `$x = ${fr(x, 6)}$ or $x = ${fr(g * (a + b + c), 6)}$; the second is too big to cut`]); }
         if (k < 0.75) { if (p === q) return null; const open = r() < 0.5; return ratio(`A cylindrical can of fixed volume ${open ? 'has a base but no lid' : 'has a base and a lid'}. Metal for the ${open ? 'base' : 'two ends'} costs ${p}p per cm² and for the curved side ${q}p per cm². In the cheapest can, what is $\\frac{h}{r}$, height divided by radius?`, (open ? 1 : 2) * p, q, [`Cost $= ${open ? p : 2 * p}\\pi r^2 + ${2 * q}\\pi rh$ with $h = \\frac{V}{\\pi r^2}$`, `So cost $= ${open ? p : 2 * p}\\pi r^2 + \\frac{${2 * q}V}{r}$, and the derivative is 0 when $${open ? 2 * p : 4 * p}\\pi r^3 = ${2 * q}V$`, `Put $V = \\pi r^2h$ back: $\\frac{h}{r} = ${fr((open ? 1 : 2) * p, q)}$`]); }
@@ -281,7 +281,7 @@ export default [
         return nums(`Which point of the line $y = ${poly([m, c])}$ is closest to $(${p}, ${q})$?`, [['x', x], ['y', m * x + c]],
           [`Minimise the squared distance $S = ${pw(off(p), 2)} + (${poly([m, c - q])})^2$`, `$\\frac{S'}{2} = ${poly([1, -p])} ${sg(m)}(${poly([m, c - q])}) = ${poly([1 + m * m, -p + m * (c - q)])}$`, `So $x = ${x}$, $y = ${m * x + c}$. The joining segment is perpendicular to the line`]);
       }],
-      [1850, 150, (r) => {
+    [1850, 150, (r) => {
         const [a, b, c] = triple(r), k = int(r, 1, 3), g = int(r, 1, 6), h = 5 * g * b / 5, off1 = g * a, d = off1 + int(r, 5, 60), run = d - off1; // sin = a/c
         if (r() < 0.65) return num(`An amphibious robot moves at ${c * k} m/s along a straight shore and at ${a * k} m/s through water. A buoy is ${h} m out from the shore, level with a point ${d} m along the shore from the robot. How far along the shore should the robot go before entering the water, to reach the buoy soonest?`, run, [`Entering the water after $x$ m takes $T = \\frac{x}{${c * k}} + \\frac{\\sqrt{(${d}-x)^2+${h}^2}}{${a * k}}$ seconds`, `$T' = 0$ when $\\frac{${d}-x}{\\sqrt{(${d}-x)^2+${h}^2}} = \\frac{${a * k}}{${c * k}}$, the sine of the angle in the water`, `So $\\tan = \\frac{${a}}{${b}}$ and $${d}-x = ${h} \\times \\frac{${a}}{${b}} = ${off1}$`, `$x = ${run}$`], { unit: 'm' });
         const A = pick(r, [1, 2, 3, 0.5]), y = int(r, 1, 40), s = int(r, -9, 9); if (2 * A * y <= 1) return null;
@@ -302,7 +302,7 @@ export default [
         if (k === 5) return q(`\\frac{e^{${x}}-e^{-${x}}-${2 * a}x}{${co(b)}x^3}`, a ** 3, 3 * b, [`$\\frac00$: differentiate to $\\frac{${co(a)}e^{${x}}+${co(a)}e^{-${x}}-${2 * a}}{${3 * b}x^2}$`, `Twice more: $\\frac{${co(a ** 3)}(e^{${x}}+e^{-${x}})}{${6 * b}}$`, `At 0: $${fr(a ** 3, 3 * b)}$`]);
         return q(`\\frac{\\arctan ${x}-${x}}{${co(b)}x^3}`, -(a ** 3), 3 * b, [`$\\frac00$: differentiate to $\\frac{\\frac{${a}}{1+${co(a * a)}x^2}-${a}}{${3 * b}x^2}$`, `The top is $\\frac{-${co(a ** 3)}x^2}{1+${co(a * a)}x^2}$, so the $x^2$ cancels`, `At 0: $${fr(-(a ** 3), 3 * b)}$`]);
       }],
-      [1700, 100, (r) => {
+    [1700, 100, (r) => {
         if (r() < 0.45) {
           const p = nonzero(r, -5, 5), k = nonzero(r, -4, 6), t = int(r, 0, 3); const [g, g0, g1, g2] = t === 0 ? [`${co(k)}e^{${co(p)}x}`, k, k * p, k * p * p / 2] : t === 1 ? [`${co(k)}\\cos ${co(Math.abs(p))}x${sg(p)}x`.replace(/([+-])1x/, '$1x'), k, p, -k * p * p / 2] : t === 2 ? [`${co(4 * k)}\\sqrt{1+${co(2 * Math.abs(p))}x}`, 4 * k, 4 * k * Math.abs(p), -2 * k * p * p] : [`${co(k)}\\ln(1+${co(Math.abs(p))}x)${sg(p)}`, p, k * Math.abs(p), -k * p * p / 2];
           return nums(`$${lim(0)} \\frac{${g} - a - bx}{x^2}$ exists and equals $L$. Find $a$, $b$ and $L$.`, [['a', g0], ['b', g1], ['L', g2]], [`The top must tend to 0, so $a = g(0) = ${g0}$, where $g(x) = ${g}$`, `After one step the limit is that of $\\frac{g'(x)-b}{2x}$, so $b = g'(0) = ${g1}$`, `After another, $L = \\frac{g''(0)}{2} = ${g2}$`]);
@@ -326,7 +326,7 @@ export default [
         return ratio(`$${lim('\\infty')} \\left(\\frac{${poly([a, b])}}{${poly([a, c])}}\\right)^{${poly([d, e])}} = e^k$. Find $k$.`, d * (b - c), a,
           [`The form is $1^\\infty$, so take logs: $(${poly([d, e])})\\ln\\left(1+\\frac{${b - c}}{${poly([a, c])}}\\right)$`, `For large $x$ the logarithm is about $\\frac{${b - c}}{${co(a)}x}$`, `So $k = \\frac{${d} \\times ${par(b - c)}}{${a}} = ${fr(d * (b - c), a)}$`]);
       }],
-      [1700, 90, (r) => {
+    [1700, 90, (r) => {
         const k = int(r, 0, 4), a = int(r, 1, 9), b = nonzero(r, -9, 9), c = int(r, 1, 6), q = (to, t, n, d, s) => ratio(`$${lim(to)} ${t} = e^k$. Find $k$.`, n, d, s);
         if (k === 0) return q('0', `(\\cos ${co(a)}x)^{${b}/x^2}`, -a * a * b, 2, [`Take logs: $\\frac{${b}\\ln\\cos ${co(a)}x}{x^2}$, which is $\\frac00$`, `One step: $\\frac{${-a * b}\\tan ${co(a)}x}{2x}$`, `$\\frac{\\tan ${co(a)}x}{x} \\to ${a}$, so $k = ${fr(-a * a * b, 2)}$`]);
         if (k === 1) return q('0', `(e^{${co(a)}x}${sg(b).replace(/([+-])1$/, '$1')}x)^{${c}/x}`, c * (a + b), 1, [`Take logs: $\\frac{${c}\\ln(e^{${co(a)}x}${sg(b)}x)}{x}$, which is $\\frac00$`, `One step: $${c} \\times \\frac{${a}e^{${co(a)}x}${sg(b)}}{e^{${co(a)}x}${sg(b)}x}$`, `At 0: $k = ${c} \\times ${par(a + b)} = ${c * (a + b)}$`]);
@@ -346,7 +346,7 @@ export default [
         const b = int(r, -4, 6), c = -int(r, 1, 40), x = int(r, 1, 8), f = x * x + b * x + c, d = 2 * x + b; if (d < 1 || !f) return null; const [n, m] = red(x * x - c, d), d2 = 2 * n + b * m; if (d2 < 1) return null; const [N, M] = red(n * n - c * m * m, m * d2); if (M > 400 || M < 2) return null;
         return ratio(`Take two steps of Newton's method for $f(x) = ${poly([1, b, c])}$ from $x_0 = ${x}$. What is $x_2$, exactly?`, N, M, [`For this $f$ the step simplifies to $x_{n+1} = \\frac{x_n^2${sg(-c)}}{${poly([2, b], 'x_n')}}$`, `$x_1 = \\frac{${x * x - c}}{${d}} = ${fr(n, m)}$`, `$x_2 = ${fr(N, M)} \\approx ${round(N / M, 5)}$`]);
       }],
-      [1700, 90, (r) => {
+    [1700, 90, (r) => {
         const [a, b, c] = several(r, -6, 6, 3), k = int(r, 1, 3), f = roots(a, b, c).map((z) => z * k), d1 = (a - b) * (a - c), d2 = 2 * (2 * a - b - c); if (!d2) return null;
         return ratio(`$x = ${a}$ is a root of $f(x) = ${poly(f)}$. Close to it, Newton's method satisfies $e_{n+1} \\approx K e_n^2$, where $e_n = x_n${a ? sg(-a) : ''}$. Find $K$.`, d2, 2 * d1, ["The tangent line matches value and slope, so the miss comes from curvature: $K = \\frac{f''(r)}{2f'(r)}$", `$f'(x) = ${poly(D(f))}$, so $f'(${a}) = ${k * d1}$`, `$f''(x) = ${poly(D(D(f)))}$, so $f''(${a}) = ${k * d2}$`, `$K = \\frac{${k * d2}}{2 \\times ${par(k * d1)}} = ${fr(d2, 2 * d1)}$`]);
       }],
@@ -356,7 +356,7 @@ export default [
         const m = int(r, 2, 5), n = int(r, 2, m === 2 ? 5 : m === 3 ? 4 : 3), c = pick(r, [1, 2, 3, -1, -2, -3]), a = int(r, -9, 9), k = int(r, 1, 5), x0 = a + c * m ** n, ans = a + c * (m - 1) ** n;
         return num(`Newton's method is used on $f(x) = ${co(k)}${pw(off(a), m)}$ starting from $x_0 = ${x0}$. What is $x_{${n}}$?`, ans, [`$\\frac{f}{f'} = \\frac{${bare(a)}}{${m}}$, so each step multiplies the error by $1 - \\frac{1}{${m}} = \\frac{${m - 1}}{${m}}$`, `The first error is $${x0 - a}$. After ${n} steps it is $${x0 - a} \\times \\left(\\frac{${m - 1}}{${m}}\\right)^{${n}} = ${ans - a}$`, `$x_{${n}} = ${ans}$: linear convergence, because the root is repeated`]);
       }],
-      [1700, 80, (r) => {
+    [1700, 80, (r) => {
         const [p, q] = pick(r, [[1, 3], [1, 5], [2, 5], [3, 5], [3, 7], [5, 7], [5, 9], [3, 11]]), n = int(r, 2, 3), a = int(r, -9, 9), c = nonzero(r, -4, 4), x0 = a + c * p ** n, ans = a + c * (p - q) ** n;
         return num(`Newton's method is used on $f(x) = ${bare(a) === 'x' ? 'x' : `(${bare(a)})`}^{${p}/${q}}$ starting from $x_0 = ${x0}$, taking real odd roots of negative numbers where needed. What is $x_{${n}}$?`, ans, [`$\\frac{f}{f'} = \\frac{${q}}{${p}}(${bare(a)})$, so each step multiplies the error by $1 - \\frac{${q}}{${p}} = ${fr(p - q, p)}$`, `First error $${x0 - a}$, after ${n} steps $${ans - a}$`, `$x_{${n}} = ${ans}$. ${q > 2 * p ? 'The iterates run away: the tangent is vertical at the root' : 'The errors shrink, but only by a fixed factor each time'}`]);
       }],

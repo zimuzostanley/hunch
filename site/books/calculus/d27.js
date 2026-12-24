@@ -23,7 +23,7 @@ export default {
         return { kind: 'num', ask: `The trapezium rule with $n = ${n}$ is used on $${I(a, a + L, `(${plus(term(k, 'x^2'), term(p, 'x'), term(q))})`)}$. How much too big is the answer? A minus sign means too small.`, answer: N(v), steps: [
           `The straight part $${plus(term(p, 'x'), term(q)) || 0}$ is done exactly, so only $${K(k)}x^2$ matters.`, `On one strip of width $h$ the rule is too big by $\\frac{h^3}{12}f''$, and here $f'' = ${2 * k}$ everywhere, so this is exact.`, `With $h = ${fr(L, n)}$ and ${n} strip${n === 1 ? '' : 's'}: $${n} \\times \\frac{${2 * k}}{12}h^3 = ${N(v)}$.`, 'Where the interval lies makes no difference. Only its length does.'] };
       }],
-      [1650, 80, (r) => {
+    [1650, 80, (r) => {
         const S = int(r, 100, 2000) / 100, d = nonzero(r, -9, 9) / 100, t = int(r, 0, 2), n = pick(r, [4, 5, 6, 8, 10]); // errors: T = S + 2d', M = S - d'
         const T = N(S + 2 * d), M = N(S - d), T2 = N((T + M) / 2);
         if (t === 0) return { kind: 'num', ask: `With ${n} strips, the trapezium rule gives ${T} and midpoints give ${M}. What does Simpson's rule give with ${2 * n} strips, on the same values?`, answer: S, steps: ['For the same strips, $T$ misses by about twice as much as $M$, and the other way.', 'So the leading errors cancel in $\\frac{2M + T}{3}$, and that blend is exactly Simpson\'s rule on the half-width strips.', `$\\frac{2 \\times ${M} + ${T}}{3} = ${S}$.`] };
