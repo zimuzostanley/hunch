@@ -1,0 +1,2428 @@
+{
+ "sources": [
+  "pure-mathematics-curriculum/src/chapters/*.tex"
+ ],
+ "sections": {
+  "00-preface.tex > From measurement to deductive proof": {
+   "skip": "The author's outline of the parts of the book, with nothing to practise."
+  },
+  "00-preface.tex > How This Book Should Be Read": {
+   "skip": "Advice on how to read the book."
+  },
+  "00-preface.tex > The anatomy of a mathematical concept": {
+   "skip": "Describes how the chapters are laid out."
+  },
+  "00-preface.tex > The working rule for this text": {
+   "skip": "Advice on how to read the book."
+  },
+  "00-preface.tex > What beginner-friendly means here": {
+   "skip": "Says who the book is for."
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > Checking numbers versus establishing truth": {
+   "skills": [
+    "pattern-breaks",
+    "telescope-a-sum"
+   ],
+   "lessons": [
+    "1",
+    "1.1"
+   ]
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > Exercises: cultivating three perspectives": {
+   "skills": [
+    "invariants",
+    "hidden-gap"
+   ],
+   "lessons": [
+    "1.1",
+    "1.2"
+   ]
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > From formulas to structural invariants": {
+   "skills": [
+    "invariants"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > General proofs and the limits of visual intuition": {
+   "skills": [
+    "hidden-gap"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > Seeing the reason geometrically": {
+   "skills": [
+    "telescope-a-sum"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-the-change-in-game-from-getting-answers-to-giving-reasons.tex > The Change in Game: From Getting Answers to Giving Reasons": {
+   "skills": [
+    "pattern-breaks"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > Claims, theorems, and mathematical etiquette": {
+   "skills": [
+    "name-the-result"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > Mathematical Sentences: Statements, Predicates, and Claims": {
+   "skills": [
+    "classify-expressions"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > Predicates: sentences with open variable slots": {
+   "skills": [
+    "truth-sets",
+    "classify-expressions",
+    "statements-about-statements"
+   ],
+   "lessons": [
+    "2",
+    "2.1"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > The domain changes everything": {
+   "skills": [
+    "quantify-over-domains",
+    "solutions-in",
+    "truth-sets"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > The taxonomy of mathematical expressions": {
+   "skills": [
+    "classify-expressions",
+    "jobs-of-is"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-mathematical-sentences-statements-predicates-and-claims.tex > What formal grammar gives us---and where it stops": {
+   "skills": [
+    "type-errors"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > A worked example of quantifier and role parsing": {
+   "skills": [
+    "variable-roles",
+    "free-letters"
+   ],
+   "lessons": [
+    "4",
+    "3.1"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > Free versus bound variables": {
+   "skills": [
+    "bound-variables",
+    "free-letters",
+    "same-up-to-names"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > Lexical scope: mathematical proofs as programs": {
+   "skills": [
+    "scope-errors"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > The bridge to quantifiers: who moves first?": {
+   "skills": [
+    "dependence",
+    "variable-roles"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > The four roles of variables": {
+   "skills": [
+    "variable-roles"
+   ],
+   "lessons": [
+    "4",
+    "3"
+   ]
+  },
+  "03-variables-have-roles-fixed-arbitrary-chosen-bound.tex > Variables Have Roles: Fixed, Arbitrary, Chosen, and Bound": {
+   "skills": [
+    "scope-errors"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Everyday, software, and engineering analogies": {
+   "skills": [
+    "who-wins"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > How the game dictates proof structure": {
+   "skills": [
+    "proof-skeletons"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Pointwise dependence versus uniform choice": {
+   "skills": [
+    "winning-replies",
+    "relation-tables"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Quantifiers as a two-player game": {
+   "skills": [
+    "who-wins",
+    "winning-replies"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Quantifiers: The Game of For Every and There Exists": {
+   "skills": [
+    "relation-tables"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Three nested quantifiers and the bridge to negation": {
+   "skills": [
+    "who-wins",
+    "proof-skeletons",
+    "three-quantifiers"
+   ],
+   "lessons": [
+    "4",
+    "5.1"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > Visualizing the game on a grid": {
+   "skills": [
+    "relation-tables"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-quantifiers-the-game-of-for-every-and-there-exists.tex > When can quantifiers swap? (Homogeneous vs.\\ heterogeneous)": {
+   "skills": [
+    "parameter-truth",
+    "relation-tables"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > De Morgan's laws: the duality of AND and OR": {
+   "skills": [
+    "negate-in-words"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > Negating a multi-quantifier statement: step-by-step": {
+   "skills": [
+    "negation",
+    "negate-definitions",
+    "deny-three-deep"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > Negating implications: the broken contract": {
+   "skills": [
+    "what-refutes",
+    "refuting"
+   ],
+   "lessons": [
+    "5",
+    "5.1"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > Negating quantifiers: crossing the boundary": {
+   "skills": [
+    "negation"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > Negation: How to Disagree Precisely": {
+   "skills": [
+    "negate-in-words"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-negation-how-to-disagree-precisely.tex > Using formal negation and unpacking definitions": {
+   "skills": [
+    "negate-definitions"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > Definitions: The Machines Inside the Words": {
+   "skills": [
+    "definition-gates",
+    "apply-a-definition"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > Divisibility: a definition to handle with care": {
+   "skills": [
+    "divides-edge-cases",
+    "certain-divisor"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > From single machines to deductive chains": {
+   "skills": [
+    "check-divisibility-proofs",
+    "definitions-in-layers"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > The two operations: unpacking and packaging": {
+   "skills": [
+    "unpack-then-package",
+    "package-the-witness"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > Why mathematicians demand minimal, non-redundant criteria": {
+   "skills": [
+    "redundant-conditions"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-definitions-the-machines-inside-the-words.tex > Worked proof: divisibility is transitive": {
+   "skills": [
+    "unpack-then-package",
+    "check-divisibility-proofs"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Choosing a proof strategy: direct, contrapositive, or contradiction": {
+   "skills": [
+    "choose-a-strategy"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > If-Then Statements and Proof Strategy": {
+   "skills": [
+    "truth-of-implications"
+   ],
+   "lessons": [
+    "5",
+    "7"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Implication as geometric containment": {
+   "skills": [
+    "necessary-sufficient"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Strategy 1: The direct route and the forward-backward method": {
+   "skills": [
+    "direction-errors",
+    "choose-a-strategy"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Strategy 2: Contrapositive proof": {
+   "skills": [
+    "contrapositive-statements",
+    "check-if-then-proofs",
+    "what-must-follow"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > The trap of the converse and inverse": {
+   "skills": [
+    "four-forms",
+    "direction-errors"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Three standard proof strategies": {
+   "skills": [
+    "choose-a-strategy"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-if-then-statements-and-proof-strategy.tex > Vacuous truth: promises about empty conditions": {
+   "skills": [
+    "truth-of-implications"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > Proof by Contradiction: Power and Danger": {
+   "skills": [
+    "build-contradictions",
+    "check-contradictions"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > The common trap: phantom contradictions": {
+   "skills": [
+    "phantom-contradictions",
+    "phantom-suppositions"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > The infinitude of primes": {
+   "skills": [
+    "check-contradictions",
+    "build-contradictions",
+    "gaps-in-contradictions"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > Visualizing proof by contradiction": {
+   "skills": [
+    "phantom-suppositions"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > What contradiction buys us---and why we need counterexamples": {
+   "skills": [
+    "phantom-suppositions"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-proof-by-contradiction-power-and-danger.tex > \\texorpdfstring{The irrationality of $\\sqrt{2}$}{The irrationality of sqrt(2)}": {
+   "skills": [
+    "root-argument-reach",
+    "prime-power-trap"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "09-examples-non-examples-and-counterexamples.tex > Examples, Non-Examples, and Counterexamples": {
+   "skills": [
+    "test-objects"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-examples-non-examples-and-counterexamples.tex > Stress-testing theorems: removing assumptions": {
+   "skills": [
+    "drop-a-hypothesis"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-examples-non-examples-and-counterexamples.tex > The art of the minimal counterexample": {
+   "skills": [
+    "smallest-counterexample",
+    "count-counterexamples",
+    "hunt-a-counterexample"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-examples-non-examples-and-counterexamples.tex > The geography of mathematical objects": {
+   "skills": [
+    "standard-test-cases",
+    "matrix-counterexamples"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-examples-non-examples-and-counterexamples.tex > Why set theory provides the shared framework": {
+   "skip": "One paragraph that announces the chapter on sets."
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Cartesian products: pairs and grids": {
+   "skills": [
+    "set-sizes",
+    "equal-sets"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Describing sets: roster, rule, and the empty set": {
+   "skills": [
+    "equal-sets"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Element versus subset": {
+   "skills": [
+    "element-or-subset"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Proving set equality: double containment": {
+   "skills": [
+    "double-containment"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Sets as the foundation for relations and functions": {
+   "skills": [
+    "self-membership"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > Sets: The Grammar of Modern Mathematics": {
+   "skills": [
+    "equal-sets",
+    "self-membership"
+   ],
+   "lessons": [
+    "10",
+    "10.2"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > The four basic set operations": {
+   "skills": [
+    "laws-for-all-sets",
+    "count-the-sets"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-sets-the-grammar-of-modern-mathematics.tex > The power set: all possible sub-collections": {
+   "skills": [
+    "power-set-statements",
+    "set-sizes"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > A Warm-Up: Intersection Subsets": {
+   "skills": [
+    "chase-elements"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > Distributing Intersection Over Union": {
+   "skills": [
+    "compare-set-expressions",
+    "double-containment"
+   ],
+   "lessons": [
+    "11",
+    "10"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > How to Prove Containment and Equality": {
+   "skills": [
+    "double-containment",
+    "build-an-inclusion",
+    "what-inclusions-force"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > Power Sets and Inclusion: Chasing Across Layers": {
+   "skills": [
+    "one-way-steps",
+    "double-containment"
+   ],
+   "lessons": [
+    "11",
+    "10.1"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > Scope of element chasing and the transition to functions": {
+   "skills": [
+    "one-way-steps",
+    "break-a-set-claim"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > Set Difference as Complementation": {
+   "skills": [
+    "compare-set-expressions",
+    "laws-for-all-sets"
+   ],
+   "lessons": [
+    "11",
+    "10"
+   ]
+  },
+  "11-set-proofs-element-chasing-in-detail.tex > Set Proofs: Element Chasing in Detail": {
+   "skills": [
+    "chase-elements"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > Codomain Versus Image": {
+   "skills": [
+    "missing-values",
+    "prove-the-image"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > Connection to Software Engineering": {
+   "skills": [
+    "is-it-a-function",
+    "missing-values"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > Functions: Structured Promises, Not Just Formulas": {
+   "skills": [
+    "is-it-a-function",
+    "rules-on-fractions"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > Properties of functions and the transition to injectivity and surjectivity": {
+   "skills": [
+    "count-functions"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > The Anatomy of a Function": {
+   "skills": [
+    "is-it-a-function",
+    "map-again-and-again"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-functions-structured-promises-not-just-formulas.tex > Why the Formula Alone Is Incomplete": {
+   "skills": [
+    "equal-functions"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Bijectivity: The Reversible Pairing": {
+   "skills": [
+    "modular-bijections",
+    "one-sided-inverses",
+    "injective-or-surjective"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Finite Sets: The Pigeonhole Principle and Double Counting": {
+   "skills": [
+    "choose-the-boxes",
+    "pigeonhole-proofs",
+    "count-in-two-ways"
+   ],
+   "lessons": [
+    "13.2",
+    "13.3"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Injective, Surjective, Bijective": {
+   "skills": [
+    "parts-of-a-composition",
+    "count-maps",
+    "three-maps-in-a-row"
+   ],
+   "lessons": [
+    "13",
+    "13.1"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Injectivity: Collision-Free Mappings": {
+   "skills": [
+    "injective-or-surjective",
+    "check-map-proofs"
+   ],
+   "lessons": [
+    "13",
+    "13.1"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Standard Proof Blueprints": {
+   "skills": [
+    "injective-or-surjective",
+    "build-map-proofs",
+    "check-map-proofs"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-injective-surjective-bijective.tex > Summary and Looking Ahead": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "13-injective-surjective-bijective.tex > Surjectivity: Covering the Target Space": {
+   "skills": [
+    "injective-or-surjective",
+    "one-sided-inverses"
+   ],
+   "lessons": [
+    "13",
+    "13.1"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Connection to Topology: Continuity via Preimages": {
+   "skills": [
+    "preimages-see-jumps"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Formal Definitions": {
+   "skills": [
+    "preimages"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Images and Inverse Images": {
+   "skills": [
+    "preimages",
+    "interval-images"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Round Trips: Pushing Forward and Pulling Backward": {
+   "skills": [
+    "prove-with-images",
+    "image-laws"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-images-and-inverse-images.tex > The Limits of Set Transport and Where We Go Next": {
+   "skills": [
+    "image-laws"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Where Forward Images Break Down": {
+   "skills": [
+    "when-images-agree",
+    "check-image-proofs"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-images-and-inverse-images.tex > Why Preimages Preserve Set Operations": {
+   "skills": [
+    "image-laws",
+    "prove-with-images"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "15-relations-and-equivalence.tex > Applications: Constructing New Mathematical Spaces": {
+   "skills": [
+    "fractions-from-pairs",
+    "glue-a-square"
+   ],
+   "lessons": [
+    "15.2",
+    "15.3"
+   ]
+  },
+  "15-relations-and-equivalence.tex > A Canonical Example: Modular Arithmetic": {
+   "skills": [
+    "quotient-classes",
+    "prove-with-classes"
+   ],
+   "lessons": [
+    "15",
+    "15.1"
+   ]
+  },
+  "15-relations-and-equivalence.tex > Equivalence Classes and Quotients": {
+   "skills": [
+    "quotient-classes",
+    "count-equivalences",
+    "prove-with-classes",
+    "gaps-in-class-proofs",
+    "equivalence-closure"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-relations-and-equivalence.tex > Relations and Equivalence": {
+   "skills": [
+    "relation-properties",
+    "what-the-axioms-give"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-relations-and-equivalence.tex > Relations in General": {
+   "skills": [
+    "relation-properties"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-relations-and-equivalence.tex > The Boundary of Equivalence: Why We Need Orders": {
+   "skills": [
+    "order-or-not",
+    "relation-properties"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "15-relations-and-equivalence.tex > The Three Axioms of Equivalence": {
+   "skills": [
+    "relation-properties",
+    "check-equivalences",
+    "what-the-axioms-give"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Bounds, Suprema, and Lattices": {
+   "skills": [
+    "bounds-in-orders",
+    "maximal-or-greatest"
+   ],
+   "lessons": [
+    "16",
+    "16.1"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Extremal Elements: Maximal, Minimal, Greatest, and Least": {
+   "skills": [
+    "maximal-or-greatest",
+    "divisibility-order",
+    "gaps-in-order-proofs"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Orders: Another Kind of Relation": {
+   "skills": [
+    "order-or-not"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Partial Orders: The Definition": {
+   "skills": [
+    "order-or-not",
+    "prove-with-orders"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Partial Versus Total Orders": {
+   "skills": [
+    "order-or-not",
+    "two-orders-on-pairs",
+    "linear-extensions"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Visualizing Posets: Hasse Diagrams": {
+   "skills": [
+    "divisibility-order",
+    "linear-extensions"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-orders-another-kind-of-relation.tex > Where Orders Matter and Where We Go Next": {
+   "skip": "A paragraph that sums up the chapter and announces induction."
+  },
+  "16-orders-another-kind-of-relation.tex > Worked Proof: Divisibility as a Poset": {
+   "skills": [
+    "divisibility-order",
+    "prove-with-orders"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > A Worked Example: Gauss's Triangular Sum": {
+   "skills": [
+    "build-induction-steps",
+    "find-the-formula",
+    "steps-with-spare-algebra"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > Induction With Inequalities": {
+   "skills": [
+    "steps-with-spare-algebra",
+    "where-to-start",
+    "check-inductions"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > Induction on Divisibility Statements": {
+   "skills": [
+    "divides-every-value",
+    "build-induction-steps"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > Induction: Infinite Claims, Finite Proofs": {
+   "skills": [
+    "what-is-proved",
+    "where-to-start"
+   ],
+   "lessons": [
+    "17"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > The Formal Principle of Mathematical Induction": {
+   "skills": [
+    "what-is-proved",
+    "where-to-start",
+    "build-induction-steps"
+   ],
+   "lessons": [
+    "17",
+    "17.1"
+   ]
+  },
+  "17-induction-infinite-claims-finite-proofs.tex > The Reach and Limits of Induction": {
+   "skills": [
+    "false-inductions",
+    "check-inductions"
+   ],
+   "lessons": [
+    "17.2"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > Connection to Computer Science: Recursive Correctness": {
+   "skills": [
+    "does-it-stop",
+    "subtraction-games",
+    "does-every-path-end"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > Strong Induction and Recursive Thinking": {
+   "skills": [
+    "strong-steps",
+    "check-strong-inductions"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > The Horizon: From Discrete Steps to Infinite Sets": {
+   "skip": "A paragraph that announces the chapter on infinite sets."
+  },
+  "18-strong-induction-and-recursive-thinking.tex > The Lookback Rule: How Many Base Cases Do You Need?": {
+   "skills": [
+    "cases-by-hand",
+    "stamps",
+    "two-step-recurrences"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > The Principle of Strong Induction": {
+   "skills": [
+    "strong-steps",
+    "cases-by-hand"
+   ],
+   "lessons": [
+    "18"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > Why Strong Induction Is Not an Extra Axiom": {
+   "skills": [
+    "strong-steps",
+    "cases-by-hand"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-strong-induction-and-recursive-thinking.tex > Worked Proof: The Existence of Prime Factorizations": {
+   "skills": [
+    "strong-steps",
+    "check-strong-inductions"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > Countability and the First Shock of Infinity": {
+   "skills": [
+    "how-infinite"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > Galileo's Paradox: The Evens Match the Naturals": {
+   "skills": [
+    "listing-infinite-sets",
+    "full-hotel"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > Measuring Size Without Counting": {
+   "skills": [
+    "how-infinite",
+    "prove-countability"
+   ],
+   "lessons": [
+    "19",
+    "19.2"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > The Integers are Countable": {
+   "skills": [
+    "listing-infinite-sets",
+    "prove-countability"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > The Rationals are Countable: Cantor's Snake": {
+   "skills": [
+    "listing-infinite-sets",
+    "prove-countability",
+    "check-countability"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > The Shock: The Real Numbers are Uncountable": {
+   "skills": [
+    "the-diagonal",
+    "safe-diagonal-rules",
+    "prove-countability",
+    "check-countability",
+    "gaps-about-infinite-sets"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-countability-and-the-first-shock-of-infinity.tex > What Cardinality Explains, Its Limits, and What Comes Next": {
+   "skills": [
+    "how-infinite"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Continuity: Epsilon and Delta": {
+   "skills": [
+    "find-delta",
+    "which-contract"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Non-Linear Functions and Provisional Bounds": {
+   "skills": [
+    "find-delta",
+    "limit-proofs-in-order",
+    "build-limit-proofs"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Quantifier Order and Variable Scoping in Analysis": {
+   "skills": [
+    "which-contract",
+    "check-limit-proofs"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Real Analysis Preview: Epsilon as a Contract": {
+   "skills": [
+    "which-contract",
+    "find-n"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Scope, Limitations, and Looking Ahead": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > The Sequence Contract: Epsilon and Index Cutoffs": {
+   "skills": [
+    "find-n",
+    "which-contract"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > When the Contract Breaks: Proving Divergence": {
+   "skills": [
+    "limit-proofs-in-order",
+    "check-limit-proofs",
+    "gaps-in-limit-laws"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-real-analysis-preview-epsilon-as-a-contract.tex > Worked Proof: The Contract in Action for \\texorpdfstring{$1/n \\to 0$}{1/n -> 0}": {
+   "skills": [
+    "build-limit-proofs",
+    "find-n"
+   ],
+   "lessons": [
+    "20"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > Abstract Algebra Preview: Structure and Symmetry": {
+   "skills": [
+    "words-of-turns-and-flips"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > Examples and non-examples across mathematics": {
+   "skills": [
+    "is-it-a-group",
+    "element-orders"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > Geometric symmetry: the equilateral triangle": {
+   "skills": [
+    "words-of-turns-and-flips",
+    "operation-tables"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > Proving theorems purely from the axioms": {
+   "skills": [
+    "prove-in-groups",
+    "build-group-proofs",
+    "gaps-in-group-proofs",
+    "check-group-proofs"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > The 300-year quest: how polynomial roots forced a revolution": {
+   "skip": "History of equations and their roots; the group it leads to is taught in the next sections."
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > The algebraic axioms of a group": {
+   "skills": [
+    "is-it-a-group",
+    "operation-tables",
+    "associative-triples",
+    "strange-operations"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-abstract-algebra-preview-structure-and-symmetry.tex > The reach of symmetry": {
+   "skip": "Names later uses of groups without teaching them."
+  },
+  "22-topology-preview-continuity-without-rulers.tex > Continuity reimagined: pulling open sets backward": {
+   "skills": [
+    "test-by-preimages",
+    "prove-with-open-sets",
+    "gaps-in-open-set-proofs"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > Geometry on a pliable surface": {
+   "skills": [
+    "stretch-the-letters"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > Qualitative geometry---and its natural boundaries": {
+   "skills": [
+    "stretch-the-letters"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > The definition of an open set": {
+   "skills": [
+    "open-closed-both-neither",
+    "real-line-sets",
+    "prove-with-open-sets"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > The origin: from Königsberg bridges to the three-body problem": {
+   "skills": [
+    "cross-every-bridge"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > The topological axioms": {
+   "skills": [
+    "make-a-topology",
+    "interior-closure",
+    "prove-with-open-sets"
+   ],
+   "lessons": [
+    "22"
+   ]
+  },
+  "22-topology-preview-continuity-without-rulers.tex > Topology Preview: Continuity Without Rulers": {
+   "skills": [
+    "stretch-the-letters"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Atlases and smooth coordinate charts": {
+   "skills": [
+    "stereographic-charts",
+    "do-the-charts-fit",
+    "prove-on-curved-spaces"
+   ],
+   "lessons": [
+    "23.3",
+    "23.4"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Differential Geometry Preview: Calculus on Curved Worlds": {
+   "skills": [
+    "curvature-from-inside"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Differential geometry---and singular spaces": {
+   "skills": [
+    "shape-at-the-origin"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Geodesics, parallel transport, and curvature": {
+   "skills": [
+    "carry-an-arrow",
+    "shortest-on-a-cylinder",
+    "gaps-on-curved-spaces"
+   ],
+   "lessons": [
+    "23.1",
+    "23.2"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Manifolds: locally Euclidean worlds": {
+   "skills": [
+    "do-the-charts-fit",
+    "gaps-on-curved-spaces"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > Tangent spaces: local linear approximations": {
+   "skills": [
+    "shape-at-the-origin",
+    "metrics-in-charts"
+   ],
+   "lessons": [
+    "23.4",
+    "24.2"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > The challenge of curved space": {
+   "skills": [
+    "angles-on-a-sphere",
+    "shortest-on-a-cylinder"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > The geodetic surveyor: how mountain peaks forced a new geometry": {
+   "skills": [
+    "curvature-from-inside",
+    "angles-on-a-sphere"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-differential-geometry-preview-calculus-on-curved-worlds.tex > The metric tensor: measuring lengths and angles": {
+   "skills": [
+    "metrics-in-charts",
+    "prove-on-curved-spaces"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > Affine varieties and polynomial rings": {
+   "skills": [
+    "points-mod-p",
+    "equations-and-shapes"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > Algebraic Geometry Preview: Equations as Shapes": {
+   "skills": [
+    "where-curves-meet"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > Equations as geometric shapes: smooth curves, nodes, and cusps": {
+   "skills": [
+    "shape-at-the-origin",
+    "singular-points",
+    "chord-on-a-cubic"
+   ],
+   "lessons": [
+    "24",
+    "24.2"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > Ideals: the algebraic structure of vanishing sets": {
+   "skills": [
+    "powers-in-an-ideal",
+    "prove-with-ideals",
+    "gaps-in-ideal-proofs"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > The bridge: from Descartes and Bézout to algebraic geometry": {
+   "skills": [
+    "where-curves-meet"
+   ],
+   "lessons": [
+    "24.1",
+    "24.4"
+   ]
+  },
+  "24-algebraic-geometry-preview-equations-as-shapes.tex > The dictionary between equations and shapes": {
+   "skills": [
+    "equations-and-shapes",
+    "prove-with-ideals"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > Case study: debugging a broken parity proof": {
+   "skills": [
+    "prove-after-debugging",
+    "debug-proofs"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > Catalog of proof gaps and repairs": {
+   "skills": [
+    "name-the-gap",
+    "mend-a-proof"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > Proof Debugging: Turning Fog Into Work": {
+   "skills": [
+    "debug-proofs"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > The craft of proof debugging---and the practice ahead": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > The five-stage diagnostic protocol": {
+   "skills": [
+    "test-the-claim",
+    "check-the-types",
+    "debug-proofs"
+   ],
+   "lessons": [
+    "25",
+    "25.1"
+   ]
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > The hidden scratchpad: why polished proofs hide the work": {
+   "skip": "Why printed proofs hide the search, and history. The two directions of work are taught in chapter 40."
+  },
+  "25-proof-debugging-turning-fog-into-work.tex > Treating proofs as structured arguments": {
+   "skills": [
+    "test-the-claim",
+    "name-the-gap"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "26-a-serious-velleman-readiness-plan.tex > A Serious Velleman Readiness Plan": {
+   "skills": [
+    "which-method"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-a-serious-velleman-readiness-plan.tex > Building the four-tier conceptual pyramid": {
+   "skills": [
+    "say-it-with-quantifiers",
+    "which-method"
+   ],
+   "lessons": [
+    "26",
+    "26.1"
+   ]
+  },
+  "26-a-serious-velleman-readiness-plan.tex > From structured templates to mathematical fluency": {
+   "skip": "Repeats the chapter and announces the second pass."
+  },
+  "26-a-serious-velleman-readiness-plan.tex > The four core readiness milestones": {
+   "skills": [
+    "say-it-with-quantifiers",
+    "pass-the-not-inwards",
+    "which-method"
+   ],
+   "lessons": [
+    "26",
+    "26.1"
+   ]
+  },
+  "26-a-serious-velleman-readiness-plan.tex > The four-week launch schedule": {
+   "skip": "A timetable for studying."
+  },
+  "26-a-serious-velleman-readiness-plan.tex > The great transition crisis: why students hit the analysis wall": {
+   "skip": "Why students find the step to proofs hard, and the history of another textbook."
+  },
+  "26-a-serious-velleman-readiness-plan.tex > The ten-proof readiness portfolio": {
+   "skills": [
+    "ten-readiness-proofs",
+    "gaps-in-the-ten"
+   ],
+   "lessons": [
+    "26"
+   ]
+  },
+  "26-a-serious-velleman-readiness-plan.tex > Two common study traps: passive reading and calculation drift": {
+   "skip": "Advice on how to study."
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > Beyond the readiness plan: from templates to spoken dialect": {
+   "skills": [
+    "outermost-connective"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > Four lenses on a single mathematical claim": {
+   "skills": [
+    "two-neighbours",
+    "equivalent-formulas",
+    "rewrite-in-steps",
+    "only-not-both"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > Second Pass: Logic as a Language You Can Speak": {
+   "skills": [
+    "outermost-connective",
+    "always-true"
+   ],
+   "lessons": [
+    "27"
+   ]
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > Short-circuit evaluation: why mathematicians skip truth tables": {
+   "skills": [
+    "settled-or-not",
+    "nothing-to-check",
+    "truth-tables",
+    "find-the-assignment"
+   ],
+   "lessons": [
+    "27",
+    "27.1"
+   ]
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > The limits of propositional truth---and the quantifier shift": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "27-second-pass-logic-as-a-language-you-can-speak.tex > Translating subtle English idioms into boolean structure": {
+   "skills": [
+    "english-to-logic"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > Adaptive response versus universal choice": {
+   "skills": [
+    "swap-the-order",
+    "fill-the-table"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > Cauchy's 1821 slip: how a hidden quantifier swap fooled mathematicians": {
+   "skills": [
+    "pointwise-or-uniform",
+    "gaps-in-uniform-proofs"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > Everyday and engineering analogies": {
+   "skills": [
+    "swap-the-order"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > Pointwise versus uniform continuity": {
+   "skills": [
+    "one-choice-for-all",
+    "prove-with-one-choice",
+    "check-quantifier-order",
+    "gaps-in-uniform-proofs"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > Second Pass: Quantifier Order in Real Problems": {
+   "skills": [
+    "swap-the-order"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > The game-theoretic perspective": {
+   "skills": [
+    "swap-the-order",
+    "check-quantifier-order"
+   ],
+   "lessons": [
+    "28"
+   ]
+  },
+  "28-second-pass-quantifier-order-in-real-problems.tex > The role of quantifier order---and the question of definitions": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > Definitions as precise classification tests": {
+   "skills": [
+    "same-definition",
+    "metric-axioms",
+    "which-axiom-fails"
+   ],
+   "lessons": [
+    "29",
+    "29.2"
+   ]
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > From physical intuition to formal axiomatics: Euclid to Hilbert": {
+   "skip": "History, from Euclid's pictures to Hilbert's axioms. Axioms are put to work in the next sections."
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > Microscope study: why injective is defined via equality": {
+   "skills": [
+    "same-definition",
+    "prove-from-definitions",
+    "gaps-in-definitions"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > Relational definitions---and the human reader": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > Second Pass: Definitions Under a Microscope": {
+   "skills": [
+    "same-definition"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > Stress-testing definitions: dropping an axiom": {
+   "skills": [
+    "drop-one-axiom",
+    "which-axiom-fails"
+   ],
+   "lessons": [
+    "29"
+   ]
+  },
+  "29-second-pass-definitions-under-a-microscope.tex > The four anatomical parts of a definition": {
+   "skills": [
+    "given-or-to-be-shown",
+    "prove-from-definitions"
+   ],
+   "lessons": [
+    "29.2"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Control flow: exhaustive branch coverage": {
+   "skills": [
+    "check-cases",
+    "cases-that-cover"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Managing cognitive load with orienting signposts": {
+   "skills": [
+    "what-is-it-for"
+   ],
+   "lessons": [
+    "30.2"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Modular architecture: lemmas as helper functions": {
+   "skills": [
+    "proofs-by-lemmas"
+   ],
+   "lessons": [
+    "30.2"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Proofs for human readers": {
+   "skip": "Repeats the chapter and announces the next one."
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Second Pass: Proofs as Programs for Human Readers": {
+   "skills": [
+    "build-proofs"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > The Curry-Howard breakthrough: proofs as executable code": {
+   "skills": [
+    "proofs-as-programs"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > The human compiler: managing cognitive stack depth": {
+   "skills": [
+    "what-is-it-for",
+    "letters-out-of-scope"
+   ],
+   "lessons": [
+    "30.2"
+   ]
+  },
+  "30-second-pass-proofs-as-programs-with-human-readers.tex > Variable scope: allocation, leakage, and shadowing": {
+   "skills": [
+    "letters-out-of-scope"
+   ],
+   "lessons": [
+    "30"
+   ]
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > De Morgan's Laws: Duality in Action": {
+   "skills": [
+    "duals",
+    "prove-set-laws",
+    "gaps-in-set-laws"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > Russell's Paradox and Set-Notation Pitfalls": {
+   "skills": [
+    "gaps-in-set-laws"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > Second Pass: Set Algebra and Boolean Thinking": {
+   "skills": [
+    "simplify-sets"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > The Power Set as a Boolean Lattice": {
+   "skills": [
+    "largest-below-smallest-above"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > The Role of Boolean Algebra---and Its Limits": {
+   "skip": "Uses in circuits and databases, and what the next chapter adds."
+  },
+  "31-second-pass-set-algebra-and-boolean-thinking.tex > The Translation Dictionary": {
+   "skills": [
+    "simplify-sets",
+    "solve-for-a-set",
+    "indicator-arithmetic",
+    "overlap-counts"
+   ],
+   "lessons": [
+    "31",
+    "31.1"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Commutative Diagrams: The Language of Compatibility": {
+   "skills": [
+    "respects-the-operation",
+    "prove-about-homomorphisms"
+   ],
+   "lessons": [
+    "32",
+    "32.1"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Kernels: Measuring What a Map Forgets": {
+   "skills": [
+    "what-a-map-forgets",
+    "kernel-and-image",
+    "gaps-about-maps"
+   ],
+   "lessons": [
+    "32",
+    "32.1"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Preserving Structure Across Different Mathematical Worlds": {
+   "skills": [
+    "respects-the-operation",
+    "check-homomorphisms"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Quotient Groups and the First Isomorphism Theorem": {
+   "skills": [
+    "three-stages",
+    "kernel-and-image",
+    "count-homomorphisms",
+    "prove-about-homomorphisms",
+    "gaps-about-maps"
+   ],
+   "lessons": [
+    "32.1",
+    "32"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Second Pass: Functions as Maps of Structure": {
+   "skills": [
+    "respects-the-operation"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > Subtle Traps: Basis-Dependent Maps and One-Way Continuity": {
+   "skills": [
+    "continuous-both-ways",
+    "does-it-need-a-basis"
+   ],
+   "lessons": [
+    "32.2",
+    "32.3"
+   ]
+  },
+  "32-second-pass-functions-as-maps-of-structure.tex > What Morphisms Achieve---and Their Limits": {
+   "skip": "Names later uses without teaching them."
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > Geometric Gluing: Quotients in Topology": {
+   "skills": [
+    "glue-the-edges"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > Quotients: Turning Classes into Points": {
+   "skills": [
+    "count-the-quotient",
+    "prove-on-quotients"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > Second Pass: Relations, Classification, and Quotients": {
+   "skills": [
+    "does-the-name-matter"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > The Equivalence Machine: Reflexive, Symmetric, Transitive": {
+   "skills": [
+    "count-the-quotient",
+    "gaps-on-quotients"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > The First Isomorphism Theorem": {
+   "skills": [
+    "prove-on-quotients"
+   ],
+   "lessons": [
+    "32.1",
+    "33"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > The Well-Definedness Trap and Wild Quotients": {
+   "skills": [
+    "does-the-name-matter",
+    "is-it-well-defined",
+    "check-well-defined",
+    "gaps-on-quotients"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-second-pass-relations-classification-and-quotients.tex > What Quotients Make Possible, and Their Limits": {
+   "skip": "Names later uses without teaching them."
+  },
+  "34-second-pass-induction-beyond-formulas.tex > Second Pass: Induction Beyond Formulas": {
+   "skills": [
+    "recursive-sets"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-second-pass-induction-beyond-formulas.tex > Structural Induction: Beyond Flat Numbers": {
+   "skills": [
+    "count-by-structure",
+    "recursive-sets",
+    "what-the-rules-keep",
+    "prove-by-building",
+    "gaps-in-building-proofs"
+   ],
+   "lessons": [
+    "34"
+   ]
+  },
+  "34-second-pass-induction-beyond-formulas.tex > Subtle Induction Traps: Missing Overlaps and Infinite Descent": {
+   "skills": [
+    "how-far-does-the-step-reach",
+    "is-there-a-smallest",
+    "gaps-in-building-proofs"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-second-pass-induction-beyond-formulas.tex > The Minimal Counterexample: Dominoes in Reverse": {
+   "skills": [
+    "is-there-a-smallest",
+    "gaps-in-building-proofs"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "34-second-pass-induction-beyond-formulas.tex > What Generalized Induction Is Used For---and Its Limits": {
+   "skip": "Names uses in computer science and what lies beyond."
+  },
+  "34-second-pass-induction-beyond-formulas.tex > Worked Example: The Fundamental Theorem of Arithmetic": {
+   "skills": [
+    "prove-by-building",
+    "gaps-in-building-proofs"
+   ],
+   "lessons": [
+    "34.1"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > Cauchy's Sum Theorem and the Shock of ``Monster'' Curves": {
+   "skills": [
+    "check-analysis",
+    "gaps-in-analysis"
+   ],
+   "lessons": [
+    "28",
+    "35.1"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > Scratchpad versus Presentation: Working Backward, Writing Forward": {
+   "skills": [
+    "prove-in-analysis"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > Second Pass: Analysis as Quantifier Discipline": {
+   "skills": [
+    "check-analysis"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > The Nested Interval Theorem and Completeness": {
+   "skills": [
+    "nested-intervals",
+    "sup-and-inf",
+    "infinite-unions",
+    "cauchy-or-not"
+   ],
+   "lessons": [
+    "35"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > The Quantifier Game: Pointwise versus Uniform": {
+   "skills": [
+    "check-analysis",
+    "prove-in-analysis",
+    "gaps-in-analysis"
+   ],
+   "lessons": [
+    "28.1",
+    "35.1"
+   ]
+  },
+  "35-second-pass-analysis-as-quantifier-discipline.tex > What Quantifier Discipline Makes Possible---and Its Limits": {
+   "skip": "Names later uses without teaching them."
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > Gordan's ``Theology'' and Pitfalls of Naive Cancellation": {
+   "skills": [
+    "may-you-cancel",
+    "special-elements",
+    "check-modular-algebra",
+    "true-in-every-group",
+    "unlawful-steps"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > Normal Subgroups: Why Coset Multiplication Must Work": {
+   "skills": [
+    "normal-or-not",
+    "prove-by-the-rules",
+    "unlawful-steps"
+   ],
+   "lessons": [
+    "36.2"
+   ]
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > Second Pass: Algebra as Lawful Manipulation": {
+   "skills": [
+    "may-you-cancel"
+   ],
+   "lessons": [
+    "36"
+   ]
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > The Kernel: Measuring Lost Information": {
+   "skills": [
+    "prove-by-the-rules",
+    "true-in-every-group"
+   ],
+   "lessons": [
+    "32",
+    "36.2"
+   ]
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > What Abstract Algebra Explains---and Its Limits": {
+   "skip": "Names later uses without teaching them."
+  },
+  "36-second-pass-algebra-as-lawful-manipulation.tex > Why You Cannot ``Divide'': Left versus Right Inverses": {
+   "skills": [
+    "free-the-unknown",
+    "linear-congruences",
+    "may-you-cancel",
+    "conjugation",
+    "prove-by-the-rules"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Competing Axioms and the Heine--Borel Illusion": {
+   "skills": [
+    "compact-or-not",
+    "are-finitely-many-enough",
+    "finite-subcovers"
+   ],
+   "lessons": [
+    "37"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Connectedness and Compactness": {
+   "skills": [
+    "in-one-piece",
+    "compact-or-not",
+    "are-finitely-many-enough",
+    "prove-with-covers",
+    "gaps-with-covers"
+   ],
+   "lessons": [
+    "37",
+    "37.1"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Continuity Without Rulers: Pulling Back Open Sets": {
+   "skills": [
+    "there-and-back",
+    "continuous-maps",
+    "prove-with-covers"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Open Sets as Stable Properties": {
+   "skills": [
+    "infinite-unions",
+    "there-and-back"
+   ],
+   "lessons": [
+    "37.1",
+    "22"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Second Pass: Topology as the Study of Stable Nearness": {
+   "skills": [
+    "there-and-back"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-second-pass-topology-as-the-study-of-stable-nearness.tex > What Topology Gives Us, and Its Limits": {
+   "skip": "Names later uses. The number V - E + F is taught in chapter 38."
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > Coordinate Illusions and Einstein's Hole Argument": {
+   "skills": [
+    "what-survives-new-axes",
+    "gaps-about-manifolds"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > Manifolds and the Atlas of Charts": {
+   "skills": [
+    "one-dimensional-everywhere",
+    "prove-about-manifolds"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > Second Pass: Geometry, Coordinates, and What Is Real": {
+   "skills": [
+    "what-survives-new-axes",
+    "polyhedron-counts",
+    "angle-defects"
+   ],
+   "lessons": [
+    "38",
+    "38.1"
+   ]
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > The Coordinate Trap: Map versus Territory": {
+   "skills": [
+    "what-survives-new-axes",
+    "change-of-chart",
+    "gaps-about-manifolds"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > Transition Maps: Where Calculus Lives": {
+   "skills": [
+    "change-of-chart",
+    "is-it-a-tangent-vector",
+    "prove-about-manifolds"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-second-pass-geometry-coordinates-and-what-is-real.tex > What Manifolds Achieve, and Where Smoothness Breaks Down": {
+   "skip": "Names later uses. Corners and crossings are taught with the section on charts."
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > Hilbert's Nullstellensatz: Completing the Bridge": {
+   "skills": [
+    "no-common-zero",
+    "check-ideals",
+    "real-complex-or-nowhere",
+    "gaps-in-the-dictionary"
+   ],
+   "lessons": [
+    "39",
+    "39.1"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > Second Pass: Algebraic Geometry as Translation": {
+   "skills": [
+    "points-and-lines"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > The Coordinate Ring: Describing a Shape by Its Functions": {
+   "skills": [
+    "same-function-on-the-curve",
+    "work-in-a-quotient",
+    "prime-or-maximal"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > The Italian School and Why Ring Theory Was Needed": {
+   "skills": [
+    "real-complex-or-nowhere",
+    "check-ideals"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > The Rosetta Stone: The Algebraic Geometry Dictionary": {
+   "skills": [
+    "check-ideals",
+    "prove-with-the-dictionary",
+    "prime-or-maximal"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > The Two Worlds: Varieties and Ideals": {
+   "skills": [
+    "points-and-lines",
+    "no-common-zero"
+   ],
+   "lessons": [
+    "39"
+   ]
+  },
+  "39-second-pass-algebraic-geometry-as-translation.tex > What the Algebraic Dictionary Makes Possible---and Its Limits": {
+   "skip": "Names later uses without teaching them."
+  },
+  "40-guided-solutions-and-commentary.tex > Common Traps Between Scratchpad and Final Proof": {
+   "skills": [
+    "scratch-paper-traps",
+    "which-line-is-a-proof"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > Guided Solutions and Commentary": {
+   "skills": [
+    "choose-the-opening"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > Problem 1: Direct Proof and Parity": {
+   "skills": [
+    "which-line-is-a-proof",
+    "write-it-forwards"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > Problem 2: Unwinding Quantifiers in Surjections": {
+   "skills": [
+    "does-the-witness-work",
+    "write-it-forwards"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > Problem 3: Type Discipline in Power Sets": {
+   "skills": [
+    "which-line-is-a-proof",
+    "scratch-paper-traps"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > Problem 4: Proof by Contradiction and Density": {
+   "skills": [
+    "does-the-witness-work",
+    "final-examination"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > The Architecture of Proof Construction": {
+   "skills": [
+    "write-it-forwards",
+    "does-the-witness-work"
+   ],
+   "lessons": [
+    "40"
+   ]
+  },
+  "40-guided-solutions-and-commentary.tex > What Two-Track Practice Builds---and Its Limits": {
+   "skip": "Repeats the chapter and announces the exam."
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Capstone Synthesis Exercises": {
+   "skills": [
+    "prove-for-the-exam"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Diagnostic Self-Assessment Rubric": {
+   "skills": [
+    "four-checks"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > False Starts and Cognitive Traps on the Exam": {
+   "skills": [
+    "four-checks"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Final Exam: From Beginner to Ready": {
+   "skills": [
+    "exam-judge-a-proof"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Part 1: The Grammar of Statements and Quantifiers": {
+   "skills": [
+    "exam-judge-statements",
+    "repair-the-claim"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Part 2: Sets, Inclusions, and Type Integrity": {
+   "skills": [
+    "exam-order-a-proof",
+    "exam-judge-statements"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Part 3: Functions, Homomorphisms, and Quotients": {
+   "skills": [
+    "exam-order-a-proof",
+    "exam-judge-a-proof"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > Part 4: Induction and the Minimal Counterexample": {
+   "skills": [
+    "exam-order-a-proof",
+    "exam-judge-a-proof"
+   ],
+   "lessons": [
+    "41"
+   ]
+  },
+  "41-final-exam-from-beginner-to-ready.tex > The Constellation of Mathematical Readiness": {
+   "skip": "An overview of which chapters later subjects use."
+  },
+  "41-final-exam-from-beginner-to-ready.tex > What Mathematical Readiness Means and the Horizon Ahead": {
+   "skip": "Repeats the book and names later subjects."
+  }
+ }
+}
