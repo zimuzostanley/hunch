@@ -21,13 +21,13 @@ export default {
 
 ## What a problem is
 
-Every problem has `kind`, `ask` (the question, under 340 characters), and `steps` (1 to 6 short lines: the method on *these* numbers, ending at the answer). Optional `show` puts a picture or code under the question. Any string can hold TeX between dollar signs, `$\int_0^3 x^2\,dx$`. It's KaTeX: remember to double backslashes in JS. A literal dollar sign isn't allowed; use £.
+Every problem has `kind`, `ask` (the question, under 340 characters), and `steps` (1 to 6 short lines: the method on *these* numbers, ending at the answer). Optional `show` puts a picture or code under the question. Any string can hold TeX between dollar signs, `$\int_0^3 x^2\,dx$`. It's KaTeX: remember to double backslashes in JS. A literal dollar sign isn't allowed; use £. Code inside a sentence goes between backticks.
 
 | kind | also needs |
 |---|---|
 | `num` | `answer` (a number), optional `unit`, `near` (allowed error; give it, and say "to 2 decimal places" in `ask`, whenever the answer isn't short and exact), `say` ("The remainder is") |
 | `nums` | `fields: [{ label, answer, near? }]`, 2 to 4 of them: vectors, a pair of eigenvalues, slope and intercept. If order is ambiguous, say which comes first |
-| `text` | `answer` (a string), optional `accept: [...]`, `hint` (the form to type it in, e.g. "like 10.0.4.0/22"). Compared ignoring case and spaces. Only for short unambiguous strings: binary, hex, an IP address, a word of ciphertext, a node order like `A C B D` |
+| `text` | `answer` (a string), optional `base: 16`, `8` or `2` (a number: its own keypad, compared by value, prefix and leading zeros ignored) with `bytes: true` when it's a run of bytes in order, optional `accept: [...]`, `hint` (the form to type it in, e.g. "like 10.0.4.0/22"). Compared ignoring case and spaces. Only for short unambiguous strings: binary, hex, an IP address, a word of ciphertext, a node order like `A C B D` |
 | `pick` | spread `...choices(r, right, wrongs)`: 4 options, exactly one right, wrong ones made from real mistakes |
 | `order` | `claim`, `lines` in a correct order (4 to 6). If some lines can come in either order, add `needs`: for each line, the indexes of the lines it must follow, like `[[], [0], [0], [1, 2]]`. Without it only the given order counts, so check that no other order is a valid proof |
 | `flaw` | `claim`, `lines` (3 to 6), `bad` (index of the first line that fails, or -1), `because` (3 short reasons), `right` (index of the true reason; use -1 when `bad` is -1, with 3 plausible wrong reasons) |

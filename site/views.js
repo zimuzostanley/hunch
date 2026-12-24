@@ -26,7 +26,7 @@ const TYPING = /^\(?(Give|Type|Answer|Write|Name|List|Put|Enter)\b(?=.*\b(letter
 /** A long problem in three voices: the setup, the main formula on a line of its own, and what's being asked. */
 function spoken(ask, how) {
   if (ask.includes('\n')) return [tex(ask), how ? h('span', { class: 'note' }, how) : null];
-  const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?]["”)]?)\s+(?=\S)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
+  const parts = ask.split('$'), bits = []; parts.forEach((p, i) => { if (i % 2) bits.push([true, p]); else p.split(/(?<=[.?]["”)]?)\s+(?=\S)(?=(?:[^`]*`[^`]*`)*[^`]*$)/).forEach((x, j) => { if (j) bits.push(null); if (x) bits.push([false, x]); }); if (!(i % 2) && /[.?]["”)]?\s+$/.test(p) && i < parts.length - 1) bits.push(null); });
   const lines = [[]]; for (const b of bits) { if (b) lines.at(-1).push(b); else if (lines.at(-1).length) lines.push([]); }
   const said = lines.filter((x) => x.length && !(how && TYPING.test(x.map((y) => y[1]).join('').trim()))), flat = said.map((x) => x.map((y) => y[1]).join('')), size = (t) => t.replace(/\\[a-zA-Z]+|[{}^_\s]/g, '').length, big = (t) => /=|\\frac|\\sum|\\int|\\begin/.test(t) && size(t) > 11 && (size(t) < 30 || t.includes('begin'));
   // How to write the answer is a note. Every question is asked in the same voice; with no question mark, it's the last instruction.
@@ -45,13 +45,13 @@ function spoken(ask, how) {
 }
 /** A hyphen before a number is a minus sign, unless it's an option of a command, as in kill -9. */
 export const minus = (t) => t.replace(/(?<!\b(?:kill|head|tail|nice|gzip|zip|ls|diff|git \w+)\s)(?<=[\s(\[{,=:+×÷·→≤≥<>|])-(?=\.?\d)/g, '−');
-/** Numbers such as 0x7f3a stand in even-width digits. */
-const digits = (t) => t.split(/(\b0[xb][0-9a-fA-F_]+\b)/).map((x, i) => (i % 2 ? h('span', { class: 'hexa' }, x) : x)).filter((x) => x !== '');
+/** Numbers such as 0x7f3a, and code between backticks, stand in even-width type. */
+const digits = (t) => t.split(/(`[^`]+`|\b0[xb][0-9a-fA-F_]+\b)/).map((x, i) => (i % 2 ? h('span', { class: 'hexa' }, x.replace(/`/g, '')) : minus(i ? x : ` ${x}`).slice(i ? 0 : 1))).filter((x) => x !== '');
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
   const parts = String(text).split('$');
   return parts.flatMap((part, i) => {
-    if (!(i % 2)) return digits(minus(i ? part.replace(TAIL, '') : ` ${part}`).slice(i ? 0 : 1).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b'));
+    if (!(i % 2)) return digits((i ? part.replace(TAIL, '') : part).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b'));
     // A full stop or comma stays with the maths before it.
     const el = h('span', { class: 'tex' }), end = parts[i + 1]?.match(TAIL)?.[0]; try { globalThis.katex.render(airy(part), el, { throwOnError: false }); } catch { el.textContent = part; } if (end) el.append(end); return el;
   });
