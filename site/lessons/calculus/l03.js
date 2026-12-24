@@ -51,7 +51,7 @@ export default {
         g.area(f, 1, b, { c: 'blue', fill: 0.45, o: at(0) * (1 - 0.75 * at(4)) });
         g.poly([...ts.map((t) => [sx * t, f(t) / sy]), [sx * b, 0], [sx, 0]], { c: 'yellow', w: 1.5, fill: 0.5, o: at(1) });
         g.plot(f, 0.72, 8.7, { c: 'ink', w: 2.5 });
-        g.line([[Math.E, 0], [Math.E, f(Math.E)]], { c: 'pink', w: 2, o: at(5) }); g.tex('e', [Math.E, 0], { c: 'pink', dy: -12, dx: 9, size: 15, o: at(5) });
+        g.line([[Math.E, 0], [Math.E, f(Math.E)]], { c: 'pink', w: 2, o: at(5) }); g.tex('e', [Math.E, 0], { c: 'pink', dy: 11, size: 15, o: at(5) });
         g.tex('1', [1, 1], { size: 13, dy: -11, c: 'soft', o: 0 });
       });
       hud(g);

@@ -16,7 +16,7 @@ export default {
       { say: 'Put the point back and the crowd has somewhere to land. Continuity makes its height exactly the ceiling.' },
       { say: 'Slide the end and open or close it. When does leaving out the end cost you nothing?' },
     ],
-    controls: [slider('b', 'right end', 1.2, 5.6, 0.01, 4.6), slider('c', 'end point', 0, 1, 1, 0, (c) => (c ? 'included' : 'left out'))],
+    controls: [slider('b', 'right end', 1.2, 5.6, 0.01, 4.6), slider('c', 'end point', 0, 1, 1, 0, (c) => (c ? 'in' : 'out'))],
     draw(g, at, v) {
       const end = at(6), b = mix(mix(3.4, 5, at(1)), v.b, end), open = end > 0.5 ? !v.c : at(2) > 0.5 && at(5) < 0.5, hiX = best(b, 1), loX = best(b, -1), atEnd = (x) => Math.abs(x - b) < 1e-6, lost = open && atEnd(hiX), low = open && atEnd(loX), top = F(hiX), bot = F(loX);
       g.panel([14, 14, 372, 214], [-0.1, 6, -0.55, 3.75], () => {

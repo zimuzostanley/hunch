@@ -37,7 +37,7 @@ export default {
     title: 'An inverse can only report one angle',
     beats: [
       { say: 'A point walks round the unit circle. After an arc $t$ its height is $\\sin t$.' },
-      { say: 'Now try to get the angle back from the height alone. Two points of the circle share every height.' },
+      { say: 'Now try to get the angle back from the height alone. Two points of the circle share every height, except at the very top and bottom.' },
       { say: 'So $\\arcsin$ needs a rule: it always answers with the one on the right half, an angle between $-\\frac{\\pi}{2}$ and $\\frac{\\pi}{2}$.' },
       { say: 'While $t$ is in that range, $\\arcsin(\\sin t)$ gives back $t$ itself: the graph climbs along $y = t$.', move: 3 },
       { say: 'Past the top the point is on the left half. $\\arcsin$ reports its mirror image, $\\pi - t$, which is now falling.', move: 3 },
@@ -56,7 +56,7 @@ export default {
         g.line([[0, 0], [c, s]], { c: 'yellow', w: 2 }); g.dot([-c, s], { c: 'soft', o: at(1) * (1 - at(2)) });
         g.dot([k, s], { c: 'green', r: 6, o: at(2) }); g.dot([c, s], { c: 'yellow' });
       });
-      g.panel([176, 62, 214, 150], [-0.6, 12.9, -2.3, 2.3], () => {
+      g.panel([190, 62, 200, 150], [-0.1, 12.9, -2.3, 2.3], () => {
         g.line([[0, 0], [12.9, 0]], { c: 'soft', w: 1.5 }); g.line([[0, -2.3], [0, 2.3]], { c: 'soft', w: 1.5 });
         for (const y of [PI / 2, -PI / 2]) g.line([[0, y], [12.9, y]], { c: 'green', w: 1, dash: true, o: at(2) });
         g.line([[0, 0], [2.2, 2.2]], { c: 'soft', w: 1.5, dash: true, o: at(3) });
@@ -64,7 +64,7 @@ export default {
         g.line(range(401, (i) => [(t * i) / 400, Math.asin(Math.sin((t * i) / 400))]), { c: 'green', w: 3, o: at(3) }); g.dot([t, a], { c: 'green', o: at(3) });
       });
       hud(g);
-      g.tex('\\tfrac{\\pi}{2}', [176, 91], { size: 16, c: 'green', dx: -6, o: at(2) }); g.tex('-\\tfrac{\\pi}{2}', [174, 183], { size: 16, c: 'green', dx: -8, o: at(2) });
+      g.tex('\\tfrac{\\pi}{2}', [187, 86], { size: 16, c: 'green', align: 'right', o: at(2) }); g.tex('-\\tfrac{\\pi}{2}', [187, 188], { size: 16, c: 'green', align: 'right', o: at(2) });
       g.tex(`t = ${n2(t)}`, [14, 30], { align: 'left', size: 15, c: 'yellow' }); g.tex(`\\sin t = ${n2(s)}`, [108, 30], { align: 'left', size: 15, c: 'pink', o: at(0) });
       g.tex(`\\arcsin(\\sin t) = ${n2(a)}`, [226, 30], { align: 'left', size: 15, c: 'green', o: at(2) });
       g.text('the angle reported, against t', [283, 250], { size: 12, c: 'soft', o: at(3) });

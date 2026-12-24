@@ -1,5 +1,6 @@
 // Chapter 21: rows of bits and OR trees, how many calls, the smallest key at the door, three ways to the next key, taking keys away, the room it takes.
 import { LETTERS, NAMES, S, arrange, big, fixed, flawed, int, listed, num, nums, pick, range, some, sorted, table, text } from './a-kit.js';
+import { HARD } from './a-hard.js';
 
 const s = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const next = (K, x) => K.filter((k) => k > x).sort((a, b) => a - b)[0];
@@ -83,7 +84,7 @@ export default [
     S('bit-rows', 'A row of bits and its OR tree', 21.1, [1250, 90, scanOrClimb], [1400, 100, orOnes]),
     S('calls-per-level', 'How many calls per level', 21.3, [1450, 90, callCount], [1700, 110, solveIt], [1800, 130, callsFlaw]),
     S('door-keys', 'The smallest key waits at the door', 21.4, [1450, 100, afterInsert], [1600, 150, whereWork], [1850, 130, insertFlaw]),
-    S('next-key-exits', 'Three ways to the next key', 21, [1500, 130, exits], [1650, 150, howDeep], [1800, 150, wrongState]),
+    S('next-key-exits', 'Three ways to the next key', 21, [1500, 130, exits], [1650, 150, howDeep], [1800, 150, wrongState], [1950, 150, HARD.nextFlaw]),
     S('door-empties', 'Taking keys away again', 21.5, [1500, 110, afterDelete], [1650, 130, drain], [1750, 110, oneReal]),
     S('tree-room', 'The room it takes', 21.6, [1450, 100, room], [1700, 150, lazyRoom], [1800, 130, roomProof])],
 ];

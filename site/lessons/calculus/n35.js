@@ -15,7 +15,7 @@ export default {
       { say: 'A second box beside it. What leaves the first through the shared face is just what enters the second.', move: 4 },
       { say: 'Push them together. Out of one and into the other cancel, so the pair lets out only what passes its own skin.', move: 4 },
       { say: 'Build a whole solid out of boxes. Every inner face cancels in the same way, whichever way it faces.', move: 4 },
-      { say: 'So all the spread inside, added up, comes out through the skin: $\\iiint_V \\operatorname{div}\\mathbf F\\,dV = \\iint_{\\partial V} \\mathbf F \\cdot \\mathbf n\\,dS$.' },
+      { say: 'So all the spread inside, added up, comes out through the skin: $\\iiint_V \\operatorname{div}\\mathbf F\\,dV = \\iint_{\\partial V} \\mathbf F \\cdot \\mathbf n\\,dS$. This is the divergence theorem.' },
       { say: 'Change how the flow spreads and how long the solid is. Both totals are worked out separately. Do they ever differ?' },
     ],
     controls: [slider('p', 'faster to the right', -1, 1, 0.1, 0.6, n1), slider('q', 'faster upwards', -1, 1, 0.1, -0.4, n1), slider('n', 'boxes in a row', 1, 4, 1, 4, n0)],
@@ -40,19 +40,19 @@ export default {
       { say: 'On every inner thread two walks run in opposite directions, so their pushes cancel. Only the walk round the rim is left.', move: 4 },
       { say: 'Now lift the net into a dome. The rim stays where it is, and the threads are still shared. So they still cancel.', move: 4 },
       { say: 'Round one mesh the push is the spin of the flow across that mesh times its area. Bright meshes have more of it.' },
-      { say: 'So the spin through the whole dome is the walk round its rim: $\\oint_{C} \\mathbf F \\cdot d\\mathbf r = \\iint_S \\operatorname{curl}\\mathbf F \\cdot \\mathbf n\\,dS$.' },
+      { say: 'So the spin through the whole dome is the walk round its rim: $\\oint_{C} \\mathbf F \\cdot d\\mathbf r = \\iint_S \\operatorname{curl}\\mathbf F \\cdot \\mathbf n\\,dS$. This is Stokes\' theorem.' },
       { say: 'Pull the dome up, down or sideways. Each mesh changes. Which number does not, and why can it not?' },
     ],
     controls: [slider('h', 'height', -0.8, 1.6, 0.05, 1.3, n2), slider('s', 'pulled sideways', -0.8, 0.8, 0.05, 0.4, n2)],
     draw(g, at, v) {
       const end = at(5), h = mix(1 * at(2), v.h, end), sh = v.s * end, m = 6, W = (x, y) => (1 - x * x) * (1 - y * y), P = (x, y) => [x + sh * W(x, y), y, h * W(x, y)], C = [0.6, 0.5, 1], u = (i) => -1 + (2 * i) / m, Z = (p) => see([1.55 * p[0], 1.55 * p[1], 1.25 * p[2]], 24, 0.55);
       const flux = (i, j) => { let s = 0; const N = 4, d = 2 / m / N; for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const x = u(i) + (a + 0.5) * d, y = u(j) + (b + 0.5) * d, e = 1e-3, A = P(x + e, y).map((t, k) => (t - P(x - e, y)[k]) / (2 * e)), B = P(x, y + e).map((t, k) => (t - P(x, y - e)[k]) / (2 * e)); s += (C[0] * (A[1] * B[2] - A[2] * B[1]) + C[1] * (A[2] * B[0] - A[0] * B[2]) + C[2] * (A[0] * B[1] - A[1] * B[0])) * d * d; } return s; };
-      let total = 0; const bright = Math.max(at(3), end), loops = 1 - at(1), draw = at(0);
+      let total = 0, down = false; const bright = Math.max(at(3), end), loops = 1 - at(1), draw = at(0);
       g.panel([10, 8, 380, 232], [-2.6, 2.6, -1.35, 1.95], () => {
-        for (let j = m - 1; j >= 0; j--) for (let i = 0; i < m; i++) { const f = flux(i, j); total += f; const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => Z(P(u(a), u(b)))); g.poly(q, { c: f >= 0 ? 'blue' : 'red', w: 1, fill: 0.06 + bright * Math.min(0.75, Math.abs(f) * 2.6) }); if (loops > 0 && draw * m * m > (m - 1 - j) * m + i) { const c = q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), w = q.map((p) => mix(c, p, 0.72)); g.line([...w, w[0]], { c: 'green', w: 1.8, o: loops }); g.arrow(w[0], w[1], { c: 'green', w: 1.6, o: loops }); } }
+        for (let j = m - 1; j >= 0; j--) for (let i = 0; i < m; i++) { const f = flux(i, j); total += f; down ||= f < 0; const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => Z(P(u(a), u(b)))); g.poly(q, { c: f >= 0 ? 'blue' : 'red', w: 1, fill: 0.06 + bright * Math.min(0.75, Math.abs(f) * 2.6) }); if (loops > 0 && draw * m * m > (m - 1 - j) * m + i) { const c = q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), w = q.map((p) => mix(c, p, 0.72)); g.line([...w, w[0]], { c: 'green', w: 1.8, o: loops }); g.arrow(w[0], w[1], { c: 'green', w: 1.6, o: loops }); } }
         const rim = [...range(m, (i) => [u(i), -1]), ...range(m, (i) => [1, u(i)]), ...range(m, (i) => [u(m - i), 1]), ...range(m + 1, (i) => [-1, u(m - i)])].map(([x, y]) => Z(P(x, y))), o = at(1); g.line(rim, { c: 'yellow', w: 4.5, o }); for (const [a, b] of [[-0.2, -1], [0.2, 1]]) g.arrow(Z([a, b, 0]), Z([a + (b < 0 ? 0.4 : -0.4), b, 0]), { c: 'yellow', w: 4.5, o }); const go = at(4) * (1 - end); if (go > 0 && go < 1) { const s = go * 4 * m, k = Math.floor(s); g.dot(mix(rim[k], rim[k + 1], s - k), { r: 8, c: 'ink' }); }
       }, false);
-      hud(g); g.text('walk round the rim: 4.00', [20, 258], { align: 'left', size: 14, bold: true, c: 'yellow', o: at(1) }); g.text(`spin through all meshes: ${n2(total)}`, [20, 281], { align: 'left', size: 14, bold: true, c: 'blue', o: bright }); g.text('red: spin going down', [382, 258], { align: 'right', size: 12, c: 'red', o: end });
+      hud(g); g.text('walk round the rim: 4.00', [20, 258], { align: 'left', size: 14, bold: true, c: 'yellow', o: at(1) }); g.text(`spin through all meshes: ${n2(total)}`, [20, 281], { align: 'left', size: 14, bold: true, c: 'blue', o: bright }); if (down) g.text('red: spin going down', [382, 258], { align: 'right', size: 12, c: 'red', o: Math.max(at(2), end) });
     },
   },
   '35.6': {
@@ -61,7 +61,7 @@ export default {
       { say: 'A force acts everywhere, and you walk a bending path through it. How much does it help you on the way?' },
       { say: 'Cut the path into straight steps. On each one the force is nearly the same all along.' },
       { say: 'Only the part of the force along the step counts. Green pushes you on, red holds you back. The part across does nothing.' },
-      { say: 'Force along the step times the length of the step: that is the work on this step. Add them up as you go.', move: 5 },
+      { say: 'Force along the step times the length of the step: that is the work on this step. Walk the path, as the pink dot does, and add them up.', move: 5 },
       { say: 'With more and shorter steps the total settles. Its limit is the line integral $\\int_C \\mathbf F \\cdot d\\mathbf r$.', move: 5 },
       { say: 'Bend the path between the same two ends. The work changes. What does that say about this force?' },
     ],

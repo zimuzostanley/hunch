@@ -483,7 +483,8 @@
   },
   "04-divide-and-conquer.tex > An unbalanced tree, to build instinct": {
    "skills": [
-    "uneven-trees"
+    "uneven-trees",
+    "uneven-splits"
    ],
    "lessons": [
     "4.6"
@@ -1022,11 +1023,13 @@
   "07-quicksort.tex > Engineering the real thing": {
    "skills": [
     "three-zones",
-    "depth-and-stack"
+    "depth-and-stack",
+    "introsort"
    ],
    "lessons": [
     "7.5",
-    "7.4"
+    "7.4",
+    "7.6"
    ]
   },
   "07-quicksort.tex > Putting it all together": {
@@ -1574,9 +1577,11 @@
   },
   "11-hash-tables.tex > Quadratic probing": {
    "skills": [
+    "growing-steps",
     "probe-paths"
    ],
    "lessons": [
+    "11.10",
     "11.4"
    ]
   },
@@ -1879,10 +1884,12 @@
   "13-red-black-trees.tex > Putting It All Together": {
    "skills": [
     "fat-nodes",
-    "rb-reasoning"
+    "rb-reasoning",
+    "join-trees"
    ],
    "lessons": [
-    "13.5"
+    "13.5",
+    "13.6"
    ]
   },
   "14-augmenting-data-structures.tex > What Question Are We Asking?": {
@@ -3478,10 +3485,12 @@
   },
   "24-single-source-shortest-paths.tex > The triangle inequality": {
    "skills": [
-    "relaxation"
+    "relaxation",
+    "limits-as-edges"
    ],
    "lessons": [
-    "24.1"
+    "24.1",
+    "24.9"
    ]
   },
   "24-single-source-shortest-paths.tex > Relaxation: the shared primitive": {
@@ -3534,10 +3543,12 @@
    "skills": [
     "dijkstra",
     "dijkstra-reasoning",
-    "which-shortest"
+    "which-shortest",
+    "copies-of-the-map"
    ],
    "lessons": [
-    "24"
+    "24",
+    "24.8"
    ]
   },
   "24-single-source-shortest-paths.tex > A complete numeric trace (2)": {
@@ -3589,10 +3600,12 @@
   "25-all-pairs-shortest-paths.tex > First Idea: Shortest Paths as Matrix ``Multiplication''": {
    "skills": [
     "min-plus",
-    "johnson"
+    "johnson",
+    "count-the-routes"
    ],
    "lessons": [
-    "25.1"
+    "25.1",
+    "25.8"
    ]
   },
   "25-all-pairs-shortest-paths.tex > The subproblem: shortest paths with a bounded number of edges": {
@@ -3649,10 +3662,12 @@
   "25-all-pairs-shortest-paths.tex > The recurrence: ``do I route through vertex $k$ or not?''": {
    "skills": [
     "floyd-warshall",
-    "stopover-sets"
+    "stopover-sets",
+    "repair-the-table"
    ],
    "lessons": [
-    "25"
+    "25",
+    "25.7"
    ]
   },
   "25-all-pairs-shortest-paths.tex > We only need two layers... actually one": {
@@ -5371,11 +5386,13 @@
   "36-machine-learning-algorithms.tex > The cost that $k$-means minimizes": {
    "skills": [
     "coming-to-rest",
-    "measure-the-error"
+    "measure-the-error",
+    "cuts-on-a-line"
    ],
    "lessons": [
     "36.2",
-    "36.1"
+    "36.1",
+    "36.8"
    ]
   },
   "36-machine-learning-algorithms.tex > Lloyd's algorithm": {
@@ -5428,10 +5445,12 @@
   "36-machine-learning-algorithms.tex > The update rule and the learning rate": {
    "skills": [
     "gradient-descent",
-    "downhill-steps"
+    "downhill-steps",
+    "steep-and-flat"
    ],
    "lessons": [
-    "36.3"
+    "36.3",
+    "36.9"
    ]
   },
   "36-machine-learning-algorithms.tex > A fully worked one-variable run": {
@@ -5530,10 +5549,12 @@
   },
   "37-appendix-summations.tex > Two properties you will use constantly": {
    "skills": [
-    "read-the-sigma"
+    "read-the-sigma",
+    "swap-the-sums"
    ],
    "lessons": [
-    "37.1"
+    "37.1",
+    "37.8"
    ]
   },
   "37-appendix-summations.tex > The arithmetic series": {
@@ -5591,10 +5612,12 @@
   "37-appendix-summations.tex > Telescoping: when the middle cancels": {
    "skills": [
     "cancel-the-middle",
-    "finite-sums"
+    "finite-sums",
+    "guess-and-fit"
    ],
    "lessons": [
-    "37.5"
+    "37.5",
+    "37.9"
    ]
   },
   "37-appendix-summations.tex > A field guide to the recurrences in this book": {
@@ -5664,10 +5687,12 @@
   },
   "38-appendix-sets-counting-probability.tex > Operations on sets": {
    "skills": [
-    "sets-exactly"
+    "sets-exactly",
+    "add-take-add"
    ],
    "lessons": [
-    "38.1"
+    "38.1",
+    "38.9"
    ]
   },
   "38-appendix-sets-counting-probability.tex > Ordered pairs, tuples, and the Cartesian product": {
@@ -5801,10 +5826,12 @@
   },
   "38-appendix-sets-counting-probability.tex > Expectation: the average value": {
    "skills": [
-    "add-averages"
+    "add-averages",
+    "one-step-ahead"
    ],
    "lessons": [
-    "38.6"
+    "38.6",
+    "38.95"
    ]
   },
   "38-appendix-sets-counting-probability.tex > Linearity of expectation": {

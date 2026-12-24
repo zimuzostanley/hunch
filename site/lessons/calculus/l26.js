@@ -9,7 +9,7 @@ export default {
       { say: 'The skin of the slice is a band. Its area is the distance round, $2\\pi r$, times its slanted width.' },
       { say: 'Move the slice towards the end of the ball. The band gets shorter: $r$ falls.' },
       { say: 'Go on. The skin is more and more tilted, so the same thickness cuts off a wider and wider band.' },
-      { say: 'The two effects cancel exactly. Radius times slant width stays the same all the way along.' },
+      { say: 'The two effects cancel exactly. Radius times slant width stays the same all the way along. This is the hat-box theorem of Archimedes.' },
       { say: 'Move the slice yourself. The band of the box around the ball has the same area too. What does this say about the whole skin?' },
     ],
     controls: [slider('x', 'place', -0.9, 0.9, 0.01, 0.4, n2), slider('w', 'thickness', 0.05, 0.4, 0.01, 0.15, n2)],

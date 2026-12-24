@@ -57,7 +57,7 @@ export default {
   '39.3': {
     title: 'Two starts a hair apart',
     beats: [
-      { say: 'Three simple equations move this point. It never settles, and it never repeats itself.', move: 6 },
+      { say: 'Three simple equations move this point. They are the Lorenz system, a tiny model of warm air. It never settles, and it never repeats itself.', move: 6 },
       { say: 'Now a second point, red, starts almost at the same place. For a long time you see only one.', move: 6 },
       { say: 'Then they part, and soon they have nothing to do with each other.', move: 4 },
       { say: 'Below is the gap between them, each line ten times the one below. On the whole it climbs along a straight line.', move: 3 },

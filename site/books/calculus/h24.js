@@ -6,12 +6,12 @@ const K = (k) => (k === 1 ? '' : `${k}`), sq = (a) => (a === 0 ? 'x^2' : `(${xm(
 
 // ---------- 24
 const theForm = (r) => {
-  const a = nonzero(r, -9, 9), q = int(r, 1, 12), m = pick(r, [2, 2, 3]), deg = m + 2, d = pick(r, [deg - 2, deg - 1, deg, deg, deg + 1]), k = int(r, 2, 9), c = nonzero(r, -9, 9), over = d >= deg, L = 'ABCDEFG';
-  const build = (poly, tower, lin) => { let i = 0; const n = () => L[i++], t = []; if (poly === 1) t.push(n()); if (poly === 2) t.push(`${n()}x`, n()); for (let j = tower ? 1 : m; j <= m; j++) t.push(`\\frac{${n()}}{${j === 1 ? xm(a) : `(${xm(a)})^${j}`}}`); t.push(`\\frac{${lin ? `${n()}x + ${n()}` : n()}}{x^2 + ${q}}`); return `$${t.join(' + ')}$`; };
-  const p = over ? d - deg + 1 : 0;
-  return pickQ(r, `Which form do you start from for $\\frac{${join(`${k}x^${d}`, `${c}`)}}{(${xm(a)})^${m}(x^2 + ${q})}$?`, build(p, true, true), [build(p, false, true), build(p, true, false), over ? build(0, true, true) : build(p, false, false)], [
+  const a = nonzero(r, -9, 9), q = int(r, 1, 12), m = pick(r, [2, 2, 3]), deg = m + 2, d = pick(r, [deg - 2, deg - 1, deg, deg, deg + 1]), k = int(r, 2, 9), c = nonzero(r, -9, 9), over = d >= deg, L = 'ABCDEFGH';
+  const build = (poly, tower, lin, top = m) => { let i = 0; const n = () => L[i++], t = []; if (poly === 1) t.push(n()); if (poly === 2) t.push(`${n()}x`, n()); for (let j = tower ? 1 : top; j <= top; j++) t.push(`\\frac{${n()}}{${j === 1 ? xm(a) : `(${xm(a)})^${j}`}}`); t.push(`\\frac{${lin ? `${n()}x + ${n()}` : n()}}{x^2 + ${q}}`); return `$${t.join(' + ')}$`; };
+  const p = over ? d - deg + 1 : 0, much = shuffle(r, [build(p, true, true, m + 1), ...(p < 2 ? [build(p + 1, true, true)] : [])]).slice(0, int(r, 0, 2)), few = shuffle(r, [build(p, false, true), build(p, true, false), over ? build(0, true, true) : build(p, false, false)]);
+  return pickQ(r, `Which form has every constant that it needs, and none to spare, for $\\frac{${join(`${k}x^${d}`, `${c}`)}}{(${xm(a)})^${m}(x^2 + ${q})}$?`, build(p, true, true), [...much, ...few].slice(0, 3), [
     over ? `The top has degree ${d}, the bottom ${deg}. So divide first. What comes out in front is a polynomial of degree ${d - deg}.` : `The top has degree ${d}, the bottom ${deg}. So nothing has to be divided out first.`,
-    `A repeated factor needs every power up to ${m}. A quadratic without real roots needs a top of the form $Bx + C$.`, `Check by counting: the fractions need ${deg} constants, as many as the degree of the bottom. With fewer the equations for them would clash.`]);
+    `A repeated factor needs every power up to ${m}. A quadratic without real roots needs a top of the form $Bx + C$.`, `Check by counting: the fractions need ${deg} constants, as many as the degree of the bottom. With fewer the equations for them would clash. Any others would come out as 0.`]);
 };
 const waveMoves = ['Split off one sine and put $u = \\cos$ of the angle', 'Split off one cosine and put $u = \\sin$ of the angle', 'Replace the squares by waves of twice the angle', 'Turn the product into a sum of two waves'];
 const waveMove = (r) => {
@@ -79,7 +79,7 @@ const chain = (r) => {
 };
 const density = (r) => {
   const c = int(r, 2, 60), v = int(r, 11, 60) / 10, w = pick(r, [1, 2, 3, 4, 5]), h = w / 1000, U = pick(r, [['metres', 'm'], ['seconds', 's'], ['hours', 'h'], ['kilograms', 'kg']]), n = (x) => `${Number(x.toFixed(6))}`;
-  return pickQ(r, `A quantity is measured in ${U[0]}. Its density is continuous, and at ${c} ${U[1]} it has the value ${v}. What does that say?`, `The chance of landing within ${h} ${U[1]} of ${c} ${U[1]} is about ${n(2 * h * v)}`, [`The chance of getting exactly ${c} ${U[1]} is ${v}`, `Such a density cannot exist, because ${v} is more than 1`, `The chance of landing within ${h} ${U[1]} of ${c} ${U[1]} is ${v}`], [
+  return pickQ(r, `A quantity is measured in ${U[0]}. Its density is continuous, and at ${c} ${U[1]} it has the value ${v}. What does that say?`, `The chance of landing within ${h} ${U[1]} of ${c} ${U[1]} is about ${n(2 * h * v)}`, [`The chance of getting exactly ${c} ${U[1]} is ${v}`, `Such a density cannot exist, because a chance is never more than 1, and ${v} is`, `The chance of landing within ${h} ${U[1]} of ${c} ${U[1]} is about ${v}`], [
     'A density is not a chance. It is chance per unit of length, just as a mass density is mass per unit of volume. To get a chance you need a width to multiply with.', `The window from ${n(c - h)} to ${n(c + h)} is ${n(2 * h)} wide, so its area is about $${v}\\cdot${n(2 * h)} = ${n(2 * h * v)}$.`, 'The height of a density may be as large as you like over a short stretch. What must be 1 is the whole area. And a single point has no width, so its chance is 0.']);
 };
 

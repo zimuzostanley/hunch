@@ -1,5 +1,5 @@
 // Chapter 11, second pass: does it matter, how big in which units, many tests, forking paths, peeking, the winner's curse, falling back, how many findings are true, mixed groups and missing cases.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, Phi, bell, MOVES, WHAT, either } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, asc, range, distinct, list, num, nums, table, pickOf, square, fixed, plot, intervals, order, flawed, verdict, Phi, bell, MOVES, WHAT, either } from './kit.js';
 
 export const film = { 'multiple-testing': '11', 'false-findings': '11.3' };
 
@@ -46,6 +46,12 @@ export default [
         ['A significant result now would show that the lift is worth having', false, `It would show that the lift is not zero. Whether ${P(d)} points are worth the cost is a separate question.`],
         [`The lift relative to the base, about ${P((100 * d) / a, 1)}%, will shrink`, false, 'Size of effect, relative or absolute, has nothing to do with the size of the study.'],
         [`The false-alarm rate of the test falls ${s}-fold`, false, 'It stays at the chosen level, usually 5%, whatever the sample size.'],
+        [`The new interval should be about ${k} times narrower`, false, `Its width goes like $1/\\sqrt n$, and $\\sqrt{${k}} = ${s}$.`],
+        [`The chance of finding this lift significant is about the same in both trials`, false, 'Power grows with the sample size when the effect stays the same.'],
+        [`The p-value will probably stay about the same, as the effect does`, false, 'The same gap is now many more standard errors from zero, so the p-value falls.'],
+        [`The lift found will probably lie closer to ${P(d)} points`, true, 'Both trials aim at the same lift. The larger one misses it by less on average.'],
+        [`The false-alarm rate of the test is the same in both trials`, true, 'It is the level you chose, usually 5%, whatever the sample size.'],
+        ['A significant result now could still be a lift too small to be worth having', true, `Significant means: not zero. Whether ${P(d)} points are worth the cost is a separate question.`],
       ], { flip: true });
     }],
   ] },
@@ -53,8 +59,8 @@ export default [
     [1350, 80, (r) => {
       const n = int(r, 10, 80), a = int(r, 40, 120), d = int(r, 2, 14), s = int(r, 6, 20), t = int(r, 6, 20), sp = Math.sqrt((s * s + t * t) / 2), [what, unit] = pick(r, WHAT);
       return nums(`Two groups of ${n} have mean ${what} ${a} and ${a + d} ${unit}, with SDs ${s} and ${t}. Find the pooled SD and Cohen's $d$, the gap between the means in pooled SDs. Give 2 decimal places.`, [['Pooled SD', sp, 0.011], ['Cohen’s d', d / sp, 0.0061]], [
-        `With equal group sizes the pooled variance is the plain average: $(${s * s} + ${t * t})/2 = ${X(sp * sp)}$. Its root is ${P(sp, 2)}. Averaging the SDs themselves is not quite the same.`,
-        `$d = ${d}/${X(sp, 2)} = ${X(d / sp, 2)}$.`,
+        `With equal group sizes the pooled variance is the plain average: $(${s * s} + ${t * t})/2 = ${X(sp * sp)}$. Its root is ${P(sp, 3)}. Averaging the SDs themselves is not quite the same.`,
+        `$d = ${d}/${X(sp, 3)} \\approx ${X(d / sp, 2)}$.`,
         `The group size ${n} is not used. It decides how well $d$ is known, not how large it is.`,
       ]);
     }],
@@ -117,7 +123,7 @@ export default [
     }],
     [1900, 120, (r) => {
       const n = pick(r, [500, 800, 1000, 1500, 2000, 4000, 5000]), a = int(r, 20, 90), b = a + int(r, 4, 60), rr = b / a, se = Math.sqrt(1 / a - 1 / n + 1 / b - 1 / n), lo = rr * Math.exp(-1.96 * se), hi = rr * Math.exp(1.96 * se), [c, e] = pick(r, RISK);
-      return nums(`Of ${gb(n)} cases without ${c}, ${a} had ${e}; of ${gb(n)} with it, ${b} did. The logarithm of the risk ratio has standard error $\\sqrt{1/${a} - 1/${n} + 1/${b} - 1/${n}} = ${X(se, 4)}$. Find the 95% interval for the risk ratio, using ± 1.96. Give 2 decimal places.`, [['Lower', lo, 0.0101], ['Upper', hi, 0.0101 + hi * 2e-3]], [
+      return nums(`Of ${gb(n)} cases without ${c}, ${a} had ${e}; of ${gb(n)} with it, ${b} did. The logarithm of the risk ratio has standard error $\\sqrt{\\frac{1}{${a}} - \\frac{1}{${n}} + \\frac{1}{${b}} - \\frac{1}{${n}}} = ${X(se, 4)}$. Find the 95% interval for the risk ratio, using ± 1.96. Give 2 decimal places.`, [['Lower', lo, 0.0101], ['Upper', hi, 0.0101 + hi * 2e-3]], [
         `The ratio is $${b}/${a} = ${X(rr, 3)}$, with logarithm ${P(Math.log(rr), 4)}. A ratio cannot fall below 0 but can grow without limit, so its error is lopsided. Its logarithm is nearly Normal.`,
         `Work there: $${X(Math.log(rr), 4)} \\pm 1.96 \\times ${X(se, 4)}$, that is ${P(Math.log(lo), 4)} to ${P(Math.log(hi), 4)}.`,
         `Go back with $e^x$: ${P(lo, 2)} to ${P(hi, 2)}. The estimate is not in the middle: the two ends are the same factor away from it, not the same distance.`,
@@ -132,6 +138,16 @@ export default [
         `$${X(Math.log(or), 4)} \\pm 1.96 \\times ${X(se, 4)}$ is ${P(Math.log(lo), 4)} to ${P(Math.log(hi), 4)}. Go back with $e^x$: ${P(lo, 2)} to ${P(hi, 2)}.`,
         lo > 1 || hi < 1 ? 'The interval leaves out 1, which stands for equal odds.' : 'The interval holds 1, so equal odds are not ruled out. For a ratio the neutral value is 1, not 0.',
       ], table(['', 'Ill', 'Healthy'], [[cause, a, b], ['Others', c, d]]));
+    }],
+    [2000, 140, (r) => {
+      const [c, e] = pick(r, RISK), est = 0.4 + 2.6 * r(), s = 0.06 + 0.3 * r(), lo = round(est * Math.exp(-1.96 * s), 2), hi = round(est * Math.exp(1.96 * s), 2), l = (Math.log(lo) + Math.log(hi)) / 2, se = (Math.log(hi) - Math.log(lo)) / 3.92, z = l / se;
+      if (lo < 0.2 || Math.abs(z) < 0.5 || Math.abs(z) > 5) return null;
+      return nums(`About ${c} and ${e}, a paper prints only this: “95% interval for the risk ratio ${P(lo)} to ${P(hi)}”. The interval was built on the log scale, with ± 1.96. Recover the estimated risk ratio (2 decimal places), and find how many standard errors its logarithm lies from no effect (1 decimal place).`, [['Risk ratio', Math.exp(l), 0.0101], ['Standard errors', Math.abs(z), 0.11]], [
+        `On the log scale the interval is even: ${P(Math.log(lo), 4)} to ${P(Math.log(hi), 4)}, with middle ${P(l, 4)}. So the estimate is $\\sqrt{${lo} \\times ${hi}} \\approx ${X(Math.exp(l), 2)}$.`,
+        `The interval is $2 \\times 1.96 = 3.92$ standard errors wide, so one is ${P(se, 4)}.`,
+        `No effect is a ratio of 1, with logarithm 0. The distance is $${X(Math.abs(l), 4)}/${X(se, 4)} \\approx ${X(Math.abs(z), 2)}$.`,
+        `That gives a two-sided p-value of about ${P(2 * (1 - Phi(Math.abs(z))), 3) === '0' ? 'less than 0.001' : P(2 * (1 - Phi(Math.abs(z))), 3)}. An interval holds everything a p-value does, and more.`.replace('about less', 'less'),
+      ]);
     }],
   ] },
   { id: 'interval-over-p', name: 'What a p-value leaves out', lesson: '11.6', rungs: [
@@ -209,8 +225,10 @@ export default [
     [1450, 70, (r) => {
       const m = int(r, 6, 8), q = pick(r, [0.05, 0.1]), K = int(r, 3, m - 2), j = int(r, 2, K - 1), line = range(m, (i) => (q * (i + 1)) / m), p = line.map((l, i) => (i >= K ? Math.min(0.95, l * (1.2 + 0.5 * r()) + 0.05 * (i - K)) : i === j - 1 ? l * 1.06 : l * (0.35 + 0.6 * r()))), s = asc(p).map((x) => round(x, 3)), under = range(m).filter((i) => s[i] <= line[i]);
       if (bhCount(s, q) !== K || !distinct(s) || s[0] < 0.001 || s.some((x, i) => Math.abs(x - line[i]) < 0.0006) || under.length === K) return null;
-      const say = (n) => (n === 0 ? 'None' : `Numbers 1 to ${n}`), first = range(m).find((i) => s[i] > line[i]);
-      return pickOf(r, `Benjamini-Hochberg is applied with false discovery rate ${q}. The table shows the ${m} p-values in order, and the line $${q}k/${m}$. Which tests does it reject?`, say(K), [first === 1 ? 'Number 1' : say(first), `Numbers ${under.map((i) => i + 1).join(', ')} only`, say(Math.min(m, K + 1)), say(s.filter((x) => x <= q).length)], [
+      const say = (n) => (n === 1 ? 'Number 1' : `Numbers 1 to ${n}`), first = range(m).find((i) => s[i] > line[i]), most = s.filter((x) => x <= q).length;
+      const over = range(K).filter((i) => !under.includes(i)).map((i) => i + 1).join(' and '), ask = `Benjamini-Hochberg is applied with false discovery rate ${q}. The table shows the ${m} p-values in order, and the line $${q}k/${m}$. Which tests does it reject?`;
+      const four = (...rest) => (r() < 0.5 ? square(r, ask, (n, skip) => (skip ? `Numbers 1 to ${n}, but not ${over}` : say(n)), [K, [K + 1, most]], [false, [true]], ...rest) : pickOf(r, ask, say(K), [say(first), ...sample(r, [...new Set([K - 1, K + 1, most, Math.min(m, K + 2)])].filter((n) => n !== K && n !== first), 2).map(say)], ...rest));
+      return four([
         `Go to the last p-value at or under the line: number ${K}, ${s[K - 1]} against ${P(line[K - 1])}.`,
         `Reject it and everything smaller. Number ${j} is over its own line and is still rejected.`,
         'The rule looks for the last crossing, not the first failure. Holm\'s method does the opposite, and stops at the first failure.',
@@ -328,7 +346,7 @@ export default [
       if (Math.abs(c) > 3 || Math.abs(c) < 0.03) return null;
       return num(`A trial of ${t} is planned for ${gb(n)} people. After ${pct(f, 0)} of them, $z = ${X(z)}$. At the end $z$ will be $\\sqrt{${f}} \\times ${X(z)} + \\sqrt{${X(1 - f)}}\\,Z$, where $Z$ is standard Normal if nothing is going on. In that case, what is the chance of ending above 1.96? $\\Phi(${P(Math.abs(g), 3)}) = ${X(Phi(Math.abs(g)), 4)}$. Percent, 1 decimal place.`, 100 * (1 - Phi(g)), [
         `So far the total carries $\\sqrt{${f}} \\times ${X(z)} = ${X(Math.sqrt(f) * z, 3)}$. The rest must supply $1.96 - ${X(Math.sqrt(f) * z, 3).replace(/^-(.*)/, '(-$1)')} = ${X(1.96 - Math.sqrt(f) * z, 3)}$.`,
-        `So $Z$ must exceed $${X(1.96 - Math.sqrt(f) * z, 3)}/\\sqrt{${X(1 - f)}} = ${X(g, 3)}$, which has chance ${P(1 - Phi(g), 4)}.`,
+        `So $Z$ must exceed $${X(1.96 - Math.sqrt(f) * z, 4)}/\\sqrt{${X(1 - f)}} \\approx ${X(g, 3)}$, which has chance ${P(1 - Phi(g), 4)}.`,
         z > 1.96 ? 'A trial that is over the line early often drifts back. Stopping at that moment keeps the luck and throws away the correction.' : 'Before any data the chance was 2.5%. Looking has changed it, and that is why a rule that reacts to the looks has a different error rate.',
       ], { near: 0.07, unit: '%' });
     }],
@@ -438,17 +456,18 @@ export default [
     [1500, 70, (r) => {
       const after = r() < 0.45, [e, h, things, did, how] = pick(r, after ? LATER : SPLIT), Ae = int(r, 4, 12) * 10, Ah = int(r, 20, 40) * 10, Be = int(r, 20, 40) * 10, Bh = after ? Ae + Ah - Be + pick(r, [-10, 0, 10]) : int(r, 4, 12) * 10, pe = int(r, 80, 90), ph = int(r, 50, 65), g = int(r, 3, 8), a1 = Math.round((Ae * (pe + g)) / 100), a2 = Math.round((Ah * (ph + g)) / 100), b1 = Math.round((Be * pe) / 100), b2 = Math.round((Bh * ph) / 100), A = (a1 + a2) / (Ae + Ah), B = (b1 + b2) / (Be + Bh);
       if (!(Bh >= 40 && B - A > 0.03 && a1 / Ae > b1 / Be + 0.01 && a2 / Ah > b2 / Bh + 0.01)) return null;
-      const forA = `A does better: it leads on both kinds, and B just had more of the first`, forB = `B does better: ${pct(B, 0)} overall against ${pct(A, 0)}, and that is a fair comparison`, no = ['A when the kind of a case is known beforehand, but B when nobody has recorded it', 'Neither: the parts and the total contradict each other'], tab = table(['Kind', 'Method A', 'Method B'], [[e, `${a1} of ${Ae}`, `${b1} of ${Be}`], [h, `${a2} of ${Ah}`, `${b2} of ${Bh}`]]);
-      if (after) return pickOf(r, `A coin decided which of two methods each of the ${things} got. The table counts those ${did}. The kind was recorded a month later, and ${how}. Which reading is best?`, forB, [forA, ...no], [
-        `A coin made the two groups alike at the start, so the overall rates compare the methods fairly: ${pct(B, 0)} against ${pct(A, 0)}.`,
+      // Which of the two methods stands first in the table, and so is called A, is decided by a coin. The options cross the two names with the two ways of comparing.
+      const first = r() < 0.5, swap = (s) => (first ? s : s.replace(/\b[AB]\b/g, (x) => (x === 'A' ? 'B' : 'A'))), say = (who, how) => swap(`${who} does better: ${how}`), kinds = 'compare them within each kind', whole = 'compare the overall rates', cell = [[`${a1} of ${Ae}`, `${b1} of ${Be}`], [`${a2} of ${Ah}`, `${b2} of ${Bh}`]].map((c) => (first ? c : c.reverse())), tab = table(['Kind', 'Method A', 'Method B'], [[e, ...cell[0]], [h, ...cell[1]]]);
+      if (after) return square(r, `A coin decided which of two methods each of the ${things} got. The table counts those ${did}. The kind was recorded a month later, and ${swap(how)}. Which reading is best?`, say, ['B', ['A']], [whole, [kinds]], [
+        `The coin made the two groups alike at the start, so the overall rates compare the methods fairly: ${pct(B, 0)} against ${pct(A, 0)}.`,
         `The kind is not a confounder here, because it came after. Moving cases to "${e.toLowerCase()}" is part of what B does for them, and splitting by it takes that benefit away.`,
         'So the same table can call for either reading. What decides is whether the kind came before the method and influenced the choice, or came after it as a result.',
-      ], tab);
-      return pickOf(r, `Two methods were used on ${things}. The table counts those ${did}. The kind was known before a method was chosen, and it influenced the choice. Which reading is best?`, forA, [forB, ...no], [
+      ].map(swap), tab);
+      return square(r, `Two methods were used on ${things}. The table counts those ${did}. The kind was known before a method was chosen, and it influenced the choice. Which reading is best?`, say, ['A', ['B']], [kinds, [whole]], [
         `${e}: ${pct(a1 / Ae, 0)} for A, ${pct(b1 / Be, 0)} for B. ${h}: ${pct(a2 / Ah, 0)} for A, ${pct(b2 / Bh, 0)} for B. A leads in both.`,
         `Overall B leads because ${pct(Be / (Be + Bh), 0)} of its ${things} were ${e.toLowerCase()}, against ${pct(Ae / (Ae + Ah), 0)} for A.`,
         'If A is better whichever kind it is, it is better when the kind is unknown too. The overall figures compare mixes, not methods.',
-      ], tab);
+      ].map(swap), tab);
     }],
     [1750, 110, (r) => {
       const [e, h, things, did] = pick(r, SPLIT), pA = [int(r, 80, 95), int(r, 55, 75)], pB = pA.map((x) => x - int(r, 3, 12)), n = [int(r, 2, 9) * 100, int(r, 2, 9) * 100], sh = n[0] / (n[0] + n[1]), f = (p) => p[0] * sh + p[1] * (1 - sh);
@@ -490,14 +509,14 @@ export default [
   { id: 'read-a-claim', name: 'Questions to ask of a claim', lesson: '11.8', rungs: [
     [1500, 60, (r) => {
       const [t, m] = pick(r, TESTED), [u, act] = pick(r, DO), p = int(r, 11, 49) / 1000, l = int(r, 12, 60), n = int(r, 5, 40), N = int(r, 2, 60) * 50, Q = ['How many measures were tested?', 'Was the stopping time fixed in advance?', 'What is the rate without it?', 'How were they chosen, and compared with whom?', 'What happened to those who dropped out?', 'Is the effect large enough to matter?'];
-      const k = int(r, 0, 5), text = [
-        `${cap(t)}, tried on ${gb(N)} people, lifts ${m} by ${l}% ($p = ${p}$). Of the ${n} measures on the page, this is the one to celebrate`,
-        `We checked the trial of ${t} each morning and ended it on day ${n}, when ${m} had risen by ${l}% and $p$ had reached ${p}`,
-        `${cap(u)} raises the chance that people ${act} by ${l}%, in one planned comparison of ${gb(N)} people fixed in advance ($p = ${p}$)`,
-        `The ${n} branches with the worst figures last quarter were given a new manager. This quarter they are up ${l}%`,
-        `Those who kept up ${pick(r, ['the diet', 'the course', 'the exercise plan', 'the sleep routine'])} for ${n} weeks did ${l}% better on the one planned measure. ${gb(N)} people had started`,
-        `With ${gb(N * 10000)} people per arm, ${u} raises the share who ${act} from ${l}% to ${P(l + 0.02)}%, a highly significant result ($p < 0.001$)`][k];
-      const amb = { 0: [2, 5], 1: [2, 5, 0], 2: [5], 3: [2, 5, 0], 4: [2, 5, 3], 5: [] }[k], opts = shuffle(r, [k, ...shuffle(r, range(6).filter((i) => i !== k && !amb.includes(i))).slice(0, 3)]);
+      const k = int(r, 0, 5), a = int(r, 20, 90), b = Math.round(a * (1 + l / 100)), text = [
+        `A coin split ${gb(N)} people for a trial of ${t}, with its end fixed in advance. It takes ${m} from ${a} to ${b}, plenty to pay for it ($p = ${p}$). Of the ${n} measures on the page, this is the one to celebrate`,
+        `A coin split ${gb(N)} people for a trial of ${t}, with one measure named beforehand. We checked it each morning and ended it on day ${n}, when ${m} had gone from ${a} to ${b}, plenty to pay for it, and $p$ had reached ${p}`,
+        `${cap(u)} raises the chance that people ${act} by ${l}%, in one comparison of ${gb(N)} people split by a coin, with its measure and its end fixed in advance ($p = ${p}$)`,
+        `The ${n} branches with the worst figures last quarter were all given a new manager. By this quarter, the date set beforehand, the one planned figure has gone from ${a} to ${b}, worth far more than the managers cost`,
+        `Those who kept up ${pick(r, ['the diet', 'the course', 'the exercise plan', 'the sleep routine'])} for all ${n} planned weeks did ${l}% better on the one planned measure than a group left alone, a gain well worth having. A coin had put ${gb(N)} people on it`,
+        `With ${gb(N * 10000)} people per arm, split by a coin and counted at the end planned, ${u} raises the share who ${act}, the one measure planned, from ${l}% to ${P(l + 0.02)}% ($p < 0.001$)`][k];
+      const amb = { 2: [5], 4: [2] }[k] ?? [], opts = shuffle(r, [k, ...shuffle(r, range(6).filter((i) => i !== k && !amb.includes(i))).slice(0, 3)]);
       return fixed(`"${text}." Which question goes to the main weakness?`, opts.map((i) => Q[i]), opts.indexOf(k), [
         [`With ${n} measures and nothing going on, a p-value under 0.05 turns up with chance ${pct(1 - 0.95 ** n, 0)}.`, 'Stopping at the first good day picks a lucky moment. The p-value supposes that the length was fixed.', `${l}% of what? From 2% it is a fraction of a point. A relative rise means little without its base.`, 'Branches picked for a bad quarter tend to recover by themselves. Equally bad branches without the change are needed for comparison.', 'Those it did not suit are likely to have stopped, so the average is over the ones who did well.', 'A rise of 0.02 points is real and tiny. With so many people almost any difference is significant.'][k],
         'The rest of the claim may be sound. One such gap is enough to withhold belief.',

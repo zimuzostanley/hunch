@@ -1,5 +1,5 @@
 // Chapter 22: storing graphs, and why the two searches are right.
-import { PUT, S, adjacency, and, bfs, byName, comma, components, connected, dfs, digraph, fixed, flawed, graph, int, judge, names, num, nums, oneOf, pick, pickOf, proof, range, reach, s, sample, shuffle, lettered, sum, table, tc, text, tidy, word } from './b-lib.js';
+import { PUT, S, adjacency, and, bfs, byName, comma, components, connected, dfs, digraph, fixed, flawed, graph, int, judge, names, num, nums, oneOf, pick, pickOf, proof, range, reach, s, sample, shuffle, lettered, sum, table, tc, text, thin, tidy, word } from './b-lib.js';
 
 // Letters that no other name in a proof uses: not s, z, C, G, E or V.
 const two = (r) => sample(r, 'ABDFHJKLMNPRTUWXY'.split(''), 2), ab = 'Vertices and neighbours are taken in alphabetical order.';
@@ -33,7 +33,7 @@ const queueProof = (r) => { const [v, w] = two(r), k = int(r, 2, 30);
     [`Before the step the queue is sorted, ${v} is at its front, and its last entry has distance at most ${k + 1}.`, []],
     [`Every white neighbour of ${v} joins at the back with distance ${k + 1}.`, [0]],
     [`No entry already waiting has a distance above ${k + 1}, so adding ${k + 1} at the back keeps the queue sorted.`, [0, 1]],
-    [`The new front ${w} stood behind ${v}, so its distance is at least ${k}.`, [0]],
+    [`The new front ${w} stood behind ${v} or has just joined, so its distance is at least ${k}.`, [0, 1]],
     [`Front and back therefore differ by at most 1, and the invariant holds again.`, [1, 2, 3]],
   ], [`Start from what is assumed about the queue, then follow what the step changes: the back, and the front.`, `Every distance now lies between ${k} and ${k + 1}. An invariant is proved by showing that one step cannot break it.`], { data: { k } }); };
 const oddProof = (r) => { const [x, y] = two(r), k = int(r, 2, 30);
@@ -198,6 +198,6 @@ export default [22, 'Graph traversal: BFS and DFS',
   S('topological-reasoning', 'What an order must obey', '22.5', [1450, 70, always], [1600, 110, countPaths], [1750, 120, topoFlaw], [1850, 130, oneOf(finishProof, onlyOne)]),
   S('components', 'Strongly connected components', '22.6', [1500, 90, addEdge], [1850, 130, oneOf(sameParts, noLoop)]),
   S('two-searches', 'Two searches find the components', '22.7', [1700, 130, secondRoots], [1900, 130, lemma], [2050, 200, wrongFix]),
-  S('two-colours', 'Two colours or an odd cycle', '22.8', [1400, 60, keepTwo], [1600, 80, twoWays], [1800, 120, oneOf(oddProof, evenProof)]),
+  S('two-colours', 'Two colours or an odd cycle', '22.8', [1400, 60, keepTwo], [1600, 80, thin(twoWays, { 2: 0.75 })], [1800, 120, oneOf(oddProof, evenProof)]),
   S('which-search', 'Which search does it need?', '22.7', [1500, 45, whichSearch]),
 ];

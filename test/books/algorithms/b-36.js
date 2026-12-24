@@ -61,6 +61,17 @@ export default {
     (q) => rows(q).filter(([, t]) => { const [A, B] = t.split(' and - ').map((s) => [...s.matchAll(/\((\d), (\d)\)/g)].map((m) => [+m[1], +m[2], 1])); return learn([...A.map((x) => [x, 1]), ...B.map((x) => [x, -1])], 4000); }).map((x) => x[0]).join(''),
     (q) => { const p = flat(q), v = [...p.claim.matchAll(/\((-?\d+), (-?\d+)\)/g)].map((m) => [+m[1], +m[2]]); if (v.length) { const [P, R, Q, T] = v; assert.deepEqual([P[0] + R[0], P[1] + R[1]], [Q[0] + T[0], Q[1] + T[1]]); return proved(p, [[/w \* \((-?\d+), (-?\d+)\) \+ 2b/, (m) => +m[1] === P[0] + R[0] && +m[2] === P[1] + R[1]]]); } return proved(p); },
   ],
+  'cuts-on-a-line': [
+    // All ways to colour the points with two colours.
+    (q) => { const xs = ints(plain(q.ask).match(/points ([\d, ]+) on/)[1]), cost = (L) => { const m = add(L) / L.length; return add(L.map((x) => (x - m) ** 2)); }; let best = [Infinity]; for (const m of upto(2 ** xs.length - 1, 1)) { const [A, B] = [0, 1].map((s) => xs.filter((_, i) => ((m >> i) & 1) === s)), c = cost(A) + cost(B); if (c < best[0] - 1e-9) best = [c, add(A) / A.length > add(B) / B.length ? A.length : B.length]; } return best; },
+    // All sets of cuts, with the costs read from the table.
+    (q) => { const T = rows(q), cost = (i, j) => (i === j ? 0 : Number(T[i - 1][j - 1])), least = (k) => Math.min(...upto(32).map((m) => upto(6, 1).filter((c) => (m >> (c - 1)) & 1)).filter((c) => c.length === k - 1).map((c) => { const e = [0, ...c, 6]; return add(e.slice(1).map((x, i) => cost(e[i] + 1, x))); })); return [least(2), least(3)]; },
+  ],
+  'steep-and-flat': [
+    // The best step size by searching; the limit by halving.
+    (q) => { const half = /\)\/2\$/.test(q.ask) ? 0.5 : 1, [a, b] = grab(plain(q.ask), /(\d+)x\^2 \+ (\d+)y\^2/).map((x) => x * half), worst = (e) => Math.max(Math.abs(1 - 2 * a * e), Math.abs(1 - 2 * b * e)); let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (worst(m) < 1) lo = m; else hi = m; } const e = lowest(worst, 0, 1); return [lo, e, worst(e)]; },
+    (q) => { const s = plain(q.ask), [a, b, c] = s.match(/\$(\d*)x\^2 \+ (\d+)y\^2 \+ (\d+)z/).slice(1).map((x) => +(x || 1)), [D, eps, c0, c2] = grab(s, /distance (\d+) from .* below ([\d.]+)\? .* that (\d+) becomes (\d+)/); assert.equal(c, c0); const walk = (L) => { const e = lowest((e) => Math.max(...L.map((x) => Math.abs(1 - 2 * x * e))), 0, 1); let v = L.map(() => D), k = 0; while (v.some((x) => Math.abs(x) >= eps)) { v = v.map((x, i) => x - e * 2 * L[i] * x); k++; } return k; }; return [walk([a, b, c]), walk([a, b, c2])]; },
+  ],
   'mistake-bound': [
     (q) => { const [R, g] = grab(plain(q.ask), /distance ([\d.]+) of .* least ([\d.]+) away/), b = Math.round((R / g) ** 2); return [b, b, Math.round((R / (g / 2)) ** 2)]; },
     (q) => { theorems(); const [a, c, sg, b, d] = grab(plain(q.ask), /u = \((\d+)\/(\d+), (-?)(\d+)\/(\d+)\)/), u = [a / c, ((sg === '-' ? -1 : 1) * b) / d], P = rows(q).map((x) => x.map(Number)); close(score(u, u), 1); const g = Math.min(...P.map(([x, y, l]) => l * score(u, [x, y]))), R2 = Math.max(...P.map(([x, y]) => x * x + y * y)); assert.ok(g > 0); return [g, R2, Math.floor(R2 / (g * g) + 1e-9)]; },

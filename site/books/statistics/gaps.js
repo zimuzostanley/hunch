@@ -127,9 +127,9 @@ export const gaps = {
   4: [
     { id: 'zero-correlation', name: 'A perfect rule, a weak correlation', lesson: '4.8', rungs: [
       [1500, 110, (r) => {
-        const m = int(r, 2, 20), v = m + pick(r, [0, 0, -1, 1, -2, 2]), a = pick(r, [1, 2, 3, -1, -2]), c = int(r, 0, 40), sq = r() < 0.6, x = range(5, (i) => m - 2 + i), y = x.map((u) => c + 1 + a * (sq ? (u - v) ** 2 : Math.abs(u - v))), my = mean(y), Sxy = sum(x.map((u, i) => (u - m) * (y[i] - my))), Syy = sum(y.map((u) => (u - my) ** 2)), R = Sxy / Math.sqrt(10 * Syy);
-        if (Math.abs(R) > 0.995) return null;
-        return num(`For $x = ${x.join(', ')}$, the value of $y$ is given exactly by $y = ${c + 1} ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}${sq ? `(x - ${v})^2` : `|x - ${v}|`}$. Find Pearson's correlation $r$ over these five points, to 2 decimal places.`, R, [
+        const m = int(r, 2, 20), v = m + pick(r, [0, 0, -1, 1, -2, 2]), a = pick(r, [1, 2, 3, -1, -2]), c = int(r, 0, 40), sq = r() < 0.6, x = range(5, (i) => m - 2 + i), y = x.map((u) => c + 1 + a * (sq ? (u - v) ** 2 : Math.abs(u - v))), dull = v === m && r() < 0.6, my = mean(y), Sxy = sum(x.map((u, i) => (u - m) * (y[i] - my))), Syy = sum(y.map((u) => (u - my) ** 2)), R = Sxy / Math.sqrt(10 * Syy);
+        if (Math.abs(R) > 0.995 || dull) return null;
+        return num(`For $x =${x.join(', ')}$, the value of $y$ is given exactly by $y = ${c + 1} ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}${sq ? `(x - ${v})^2` : `|x - ${v}|`}$. Find Pearson's correlation $r$ over these five points, to 2 decimal places.`, R, [
           `The $y$ values are ${list(y)}, with mean ${P(my)}. The deviations of $x$ are −2, −1, 0, 1, 2.`, `Their products with the deviations of $y$ add to ${P(Sxy)}.`, Sxy === 0 ? 'What the left half adds, the right half takes away, because the curve is symmetric about the middle of the $x$ values. So $r = 0$.' : `$r = ${X(Sxy)}/\\sqrt{10 \\times ${X(Syy)}} = ${X(R, 2)}$. ${Math.abs(v - m) === 2 ? 'The turning point is at one end, so $y$ moves only one way, but not in a straight line.' : 'The turning point is off the centre, so one arm outweighs the other.'}`, 'The rule is exact in every case. $r$ reports only how well one straight line does.',
         ], { near: 0.0061 });
       }],
@@ -150,6 +150,7 @@ export const gaps = {
     { id: 'correlation-interval', name: 'An interval for a correlation', lesson: '7.8', rungs: [
       [1700, 110, (r) => {
         const R = pick(r, [1, 1, 1, -1]) * int(r, 10, 92) / 100, n = int(r, 10, 200), z = Math.atanh(R), e = 1 / Math.sqrt(n - 3), lo = z - 1.96 * e, hi = z + 1.96 * e;
+        if (Math.min(Math.abs(lo), Math.abs(hi)) < 0.02) return null;
         return nums(`${n} independent pairs have correlation ${P(R)}. On the scale $z = \\tanh^{-1}(r)$ the standard error is about $1/\\sqrt{n - 3}$. Build a 95% interval for $z$, then bring its ends back with $\\tanh$. Give 2 decimal places.`, [['Lower', Math.tanh(lo), 0.0061], ['Upper', Math.tanh(hi), 0.0061]], [
           `$\\tanh^{-1}(${R}) = ${X(z)}$ and the standard error is $1/\\sqrt{${n - 3}} = ${X(e)}$.`, `On the $z$ scale: ${P(lo, 3)} to ${P(hi, 3)}.`, `Back with $\\tanh$: ${P(Math.tanh(lo), 2)} to ${P(Math.tanh(hi), 2)}.`, `It reaches ${P(R - Math.tanh(lo), 2)} below and ${P(Math.tanh(hi) - R, 2)} above. A correlation cannot pass ±1, so the side nearer to a limit is squeezed. A plain ± would ignore that.`,
         ]);
@@ -165,8 +166,9 @@ export const gaps = {
   8: [
     { id: 'interval-coverage', name: 'Do bootstrap intervals keep their promise?', lesson: '8.6', rungs: [
       [1600, 90, (r) => {
-        const S = pick(r, [2000, 4000, 5000, 10000]), n = pick(r, [15, 25, 40, 60, 100, 200]), e = Math.sqrt((0.95 * 0.05) / S), all = [['Exact, order statistics', 0.951 + 0.018 * r()], ...['Percentile', 'BCa'].map((a) => [a, 0.95 - (r() < 0.6 ? 3.3 * e + r() * (0.021 - 3.3 * e) : 1.6 * r() * e)]), ['Basic', 0.95 - Math.max(5 * e, 0.03 + 0.1 * r())]].map(([a, v]) => [a, round(v, 4)]), low = all.filter(([, v]) => v < 0.95 - 3 * e).map((v) => v[0]), nm = (a) => a.map((v) => v.split(',')[0]).join(', ');
-        return pickOf(r, `Someone draws ${gb(S)} samples of ${n} from a population whose median is known. For each sample four 95% intervals for the median are built. The table gives the share that contained the true median. Which methods fall short by more than 3 simulation standard errors?`, nm(low), [nm(all.map((v) => v[0])), nm(all.filter(([, v]) => v < 0.95).map((v) => v[0])), low.length > 1 ? 'Basic' : 'Percentile, Basic', low.includes('BCa') ? 'Percentile, Basic' : 'BCa, Basic', 'Percentile, BCa', 'Exact'].filter((v) => v !== nm(low)), [
+        const S = pick(r, [2000, 4000, 5000, 10000]), n = pick(r, [15, 25, 40, 60, 100, 200]), e = Math.sqrt((0.95 * 0.05) / S), fall = 1 + int(r, 0, 6), all = [['Exact, order statistics', 0.951 + 0.018 * r()], ...['Percentile', 'BCa', 'Basic'].map((a, i) => [a, 0.95 - (fall & (1 << i) ? 3.3 * e + r() * (0.024 - 3.3 * e) + (i === 2 ? 0.05 * r() : 0) : 1.6 * (r() - 0.2) * e)])].map(([a, v]) => [a, round(v, 4)]), low = all.filter(([, v]) => v < 0.95 - 3 * e).map((v) => v[0]), nm = (a) => a.map((v) => v.split(',')[0]).join(', '), sets = range(7, (i) => nm(['Percentile', 'BCa', 'Basic'].filter((_, j) => (i + 1) & (1 << j))));
+        if (!low.length || all.some(([, v]) => Math.abs(v - 0.95 + 3 * e) < 0.0003)) return null;
+        return pickOf(r, `Someone draws ${gb(S)} samples of ${n} from a population whose median is known. For each sample four 95% intervals for the median are built. The table gives the share that contained the true median. Which methods fall short by more than 3 simulation standard errors?`, nm(low), sample(r, sets.filter((v) => v !== nm(low)), 3), [
           `If a method kept its promise, its share would scatter around 95% with standard error $\\sqrt{0.95 \\times 0.05/${S}} = ${X(e)}$, or ${P(100 * e, 2)} points.`, `So the line is at ${P(100 * (0.95 - 3 * e), 2)}%. Below it: ${nm(low)}.`, 'For a median the exact interval is safe by construction. The percentile and BCa intervals tend to run a point or two short, and the basic one can miss badly, because it mirrors a skewed and lumpy distribution.',
         ], table(['Interval', 'Share that held the median'], all.map(([a, v]) => [a, `${P(100 * v, 2)}%`])));
       }],

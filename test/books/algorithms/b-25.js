@@ -38,6 +38,19 @@ export default {
     (q) => { const [c] = grab(q.claim, /weight (-?\d+), not 0/); return judgeFlaw(q, [[/lies on no cycle/, true], [/make new negative cycles/, false, /No edge enters s/], [/is (-?\d+) plus what/, (m) => +m[1] === c], [/multiplied/, false, /Nothing is multiplied/], [/shift cancels/, true], [/counts twice/, false, /once with \+/], [/^So the new weights are zero or more/, true]]); },
     (q) => { facts(); return /cycle of/.test(q.claim) ? proved(q, [[/Each of the (\d+) edges/, (m) => +m[1] === grab(q.claim, /cycle of (\d+)/)[0]]]) : proved(q, [[/^So h\(\w\) ≤ h\(\w\) - (\d+)/, (m) => +m[1] === grab(q.claim, /weight -(\d+)/)[0]]]); },
   ],
+  'repair-the-table': [
+    // The old table as roads, the new road added, and everything worked out again.
+    (q) => { const M = mat(q), [u, w0, len, a, b] = grab(q.ask, /from (\d) to (\d) is opened, of length (\d+)\. What is the distance from (\d) to (\d) then/), N = M.map((x) => [...x]); N[u - 1][w0 - 1] = Math.min(N[u - 1][w0 - 1], len); const D = walks(N, 6); return [D[a - 1][b - 1], add(D.map((x, i) => x.filter((y, j) => y < M[i][j]).length))]; },
+    // Every round trip from 6 through one or more old places, leaving and entering by different roads.
+    (q) => { const M = mat(q), R = Object.fromEntries([...q.ask.matchAll(/(\d) \(length (\d+)\)/g)].map((m) => [+m[1], +m[2]])), [a, b] = grab(q.ask, /from (\d) to (\d) now/); let best = INF; const go = (p, len) => { const at = p.at(-1); if (p.length > 1 && R[at]) best = Math.min(best, len + R[at]); for (const x of upto(6, 1)) if (!p.includes(x)) go([...p, x], len + M[at - 1][x - 1]); }; for (const x of Object.keys(R)) go([+x], R[x]);
+      const N = upto(6).map((i) => upto(6).map((j) => (i === j ? 0 : i < 5 && j < 5 ? M[i][j] : R[Math.min(i, j) + 1] ?? INF))); return [best, walks(N, 7)[a - 1][b - 1]]; },
+  ],
+  'count-the-routes': [
+    // Find a map with this table by trying all maps on five places, then follow every route.
+    (q) => { const S = mat(q), P = upto(5).flatMap((i) => upto(5).filter((j) => j > i).map((j) => [i, j])), [a, b] = grab(q.ask, /from (\d) to (\d) with exactly 4/); const joined = (m) => { const N = upto(5).map(() => []); P.forEach(([i, j], k) => { if ((m >> k) & 1) { N[i].push(j); N[j].push(i); } }); return N; }, fits = (N) => S.every((x, i) => x.every((y, j) => N[i].filter((k) => N[j].includes(k)).length === y)); const hits = upto(1024).filter((m) => fits(joined(m))); assert.ok(hits.length); const go = (N, x, left) => (left ? add(N[x].map((y) => go(N, y, left - 1))) : +(x === b - 1)), out = hits.map((m) => [P.filter((_, k) => (m >> k) & 1).length, go(joined(m), a - 1, 4)]); out.forEach((o) => assert.deepEqual(o, out[0])); return out[0]; },
+    // Write out all the words.
+    (q) => { const F = Object.fromEntries(rows(q).map(([x, y]) => [x, y.split(', ')])), [n, a, b] = grab(q.ask, /of length (\d+) are there\? .* begin with (\w) and end with (\w)\?/); let all = 0, some = 0; const go = (first, last, len) => { if (len === n) { all++; if (first === a && last === b) some++; return; } for (const y of F[last]) go(first, y, len + 1); }; Object.keys(F).forEach((x) => go(x, x, 1)); return [all, some]; },
+  ],
   'apsp-choice': [
     (q) => { const [n, d] = grab(flat(q.ask), /There are (\d+) \w+, each with (\d+)/), one = /from one of the/.test(q.ask), minus = /negative cost, but/.test(q.ask); return only(q, (o) => (one ? /once/ : n * n * d * Math.log2(n) > n ** 3 ? /Floyd/ : minus ? /Johnson/ : /every vertex/).test(o)); },
     (q) => { const [L, c] = grab(q.ask, /2\^\{(\d+)\}.*is (\d+) times/), n = 2 ** L; let m = 0; for (let s = 2 ** 20; s >= 1; s /= 2) if ((m + s) * c * L <= n) m += s; return m; },

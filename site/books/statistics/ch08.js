@@ -1,5 +1,5 @@
 // Chapter 8, second pass: what a resample is, the bootstrap SE, reading a bootstrap distribution, percentile against basic, bootstrap-t and BCa, exact intervals from order statistics, Monte Carlo error, what to resample, and where it all breaks.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, sd, asc, range, list, num, nums, table, pickOf, fixed, ord, order, flawed, verdict, Phi, binom, binomUpTo, WHAT, either } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, sd, asc, range, list, num, nums, table, pickOf, fixed, ord, order, flawed, verdict, Phi, binom, binomUpTo, WHAT, either, rising } from './kit.js';
 
 export const film = { 'resample-odds': '8', 'bootstrap-intervals': '8' };
 
@@ -21,7 +21,7 @@ export default [
       const n = int(r, 8, 60), miss = (1 - 1 / n) ** n, B = pick(r, [1000, 2000, 5000, 10000]), st = pick(r, STATS), [what, , things] = pick(r, WHAT);
       return either(r, `You bootstrap the ${st} of ${what} from ${n} ${things}, with ${gb(B)} resamples. Which statement is true?`, [
         [`A given one of the ${things} is missing from about ${P(100 * miss, 0)}% of the resamples`, `A given one of the ${things} is missing from about ${P(100 * (1 - miss), 0)}% of the resamples`, `It is missed by all ${n} draws with probability $(1 - 1/${n})^{${n}} = ${X(miss, 3)}$, close to $1/e$.`],
-        [`A resample holds about ${P(n * (1 - miss), 0)} different ${things} on average`, `A resample holds about ${P(n * miss, 0)} different ${things} on average`, `Each is present with probability ${P(1 - miss, 3)}, and $${n} \\times ${X(1 - miss, 3)} = ${X(n * (1 - miss), 1)}$.`],
+        [`A resample holds about ${P(n * (1 - miss), 0)} different ${things} on average`, `A resample holds about ${P(n * miss, 0)} different ${things} on average`, `Each is present with probability ${P(1 - miss, 3)}, and $${n} \\times ${X(1 - miss, 3)} \\approx ${X(n * (1 - miss), 1)}$.`],
         [`The SD of the ${gb(B)} copies estimates the standard error of the ${st}`, `The SD of the ${gb(B)} copies estimates the SD of ${what} over single ${things}`, 'The data stand in for the population, and the spread over resamples stands in for the spread over samples.'],
         [`Each resample should hold ${n} values`, `Each resample should hold fewer than ${n} values`, 'Resamples must be as large as the sample. A smaller one would show the wobble of a smaller study. They differ because draws are put back.'],
         [`The copies centre near the sample’s ${st}, wherever the true one lies`, `The mean of the copies is a better guess at the true ${st} than the sample’s own`, 'The copies centre near the sample value, not near the truth. Resampling adds no information about the population.'],
@@ -130,14 +130,14 @@ export default [
       ]);
     }],
     [1900, 110, (r) => {
-      const p = pick(r, [50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 91, 92, 93, 94, 95, 96, 97, 98, 98.5, 99, 99.2, 99.5, 99.8, 99.9]), lv = pick(r, [80, 85, 90, 95, 97.5, 98, 99]), q = p / 100, need = Math.ceil(Math.log(1 - lv / 100) / Math.log(q) - 1e-9), [what, unit, things] = pick(r, WHAT);
+      const p = r() < 0.6 ? int(r, 50, 97) : pick(r, [97.5, 98, 98.5, 99, 99.2, 99.5, 99.8, 99.9]), lv = pick(r, [80, 85, 90, 95, 97.5, 98, 99]), q = p / 100, need = Math.ceil(Math.log(1 - lv / 100) / Math.log(q) - 1e-9), [what, unit, things] = pick(r, WHAT);
       return num(`You want to say, with ${lv}% confidence and no assumption about shape, that ${P(p)}% of all ${things} have ${what} no larger than the largest in your sample. How many independent ${things} must you collect?`, need, [
         `The value with ${P(p)}% below it is a percentile. The largest value falls short of it only if all $n$ values lie below it. Each does so with probability ${P(q, 4)}, so the chance is $${X(q, 4)}^n$.`,
         `Need $${X(q, 4)}^n \\le ${X(1 - lv / 100)}$: $n \\ge \\ln ${X(1 - lv / 100)}/\\ln ${X(q, 4)} = ${X(Math.log(1 - lv / 100) / Math.log(q), 2)}$, so ${gb(need)}.`,
         p >= 98 ? `With fewer, no order statistic bounds the p${P(p)} at all, and a bootstrap interval that looks tight is only hiding it.` : `No distribution and no ${unit} entered. The answer depends only on the percentile and the confidence.`,
       ]);
     }],
-    [2000, 130, (r) => {
+    [1600, 130, (r) => {
       const n = int(r, 16, 60), p = pick(r, [60, 70, 75, 80, 90]), q = p / 100, j = Math.max(1, Math.round(n * q - (1.4 + 0.8 * r()) * Math.sqrt(n * q * (1 - q)))), k = Math.min(n, j + Math.round((2.6 + 1.2 * r()) * Math.sqrt(n * q * (1 - q)))), pm = (i) => binom(n, i, q), cov = sum(range(k - j, (i) => pm(j + i)));
       if (cov < 0.75 || k - j < 3) return null;
       const lowT = sum(range(j, pm)), at = j - 1;
@@ -237,4 +237,4 @@ export default [
       const opts = shuffle(r, OPTS); return fixed(`You need a 95% interval for ${text}. Which method is the best first choice?`, opts.slice(0, 4).includes(OPTS[at]) ? opts.slice(0, 4) : [...opts.slice(0, 3), OPTS[at]], (opts.slice(0, 4).includes(OPTS[at]) ? opts.slice(0, 4) : [...opts.slice(0, 3), OPTS[at]]).indexOf(OPTS[at]), [why, 'Ask first whether a formula or an exact argument exists; then whether the data are independent; then whether the statistic is smooth.']);
     }],
   ] },
-];
+].map(rising);

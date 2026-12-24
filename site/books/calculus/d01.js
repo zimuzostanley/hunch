@@ -35,7 +35,7 @@ export default {
             { at: 2, line: `Dividing by $h$, which is not 0, the average speed is $${v} + ${c}$.`, then: [`This does not depend on $h$, so the speed at the instant $t = ${a}$ is $${v + c}$.`], why: `$\\frac{${c}h^2}{h}$ is $${c}h$, not $${c}$`, fix: `The average speed is $${v} + ${c}h$, which heads to $${v}$.` },
             { at: 3, line: `As $h \\to 0$ this heads to $${v + c}$, so the speed at the instant $t = ${a}$ is $${v + c}$.`, why: `As $h$ shrinks, $${c}h$ shrinks to 0, so $${v} + ${c}h$ heads to $${v}$`, fix: `The speed at the instant is $${v}$.` },
           ],
-          decoys: ['Dividing by $h$ is not allowed when $h$ is going to tend to 0', 'A limit is the value at $h = 0$, and that was never worked out', 'An average over an interval says nothing about one instant', 'The interval should have been $[' + a + '-h, ' + a + ']$'] });
+          decoys: ['Dividing by $h$ is not allowed when $h$ is going to tend to 0', 'A limit is the value at $h = 0$, and that was never worked out', 'An average over an interval says nothing about one instant', 'The step $h$ must be positive', 'The average has to be halved','The interval should have been $[' + a + '-h, ' + a + ']$'] });
       }],
       [1650, 80, (r) => {
         const k = int(r, 1, 3), d = [int(r, 1, 6)]; for (let i = 1; i < 5; i++) d.push(d[i - 1] + int(r, 1, 6)); const s = [int(r, 0, 9)]; for (const x of d) s.push(s.at(-1) + x);

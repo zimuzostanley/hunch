@@ -350,7 +350,7 @@ const ch7 = { n: 7, title: 'Confidence intervals', skills: [
     [1700, 90, (r) => {
       const df = pick(r, [3, 4, 5, 6, 7, 8, 9, 15, 24]), n = df + 1, m = int(r, 30, 200), se = pick(r, [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]), up = r() < 0.5, [a, b] = up ? [T95[df], T99[df]] : [T99[df], T95[df]], h = round(a * se, 2), h2 = (h * b) / a, s = (h / a) * Math.sqrt(n);
       return nums(`A ${up ? 95 : 99}% t interval from ${n} observations runs from ${P(m - h, 2)} to ${P(m + h, 2)}. Find the sample SD, and the upper end of the ${up ? 99 : 95}% interval from the same data. For ${df} degrees of freedom $t^* = ${T95[df]}$ at 95% and $${T99[df]}$ at 99%. Give 2 decimal places.`, [['Sample SD', round(s, 2), 0.05], ['Upper end', round(m + h2, 2), 0.05]],
-        [`Centre: $${m}$. Half-width: $${X(h, 2)}$.`, `Standard error: $${X(h, 2)} / ${a} = ${X(h / a, 2)}$, so $s = ${X(h / a, 2)} \\times \\sqrt{${n}} = ${X(s, 2)}$.`, `New half-width: $${b} \\times ${X(h / a, 2)} = ${X(h2, 2)}$, so the upper end is $${X(m + h2, 2)}$.`]);
+        [`Centre: $${m}$. Half-width: $${X(h, 2)}$.`, `Standard error: $${X(h, 2)} / ${a} \\approx ${X(h / a, 3)}$, so $s = ${X(h / a, 3)} \\times \\sqrt{${n}} \\approx ${X(s, 2)}$.`, `New half-width: $${b} \\times ${X(h / a, 3)} \\approx ${X(h2, 2)}$, so the upper end is $${X(m + h2, 2)}$.`]);
     }],
   ] },
   { id: 'proportion-interval', name: 'Intervals for a proportion', rungs: [
@@ -502,7 +502,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
       const n1 = 100 * int(r, 2, 20), n2 = r() < 0.4 ? n1 : 100 * int(r, 2, 20), P0 = pick(r, [0.1, 0.2, 0.5, 0.36, 0.25, 0.4, 0.3]), x1 = Math.round(n1 * P0 + int(r, -20, 20)), x2 = Math.round(P0 * (n1 + n2)) - x1; if (!clean(P0 * (n1 + n2), 0) || x1 < 10 || x2 < 10) return null;
       const z = (x2 / n2 - x1 / n1) / Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2)); if (Math.abs(z) < 0.7 || Math.abs(z) > 4) return null; const [who, did] = pick(r, EVENTS), se = Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2));
       return num(`In group A, ${x1} of ${fmt(n1)} ${who} ${did}. In group B, ${x2} of ${fmt(n2)} ${did}. Find the z statistic for B minus A, using the pooled proportion in the standard error. Give 2 decimal places.`, round(z, 2),
-        [`Pooled proportion: $${x1 + x2} / ${n1 + n2} = ${P0}$.`, `Standard error: $\\sqrt{${P0} \\times ${X(1 - P0)} \\times (1/${n1} + 1/${n2})} = ${X(se, 5)}$.`, `$z = (${X(x2 / n2)} - ${X(x1 / n1)}) / ${X(se, 5)} = ${X(z, 2)}$.`], { near: 0.05 });
+        [`Pooled proportion: $${x1 + x2} / ${n1 + n2} = ${P0}$.`, `Standard error: $\\sqrt{${P0} \\times ${X(1 - P0)}\\left(\\frac{1}{${n1}} + \\frac{1}{${n2}}\\right)} \\approx ${X(se, 5)}$.`, `$z = (${x2}/${n2} - ${x1}/${n1}) / ${X(se, 5)} \\approx ${X(z, 2)}$.`], { near: 0.02 });
     }],
     [1800, 90, (r) => {
       const [rho, q] = pick(r, [[0.6, 0.8], [0.8, 0.6], [0.28, 0.96], [0.96, 0.28]]), f = pick(r, [0.25, 0.36, 0.49, 0.64, 0.81, 1.44, 2.25, 4]), z = pick(r, [0.8, 1, 1.2, 1.5, 1.6, 1.8, 2, 2.4, 2.5, 3]), ans = (z * Math.sqrt(f)) / q, what = pick(r, ['spend per user', 'minutes watched', 'pages per visit', 'orders per user', 'session length', 'messages sent']); if (!clean(ans, 3) && r() < 0.7) return null;
@@ -805,6 +805,6 @@ const ch16 = { n: 16, title: 'Formula sheet and decision guide', skills: [
 // film (the lesson an older skill goes with) and redone (rungs of the first version it replaces: skill id, then rung number).
 const PARTS = [c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16], MORE = { 1: more1, 2: more2, 3: more3, 4: more4, 5: more5, ...Object.fromEntries(PARTS.map((c, i) => [i + 6, c.default])) };
 const REDONE = Object.assign({ 'design-flaws': { 0: [1500, 70, audit] } }, ...PARTS.map((c) => c.redone ?? {}));
-const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
+const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1.5', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
 const deeper = (k) => ({ ...k, ...(FILM[k.id] ? { lesson: FILM[k.id] } : {}), rungs: k.rungs.map((g, i) => REDONE[k.id]?.[i] ?? g).map(([rating, secs, make]) => [rating, secs, ending(make, `${k.id} at ${rating}`)]) });
 export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? []), ...(ideas[c.n] ?? []), ...(practice[c.n] ?? [])].map(deeper) })) };

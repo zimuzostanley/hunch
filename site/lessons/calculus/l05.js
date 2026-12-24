@@ -25,7 +25,7 @@ export default {
         g.line([[0, 0], [X, X]], { c: 'yellow', w: 1.5, dash: true, o: at(5) * k }); g.line([[0, 0], [X, -X]], { c: 'yellow', w: 1.5, dash: true, o: at(5) * k });
         const a = Math.ceil(1 / X - 1e-9); for (let m = a; m < a + 9; m++) g.dot([1 / m, f(1 / m)], { c: 'red', r: 4.5, o: at(1) });
         const b = Math.ceil((2 / X - 1) / 4 - 1e-9); for (let m = Math.max(b, 1); m < Math.max(b, 1) + 8; m++) g.dot([2 / (4 * m + 1), f(2 / (4 * m + 1))], { c: 'green', r: 4.5, o: at(2) });
-        g.text('0', [0, 0], { c: 'soft', size: 11, dx: -9, dy: 12 }); g.text(show(X), [X, 0], { c: 'soft', size: 11, dy: 13 });
+        g.text('0', [0, 0], { c: 'soft', size: 11, dx: -9, dy: 12 }); g.line([[X, -1.55], [X, 0]], { c: 'faint', w: 1, dash: true }); g.text(show(X), [X, -1.45], { c: 'soft', size: 12, dx: -5, align: 'right' });
       });
       hud(g);
       g.text('first table: all 0', [16, 26], { align: 'left', size: 13, c: 'red', o: at(1) }); g.text('second table: all 1', [150, 26], { align: 'left', size: 13, c: 'green', o: at(2) * (1 - 0.999 * k) });

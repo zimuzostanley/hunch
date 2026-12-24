@@ -44,7 +44,7 @@ export default {
       }],
       [1800, 100, (r) => {
         const q = pick(r, [0.5, 0.2, 0.1, 0.25, 0.4, 0.8, 0.75]), d = pick(r, [1, 2, 3, 4, 5, 6, 8, 10, 12, 0.5, 0.3]), n = int(r, 1, 6), B = (q ** n * d) / (1 - q); if (A(B * 1e5 - Math.round(B * 1e5)) > 1e-6 || B < 1e-4) return null; const x0 = int(r, -9, 9), x1 = round(x0 + pick(r, [-1, 1]) * d, 2);
-        return { kind: 'num', ask: `$|g'(x)| \\le ${q}$ for all $x$, and $g(p) = p$. Start at $x_0 = ${x0}$ and repeat $x_{n+1} = g(x_n)$. You find $x_1 = ${x1}$. What is the largest possible value of $|x_{${n}} - p|$?`, answer: round(B, 6), near: B * 0.002, steps: [
+        return { kind: 'num', ask: `$|g'(x)| \\le ${q}$ for all $x$, and $g(p) = p$. Start at $x_0 = ${x0}$ and repeat $x_{n+1} = g(x_n)$. You find $x_1 = ${x1}$. What is the largest possible value of $|x_{${n}} - p|$? Give 3 significant figures if it does not end sooner.`, answer: round(B, 7), near: B * 0.0055, steps: [
           `By the Mean Value Theorem $|g(x) - g(p)| \\le ${q}|x - p|$, so every step multiplies the distance to $p$ by at most $${q}$.`, `The first distance $D = |x_0 - p|$ is not given, but $D \\le |x_0 - x_1| + |x_1 - p| \\le ${d} + ${q}D$. So $D \\le \\frac{${d}}{1 - ${q}} = ${round(d / (1 - q), 5)}$.`, `After ${n} step${n === 1 ? '' : 's'} the distance is at most $${q}^{${n}} \\times ${round(d / (1 - q), 5)} = ${round(B, 6)}$.`, `A straight line of slope $${q}$ reaches it. One step tells you in advance how good every later one will be.`] };
       }],
     ] },

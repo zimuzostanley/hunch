@@ -65,7 +65,7 @@ const sameUpTo = (r) => {
     () => [`${2 * k}\\sin x\\cos x`, `${K(k)}\\sin^2 x`, `-${K(k)}\\cos^2 x`, k, `${K(k)}\\cos^2 x`],
     () => [`\\frac{${k}}{x}`, `${K(k)}\\ln x`, `${K(k)}\\ln ${Math.abs(a) + 1}x`, `-${K(k)}\\ln ${Math.abs(a) + 1}`, `${Math.abs(a) + 1}${k === 1 ? '' : `\\cdot${k}`}\\ln x`],
     () => [`-\\frac{${k}}{(${xm(a)})^2}`, `\\frac{${k}}{${xm(a)}}`, `${join(`\\frac{${k}}{${xm(a)}}`, `${d}`)}`, -d, `\\frac{${k}x}{${xm(a)}}`]][t]();
-  const O = ['Both are right: they differ by a constant', 'Only Ann is right', 'Only Ben is right', 'Neither is right'];
+  const O = ['Both of them are right', 'Only Ann is right', 'Only Ben is right', 'Neither of them is right'];
   return pickQ(r, `For $x > 10$ an antiderivative of $${f}$ is wanted. Ann writes $${A}$ and Ben writes $${good ? B : X}$. Who is right?`, O[good ? 0 : 1], O.filter((_, i) => i !== (good ? 0 : 1)), [
     'Do not compare the two formulas. Differentiate each one, and compare with the function you started from.', good ? `Both have the right slope. Ann's formula minus Ben's is $${C}$ for every $x$.` : `Ann's formula has the right slope. Ben's has a different one, so their difference is not constant.`, 'On an interval all antiderivatives of one function differ by constants. That is what the $+C$ stands for, and between two limits it cancels.']);
 };

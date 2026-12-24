@@ -42,7 +42,7 @@ export default {
       { say: 'The dashed yellow paths belong to that linear law. Far out they were wrong. From close by the two flows fall together: a spiral inwards.' },
       { say: 'Now the other rest: the pendulum on its head. There $\\sin x$ falls, with the slope $-1$. The same trick gives another matrix.', move: 6 },
       { say: 'This one is a saddle: in along one line, out along another. So the pendulum can hardly be made to stay up there.' },
-      { say: 'The matrix holds the partial derivatives at the point. Its trace and determinant sort the rest point, although the law is not linear.' },
+      { say: 'The matrix holds the partial derivatives at the point. Its trace and determinant sort the rest point, although the law is not linear. This is the theorem of Hartman and Grobman. It needs eigenvalues with a real part that is not 0.' },
       { say: 'Choose a rest point and move closer. At what distance would you trust the matrix?' },
     ],
     controls: [slider('w', 'rest point', 0, 1, 1, 0, (w) => (w > 0.5 ? 'top' : 'low')), slider('z', 'closer', 0, 1, 0.01, 0.2, (z) => `×${n1(20 ** z)}`)],

@@ -46,7 +46,7 @@ export default {
         const o = Math.max(at(0), 0.01); g.line([[x, f(x)], [x + d, f(x)]], { c: 'ink', w: 2, o }); g.line([[x + d, f(x)], [x + d, f(x + d)]], { c: 'blue', w: 6, o }); const y = s(x), b = lift * df; g.line([[x, y], [x + d, y]], { c: 'ink', w: 2, o }); const join = Math.max(at(2), end) * lift; g.line([[x + d, y], [x + d, y + b]], { c: 'blue', w: 6, o: join }); g.line([[x + d + 0.1 * join, y + b * join], [x + d + 0.1 * join, y + b * join + dg]], { c: 'yellow', w: 6, o });
         g.dot([x, f(x)], { r: 4, c: 'blue', o }); g.dot([x, y], { r: 4, c: 'yellow', o });
       }, true);
-      hud(g); const o = Math.max(at(3), end), a = df / d, b = dg / d; g.text(`blue ${n2(a)}`, [20, 258], { align: 'left', size: 15, bold: true, c: 'blue', o: at(0) }); g.text('+', [118, 258], { size: 15, o }); g.text(`yellow ${n2(b)}`, [136, 258], { align: 'left', size: 15, bold: true, c: 'yellow', o: at(0) }); g.text(`sum ${n2(a + b)}`, [384, 258], { align: 'right', size: 15, bold: true, c: 'green', o });
+      hud(g); const o = Math.max(at(3), end), a = df / d, b = dg / d; g.text(`blue ${n2(a)}`, [20, 258], { align: 'left', size: 15, bold: true, c: 'blue', o: at(0) }); g.text('+', [118, 258], { size: 15, o }); g.text(`yellow ${n2(b)}`, [136, 258], { align: 'left', size: 15, bold: true, c: 'yellow', o: at(0) }); g.text(`sum ${n2(Number(n2(a)) + Number(n2(b)))}`, [384, 258], { align: 'right', size: 15, bold: true, c: 'green', o });
       g.text('rise over run of the step', [20, 281], { align: 'left', size: 12.5, c: 'soft', o: at(0) }); g.text(`factor of f: ${n2(k)}`, [384, 281], { align: 'right', size: 12.5, c: 'soft', o: Math.max(at(4), end) });
     },
   },

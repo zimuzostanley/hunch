@@ -341,14 +341,17 @@ const FIRST = {
       { say: 'Tilt the line about the average point. The area shrinks, but tilt too far and it grows again.', move: 5 },
       { say: 'Tilt it back to where the area is least. That’s the least squares line.', move: 3.4 },
       { say: 'Here the misses above and below cancel exactly, and the line goes through the average point.' },
-      { say: 'Drag either end of the line and try to beat it. How much can you move it before the area doubles?' },
+      { say: 'And if size were measured as roughly as rent? Then measure each miss at right angles to the line. That is total least squares, and its line (green) is a little steeper.', move: 3 },
+      { say: 'Back to rent alone. Drag either end of the line and try to beat it. How much can you move it before the area doubles?' },
     ],
     state: { l: [0.3, 1.02], r: [7.7, 4.76] },
     drag: [{ at: (v) => v.l, set: (v, p) => { v.l = [0.3, clamp(p[1], -0.5, 6)]; } }, { at: (v) => v.r, set: (v, p) => { v.r = [7.7, clamp(p[1], -0.5, 6)]; } }],
     draw(g, at, v) {
-      const best = slope(FLATS), [mx, my] = CENTRE, b = through([0, 0.92, best], [at(3), at(4)]), e = at(6), film = (x) => my + b * (x - mx), user = (x) => v.l[1] + ((x - 0.3) / 7.4) * (v.r[1] - v.l[1]), f = (x) => mix(film(x), user(x), e), area = total(FLATS.map(([x, y]) => (y - f(x)) ** 2)), least = total(FLATS.map(([x, y]) => (y - my - best * (x - mx)) ** 2));
+      const best = slope(FLATS), [mx, my] = CENTRE, b = through([0, 0.92, best], [at(3), at(4)]), e = at(7), film = (x) => my + b * (x - mx), user = (x) => v.l[1] + ((x - 0.3) / 7.4) * (v.r[1] - v.l[1]), f = (x) => mix(film(x), user(x), e), area = total(FLATS.map(([x, y]) => (y - f(x)) ** 2)), least = total(FLATS.map(([x, y]) => (y - my - best * (x - mx)) ** 2));
       g.arrow([0, 0], [8.8, 0], { c: 'soft', w: 1.5 }); g.arrow([0, 0], [0, 6], { c: 'soft', w: 1.5 }); g.text('size', [8.8, -0.35], { c: 'soft', size: 12, align: 'right' }); g.text('rent', [0.15, 5.95], { c: 'soft', size: 12, align: 'left' });
-      FLATS.forEach(([x, y]) => { const d = y - f(x), s = Math.abs(d) * at(2); g.rect(d > 0 === b > 0 ? x - s : x, Math.min(y, f(x)), s, Math.abs(d), { c: 'red', fill: 0.4, w: 1, o: at(2) }); g.line([[x, y], [x, f(x)]], { c: 'red', w: 2.5, o: at(1) }); });
+      const tls = at(6) * (1 - e), dv = total(FLATS.map(([x, y]) => (y - my) ** 2 - (x - mx) ** 2)), k = 2 * total(FLATS.map(([x, y]) => (x - mx) * (y - my))), steep = (dv + Math.hypot(dv, k)) / k;
+      FLATS.forEach(([x, y]) => { const d = y - f(x), s = Math.abs(d) * at(2); g.rect(d > 0 === b > 0 ? x - s : x, Math.min(y, f(x)), s, Math.abs(d), { c: 'red', fill: 0.4, w: 1, o: at(2) * (1 - tls) }); g.line([[x, y], [x, f(x)]], { c: 'red', w: 2.5, o: at(1) * (1 - tls) }); const t = (x - mx + steep * (y - my)) / (1 + steep * steep); g.line([[x, y], [mx + t, my + steep * t]], { c: 'green', w: 3, o: tls, upto: tls }); });
+      g.line([[0.3, my + steep * (0.3 - mx)], [7.7, my + steep * (7.7 - mx)]], { c: 'green', w: 3, dash: true, o: tls });
       g.line([[0.3, f(0.3)], [7.7, f(7.7)]], { c: 'yellow', w: 3.5, o: at(1), upto: at(1) }); FLATS.forEach((p, i) => g.dot(p, { c: 'blue', r: 6, o: during(at(0), i * 0.1, 0.45 + i * 0.1) }));
       g.dot([mx, my], { c: 'green', r: 8, ring: true, w: 3, o: at(5) }); g.text('average point', [mx + 0.3, my - 0.75], { c: 'green', size: 12, align: 'left', o: at(5) * (1 - e) }); g.text(`total area ${fix(area)}`, [0, -0.85], { c: 'red', size: 15, bold: true, align: 'left', o: at(2) }); g.text(`least possible ${fix(least)}`, [8.8, -0.85], { c: 'yellow', size: 13, align: 'right', o: at(4) });
     },

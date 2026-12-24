@@ -20,7 +20,7 @@ export default {
     row(g, A, x0, 142, { w, t: 40, size: 17, look: (k) => ({ c: k < i - 1 && p > 0 ? 'green' : k === i - 1 && p > 0 ? 'yellow' : 'soft', fill: k < i - 1 ? 0.1 + 0.3 * p : 0.15 }) });
     A.forEach((_, k) => mid(g, k + 1, x0 + w * k + w / 2, 202, { c: 'soft', size: 12 }));
     if (p > 0) { mark(g, x0 + w * (i - 1) + w / 2, 212, i <= n ? 'i' : 'i = 8', { up: true, o: p }); g.rect(x0, 134, w * (i - 1), 56, { c: 'green', w: 2, fill: 0, o: p }); }
-    words(g, `best = ${best}`, 262, 26, { size: 17, bold: true, c: 'green', o: Math.max(at(1), at(0) * 0.6) });
+    words(g, `best = ${p > 0 ? best : 11}`, 262, 26, { size: 17, bold: true, c: 'green', o: Math.max(at(1), at(0) * 0.6) });
     words(g, end || at(4) > 0 ? (i > n ? 'largest of all 7' : `largest of A[1..${i - 1}]`) : at(3) > 0 ? `largest of A[1..${i - 1}]` : 'largest of A[1..1]', 262, 50, { c: 'green', o: Math.max(at(2), end) });
     const s = at(5) * (1 - end); ['start', 'step', 'stop'].forEach((t, k) => mid(g, t, 90 + k * 110, 264, { size: 17, bold: true, c: k < 2 ? 'blue' : 'pink', o: s * during(at(5), k / 4, k / 4 + 0.3) })); if (s > 0) { g.line([[56, 278], [236, 278]], { c: 'blue', w: 2, upto: at(5), o: s }); mid(g, 'induction', 146, 290, { size: 12, c: 'blue', o: s }); }
     if (end) mid(g, i > n ? 'The green part is everything: best is the answer.' : `Still to be read: ${n - i + 1}.`, 200, 262, { size: 15, o: end });

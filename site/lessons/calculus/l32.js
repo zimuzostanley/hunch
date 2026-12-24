@@ -33,7 +33,7 @@ export default {
     beats: [
       { say: 'Four points of a surface, over the corners of a small rectangle. The numbers are their heights.' },
       { say: 'Walk east along the bottom, then along the top. Each walk has a climb.' },
-      { say: 'The two climbs differ. This difference says how the east slope changes as you go north: that is $f_{xy}$.' },
+      { say: 'The two climbs differ, so the east slope changes as you go north. Divided by both sides of the rectangle, this difference is about $f_{xy}$.' },
       { say: 'Now walk north, up the left side and up the right side. These climbs differ too.' },
       { say: 'It is the same number. Both ways it is the two green corners minus the two red ones.' },
       { say: 'Divide it by the area $hk$ and shrink the rectangle. What does it settle at, and where did we need the surface to be smooth?' },
@@ -47,7 +47,7 @@ export default {
       go(0, 1, at(1), ew, 'yellow'); go(2, 3, at(1), ew, 'yellow'); go(0, 2, at(3), ns, 'yellow'); go(1, 3, at(3), ns, 'yellow');
       Z.forEach((z, i) => { g.dot(P[i], { r: 7 + 3 * at(4) * (1 - end), c: mark > 0.5 ? (i === 0 || i === 3 ? 'green' : 'red') : 'ink' }); g.text(n2(z), [P[i][0] + (i % 2 ? 14 : -14), P[i][1] + (i < 2 ? 20 : -16)], { size: 13, bold: true, align: i % 2 ? 'left' : 'right', c: mark > 0.5 ? (i === 0 || i === 3 ? 'green' : 'red') : 'ink' }); });
       const say = (s, y, o, c = 'soft', bold = false) => g.text(s, [386, y], { align: 'right', size: 13, c, o, bold });
-      say(`top climb ${n2(Z[3] - Z[2])}`, 92 - 60, ew, 'yellow'); say(`bottom climb ${n2(Z[1] - Z[0])}`, 282, ew, 'yellow'); say(`right ${n2(Z[3] - Z[1])}`, 32, ns, 'yellow'); say(`left ${n2(Z[2] - Z[0])}`, 282, ns, 'yellow');
+      say(`top climb ${n2(Z[3] - Z[2])}`, 14, ew, 'yellow'); say(`bottom climb ${n2(Z[1] - Z[0])}`, 282, ew, 'yellow'); say(`right ${n2(Z[3] - Z[1])}`, 32, ns, 'yellow'); say(`left ${n2(Z[2] - Z[0])}`, 282, ns, 'yellow');
       g.text(`difference ${n2(D)}`, [16, 282], { align: 'left', size: 14, bold: true, o: at(2) }); g.text(`÷ hk = ${n2(D / h / k)}`, [386, 282], { align: 'right', size: 14, bold: true, c: 'green', o: end }); void PI;
     },
   },

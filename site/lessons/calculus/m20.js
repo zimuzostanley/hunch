@@ -14,24 +14,26 @@ export default {
       { say: 'Cut the way at $c$. The two parts add up to the whole, wherever the cut is: no strip is lost, none is counted twice.', move: 5 },
       { say: 'It works even with $c$ beyond the end. Then you go too far and come back. On the way back the widths are negative, so the strips are taken off again.', move: 5 },
       { say: 'That is why swapping the ends swaps the sign: $\\int_b^a f\\,dx = -\\int_a^b f\\,dx$.', move: 4 },
-      { say: 'Double every height and every strip doubles. Put two graphs on top of each other and the strips add. So sums and fixed factors pass through the sign.', move: 4 },
+      { say: 'Double every height and every strip doubles. So a fixed factor passes through the sign: $\\int k f\\,dx = k\\int f\\,dx$.', move: 4 },
+      { say: 'Now lay a second graph $g$ on top of $f$. Each strip gets a piece of $g$ added to it. So the integral of a sum is the sum of the integrals.', move: 4 },
       { say: 'And the area fits between two boxes: the lowest height times the width, and the highest height times the width.', move: 3 },
       { say: 'Move the cut $c$, even past the end at 4. The total never changes.' },
     ],
     controls: [slider('c', 'cut $c$', 0, 5, 0.05, 2, n2)],
     draw(g, at, v) {
-      const end = at(6), back = at(3) * (1 - at(4)) * (1 - end), k = end ? 1 : 1 + at(4) * (1 - at(5)), far = at(2) > 0 && at(3) <= 0, c = end ? v.c : far ? (at(2) < 0.5 ? mix(4, 5, at(2) * 2) : 5) : mix(0.5, 3.4, at(1)), cut = Math.max(end, at(3) > 0 ? 0 : Math.max(at(1), at(2))), H = (x) => k * f(x), B = 4;
+      const end = at(7), lay = at(5) * (1 - at(6)) * (1 - end), sum = at(5) > 0 && at(6) <= 0, G = (x) => 0.5 + 0.15 * x, back = at(3) * (1 - at(4)) * (1 - end), k = end ? 1 : 1 + at(4) * (1 - at(5)), far = at(2) > 0 && at(3) <= 0, c = end ? v.c : far ? (at(2) < 0.5 ? mix(4, 5, at(2) * 2) : 5) : mix(0.5, 3.4, at(1)), cut = Math.max(end, at(3) > 0 ? 0 : Math.max(at(1), at(2))), H = (x) => k * f(x), B = 4;
       const signed = (a, b, p) => { if (b <= a) return; const stops = [a, ...[1.2, 4].filter((z) => z > a && z < b), b]; for (let i = 0; i + 1 < stops.length; i++) { const u = stops[i], w = stops[i + 1]; g.area(H, u, w, { c: p.c ?? (f((u + w) / 2) > 0 ? 'blue' : 'red'), fill: p.fill ?? 0.45, o: p.o ?? 1 }); } };
       g.panel([24, 14, 352, 214], [-0.1, 5.3, -2.1, 5.1], () => {
-        if (at(5) > 0 && !end) { g.rect(0, -0.98, 4, 0.98, { c: 'red', w: 2, o: at(5) }); g.rect(0, 0, 4, 2.4, { c: 'blue', w: 2, o: at(5) }); }
+        if (at(6) > 0 && !end) { g.rect(0, -0.98, 4, 0.98, { c: 'red', w: 2, o: at(6) }); g.rect(0, 0, 4, 2.4, { c: 'blue', w: 2, o: at(6) }); }
         if (!cut) { if (at(3) > 0 && at(4) <= 0) { signed(0, B, { o: 1 - 0.75 * back }); const p = mix(B, 0, at(3)); if (p < 1.2) g.area(H, p, 1.2, { c: 'red', fill: 0.5 }); g.area(H, Math.max(1.2, p), 4, { c: 'blue', fill: 0.5 }); g.line([[p, -1.6], [p, 3.4]], { c: 'yellow', w: 2.5 }); } else signed(0, at(0) < 1 ? 5 * at(0) * 0.8 : B, {}); }
         else { signed(0, Math.min(c, B), { c: 'green' }); if (c < B) signed(c, B, { c: 'yellow' }); else { signed(B, c, { c: 'pink', fill: 0.5 }); if (far && at(2) > 0.5) { const p = mix(5, B, at(2) * 2 - 1); g.line([[p, -1.6], [p, 3.4]], { c: 'yellow', w: 2.5 }); signed(p, 5, { c: 'yellow', fill: 0.55 }); } } g.line([[c, -1.6], [c, 3.4]], { c: 'ink', w: 2, o: cut }); }
+        if (lay > 0) { const xs = range(41, (i) => i / 10); g.poly([...xs.map((x) => [x, H(x)]), ...xs.slice().reverse().map((x) => [x, H(x) + lay * G(x)])], { c: 'green', w: 1, fill: 0.55 }); for (const x of range(9, (i) => i / 2)) g.line([[x, H(x)], [x, H(x) + lay * G(x)]], { c: 'green', w: 1.5 }); }
         g.line([[-0.1, 0], [5.3, 0]], { c: 'soft', w: 1.5 }); g.plot(H, 0, 5.2, { c: 'ink', w: 3 });
       }, true);
       hud(g); const px = (x) => 24 + (352 * (x + 0.1)) / 5.4; [0, 4].forEach((x) => g.text(String(x), [px(x), 240], { size: 13, c: 'soft' }));
-      if (cut) { const a = F(c), b = F(4) - F(c); g.text(`0 to c: ${m(n2(a))}`, [24, 262], { align: 'left', size: 14, c: 'green', o: cut }); g.text(`c to 4: ${m(n2(b))}`, [200, 262], { size: 14, c: 'yellow', o: cut }); g.text(`total ${m(n2(F(4)))}`, [376, 262], { align: 'right', size: 14, bold: true, o: cut }); if (c > 4) g.text('c lies beyond the end: the last part runs backwards', [200, 285], { size: 13, c: 'soft', o: cut }); }
+      if (cut) { const a = F(c), b = Number(n2(F(4))) - Number(n2(a)); g.text(`0 to c: ${m(n2(a))}`, [24, 262], { align: 'left', size: 14, c: 'green', o: cut }); g.text(`c to 4: ${m(n2(b))}`, [200, 262], { size: 14, c: 'yellow', o: cut }); g.text(`total ${m(n2(F(4)))}`, [376, 262], { align: 'right', size: 14, bold: true, o: cut }); if (c > 4) g.text('c lies beyond the end: the last part runs backwards', [200, 285], { size: 13, c: 'soft', o: cut }); }
       else if (at(3) > 0 && at(4) <= 0) g.text(`from 4 back to ${n1(mix(4, 0, at(3)))}: ${m(n2(F(mix(4, 0, at(3))) - F(4)))}`, [200, 268], { size: 15, bold: true });
-      else if (at(5) > 0) g.text(`−0.98 · 4  ≤  ${m(n2(F(4)))}  ≤  2.4 · 4`, [200, 268], { size: 15, bold: true, o: at(5) }); else if (at(4) > 0) g.text(`heights times ${n2(k)}: balance ${m(n2(k * F(4)))}`, [200, 268], { size: 15, bold: true }); else g.text(`balance so far ${m(n2(F(4 * at(0))))}`, [200, 268], { size: 15, bold: true, o: at(0) });
+      else if (at(6) > 0) g.text(`−0.98 · 4  ≤  ${m(n2(F(4)))}  ≤  2.4 · 4`, [200, 268], { size: 15, bold: true, o: at(6) }); else if (sum) g.text(`f: ${m(n2(F(4)))},   g: ${n2(3.2)},   together ${n2(Number(n2(F(4))) + 3.2)}`, [200, 268], { size: 15, bold: true, o: at(5) }); else if (at(4) > 0) g.text(`heights times ${n2(k)}: balance ${m(n2(k * F(4)))}`, [200, 268], { size: 15, bold: true }); else g.text(`balance so far ${m(n2(F(4 * at(0))))}`, [200, 268], { size: 15, bold: true, o: at(0) });
     },
   },
   '23.2': {

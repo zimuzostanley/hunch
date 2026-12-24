@@ -59,9 +59,9 @@ export default {
       const show = at(4); g.line([[x, 0], [x, ev(x)]], { c: 'green', w: 3, o: show }); g.arrow([x, ev(x)], [x, ev(x) + od(x) * show], { c: 'yellow', w: 3, o: show });
       g.dot([x, ev(x)], { c: 'green', o: at(2) }); g.dot([x, od(x)], { c: 'yellow', o: at(3) }); g.dot([x, f(x)], { c: 'blue', o: show });
       hud(g);
-      g.tex('\\tfrac12\\bigl(f(x) + f(-x)\\bigr)', [14, 250], { align: 'left', size: 14, c: 'green', o: at(2) * (1 - at(5)) }); g.tex('\\tfrac12\\bigl(f(x) - f(-x)\\bigr)', [14, 276], { align: 'left', size: 14, c: 'yellow', o: at(3) * (1 - at(5)) });
-      g.tex('\\cosh x', [14, 250], { align: 'left', size: 15, c: 'green', o: at(5) * (1 - end) }); g.tex('\\sinh x', [14, 276], { align: 'left', size: 15, c: 'yellow', o: at(5) * (1 - end) });
-      g.tex(`\\text{even}`, [14, 250], { align: 'left', size: 15, c: 'green', o: end }); g.tex(`\\text{odd}`, [14, 276], { align: 'left', size: 15, c: 'yellow', o: end });
+      g.tex('\\tfrac12\\bigl(f(x) + f(-x)\\bigr)', [386, 230], { align: 'right', size: 14, c: 'green', o: at(2) * (1 - at(5)) }); g.tex('\\tfrac12\\bigl(f(x) - f(-x)\\bigr)', [386, 255], { align: 'right', size: 14, c: 'yellow', o: at(3) * (1 - at(5)) });
+      g.tex('\\cosh x', [386, 230], { align: 'right', size: 15, c: 'green', o: at(5) * (1 - end) }); g.tex('\\sinh x', [386, 255], { align: 'right', size: 15, c: 'yellow', o: at(5) * (1 - end) });
+      g.tex(`\\text{even}`, [386, 230], { align: 'right', size: 15, c: 'green', o: end }); g.tex(`\\text{odd}`, [386, 255], { align: 'right', size: 15, c: 'yellow', o: end });
       g.tex(`${n2(ev(x))} + ${od(x) < 0 ? `(${n2(od(x))})` : n2(od(x))} = ${n2(f(x))}`, [386, 282], { align: 'right', size: 15, o: show });
     },
   },

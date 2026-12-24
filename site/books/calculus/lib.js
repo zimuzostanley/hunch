@@ -21,6 +21,7 @@ export const ONES = [
   [/(?<=[+\-=$(] ?)1\((?!\d)/g, '('],
   [/(?<=[a-zA-Z)\]])(?<!_\w)\^(?:\{1\}|1(?![\d,./]))/g, ''],
   [/(\\times|\\cdot) ?-(\d+(?:\.\d+)?)(?![\d.^])/g, '$1 (-$2)'],
+  [/(^\$?|[=({|+] ?)(-?)\\,(?=\\)/g, '$1$2'], [/(?<![\^_{])(\\frac\{[^{}]*\}\{[^{}]*\})(?=\^)/g, '\\left($1\\right)'],
 ];
 /** Tidies generated TeX: a/1 becomes a, 1x becomes x, + -3 becomes - 3, +0 goes, and long decimals are rounded. */
 export const TIDY = [

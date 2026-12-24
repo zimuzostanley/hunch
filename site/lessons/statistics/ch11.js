@@ -22,7 +22,7 @@ export default {
     beats: [
       { say: 'A trial in which nothing is going on. As data come in, $z$ wanders. The dashed lines are at ±1.96, the usual limits for a 5% test.', move: 3.4 },
       { say: 'Judged once, at the end, this trial is quiet. Only 5 in 100 such trials would be over a line at that moment.' },
-      { say: 'But someone looks ten times on the way, and will stop at the first success. Here is that moment. The trial ends, and a success is declared.', move: 3 },
+      { say: 'But someone looks ten times on the way, and will stop as soon as a line is crossed, above or below. Here is that moment. The trial ends, and an effect is announced.', move: 3 },
       { say: 'Run 200 trials like it, 90 of them drawn here. Each one is stopped, in red, at the first look that is over a line.', move: 3.8 },
       { say: 'Count the red ones: far more than 5 in 100. Every look is another chance to stop on a lucky swing. This is optional stopping.' },
       { say: 'A higher line pays for the extra looks. At 2.56, ten looks together raise false alarms about as often as one honest test. Better plans are in lesson 11.13.', move: 3 },

@@ -65,7 +65,7 @@ export const ideas = {
       }],
       [1550, 80, (r) => {
         const c = pick(r, [0.01, 0.1, 1, 5, 10, 50]), [a, b, d] = [int(r, 1, 9), 10 * int(r, 2, 40), 1000 * int(r, 1, 30)], v = [0, a, b, d], gaps = [0, 1, 2].map((i) => lg((v[i + 1] + c) / (v[i] + c))), top = Math.max(...gaps), i = gaps.indexOf(top);
-        if (gaps.some((g, j) => j !== i && top - g < 0.08)) return null;
+        if (gaps.some((g, j) => j !== i && top - g < 0.08) || (i === 2 && r() < 0.72)) return null;
         const names = [`Between 0 and ${a}`, `Between ${a} and ${b}`, `Between ${b} and ${gb(d)}`];
         return fixed(`Four values, 0, ${a}, ${b} and ${gb(d)}, are drawn on the scale $\\ln(x + ${X(c)})$. Between which neighbours is the gap widest?`, names, i, [
           'On a log scale a gap is the log of a ratio. So compare the ratios after adding.', `The ratios are ${gaps.map((g) => P(10 ** g, 1)).join(', ')}. The largest is number ${i + 1}.`, 'What you add decides how far 0 lies from the rest. So say which number was added, and try another.',
@@ -165,7 +165,7 @@ export const ideas = {
       [1650, 80, (r) => {
         const N = 100 * int(r, 4, 20), hit = Math.round(N * pick(r, [0.955, 0.952, 0.945, 0.935, 0.92, 0.9, 0.87, 0.8, 0.66])) + int(r, -9, 9), se = Math.sqrt((0.95 * 0.05) / N), z = (hit / N - 0.95) / se;
         return nums(`To test a bootstrap method, ${gb(N)} samples are drawn from a curve whose mean is known. ${gb(hit)} of the ${gb(N)} intervals, each at 95%, contain that mean. Find the coverage in percent (1 decimal place), and how many standard errors it lies from 95% (1 decimal place, negative if below).`, [['Coverage, %', (100 * hit) / N, 0.06], ['Standard errors', z, 0.06]], [
-          `Coverage: $${hit}/${N} = ${X((100 * hit) / N, 1)}\\%$.`, `If the method kept its promise, the share would wobble by $\\sqrt{0.95 \\times 0.05/${N}} = ${X(se, 5)}$.`, `$(${X(hit / N, 4)} - 0.95)/${X(se, 5)} = ${X(z, 1)}$.`, Math.abs(z) < 2 ? 'That is within the luck of the simulation. Nothing speaks against the method here.' : z < 0 ? 'Too far below to be luck: the intervals fall short of their promise. That is what heavy tails do to the bootstrap of a mean.' : 'More than promised: these intervals are wider than they need be.',
+          `Coverage: $${hit}/${N} = ${X((100 * hit) / N, 1)}\\%$.`, `If the method kept its promise, the share would wobble by $\\sqrt{0.95 \\times 0.05/${N}} = ${X(se, 5)}$.`, `$(${X(hit / N, 5)} - 0.95)/${X(se, 5)} \\approx ${X(z, 2)}$.`, Math.abs(z) < 2 ? 'That is within the luck of the simulation. Nothing speaks against the method here.' : z < 0 ? 'Too far below to be luck: the intervals fall short of their promise. That is what heavy tails do to the bootstrap of a mean.' : 'More than promised: these intervals are wider than they need be.',
         ]);
       }],
     ] },
@@ -243,7 +243,7 @@ export const ideas = {
       [1700, 100, (r) => {
         const a = 5 * int(r, 2, 8), c = int(r, 4, 9), s = int(r, 1, 6), t = s * int(r, 2, 6), ps = Math.sqrt((2 * (a - 1) * s * s + (c - 1) * t * t) / (2 * a + c - 3)), se1 = ps / Math.sqrt(c), se2 = t / Math.sqrt(c);
         return nums(`Groups A and B have ${a} values each and SD ${s}. Group C has ${c} values and SD ${t}. Find the standard error of C’s mean from the spread pooled over all three groups, as plain ANOVA sees it, and from C’s own spread (2 decimal places).`, [['From the pooled spread', se1, 0.0061], ['From its own spread', se2, 0.0061]], [
-          `Pooled variance: $\\frac{2 \\times ${a - 1} \\times ${s}^2 + ${c - 1} \\times ${t}^2}{${2 * a + c - 3}} = ${X(ps * ps, 3)}$, so the SD is ${P(ps, 3)}.`, `$${X(ps, 3)}/\\sqrt{${c}} = ${X(se1, 2)}$ against $${t}/\\sqrt{${c}} = ${X(se2, 2)}$.`, `C’s mean strays ${P(se2 / se1, 1)} times as far as plain ANOVA allows for. So it raises too many false alarms, and Welch’s ANOVA is the better choice.`,
+          `Pooled variance: $\\frac{2 \\times ${a - 1} \\times ${s}^2 + ${c - 1} \\times ${t}^2}{${2 * a + c - 3}} = ${X(ps * ps, 3)}$, so the SD is ${P(ps, 3)}.`, `$${X(ps, 3)}/\\sqrt{${c}} \\approx ${X(se1, 2)}$ against $${t}/\\sqrt{${c}} \\approx ${X(se2, 2)}$.`, `C’s mean strays ${P(se2 / se1, 1)} times as far as plain ANOVA allows for. So it raises too many false alarms, and Welch’s ANOVA is the better choice.`,
         ]);
       }],
     ] },

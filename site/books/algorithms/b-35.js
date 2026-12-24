@@ -107,7 +107,7 @@ const coarse = (r) => { const k = int(r, 8, 30), g = int(r, 2, k);
 const sweep = (A) => { const n = A.length, k = lg(n), up = [A]; for (let i = 0; i < k; i++) { const x = up.at(-1); up.push(range(0, x.length / 2 - 1).map((j) => x[2 * j] + x[2 * j + 1])); } const down = []; down[k] = [0]; for (let i = k - 1; i >= 0; i--) down[i] = up[i].map((_, j) => down[i + 1][j >> 1] + (j % 2 ? up[i][j - 1] : 0)); return { up, down, k }; };
 const twoSweeps = (r) => { const A = range(1, 8).map(() => int(r, 0, 9)), { up, down } = sweep(A), l = int(r, 1, 2), j = int(r, l === 2 ? 1 : 1, up[l].length - 1), w = 2 ** l, a = j * w + 1, b = a + w - 1;
   return nums(`Running totals of ${A.join(', ')} with a tree. On the way up, each node adds its two children. On the way down, each node is given the sum of all numbers left of its part, and tells its children theirs. Take the node over places ${a} to ${b}. What is its sum? What is it given? What does it tell its right child?`, [['Its sum', up[l][j]], ['It is given', down[l][j]], ['To its right child', down[l - 1][2 * j + 1]]], [`Its sum: ${A.slice(a - 1, b).join(' + ')} = ${up[l][j]}.`, `Left of place ${a}: ${A.slice(0, a - 1).join(' + ')} = ${down[l][j]}.`, `The right child also has the left half of this part on its left, with the sum ${up[l - 1][2 * j]}: ${down[l][j]} + ${up[l - 1][2 * j]} = ${down[l - 1][2 * j + 1]}.`, 'Each node only needs what its parent and its sibling know. So a whole level can work at the same time.']); };
-const pack = (r) => { const A = range(1, 10).map(() => int(r, 1, 60)), m = pick(r, [['even', (x) => x % 2 === 0], ['odd', (x) => x % 2 === 1], ['above 30', (x) => x > 30], ['below 25', (x) => x < 25], ['divisible by 3', (x) => x % 3 === 0]]), f = A.map((x) => (m[1](x) ? 1 : 0)), i = int(r, 5, 9), n = sum(f); if (!f[i] || n < 4 || n > 8 || A.filter((x) => x === A[i]).length > 1) return null; const b = sum(f.slice(0, i));
+const pack = (r) => { const A = range(1, 10).map(() => int(r, 1, 60)), m = pick(r, [['even', (x) => x % 2 === 0], ['odd', (x) => x % 2 === 1], ['above 30', (x) => x > 30], ['below 25', (x) => x < 25], ['divisible by 3', (x) => x % 3 === 0]]), f = A.map((x) => (m[1](x) ? 1 : 0)), i = int(r, 5, 9), n = sum(f); if (!f[i] || n < 4 || n > 8 || A.filter((x) => x === A[i]).length > 1) return null; const b = sum(f.slice(0, i)); if (b < 2) return null;
   return nums(`From ${A.join(', ')}, a new list takes all numbers that are ${m[0]}, in the same order. Each number gets a flag, 1 if it stays and 0 if not. Then the running totals of the flags are found. What is the total up to and including ${A[i]}? At which place of the new list does ${A[i]} go? How long is that list?`, [['Running total', b + 1], ['Place', b + 1], ['Length', n]], [`The flags: ${f.join(', ')}.`, `The running totals: ${f.map((_, j) => sum(f.slice(0, j + 1))).join(', ')}.`, `At ${A[i]} the total is ${b + 1}. That is its place, as exactly ${b} numbers that stay come before it.`, `So each number knows its place without asking the others, and all can move at the same time. The last total, ${n}, is the length.`], { data: { i } }); };
 const leftSums = (r) => { const k = int(r, 3, 30), c = int(r, 1, 99);
   return proof(PUT, `A tree over $2^{${k}}$ numbers. The top is given ${c}, a total carried over from before. On the way down each node is given the right sum: ${c} plus all numbers left of its part.`, [
@@ -125,6 +125,24 @@ const depthNeeded = (r) => { const q = int(r, 2, 5), n = int(r, 100, 90000); let
     [`The whole sum depends on all ${comma(n)} numbers, as changing any of them changes it.`, []],
     [`With ${k - 1} additions in a chain it could only depend on ${comma(q ** (k - 1))}. So at least ${k} are needed.`, [2, 3]],
   ], ['On how many of the numbers can a value depend after j additions?', 'So a tree is the best shape there is. The two sweeps for running totals are only about twice as deep.'], { data: { k } }); };
+const inPlace = (r) => { const k = int(r, 3, 30), c = int(r, 2, 99);
+  return proof(PUT, `A list of $2^{${k}}$ numbers, cut into blocks of 2, 4, 8, … cells. On the way up the last cell of each block gets the block’s sum. Then the last cell of all gets ${c}, a total from before. On the way down, in each block, the middle cell t and the last cell v become v and v + t. In the end each cell holds ${c} plus all numbers before it.`, [
+    [`At the start of the way down all is one block. The ${c} in its last cell is right, as no number comes before it.`, []],
+    [`Now take a block whose last cell holds v, and let v be right: ${c} plus all numbers before the block.`, []],
+    ['Its middle cell is the last one of its left half. It still holds t, the sum of that half, as larger blocks never write there.', [1]],
+    ['The left half gets v in its last cell. That is right, for it begins where the block begins.', [1]],
+    ['The right half gets v + t. That is right, for the left half comes before it as well.', [1, 2]],
+    [`So it is right for blocks of every size, after ${k} rounds also for single cells.`, [0, 3, 4]],
+  ], ['What must the last cell of a block hold before the block is split?', 'So no second list is needed, and blocks of one size can work at the same time. Graphics cards do it like this.'], { data: { k } }); };
+const inPlaceCost = (r) => { const k = int(r, 3, 19), n = 2 ** k, t = int(r, 2, 60);
+  return proof(PUT, `Running totals of ${comma(n)} = $2^{${k}}$ numbers in place: on the way up each block of 2, 4, 8, … cells adds its middle cell to its last one, on the way down each block swaps and adds once. That takes ${comma(2 * (n - 1))} additions, in ${2 * k} rounds that can each run in parallel. At ${t} ns a round that is ${comma(2 * k * t)} ns, with enough processors.`, [
+    [`For blocks of size $2^j$ there are $2^{${k} - j}$ blocks, and each adds once on the way up.`, []],
+    [`For all sizes together: ${comma(n / 2)} + ${comma(n / 4)} + … + 1 = ${comma(n - 1)} additions on the way up.`, [0]],
+    [`The way down visits the same blocks, with one addition each: ${comma(n - 1)} more.`, [1]],
+    ['Two blocks of the same size share no cell. So they can work at the same time without a race.', []],
+    [`So each size is one round on each way: 2 · ${k} rounds.`, [3]],
+    [`Together ${comma(2 * (n - 1))} additions in ${2 * k} rounds, and ${2 * k} · ${t} = ${comma(2 * k * t)} ns.`, [2, 4]],
+  ], ['Count the blocks of each size. Then ask which of them may work at the same time.', `One after the other it takes ${comma(n - 1)} additions. So the work only doubles, and the chain gets far shorter.`], { data: { k } }); };
 const whichOps = (r) => { const n = int(r, 100, 900000), op = pick(r, ['the largest number so far', 'the smallest number so far', 'the product so far', 'the text so far, for joining texts']);
   return flawed(r, `Running totals in a tree work for more than sums. For ${comma(n)} values one gets ${op} at each place in the same way.`, [
     ['The way up joins values in another grouping than a loop from left to right.'],
@@ -191,7 +209,7 @@ const naive = (r) => { const k = int(r, 8, 40), a = int(r, 2, 40);
     [`The work is ${k} times this lower bound. So the speed-up is at most ${k}.`, [0, 2]],
   ], ['Which single part can nobody shorten?', 'All the freedom in the halves is worth little, as long as the last merge is a chain.'], { data: { k } }); };
 const mergeSpan = (r) => { const n = 4 * int(r, 250, 2000000);
-  return flawed(r, `Merging ${comma(n)} numbers in parallel has the span Θ(lg² n). In each call the middle of the longer list is placed by binary search, then both sides are merged at the same time.`, [
+  return flawed(r, `Merging ${comma(n)} numbers in parallel has a span of only O(lg² n). In each call the middle of the longer list is placed by binary search, then both sides are merged at the same time.`, [
     ['The binary search takes O(lg n) steps, one after another.', 'The binary search can be split, so that it takes only O(1) steps.', 'Each comparison depends on the one before. It is a chain of lg n steps.'],
     ['The two merges run at the same time. So for the span only the larger one counts.', 'The two merges run at the same time. So for the span both have to be added.', 'Adding is for the work. A chain can’t go through both sides.'],
     [`It gets at most 3/4 of all numbers, at first ${comma((3 * n) / 4)}. So there are O(lg n) levels.`, `It gets exactly half of all numbers, at first ${comma(n / 2)}. So there are exactly lg n levels.`, 'The other list may fall on one side altogether. So it may get up to 3/4.'],
@@ -228,7 +246,7 @@ export default [35, 'Parallel algorithms',
   S('two-limits', 'Find out what more processors can do', 35.2, [1350, 90, limits], [1600, 130, measured], [1700, 130, crossing], [1800, 120, oneOf(slack, twiceBest)]),
   S('greedy-steps', 'Never idle without need', 35.3, [1450, 130, schedule], [1700, 180, luck], [1800, 130, oneOf(twoKinds, layers)], [1900, 130, greedyFlaw]),
   S('splitting-loops', 'See what a parallel loop costs', 35.4, [1450, 110, loopCost], [1600, 110, loopFacts], [1750, 130, grain], [1850, 120, oneOf(lgLevels, coarse)]),
-  S('running-totals', 'Add up in two sweeps', 35.5, [1450, 110, twoSweeps], [1550, 110, pack], [1800, 130, oneOf(leftSums, depthNeeded)], [1900, 130, whichOps]),
+  S('running-totals', 'Add up in two sweeps', 35.5, [1450, 110, twoSweeps], [1550, 110, pack], [1800, 130, oneOf(leftSums, depthNeeded)], [1900, 130, whichOps], [2100, 170, oneOf(inPlace, inPlaceCost)]),
   S('races', 'Spot a race', 35.6, [1500, 110, lost], [1600, 100, raceFree], [1700, 150, racing], [1800, 120, maxRace], [1850, 130, oneOf(ownCell, sameResult)]),
   S('merge-at-once', 'Merge in parallel', 35.7, [1500, 110, shares], [1650, 110, sortSpans], [1800, 130, oneOf(threeQuarters, naive)], [1950, 140, mergeSpan]),
   S('serial-step', 'Find the step that holds all up', 35.8, [1500, 110, matrices], [1600, 130, amdahl], [1700, 120, spans], [1900, 140, oneOf(blockSpan, lowerCube)]),

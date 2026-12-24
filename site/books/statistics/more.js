@@ -30,13 +30,14 @@ export const extra = {
     ] },
     { id: 'name-the-confounder', name: 'Finding the confounder', lesson: '5.2', rungs: [
       [1350, 70, (r) => {
-        const S = pick(r, CONF), p1 = int(r, 40, 85), p2 = int(r, 5, 22), e = int(r, 65, 90), u = int(r, 10, 35), A = Math.round((e * p1 + (100 - e) * p2) / 100), B = Math.round((u * p1 + (100 - u) * p2) / 100), k = int(r, 0, 3), j = () => int(r, -1, 1), half = (v) => { const d = int(r, 1, 4); return [v + d, v - d]; };
+        const S = pick(r, CONF), p1 = int(r, 40, 85), p2 = int(r, 5, 22), e = int(r, 65, 90), u = int(r, 10, 35), A = Math.round((e * p1 + (100 - e) * p2) / 100), B = Math.round((u * p1 + (100 - u) * p2) / 100), k = int(r, 0, 2), j = () => int(r, -1, 1), half = (v) => { const d = int(r, 1, 4); return [v + d, v - d]; };
         const O = ['Office that kept the record', ['Office 1', 'Office 2']], flat = (n, l) => { const a = half(A), b = half(B); return l.map((t, i) => [`${n}: ${t}`, `${a[i]}%`, `${b[i]}%`]); }, gone = (n, l) => l.map((t, i) => [`${n}: ${t}`, ...[0, 0].map(() => `${[p1, p2][i] + j()}%`)]);
-        const [one, two] = k === 2 ? [O, [S.w, S.wl]] : k === 1 ? [[S.z, S.lv], O] : [[S.z, S.lv], [S.w, S.wl]], parts = [[...(k === 2 ? flat(...one) : gone(...one))], [...(k === 1 ? gone(...two) : flat(...two))]];
-        return fixed(`${S.c}. The table gives the share that ${S.out}: overall, and split by two other variables. Which of the two splits makes the link go away?`, [one[0], two[0], 'Each of them', 'Neither of them'], [0, 2, 3, 0][k], [
+        // The likely story is always one of the two splits, on either side, and the table may bear it out or not: the options alone say nothing.
+        const story = [[S.z, S.lv], k === 2 ? flat : gone], other = [r() < 0.5 ? O : [S.w, S.wl], k === 1 ? gone : flat], front = r() < 0.5, [one, two] = (front ? [story, other] : [other, story]).map((v) => v[0]), parts = (front ? [story, other] : [other, story]).map(([v, how]) => how(...v)), tame = other[0][0];
+        return fixed(`${S.c}. The table gives the share that ${S.out}: overall, and split by two other variables. Which of the two splits makes the link go away?`, [one[0], two[0], 'Each of them', 'Neither of them'], [front ? 0 : 1, 2, 3][k], [
           'If a third variable explains a link, the link vanishes among cases that agree on that variable.',
-          k === 2 ? `Inside every part of the table the gap is still about ${A - B} points. So neither split accounts for it.` : k === 1 ? 'Inside every part of the table the two columns agree to within a point or two, whichever split you take.' : `Within each level of “${S.z}” the two columns agree to within a point or two. Within each level of “${S.w}” the gap of about ${A - B} points is still there.`,
-          k === 2 ? `A likely candidate that is not in the table: ${S.z.toLowerCase()}. In the end, ${S.how}.` : k === 1 ? `The two splits must go together, and the table can’t say which one is behind the link. The story can: ${S.how}.` : `The story fits as well: ${S.how}.`,
+          k === 2 ? `Inside every part of the table the gap is still about ${A - B} points. So neither split accounts for it.` : k === 1 ? 'Inside every part of the table the two columns agree to within a point or two, whichever split you take.' : `Within each level of “${S.z}” the two columns agree to within a point or two. Within each level of “${tame}” the gap of about ${A - B} points is still there.`,
+          k === 2 ? `“${S.z}” sounds like the reason, but in these figures it is not: cases alike in it still differ by as much. A good story must be checked against the table.` : k === 1 ? `The two splits must go together, and the table can’t say which one is behind the link. The story can: ${S.how}.` : `The story fits as well: ${S.how}.`,
         ], table(['', S.yes, S.no], [['Overall', `${A}%`, `${B}%`], ...parts[0], ...parts[1]]));
       }],
       [1450, 55, (r) => {
@@ -117,7 +118,7 @@ export const extra = {
       [1350, 90, (r) => {
         const lv = pick(r, [90, 95, 99]), n = int(r, 8, 90) * 10, k = int(r, Math.ceil(n * 0.15), Math.floor(n * 0.85)), p = k / n, e = Math.sqrt((p * (1 - p)) / n), h = zc(lv) * e, [things, did] = pick(r, RATES);
         return nums(`${k} of ${n} ${things} ${did}. Find the ${lv}% interval for the true share, as share ± ${zc(lv)} estimated standard errors. Give percentages to 1 decimal place.`, [['Lower, %', 100 * (p - h), 0.06], ['Upper, %', 100 * (p + h), 0.06]], [
-          `Share: $\\hat p = ${k}/${n} = ${X(p)}$.`, `Standard error: $\\sqrt{${X(p)} \\times ${X(1 - p)}/${n}} = ${X(e)}$. Margin: $${zc(lv)} \\times ${X(e)} = ${X(h)}$.`, `So ${P(100 * (p - h), 1)}% to ${P(100 * (p + h), 1)}%.`, `This is the Wald interval. It is sound here because ${k} and ${n - k} are both 10 or more. With a handful of either, use Wilson.`,
+          `Share: $\\hat p = ${k}/${n} = ${X(p)}$.`, `Standard error: $\\sqrt{${X(p)} \\times ${X(1 - p)}/${n}} \\approx ${X(e, 5)}$. Margin: $${zc(lv)} \\times ${X(e, 5)} \\approx ${X(h, 4)}$.`, `So ${P(100 * (p - h), 1)}% to ${P(100 * (p + h), 1)}%.`, `This is the Wald interval. It is sound here because ${k} and ${n - k} are both 10 or more. With a handful of either, use Wilson.`,
         ]);
       }],
       [1500, 70, (r) => {

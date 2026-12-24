@@ -365,7 +365,7 @@ export const seen = {
         ], { near: 0.00051 });
       }],
       [1700, 100, (r) => {
-        const c = pick(r, [1, 2, 3, 4, 5]), b = pick(r, [-1, 1]) * int(r, 2, 24), l = pick(r, [0.5, 1, 2, 3, 5]), h = pick(r, [0.01, 0.02, 0.05]), k = pick(r, [5, 10, 20, 50]), f = 1 - 2 * h * l, z = (c * b) / (c + l); if (Math.abs(z * 1000 - Math.round(z * 1000)) > 1e-6 && Math.abs(z) < 0.5) return null;
+        const c = pick(r, [1, 2, 3, 4, 5]), b = pick(r, [-1, 1]) * int(r, 2, 24), l = pick(r, [0.5, 1, 2, 3, 5]), h = pick(r, [0.01, 0.02, 0.05]), k = pick(r, [5, 10, 20, 50]), f = 1 - 2 * h * l, z = (c * b) / (c + l); if (Math.abs(z * 1000 - Math.round(z * 1000)) > 1e-6 && Math.abs(z) < 0.5 || f ** k < 0.03) return null;
         return nums(`The loss is $${c === 1 ? '' : c}(w ${b < 0 ? '+' : '-'} ${Math.abs(b)})^2$ and weight decay adds $${l === 1 ? '' : l}w^2$. Where does gradient descent settle (3 decimal places)? A second weight has no effect on the loss. By what factor is it multiplied in ${k} steps with learning rate ${h} (3 decimal places)?`, [['Settles at', z, 0.00051], ['Factor', f ** k, 0.00051]], [
           `At the end the slopes cancel: $${2 * c}(w ${b < 0 ? '+' : '-'} ${Math.abs(b)}) + ${X(2 * l)}w = 0$, so $w = ${c * b}/${X(c + l)} = ${X(z, 3)}$.`, `Without the penalty it would settle at ${P(b)}. This is ridge shrinkage, by the factor $${c}/${X(c + l)}$.`,
           `The idle weight feels only the penalty. Each step multiplies it by $1 - 2 \\times ${h} \\times ${l} = ${X(f)}$, and $${X(f)}^{${k}} = ${X(f ** k, 3)}$.`, 'Weights that the data do not need fade away, and those that earn their keep are only held back a little.',

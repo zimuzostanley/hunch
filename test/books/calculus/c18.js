@@ -1,5 +1,5 @@
 // Chapter 18, deeper pass. Forms are tested with several pairs of functions that fit them; limits by coming close; growth by comparing logarithms far out.
-import { fun, get } from './kit.js';
+import { fun, get, lim } from './kit.js';
 import { assert, firstBad, flawIs, near, only, val } from './dkit.js';
 
 const num = Number, starts = (q, w) => w.every((s, i) => q.lines[i].includes(s));
@@ -14,7 +14,7 @@ export default {
       for (const u of ways(f)) for (const w of ways(g)) { const big = e.includes('^') && !w(1e9).toString().startsWith('0.00') ? [1e4, 1e40, 1e300] : [1e4, 1e8, 1e16], v = big.map((n) => ev(u(n), w(n))), [y, z] = v.slice(1).map(Math.abs); out.add(!Number.isFinite(z) || z > 1.3 * y ? 'inf' : z === 0 || z < 0.77 * y ? '0' : 'num'); }
       return only(q, (o) => (out.size > 1 ? /cannot be told/ : out.has('inf') ? /without limit/ : out.has('0') ? /tends to 0/ : /not 0/).test(o)); },
     (q) => { const [a, t, b] = get(q.ask, /\\to (.*?)\} \\frac\{(.*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)?)\}\$\?/); if (t.includes('sqrt')) return only(q, (o) => /circle/.test(o)); const T = fun(t), B = fun(b); if (a === '\\infty') { assert.ok(T(1e4) > 1e3 && B(1e4) > 1e3); return only(q, (o) => /has no limit/.test(o)); } const x = num(a); return only(q, (o) => (Math.abs(T(x)) < 1e-12 && Math.abs(B(x)) < 1e-12 ? /gives the answer/ : /does not apply/).test(o)); },
-    (q, [n, L]) => { const [t] = get(q.ask, /\\frac\{(.*)\}\{x\^n\}\$ is/), f = fun(t); return { near: [n, lim0((x) => f(x) / x ** n, 4e-2)], tol: Math.abs(lim0((x) => f(x) / x ** n, 4e-2) - L) < 6e-3 * Math.abs(L) ? 1e9 : 0 }; },
+    (q, [n, L]) => { const [t] = get(q.ask, /\\frac\{(.*)\}\{x\^n\}\$ is/), f = fun(t), v = lim(`\\frac{${t}}{x^{${n}}}`); assert.ok(Math.abs(v) > 1e-9 && Math.abs(lim0((x) => f(x) / x ** n, 4e-2) - L) < 6e-3 * Math.abs(L)); return { near: [n, v], tol: 1e-6 }; },
   ],
   'products-and-gaps': [
     (q) => { const f = fun(get(q.ask, /what does \$(.*)\$ tend to/)[0]), g = (h) => f(1 / h), h = 2e-3; return { near: (8 * g(h / 4) - 6 * g(h / 2) + g(h)) / 3, tol: 3e-3 }; },

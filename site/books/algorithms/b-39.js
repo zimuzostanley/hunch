@@ -173,7 +173,7 @@ const baseRule = (r) => { const a = int(r, 2, 30), b = int(r, 2, 30); if (a === 
     [`Take the logarithm to base ${a} on both sides.`, [0]],
     [`On the right the exponent y comes to the front: y times the logarithm of ${b} to base ${a}.`, [1]],
     [`So the logarithm of x to base ${a} is y times this number.`, [2]],
-    ['This number doesn’t depend on x. So it is a constant factor.', []],
+    [`The logarithm of ${b} to base ${a} doesn’t depend on x. So it can only be a constant factor.`, []],
     ['So in Θ one needn’t name the base.', [3, 4]],
   ], ['Start with x written as a power.', 'Which part of the result depends on x?']); };
 

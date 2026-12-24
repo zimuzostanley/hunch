@@ -89,7 +89,7 @@ export default {
   }),
   10.5: film('Turning a list round', [
     'Reverse a one-way list, without a second list. The trouble: when you turn an arrow round, you lose the way forward.',
-    ['So keep three names: what’s done, the box in hand, and the one after it. Remember the next, turn the arrow, step forward.', 4],
+    ['So keep three names: prev for what’s done, cur for the box in hand, nxt for the one after it. Remember nxt, turn the arrow, step forward.', 4],
     ['Repeat. At any moment there are two lists: on the left the finished part, backwards, and on the right the untouched rest.', 6],
     'That’s the invariant. When the rest is empty, the left list is everything, backwards. Its first box is the new head.',
     'Why save the next box first? Do the steps in another order, and the rest of the list is gone, or the loop never ends.',
@@ -97,7 +97,7 @@ export default {
   ], [slide('k', 'turned', 0, 6, 2), slide('n', 'boxes', 2, 6, 5)], (g, at, v) => {
     const end = at(5), K = [9, 16, 4, 25, 7, 12].slice(0, end ? v.n : 5), n = K.length, X = (i) => 200 + (i - (n - 1) / 2) * 66, y = 110, T = end ? Math.min(v.k, n) : at(2) > 0 ? 1 + 4 * at(2) : at(1), k = Math.floor(T + 1e-9), f = T - k; if (at(4) > 0 && !end) { const z = at(4); code(g, ['while cur != NIL:', '    nxt = cur.next', '    cur.next = prev', '    prev = cur', '    cur = nxt'], 110, 60, { size: 14, gap: 26, on: Math.min(4, 1 + Math.floor(z * 3.99)), o: z }); mid(g, 'each line saves what the next one overwrites', 200, 220, { size: 14.5, bold: true, c: 'green', o: during(z, 0.5, 1) }); return; }
     K.forEach((_, i) => { if (i === n - 1) return; }); K.forEach((x, i) => { const done = i < k, now = i === k && f > 0, t = done ? 1 : now ? during(f, 0.35, 0.75) : 0; if (i < n - 1) go(g, [X(i), y], [X(i + 1), y], { c: 'blue', o: (1 - t) * (i >= k ? 1 : 0) * Math.max(at(0), end) }); if (i > 0) go(g, [X(i), y], [X(i - 1), y], { c: 'green', w: 3, o: t }); }); K.forEach((x, i) => cell(g, X(i), y, x, { c: i < k ? 'green' : i === k ? 'yellow' : 'blue', o: Math.max(at(0), end) }));
-    if (at(1) > 0 || end) { const at1 = end ? k : Math.min(n, k + during(f, 0.8, 1)); if (at1 >= 1 - 1e-9 || at1 > 0.99) mark(g, X(Math.max(0, at1 - 1)), y - 22, 'done', { c: 'green' }); if (at1 < n) mark(g, X(at1), y + 22, 'cur', { up: true, c: 'yellow' }); if (k + 1 < n && (end || f > 0.05)) mark(g, X(k + 1), y + 22, 'next', { up: true, c: 'blue', o: end ? 1 : during(f, 0.05, 0.3) }); }
+    if (at(1) > 0 || end) { const at1 = end ? k : Math.min(n, k + during(f, 0.8, 1)); if (at1 >= 1 - 1e-9 || at1 > 0.99) mark(g, X(Math.max(0, at1 - 1)), y - 22, 'prev', { c: 'green' }); if (at1 < n) mark(g, X(at1), y + 22, 'cur', { up: true, c: 'yellow' }); if (k + 1 < n && (end || f > 0.05)) mark(g, X(k + 1), y + 22, 'nxt', { up: true, c: 'blue', o: end ? 1 : during(f, 0.05, 0.3) }); }
     if (at(2) > 0 || end) { const L = K.slice(0, k).reverse(), R = K.slice(k); words(g, `backwards: ${L.join(' → ') || 'empty'}`, 70, 200, { size: 15, bold: true, c: 'green' }); words(g, `still to do: ${R.join(' → ') || 'empty'}`, 70, 228, { size: 15, bold: true, c: 'yellow' }); } if (at(3) > 0 && !end) mid(g, 'rest empty: the new head is 7', 200, 264, { size: 15, bold: true, o: at(3) });
   }),
   10.6: film('Any tree with two arrows per box', [

@@ -1,7 +1,7 @@
 // Chapter 15, second pass: notation, training against test error, honest splits, bias and variance of models, penalties, confusion tables, ROC and calibration, error bars on metrics, minibatches, covariance matrices.
-import { int, pick, shuffle, sample, round, P, X, gb, sum, mean, asc, range, list, num, nums, table, pickOf, fixed, plot, order, verdict, gauss, binomUpTo, MOVES, WHAT } from './kit.js';
+import { int, pick, shuffle, sample, round, P, X, gb, sum, mean, asc, range, list, num, nums, table, pickOf, square, fixed, plot, order, verdict, gauss, binomUpTo, MOVES, WHAT, rising } from './kit.js';
 
-export const film = { 'precision-recall': '15', 'auc-as-pairs': '15', 'ridge-lasso': '15.2' };
+export const film = { 'precision-recall': '15.10', 'auc-as-pairs': '15', 'ridge-lasso': '15.13' };
 
 const pc = (x, d = 1) => `${P(100 * x, d)}%`, L4 = ['A', 'B', 'C', 'D'];
 /** A detector: what it is, the cases, the positive kind, the rest. */
@@ -104,7 +104,7 @@ export default [
     [1450, 70, (r) => {
       const n = int(r, 4, 60) * 100, k = pick(r, [5, 10, 4, 20]), m = int(r, 3, 40), size = (n * (k - 1)) / k, F = (a, b) => `${gb(a)} fits, each on ${gb(b)} cases`, task = pick(r, TASK);
       if (!Number.isInteger(size)) return null;
-      return pickOf(r, `${gb(n)} cases are used to choose among ${m} settings of a model for ${task} by ${k}-fold cross-validation: the cases are cut into ${k} equal parts, and each part is held out once for scoring. The chosen setting is then fitted once more on all the cases. Before that last fit, how many fits are needed, and on how many cases each?`, F(k * m, size), [F(m, size), F(k * m, n / k), F(k + m, size), F(k * m, n)], [
+      return square(r, `${gb(n)} cases are used to choose among ${m} settings of a model for ${task} by ${k}-fold cross-validation: the cases are cut into ${k} equal parts, and each part is held out once for scoring. The chosen setting is then fitted once more on all the cases. Before that last fit, how many fits are needed, and on how many cases each?`, F, [k * m, [m, k + m]], [size, [n / k, n]], [
         `For one setting, each of the ${k} folds is held out once: ${k} fits. For ${m} settings, $${k} \\times ${m} = ${k * m}$.`,
         `Each fit uses the other ${k - 1} folds: $${n} \\times ${k - 1}/${k} = ${size}$ cases.`,
         'Every case is used for fitting and for scoring, but never both in the same round.',
@@ -359,8 +359,8 @@ export default [
     [1400, 70, (r) => {
       const n = pick(r, [100, 200, 250, 300, 400, 500, 800, 1000, 2000]), k = Math.round(n * (0.6 + 0.35 * r())), a = k / n, se = Math.sqrt((a * (1 - a)) / n), task = pick(r, CLS), I = (h) => `${pc(a - h)} to ${pc(a + h)}`;
       return pickOf(r, `A classifier for ${task} gets ${gb(k)} of ${gb(n)} test cases right. Which is the 95% interval for its accuracy on new cases of the same kind?`, I(1.96 * se), [I(se), I(1.96 * se / 2 / 2), I(1.96 * Math.sqrt(a * (1 - a)) / Math.sqrt(n) * 2)], [
-        `Each case is right or wrong, so accuracy is a proportion: ${pc(a)}, with standard error $\\sqrt{${X(a, 4)} \\times ${X(1 - a, 4)}/${n}} = ${X(se, 4)}$.`,
-        `$1.96 \\times ${X(se, 4)} = ${X(1.96 * se, 4)}$ each way: ${I(1.96 * se)}.`,
+        `Each case is right or wrong, so accuracy is a proportion: ${pc(a)}, with standard error $\\sqrt{${X(a, 4)} \\times ${X(1 - a, 4)}/${n}} \\approx ${X(se, 5)}$.`,
+        `$1.96 \\times ${X(se, 5)} \\approx ${X(1.96 * se, 4)}$ each way: ${I(1.96 * se)}.`,
         'A test score is an estimate from a sample. Rankings that hang on smaller gaps than this are mostly noise.',
       ]);
     }],
@@ -382,9 +382,9 @@ export default [
       ]);
     }],
     [1800, 100, (r) => {
-      const [d, cases] = pick(r, DET), A = int(r, 66, 92) / 100, p = int(r, 25, 120), n = int(r, 25, 120), s = Math.sqrt((A * (1 - A)) * (1 / p + 1 / n) / 2.2), lean = s * 0.12, zs = [-2.326, -1.96, -1.645, 1.645, 1.96, 2.326], q = zs.map((z) => round(Math.min(0.999, A + z * s - lean), 3)), claim = round(A + pick(r, [-1, 1]) * s * pick(r, [1.2, 1.4, 2.6, 3]), 2), lo = q[1], hi = q[4], out = claim < lo || claim > hi, S = (a, b, o) => `${P(a)} to ${P(b)}, which ${o ? 'rules out' : 'does not rule out'} ${claim}`, B = pick(r, [1000, 2000, 5000, 10000]);
+      const [d, cases] = pick(r, DET), A = int(r, 66, 92) / 100, p = int(r, 25, 120), n = int(r, 25, 120), s = Math.sqrt((A * (1 - A)) * (1 / p + 1 / n) / 2.2), lean = s * 0.12, zs = [-2.326, -1.96, -1.645, 1.645, 1.96, 2.326], q = zs.map((z) => round(Math.min(0.999, A + z * s - lean), 3)), claim = round(A + pick(r, [-1, 1]) * s * pick(r, [1.2, 1.4, 2.6, 3]), 2), lo = q[1], hi = q[4], out = claim < lo || claim > hi, S = ([a, b], o) => `${P(a)} to ${P(b)}, which ${o ? 'rules out' : 'does not rule out'} ${claim}`, B = pick(r, [1000, 2000, 5000, 10000]);
       if (claim >= 0.99 || claim <= 0.52 || Math.abs(claim - lo) < 0.006 || Math.abs(claim - hi) < 0.006) return null;
-      return pickOf(r, `A ${d} has AUC ${A} on ${p} positive and ${n} negative ${cases}. Both groups were resampled ${gb(B)} times, and the AUC was worked out each time. The table gives points of those ${gb(B)} values. What is the 95% percentile interval, and what does it say about a true AUC of ${claim}?`, S(lo, hi, out), [S(lo, hi, !out), S(q[2], q[3], claim < q[2] || claim > q[3]), S(q[0], q[5], claim < q[0] || claim > q[5])], [
+      return square(r, `A ${d} has AUC ${A} on ${p} positive and ${n} negative ${cases}. Both groups were resampled ${gb(B)} times, and the AUC was worked out each time. The table gives points of those ${gb(B)} values. What is the 95% percentile interval, and what does it say about a true AUC of ${claim}?`, S, [[lo, hi], [[q[2], q[3]], [q[0], q[5]]]], [out, [!out]], [
         `The middle 95% leaves out 2.5% on each side: ${P(lo)} to ${P(hi)}.`,
         `${claim} is ${out ? 'outside, so the data speak against it' : 'inside, so the data are compatible with it'}.`,
         `The interval is ${P(hi - lo, 3)} wide. With only ${p} positives and ${n} negatives, the third decimal of an AUC means nothing.`,
@@ -416,8 +416,8 @@ export default [
     }],
     [1900, 120, (r) => {
       const m = int(r, 6, 20), b = int(r, Math.ceil(m / 2) + 1, m), c = m - b, p = 200 * binomUpTo(m, c, 0.5), n = int(r, 1, 30) * 100, task = pick(r, CLS), row = range(Math.min(c + 1, 4), (i) => c - i);
-      if (p > 90) return null;
-      const C = (k) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (m - k + i)) / i; return Math.round(v); };
+      if (p > 90 || p < 0.03) return null;
+      const C =(k) => { let v = 1; for (let i = 1; i <= k; i++) v = (v * (m - k + i)) / i; return Math.round(v); };
       return num(`Two models for ${task} agree on all but ${m} of ${gb(n)} test cases. On those ${m}, A is right ${b} times and B ${c}. If they are equally good, each is a fair coin toss. What is the exact two-sided p-value, in percent to 2 decimal places?`, p, [
         `A split at least as uneven as ${b} to ${c}: B wins ${c} or fewer, or A does.`,
         `Ways for B to win ${c} or fewer: ${row.map((k) => gb(C(k))).join(' + ')}${c > 3 ? ' + ...' : ''} = ${gb(sum(range(c + 1, C)))}, out of $2^{${m}} = ${gb(2 ** m)}$.`,
@@ -438,7 +438,7 @@ export default [
     }],
     [1450, 60, (r) => {
       const B = pick(r, [8, 16, 32, 64, 128]), k = pick(r, [4, 9, 16, 25]), q = Math.sqrt(k), se = int(r, 10, 90) / 10, S = (s, c) => `Standard error ${P(s, 3)}, cost ${c} times`, task = pick(r, TASK);
-      return pickOf(r, `Training a model for ${task}, one slope is estimated from random minibatches of ${B} examples, with standard error ${P(se)}. The batch size is raised to ${gb(B * k)}, still a tiny part of the data. What happens to the standard error, and to the computing cost of one step?`, S(se / q, k), [S(se / k, k), S(se / q, q), S(se, k)], [
+      return square(r, `Training a model for ${task}, one slope is estimated from random minibatches of ${B} examples, with standard error ${P(se)}. The batch size is raised to ${gb(B * k)}, still a tiny part of the data. What happens to the standard error, and to the computing cost of one step?`, S, [se / q, [se / k, se]], [k, [q, k * k]], [
         `A minibatch slope is a sample mean, so its standard error falls like $1/\\sqrt B$: by $\\sqrt{${k}} = ${q}$, to ${P(se / q, 3)}.`,
         `The cost grows in step with $B$: ${k} times.`,
         `${k} small steps cost the same as one big one. That is why small, noisy batches are used at all.`,
@@ -505,7 +505,7 @@ export default [
         `Ordinary distance from the centre would have picked ${L4[eu.indexOf(Math.max(...eu))]}. The covariance matrix measures each direction in its own SDs.`,
       ], table(['Case', 'x', 'y'], pts.map((p, i) => [L4[i], ...p])));
     }],
-    [2000, 140, (r) => {
+    [1750, 140, (r) => {
       const a = int(r, 2, 20), d = int(r, 1, 20), b = int(r, 1, Math.floor(Math.sqrt(a * d) * 0.95)) * pick(r, [-1, 1]), R = Math.sqrt((a - d) ** 2 + 4 * b * b), l = (a + d + R) / 2;
       if (a === d || !b || a * d <= b * b) return null;
       return num(`Two features have covariance matrix ${M2(a, b, b, d)}. The variances along its principal directions have sum $${a} + ${d}$ and product $${a} \\times ${d} - ${b < 0 ? `(${b})` : b}^2$. What percentage of the total variance does the first principal component keep (1 decimal place)?`, (100 * l) / (a + d), [
@@ -680,4 +680,4 @@ export default [
       ]);
     }],
   ] },
-];
+].map(rising);

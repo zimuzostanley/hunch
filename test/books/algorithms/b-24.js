@@ -8,6 +8,10 @@ const edges = (q) => rows(q).map(([e, w]) => [...e.split('→'), Number(w)]);
 const paths = (V, E, a, b, best = Math.min) => { let out = best === Math.min ? INF : -INF; const go = (v, seen, w) => { if (v === b) { out = best(out, w); return; } for (const [x, y, c] of E) if (x === v && !seen.includes(y)) go(y, [...seen, y], w + c); }; go(a, [a], 0); return out; };
 /** What happens to the news when each edge is used once in a given order. */
 const play = (V, E, s) => { const d = Object.fromEntries(V.map((v) => [v, v === s ? 0 : INF])); for (const [a, b, w] of E) d[b] = Math.min(d[b], d[a] + w); return d; };
+/** The rows as [u, v, w], meaning v - u is at most w. */
+const limits = (q, t) => rows(q).map(([d, o, w]) => { const [x, y] = plain(d).split(' - '), n = w === 't' ? t : Number(w); return o === '≤' ? [y, x, n] : [x, y, -n]; });
+/** What the limits allow for b - a, by eliminating the other letters one after the other; null if they contradict each other. */
+const bounds = (L, a, b) => { let now = L; for (const z of new Set(L.flatMap((x) => x.slice(0, 2)))) { if (z === a || z === b) continue; const into = now.filter((x) => x[1] === z), out = now.filter((x) => x[0] === z), next = now.filter((x) => x[0] !== z && x[1] !== z); for (const [u, , w] of into) for (const [, v, x] of out) next.push([u, v, w + x]); now = next.filter((x) => { if (x[0] === x[1]) return x[2] < -1e-12; return !next.some((y) => y !== x && y[0] === x[0] && y[1] === x[1] && (y[2] < x[2] || (y[2] === x[2] && next.indexOf(y) < next.indexOf(x)))); }); if (now.some((x) => x[0] === x[1])) return null; } const hi = Math.min(INF, ...now.filter((x) => x[0] === a && x[1] === b).map((x) => x[2])), lo = -Math.min(INF, ...now.filter((x) => x[0] === b && x[1] === a).map((x) => x[2])); return lo > hi + 1e-12 ? null : [hi, lo]; };
 const facts = () => once('sssp', () => { const r = dice(9); for (let t = 0; t < 60; t++) { const [V, F] = someGraph(r, 5, 0.45, true), E = F.map(([a, b]) => [a, b, 1 + Math.floor(r() * 9)]), d = Object.fromEntries(V.map((v) => [v, paths(V, E, 'A', v)])), e = Object.fromEntries(V.map((v) => [v, v === 'A' ? 0 : INF]));
   for (let i = 0; i < 40; i++) { const [a, b, w] = E[Math.floor(r() * E.length)] ?? ['A', 'A', 0]; e[b] = Math.min(e[b], e[a] + w); V.forEach((v) => assert.ok(e[v] >= d[v])); } for (const _ of V) for (const [a, b, w] of E) e[b] = Math.min(e[b], e[a] + w); V.forEach((v) => assert.equal(e[v], d[v])); } });
 
@@ -42,6 +46,17 @@ export default {
     (q) => { const up = Object.fromEntries(rows(q)), [a, b] = grab(q.ask, /path from (\w) to (\w)\./); const out = [b]; while (out[0] !== a) { out.unshift(up[out[0]]); assert.ok(out.length < 9); } return out.join(' '); },
     (q) => { const { V, E } = graphOf(q), s = q.ask.match(/trees from (\w)/)[1], d = Object.fromEntries(V.map((v) => [v, paths(V, E, s, v)])); let n = 0; const others = V.filter((v) => v !== s), go = (i, T) => { if (i === others.length) { if (others.every((v) => paths(V, T, s, v) === d[v])) n++; return; } for (const e of E) if (e[1] === others[i]) go(i + 1, [...T, e]); }; go(0, []); return n; },
     (q) => { facts(); if (/predecessor/.test(q.claim)) return proved(q, [[/only (\d+) vertices/, (m) => +m[1] === grab(q.claim, /all (\d+) vertices/)[0]]]); const [t, m] = grab(q.claim, /weighs (\d+),.*weight (\d+)/); return proved(q, [[/less than \d+, say (\d+)/, (x) => +x[1] < m], [/weighs (\d+) - (\d+) \+ (\d+) = (\d+)/, (x) => +x[1] === t && +x[2] === m && t - m + +x[3] === +x[4] && +x[4] < t]]); },
+  ],
+  'copies-of-the-map': [
+    // Every ride once made free, and the least path with that fare set to 0.
+    (q) => { const { V, E } = graphOf(q), [a, b] = grab(q.ask, /from (\w) to (\w)\?/); return [paths(V, E, a, b), Math.min(...E.map((e) => paths(V, E.map((x) => (x === e ? [x[0], x[1], 0] : x)), a, b)))]; },
+    // Relax states (place, rides so far) up to 30 rides, then keep the allowed numbers of rides.
+    (q) => { const { E } = graphOf(q), [k, b, a] = grab(q.ask, /exactly (\d) rides each day, and wants to be in (\w) in .* starts in (\w) in/); let best = [INF], d = { [a]: 0 }; for (let e = 1; e <= 30; e++) { const n = {}; for (const [x, y, w] of E) if (x in d) n[y] = Math.min(n[y] ?? INF, d[x] + w); d = n; if (e % k === 0 && (d[b] ?? INF) < best[0]) best = [d[b], e]; } return best; },
+  ],
+  'limits-as-edges': [
+    (q) => { const [b, a] = grab(q.ask, /value (\w) - (\w) can have/); return bounds(limits(q), a, b); },
+    // Largest whole and largest real t, by halving, with elimination as the test.
+    (q) => { const ok = (t) => bounds(limits(q, t), 'A', 'B') !== null; let whole = 0; while (ok(whole + 1)) whole++; let lo = whole, hi = whole + 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return [whole, Math.round(lo * 1e4) / 1e4]; },
   ],
   'which-shortest': (q) => { const same = /same amount/.test(q.ask), acyclic = /nobody can ever/.test(q.ask), minus = /from -/.test(plain(q.ask)); return only(q, (o) => (same ? /Breadth/ : acyclic ? /topological/ : minus ? /Bellman/ : /Dijkstra/).test(o)); },
 };

@@ -1,5 +1,5 @@
 // Chapter 12, deeper: exponentials, logs, sines and their inverses: slopes read as facts about growth and rotation.
-import { clean, fr, int, nonzero, par, pick, plus, poly, round, term } from './lib.js';
+import { clean, fr, int, nonzero, par, pick, plus, poly, red, round, term } from './lib.js';
 import { flawQ, orderQ, pickQ } from './dk.js';
 
 const K = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`), pw = (s, n) => (n === 1 ? s : `${s}^{${n}}`), S = (x) => (x < 0 ? '-' : '+'), A = Math.abs;
@@ -30,7 +30,7 @@ export default {
           `Reading $f$ backwards, $g(${b}) = ${a}$.`, `The graph of $g$ is the graph of $f$ mirrored in $y = x$, which swaps rise and run. So $g'(${b}) = \\frac{1}{f'(${a})} = \\frac{1}{${m}}$. The slope is read at $${a}$, not at $${b}$.`, `${w}, which at $${b}$ is $${round(v, 4)}$.`, 'The same reasoning gives the slope of $\\ln x$: where $e^x$ has height and slope $x$, its mirror has slope $\\frac1x$.'] };
       }],
       [1900, 110, (r) => {
-        const n = int(r, 2, 12), a = pick(r, [1, 2, 3, 4, 5, 6, 8, 10]), d = nonzero(r, -15, 15); if (!clean(a + n * d, n * a) || !clean(n * d, a)) return null; const L = `${K(a)}\\ln x`, F = a === 1 ? `${n}c` : `\\tfrac{${n}c}{${a}}`;
+        const n = int(r, 2, 12), a = pick(r, [1, 2, 3, 4, 5, 6, 8, 10]), d = nonzero(r, -15, 15); if (!clean(a + n * d, n * a) || !clean(n * d, a)) return null; const L = `${K(a)}\\ln x`, [nr, ar] = red(n, a), F = ar === 1 ? `${K(nr)}c` : `\\tfrac{${K(nr)}c}{${ar}}`;
         return { kind: 'nums', ask: `For one value of $c$ the curve $y = cx^{${n}} ${S(d)} ${A(d)}$ touches $y = ${L}$ without crossing it. Find $\\ln x$ at the point of contact, and $\\ln\\left(${F}\\right)$.`, fields: [{ label: '$\\ln x$', answer: round((a + n * d) / (n * a), 6), near: 0.002 }, { label: `$\\ln\\left(${F}\\right)$`, answer: round(-1 - (n * d) / a, 6), near: 0.002 }], steps: [
           `At the contact the heights agree and the slopes agree: $cx^{${n}} ${S(d)} ${A(d)} = ${L}$ and $${n}c${pw('x', n - 1)} = \\frac{${a}}{x}$.`, `Multiply the slope equation by $x$: $${n}cx^{${n}} = ${a}$, so $cx^{${n}} = ${fr(a, n)}$ whatever $c$ is.`, `Put that in the first: $${L} = ${fr(a, n)} ${S(d)} ${A(d)}$, so $\\ln x = ${fr(a + n * d, n * a)}$.`, `Take logs of $${F}x^{${n}} = 1$: the log asked for is $-${n}\\ln x = ${fr(-(a + n * d), a)}$.`, 'Two conditions, two unknowns. The product $cx^n$ is the thing to aim for, not $c$ or $x$ alone.'] };
       }],
@@ -47,7 +47,7 @@ export default {
           `By the product rule the derivative is $${e}\\left[(${plus(term(a, 'A'), term(b, 'B'))})${cs} + (${plus(term(a, 'B'), term(-b, 'A'))})${sn}\\right]$.`, `Match the two parts: $${plus(term(a, 'A'), term(b, 'B'))} = ${C}$ and $${plus(term(a, 'B'), term(-b, 'A'))} = ${D}$.`, `Solve: $A = \\frac{${a} \\cdot ${par(C)} - ${b} \\cdot ${par(D)}}{${n2}} = ${P}$ and $B = \\frac{${b} \\cdot ${par(C)} + ${par(a)} \\cdot ${par(D)}}{${n2}} = ${Q}$.`, 'Differentiating never leaves this family of functions, so running it backwards is only algebra. That is how such integrals are done.'] };
       }],
       [1700, 90, (r) => {
-        const kind = pick(r, [0, 0, 0, 0, 0, 1, 2]), decoys = ['Both sides of an equation cannot be differentiated', 'The derivative of an inverse function has no formula', 'Logs may not be used, because the function might be 0 somewhere', 'The rule holds only for whole-number exponents'];
+        const kind = pick(r, [0, 0, 0, 0, 0, 1, 2]), decoys = ['Both sides of an equation cannot be differentiated', 'The derivative of an inverse function has no formula', 'Logs may not be used, because the function might be 0 somewhere', 'The rule holds only for whole-number exponents', 'A power has no derivative', 'Both sides should be squared first'];
         if (kind === 0) { const m = nonzero(r, -6, 6), n = int(r, -9, 9), L = poly([m, n]), W = n ? `(${L})` : L, a = (s) => `Take logs: $\\ln y = ${s}$.`, b = (s) => `Differentiate both sides: $\\frac{y'}{y} = ${s}$.`, c = (s) => `So $y' = ${s}$.`, R = `${K(m)}\\ln x + \\frac{${L}}{x}`;
           return flawQ(r, { claim: `The derivative of $y = x^{${L}}$ for $x > 0$`, lines: [a(`${W}\\ln x`), b(R), c(`x^{${L}}\\left(${R}\\right)`)], sound: 0.15, decoys, faults: [
             { at: 0, all: [`The power rule brings the exponent down in front.`, `It also lowers the exponent by 1, to $${poly([m, n - 1])}$.`, c(`${W}x^{${poly([m, n - 1])}}`)], why: 'That rule needs an exponent that does not change with $x$', fix: `Take logs instead: $y' = x^{${L}}\\left(${R}\\right)$. The rule used here gives only the second part, the share that comes from the moving base.` },

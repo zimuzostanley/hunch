@@ -1,6 +1,7 @@
 // Checks for the third pass, chapter 10. Memory, stacks, rings and lists are really built, and the code shown is really run.
 import assert from 'node:assert/strict';
 import { ordered } from './a-01.js';
+import { hard } from './a-hard.js';
 import { grab, ints, lists, rows, upto } from './kit.js';
 
 const chain = (K) => K.map((key) => ({ key, next: 'NIL' })).map((x, i, a) => Object.assign(x, { next: a[i + 1] ?? 'NIL' }));
@@ -20,7 +21,8 @@ export default {
     (q) => { const s = grab(q.ask, /It reads (.*?)\. At which/)[0].split(' '), P = { ')': '(', ']': '[', '}': '{' }; let st = ''; for (let i = 0; i < s.length; i++) { if (!P[s[i]]) st += s[i]; else if (st.endsWith(P[s[i]])) st = st.slice(0, -1); else return [i + 1, st.length]; } return [0, st.length]; },
     (q) => { const T = grab(q.ask, /two operands: (.*?)\. Read/)[0].split(' '); const go = () => { const t = T.pop(); if (/^\d+$/.test(t)) return { v: Number(t), m: 1 }; const b = go(), a = go(); return { v: t === '+' ? a.v + b.v : t === '-' ? a.v - b.v : a.v * b.v, m: Math.max(a.m, 1 + b.m) }; }; const x = go(); assert.equal(T.length, 0); return [x.v, x.m]; },
     (q) => { const n = grab(q.ask, /numbers 1 to (\d+)/)[0], all = new Set(), go = (k, st, out) => { if (out.length === n) { all.add(out.join(' ')); return; } if (k <= n) go(k + 1, [...st, k], out); if (st.length) go(k, st.slice(0, -1), [...out, st.at(-1)]); }; go(1, [], []); const no = [...q.ask.matchAll(/[PQRS]: ([\d ]+)\./g)].map((m) => m[1]).map((o) => !all.has(o)); assert.equal(no.length, 4); assert.equal(no.filter(Boolean).length, 1); return no.indexOf(true); },
-    (q) => { const A = lists(q.ask)[0]; return A.filter((x, i) => A.slice(i + 1).every((y) => y < x)).join(' '); }],
+    (q) => { const A = lists(q.ask)[0]; return A.filter((x, i) => A.slice(i + 1).every((y) => y < x)).join(' '); },
+    (q) => hard.restOrders(q)],
   'ring-index': [
     (q) => { const [m, h, t] = grab(q.ask, /Q\[1\.\.(\d+)\].* Now head = (\d+) and tail = (\d+)\./), [a, b] = grab(q.ask, /Then (\d+) joins? and (\d+) leaves?/); let i = h, n = 0; while (i !== t) { i = i === m ? 1 : i + 1; n++; } assert.ok(n + a <= m - 1 && b <= n); let x = h, y = t; for (let s = 0; s < a; s++) y = y === m ? 1 : y + 1; for (let s = 0; s < b; s++) x = x === m ? 1 : x + 1; return [n, x, y]; },
     (q) => { const [m] = grab(q.ask, /ring of (\d+) cells/), Q = Array(m + 1).fill(null); let h = 1, t = 1; const next = (i) => (i === m ? 1 : i + 1), back = (i) => (i === 1 ? m : i - 1); for (const op of grab(q.ask, /After (.*), what does/)[0].split(', ')) { const [w, x] = op.split(' '); if (w === 'push-back') { Q[t] = x; t = next(t); } else if (w === 'push-front') { h = back(h); Q[h] = x; } else if (w === 'pop-front') h = next(h); else t = back(t); } const out = []; for (let i = h; i !== t; i = next(i)) out.push(Q[i]); return out.join(' '); }],

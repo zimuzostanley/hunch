@@ -8,7 +8,7 @@ export default {
     title: 'What the error is made of',
     beats: [
       { say: 'A curve and its tangent at $a$. At distance $h$ the tangent misses by the red gap. How big is it?' },
-      { say: 'Suppose the bending $f\'\'$ were the same all along, say $m$. Then the gap would be exactly $\\frac12mh^2$.' },
+      { say: 'Suppose the bending $f\'\'$ were the same all along, say $m$. Then at distance $z$ the slopes of curve and tangent differ by $mz$. Add that up from 0 to $h$: the gap is exactly $\\frac12mh^2$.' },
       { say: 'Really the bending changes. Below is $f\'\'$ between $a$ and $x$. It has a least and a greatest height there.' },
       { say: 'So the gap lies between $\\frac12h^2$ times the least and $\\frac12h^2$ times the greatest.' },
       { say: 'Turn that round. The gap divided by $\\frac12h^2$ is a height between them, so $f\'\'$ takes it somewhere: at $c$.' },

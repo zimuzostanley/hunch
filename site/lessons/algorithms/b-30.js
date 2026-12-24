@@ -17,7 +17,7 @@ const slow = lesson('The floor that takes longest', [
   'Each round takes away at least one square. To stay small, glue on only one each time, along the longer side.',
   'The new side is the sum of the last two: 1, 2, 3, 5, 8, 13, 21. These are the Fibonacci numbers.',
   'So a floor of 21 by 13 takes 6 rounds. No smaller floor takes so many.',
-  'Each of these numbers is about 1.6 times the last. So rounds only grow with the number of digits: fewer than 5 for each digit.',
+  'Each of these numbers is about 1.6 times the last. So rounds only grow with the number of digits: at most 5 for each digit.',
   'But do divide. Whoever only subtracts takes 1,000 steps for 1,000 and 1. Division needs one round.',
   'A floor 34 long. Choose its width. Which width needs the most rounds?',
 ], [slide('b', 'width', 1, 34, 13)], (g, at, v) => {

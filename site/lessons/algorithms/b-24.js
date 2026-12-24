@@ -130,5 +130,49 @@ const queue = lesson('The queue sets the price', [
   const shown = k === 6 ? 3 : k - 1; names.slice(0, shown).forEach((s, i) => { const o = k === 6 ? 1 : i === shown - 1 ? at(k) : 1, len = 40 + (Math.log10(cost[i]) - 6) * 34; words(g, s, 14, 60 + i * 62, { c: hue[i], bold: true, o }); g.rect(110, 48 + i * 62, len * o, 26, { c: hue[i], fill: 0.45, w: 1.5 }); words(g, ['n² + m', '(n + m) lg n', 'm + n lg n'][i], 14, 80 + i * 62, { size: 13, c: 'soft', o }); });
   const best = cost[0] < cost[1]; mid(g, k === 6 ? (best ? 'the plain list beats the binary heap' : 'the binary heap beats the plain list') : 'n = 1,000,000 and m = 4n. A bit longer means far more.', 200, 252, { size: k === 6 ? 16 : 13, bold: k === 6, c: k === 6 ? 'yellow' : 'soft' });
 });
-void total;
-export default { 24.1: relaxing, 24.2: order, 24.3: loops, 24.4: oneSweep, 24.5: near, 24.6: routes, 24.7: queue };
+const FX = { s: [45, 0], a: [150, -30], b: [230, 26], t: [355, 0] }, floor = (y) => Object.fromEntries(Object.entries(FX).map(([k, [x, d]]) => [k, [x, y + d]])), LOW = floor(218), HIGH = floor(78);
+const fares = (bt) => [['s', 'a', 4], ['s', 'b', 7], ['a', 'b', 2], ['b', 't', bt], ['a', 't', 9]], TRIPS = [['s', 'a', 't'], ['s', 'b', 't'], ['s', 'a', 'b', 't']];
+/** The best trip with one free ride: [cost, trip, index of the free ride]. */
+const withVoucher = (E) => TRIPS.map((p) => { const w = p.slice(1).map((v, i) => E.find((e) => e[0] === p[i] && e[1] === v)[2]), i = w.indexOf(Math.max(...w)); return [total(w) - w[i], p, i, total(w)]; }).reduce((a, b) => (b[0] < a[0] ? b : a));
+const floors = lesson('A map with two floors', [
+  'Fares on a small map. The cheapest trip from $s$ to $t$ is $s$, $a$, $b$, $t$, for $4 + 2 + 3 = 9$.',
+  'Now you hold a voucher that makes one ride free. Use it for the dearest ride of this trip, and you pay 5. But is this still the best trip?',
+  'What does a traveller have to know on the way? The place alone isn’t enough. It also matters whether the voucher is still there.',
+  'So draw the map twice. Downstairs you still have the voucher, upstairs it is gone. A ride that you pay for stays on its floor.',
+  'A free ride costs 0 and leads from the lower floor to the upper one. No ride leads down again, as a used voucher doesn’t come back.',
+  'Now find a plain shortest path from $s$ downstairs to $t$ upstairs: $s$, $b$, $t$, for 3. The algorithm is the old one. Only the map is new.',
+  'This works whenever there is something small to remember: the rides made today, the fuel left, the keys in your hand. Draw one copy for each case.',
+  'Change the fare from $b$ to $t$, and watch which ride should be the free one.',
+], [slide('f', 'b to t', 1, 14, 3)], (g, at, v) => {
+  const k = now(at, 8), f = k === 7 ? Math.round(mix(12, v.f, at(7))) : 3, E = fares(f), [cost, P, i0] = withVoucher(E), old = ['s', 'a', 'b', 't'], has = (p, e) => p.findIndex((x, i) => x === e[0] && p[i + 1] === e[1]);
+  if (k < 3) { const C = floor(125); net(g, C, E, { directed: true, edge: (i, e) => { const j = has(old, e); return { c: j < 0 ? 'soft' : k === 1 && j === 0 ? 'green' : 'yellow', w: j < 0 ? 2 : 4, upto: k === 0 ? step(at(0), i, 5) : 1, label: k === 1 && j === 0 && at(1) > 0.5 ? '0' : String(e[2]), at: i === 4 ? 0.45 : 0.5 }; }, node: () => ({ c: 'blue' }) });
+    if (k === 2) { const j = Math.min(2, Math.floor(at(2) * 2.99)), p = C[old[j]]; box(g, [p[0], p[1] + 34], 74, 24, j ? 'voucher?' : 'voucher', { c: j ? 'pink' : 'green', size: 14 }); }
+    mid(g, ['4 + 2 + 3 = 9', '0 + 2 + 3 = 5', 'place and voucher: two things to know'][k], 200, 220, { size: 17, bold: true, c: 'yellow', o: at(k) }); return; }
+  const up = k === 3 ? at(3) : 1, free = k === 3 ? 0 : k === 4 ? at(4) : 1, show = k === 5 || k === 7, low = (e) => { const j = has(P, e); return show && j >= 0 && j < i0; }, high = (e) => { const j = has(P, e); return show && j > i0; }, jump = (e) => show && has(P, e) === i0, t = k === 5 ? at(5) : 1;
+  g.rect(8, 176, 384, 88, { c: 'soft', fill: 0.05, w: 1 }); g.rect(8, 36, 384, 88, { c: 'soft', fill: 0.05, w: 1, o: up }); words(g, 'voucher in hand', 262, 252, { size: 13, c: 'soft' }); words(g, 'voucher used', 14, 48, { size: 13, c: 'soft', o: up });
+  const mat = k === 6 ? 0.25 : 1; E.forEach((e, i) => { if (free) link(g, LOW[e[0]], HIGH[e[1]], { c: 'green', dash: true, w: jump(e) ? 5 : 1.5, o: jump(e) ? t : (show ? 0.25 : 0.7) * step(free, i, 5) * mat }); });
+  [[LOW, low, 1], [HIGH, high, up]].forEach(([Q, on, o]) => net(g, Q, E, { directed: true, o: o * mat, edge: (i, e) => ({ c: on(e) ? 'yellow' : 'soft', w: on(e) ? 5 : 2, at: i === 4 ? 0.45 : 0.5 }), node: (x) => ({ c: (Q === LOW && x === 's') || (Q === HIGH && x === 't') ? 'yellow' : 'blue' }), r: 12 }));
+  if (k === 6) { [['rides today', '0, 1 or 2'], ['fuel left', '0 to 5 litres'], ['keys in hand', 'none, red, blue, both']].forEach(([a, b], i) => { const o = step(at(6), i, 3); if (o > 0) { g.rect(60, 66 + i * 56, 280, 40, { c: 'back', fill: 0.95 * o, w: 0 }); g.rect(60, 66 + i * 56, 280, 40, { c: 'yellow', fill: 0.12, w: 1.5, o }); words(g, a, 76, 86 + i * 56, { size: 15, bold: true, c: 'yellow', o }); words(g, b, 188, 86 + i * 56, { size: 15, o }); } }); return; }
+  const s = ['', '', '', 'the same map, twice', 'green: free, and one floor up', '0 + 3 = 3', '', `${P.join(', ')} for ${cost}, with ${P[i0]} to ${P[i0 + 1]} free`][k]; mid(g, s, 200, 284, { size: 16, bold: true, c: k === 4 ? 'green' : 'yellow', o: k < 7 ? at(k) : 1 });
+});
+
+const TP9 = { A: [55, 40], C: [200, 88], B: [200, 168], D: [345, 40] };
+const limits = lesson('A limit is an edge', [
+  'Four events, and no clock. All we know are limits, such as: $B$ comes at most 5 minutes after $A$.',
+  'In numbers: $B - A \\le 5$. Draw it as an edge from $A$ to $B$ of weight 5. “At most” points forwards.',
+  '“$C$ at least 3 after $B$” is the same as $B - C \\le -3$. So it is an edge from $C$ back to $B$, of weight $-3$.',
+  'Add the limits along a path: $B - A \\le 5$ and $D - B \\le 6$. In the sum $B$ cancels, and $D - A \\le 11$ is left. Each path gives a limit.',
+  'So the shortest path gives the strictest limit. By way of $C$ and $B$ it is $7 - 3 + 6 = 10$. $D$ comes at most 10 after $A$.',
+  'Can it really be 10? Let each event happen at its distance from $A$. No edge can be relaxed any more, and that says: no limit is broken.',
+  'Now $D$ has to be at least 9 after $A$. That closes a cycle. Add its limits, and all letters cancel: $0 \\le 7 - 3 + 6 - 9 = 1$. Fine.',
+  'A cycle below 0 would say $0 \\le -1$. Then no times fit. Without such a cycle the distances always fit. Change the gap between $B$ and $C$.',
+], [slide('g', 'C after B, at least', 0, 8, 3)], (g, at, v) => {
+  const k = now(at, 8), gap = k === 7 ? Math.round(mix(7, v.g, at(7))) : 3, sum = 4 - gap, bad = sum < 0, E = [['A', 'B', 5], ['C', 'B', -gap], ['B', 'D', 6], ['A', 'C', 7], ['D', 'A', -9]], from = [1, 2, 3, 4, 6];
+  const onLoop = (i) => i === 1 || i === 2 || i === 3 || i === 4, hue = (i) => (k >= 6 ? (onLoop(i) ? (bad ? 'red' : 'yellow') : 'soft') : k === 3 ? (i === 0 || i === 2 ? 'yellow' : 'soft') : k === 4 ? (i > 0 ? 'yellow' : 'soft') : from[i] === k ? 'yellow' : 'soft');
+  net(g, TP9, E, { directed: true, edge: (i, e) => ({ c: hue(i), w: hue(i) === 'soft' ? 2 : 4, o: k >= from[i] ? 1 : 0, upto: k === from[i] && k !== 3 && k !== 4 ? at(k) : 1, label: dp(e[2], 0) }), node: () => ({ c: 'blue' }) });
+  const B = Math.min(5, 7 - gap), T = { A: 0, B, C: 7, D: B + 6 }, X = (x) => 40 + x * 27, line = (o) => { g.line([[34, 232], [382, 232]], { c: 'soft', w: 2, o }); upto(13).forEach((i) => g.line([[X(i), 228], [X(i), 236]], { c: 'soft', w: 1, o })); Object.entries(T).forEach(([n, x], i) => { const q = k === 5 ? step(at(5), i, 4) : o; g.dot([X(x), 232], { c: 'green', r: 6, o: q }); mid(g, n, X(x), 214, { size: 15, c: 'green', o: q }); mid(g, dp(x, 0), X(x), 250, { size: 13, o: q }); }); };
+  if (k === 5) line(1); if (k === 7 && !bad) line(1);
+  if (k === 0) { const y = 230; g.line([[60, y], [340, y]], { c: 'soft', w: 2 }); g.dot([110, y], { c: 'blue', r: 7 }); mid(g, 'A', 110, y - 22, { size: 16 }); const x = 110 + 130 * (0.5 - 0.5 * Math.cos(at(0) * Math.PI * 3)); g.rect(110, y - 8, 130, 16, { c: 'green', fill: 0.25, w: 1 }); g.dot([x, y], { c: 'yellow', r: 7 }); mid(g, 'B', x, y + 24, { size: 16, c: 'yellow' }); mid(g, 'B is somewhere in the green part', 200, 282, { size: 15, c: 'soft' }); return; }
+  const s = ['', 'B − A ≤ 5', 'C − B ≥ 3, so B − C ≤ −3', '(B − A) + (D − B) = D − A ≤ 11', 'D − A ≤ 7 − 3 + 6 = 10', 'the distances from A keep every limit', '0 ≤ 7 − 3 + 6 − 9 = 1', bad ? `0 ≤ ${dp(sum, 0)} is false: no times fit` : `cycle ${dp(sum, 0)}: these times fit`][k]; mid(g, s, 200, k === 7 && bad ? 232 : 278, { size: 17, bold: true, c: bad && k === 7 ? 'red' : k === 5 ? 'green' : 'yellow', o: k < 7 ? at(k) : 1 });
+});
+export default { 24.8: floors, 24.9: limits, 24.1: relaxing, 24.2: order, 24.3: loops, 24.4: oneSweep, 24.5: near, 24.6: routes, 24.7: queue };

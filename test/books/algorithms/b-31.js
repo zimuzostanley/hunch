@@ -22,6 +22,8 @@ export default {
     (q) => { const [m, p, t, y, u] = grab(q.ask, /window of (\d+) digits.*modulo (\d+) is kept\. It was (\d+)\..* a (\d+) came .* it is (\d+)/), ok = new Set(); for (let w = 0; w < 10 ** m && ok.size < 10; w++) if (w % p === t && Number(String(w).padStart(m, '0').slice(1) + y) % p === u) ok.add(+String(w).padStart(m, '0')[0]); assert.equal(ok.size, 1); return [...ok][0]; },
     (q) => { const [m, N] = grab(q.ask, /picture of (\d+) × \d+ points inside one of (\d+)/); let a = 0, b = 0; for (let y = 0; y < N; y++) for (let x = 0; x + m <= N; x++) { a++; if (y + m <= N) b++; } return [a, b]; },
     (q) => judgeFlaw(q, [[/^If the pattern occurs/, true], [/^Then they also leave/, true], [/^So no occurrence is passed/, true], [/^So wherever the prints agree/, false, /can’t be turned round/], [/^Where the prints agree, the letters/, true], [/^Where the prints agree, the numbers/, false, /letters must decide/], [/right for any prime/, true], [/if no two windows/, false, /always right/]]),
+    // Count the steps row by row and column by column, then raise q until the checks are cheap enough.
+    (q) => { const s = big(q.ask), [m, N] = grab(s, /picture of (\d+) × \d+ points in one of (\d+)/), [p] = grab(s, /once in q = (\d+)/), [c] = grab(s, /costs (\d+) steps/); assert.equal(c, m * m); let work = 0, across = 0; for (let y = 0; y < N; y++) work += N; for (let x = 0; x + m <= N; x++) { work += N; across++; } const places = across ** 2; let z = 1; while ((places * c) / z > work) z++; return [work, places / p, z]; },
   ],
   'match-machine': [
     (q) => { const [, P] = q.ask.match(/P = (\w+)\./), [k] = grab(q.ask, /in state (\d+)\./); return [...'abc'].map((a) => tail(P, P.slice(0, k) + a)); },

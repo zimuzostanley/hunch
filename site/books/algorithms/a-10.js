@@ -1,5 +1,6 @@
 // Chapter 10: moving entries, walking a grid, stacks at work, the ring, rewiring lists, trees with two pointers.
 import { L, LETTERS, NAMES, S, arrange, big, code, fixed, int, listed, num, nums, pick, range, sample, shuffle, some, table, text, word } from './a-kit.js';
+import { HARD } from './a-hard.js';
 
 // ---------- Moving entries
 const shifts = (r) => { const n = int(r, 12, 400), k = int(r, 3, 9), at = int(r, 0, n - 1), del = r() < 0.4;
@@ -20,7 +21,7 @@ const missed = (r) => { const B = pick(r, [4, 8, 16]), n = B * int(r, 3, 60), m 
 // ---------- Stacks at work
 const OPEN = '([{', CLOSE = ')]}';
 const brackets = (r) => { const n = int(r, 7, 10), st = [], s = []; while (s.length + st.length < n) { if (st.length && r() < 0.45) { s.push(CLOSE[st.pop()]); } else { const k = int(r, 0, 2); st.push(k); s.push(OPEN[k]); } } while (st.length) s.push(CLOSE[st.pop()]); const kind = int(r, 0, 2); if (kind === 0) { const i = s.findIndex((c, q) => q > 2 && CLOSE.includes(c) && r() < 0.5); if (i < 0) return null; s[i] = CLOSE[(CLOSE.indexOf(s[i]) + int(r, 1, 2)) % 3]; } else if (kind === 1) { const i = int(r, 2, s.length - 2); s.splice(i, 1); }
-  const t = []; let bad = 0; for (let i = 0; i < s.length && !bad; i++) { const o = OPEN.indexOf(s[i]); if (o >= 0) t.push(o); else if (t.at(-1) !== CLOSE.indexOf(s[i])) bad = i + 1; else t.pop(); }
+  const t = []; let bad = 0; for (let i = 0; i < s.length && !bad; i++) { const o = OPEN.indexOf(s[i]); if (o >= 0) t.push(o); else if (t.at(-1) !== CLOSE.indexOf(s[i])) bad = i + 1; else t.pop(); } if (!bad && !t.length && r() < 0.7) return null;
   return nums(`A program checks brackets with a stack and stops at the first mistake it can see. It reads ${s.join(' ')}. At which character does it stop (count from 1, and write 0 if there is no mistake up to the end)? And how many brackets are on the stack then?`, [['Stops at', bad], ['On the stack', t.length]],
     [bad ? `Up to character ${bad - 1}, each closing bracket fits the one on top.` : 'Each closing bracket fits the one on top.', bad ? `Character ${bad} is ${s[bad - 1]}, but ${t.length ? `the top of the stack is ${OPEN[t.at(-1)]}` : 'the stack is empty'}.` : t.length ? `The text ends with ${t.length} bracket${t.length > 1 ? 's' : ''} still open: ${t.map((x) => OPEN[x]).join(' ')}. So it is not correct either, but that shows only at the end.` : 'The stack is empty at the end: the brackets are correct.', 'The stack holds what is open at this moment, the innermost on top.'], { data: { s } }); };
 const postfix = (r) => { const n = int(r, 4, 5); let need = 0; const out = [], st = []; let left = n; while (left > 0 || st.length > 1) { if (left > 0 && (st.length < 2 || r() < 0.55)) { const v = int(r, 1, 9); st.push(v); out.push(String(v)); left--; } else { const b = st.pop(), a = st.pop(), op = pick(r, ['+', '−', '×']); st.push(op === '+' ? a + b : op === '−' ? a - b : a * b); out.push(op); } need = Math.max(need, st.length); if (Math.abs(st.at(-1)) > 400) return null; } if (!out.includes('−') || need < 3) return null;
@@ -89,7 +90,7 @@ export default [
   [10, 'Elementary data structures',
     S('moving-entries', 'What an insertion moves', '10', [1300, 80, shifts], [1500, 100, compact]),
     S('grid-layout', 'Grids: back from the address, and blocks', '10.1', [1400, 80, backFrom], [1650, 100, missed]),
-    S('stack-at-work', 'What a stack is good for', '10.3', [1300, 70, brackets], [1450, 90, postfix], [1600, 90, popOrder], [1700, 110, nextBig]),
+    S('stack-at-work', 'What a stack is good for', '10.3', [1300, 70, brackets], [1450, 90, postfix], [1600, 90, popOrder], [1700, 110, nextBig], [1950, 170, HARD.restOrders]),
     S('ring-index', 'Head, tail and the ring', '10.2', [1450, 80, inRing], [1600, 110, dequeRun]),
     S('rewiring', 'Rewiring a list', '10.4', [1350, 60, walkCost], [1550, 100, pointerRun], [1700, 90, insertRight]),
     S('list-loops', 'Loops over a list', '10.5', [1500, 90, midTurn], [1650, 100, searchProof], [1800, 110, badTurn]),

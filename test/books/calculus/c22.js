@@ -21,7 +21,7 @@ export default {
     (q, a) => near(both(q) / Math.PI, a[0], 1e-5),
   ],
   'folds-and-mirrors': [
-    (q) => { const v = both(q); return only(q, (o) => { if (/_\{-/.test(o)) return false; const s = o.slice(1, -1).split(' + ').reduce((t, x) => t + J(x), 0); return near(s, v, 1e-4); }); },
+    (q) => { const v = both(q); return only(q, (o) => { if (/_\{-/.test(o)) return false; const s = o.slice(1, -1).split(/ (?=[+-] )/).reduce((t, x) => t + (x.startsWith('- ') ? -1 : 1) * J(x.replace(/^[+-] /, '')), 0); return near(s, v, 1e-4); }); },
     (q) => ({ near: both(q), tol: 1e-2 }),
     (q) => { const [s, p, qq, V, m] = get(q.ask, /f\((-?\d*) ?- ?x\) = f\(x\).*?\\int_\{(-?\d+)\}\^\{(-?\d+)\} f\(x\)\\,dx = (-?\d+)\$\. Find \$\\int_\{.*?\}\^\{.*?\} (.*?) f\(x\)/), c = num(s || 0) / 2, g = (x) => 1 + 3 * (x - c) ** 2 + Math.cos(x - c), W = fun(m.replace(/^\((.*)\)$/, '$1')), [a, b] = [num(p), num(qq)]; assert.equal(a + b, 2 * c); return { near: (num(V) * integ((x) => W(x) * g(x), a, b, 4000)) / integ(g, a, b, 4000), tol: 1e-2 }; },
     (q) => ({ near: both(q), tol: 0.05 }),

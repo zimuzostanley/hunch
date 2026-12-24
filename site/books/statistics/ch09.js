@@ -1,5 +1,5 @@
 // Chapter 9, second pass: drawing the line in advance, which null, one side or two, shuffling to fit the design, choosing a t-test, power, tests as intervals, and what a p-value is.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, range, fixed, num, nums, table, pickOf, plot, order, flawed, verdict, Phi, invPhi, binomUpTo, choose, MOVES, WHAT } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, range, fixed, num, nums, table, pickOf, square, plot, order, flawed, verdict, Phi, invPhi, binomUpTo, choose, MOVES, WHAT } from './kit.js';
 
 export const film = { power: '9.1', 'test-argument': '9' };
 
@@ -32,7 +32,7 @@ export default [
     [1200, 50, (r) => {
       const [what, unit, things] = pick(r, WHAT), m = int(r, 20, 200), n = int(r, 2, 20) * 5, x = m + int(r, 2, 9) * pick(r, [-1, 1]), at = int(r, 0, 2), S = ['\\ne', '>', '<'][at], H = (a, b) => `$H_0: ${a}$, $H_1: ${b}$`;
       const why = [`You want to know whether the mean ${what} is still ${m} ${unit}, and a change either way matters`, `A rise in mean ${what} above ${m} ${unit} would call for action; a fall would be treated just like no change`, `Only a fall in mean ${what} below ${m} ${unit} would lead you to act; a rise would be treated like no change`][at];
-      return pickOf(r, `${why}. A sample of ${n} ${things} has mean ${x}. With $\\mu$ the population mean and $\\bar x$ the sample mean, which hypotheses fit?`, H(`\\mu = ${m}`, `\\mu ${S} ${m}`), [H(`\\bar x = ${m}`, `\\bar x ${S} ${m}`), H(`\\mu = ${x}`, `\\mu ${S} ${x}`), at ? H(`\\mu = ${m}`, `\\mu \\ne ${m}`) : H(`\\mu = ${m}`, `\\mu ${x > m ? '>' : '<'} ${m}`), H(`\\mu \\ne ${m}`, `\\mu = ${m}`)], [
+      return square(r, `${why}. A sample of ${n} ${things} has mean ${x}. With $\\mu$ the population mean and $\\bar x$ the sample mean, which hypotheses fit?`, ([s, v], c) => H(`${s} = ${v}`, `${s} ${c} ${v}`), [['\\mu', m], [['\\bar x', m], ['\\mu', x]]], [S, at ? ['\\ne', ['<', '>'][at - 1]] : [x > m ? '>' : '<']], [
         `Hypotheses are about the population, so about $\\mu$. The sample mean is known, ${x}; there is nothing to test about it.`,
         `$H_0$ must be definite enough to compute with: $\\mu = ${m}$ gives one distribution. "$\\mu$ is not ${m}" gives none.`,
         at ? 'The side is set by which results would change what you do, and it is fixed before the data are seen.' : `Either direction matters, so $H_1$ is two-sided. That the sample came out ${x > m ? 'higher' : 'lower'} must not be used to choose a side.`,
@@ -94,7 +94,7 @@ export default [
   { id: 'shuffle-by-design', name: 'Shuffling to fit the design', lesson: '8.8', rungs: [
     [1450, 70, (r) => {
       const a = int(r, 2, 16), al = pick(r, [0.1, 0.08, 0.05, 0.04, 0.03, 0.025, 0.02, 0.015, 0.01, 0.0075, 0.005, 0.004, 0.003, 0.002, 0.001]), [l, things] = pick(r, DEAL), s = 1; let b = 1; while (s / choose(a + b, a) > al) b++;
-      if (b > 60) return null;
+      if (b > 60 || (b < 4 && r() < [0, 0.95, 0.85, 0.6][b])) return null;
       return num(`${cap(l)} are compared by shuffling labels. One group will have ${a} ${things}. How many must the other have, at least, before a one-sided permutation p-value of ${al} or less is even possible?`, b, [
         `The most extreme labelling is one of all $\\binom{${a}+b}{${a}}$, so the smallest one-sided p-value is one over that number.`,
         `$b = ${b}$ gives $${s}/${choose(a + b, a)} = ${X(s / choose(a + b, a), 5)}$${b > 1 ? `, while $b = ${b - 1}$ gives ${P(s / choose(a + b - 1, a), 5)}` : ''}.`,
@@ -183,7 +183,7 @@ export default [
     }],
     [1800, 70, (r) => {
       const rr = pick(r, [0.36, 0.64, 0.75, 0.84, 0.91, 0.96, 0.98, 0.99]), n = int(r, 5, 40), [what] = pick(r, WHAT), ans = Math.ceil(n / (1 - rr) - 1e-6);
-      return pickOf(r, `A paired study of ${what} uses ${n} people, each measured under both conditions. The two values of a person correlate at ${rr}, with equal SDs. About how many people per group would a study with two separate groups need for the same standard error?`, gb(ans), [n, 2 * n, Math.round(n / Math.sqrt(1 - rr)), Math.round(n * (1 + rr)), Math.round(n / (1 - rr * rr))].filter((v) => v !== ans).slice(0, 4).map((v) => gb(v)), [
+      return square(r, `A paired study of ${what} uses ${n} people, each measured under both conditions. The two values of a person correlate at ${rr}, with equal SDs. About how many people per group would a study with two separate groups need for the same standard error?`, (v, k) => gb(Math.ceil(v * k - 1e-6)), [n / (1 - rr), [n, n / Math.sqrt(1 - rr), n * (1 + rr), n / (1 - rr * rr), n / rr].filter((v) => Math.abs(v / (n / (1 - rr)) - 1) > 0.12)], [1, [2]], [
         `Paired: variance of the mean difference is $2\\sigma^2(1 - ${rr})/${n}$. Separate groups of $m$: $2\\sigma^2/m$.`,
         `Equal when $m = ${n}/(1 - ${rr}) = ${X(n / (1 - rr), 1)}$ per group, so ${gb(2 * ans)} people in place of ${n}.`,
         'Pairing removes the part of the variance that belongs to the person. With no correlation it would remove nothing.',
@@ -310,6 +310,17 @@ export default [
         k === 1 ? (z < 2.15 ? 'A result at the edge of significance is a coin toss to repeat, even if the effect is real and just as large as it looked.' : 'Even a clear result may fail to repeat. In practice the true effect is usually smaller than a striking first result, so the real chance is lower still.') : 'A larger repeat is worth far more than an identical one. In practice the true effect is usually smaller than a striking first result, so the real chance is lower.',
       ], { near: 0.06, unit: '%' });
     }],
+    [2200, 160, (r) => {
+      const z = int(r, 200, 340) / 100, k = pick(r, [1, 1, 2, 4]), zz = z * Math.sqrt(k), g = round((zz - 1.96) / Math.sqrt(1 + k), 2), ans = 100 * Phi(g), wr = [zz - 1.96, (zz - 1.96) / (1 + k), zz / Math.sqrt(1 + k), z - 1.96].map((v) => round(v, 2)), cells = [...new Set([g, ...wr])].sort((u, v) => u - v), n = int(r, 3, 60) * 10, [what] = pick(r, WHAT);
+      if (cells.length < 4 || cells.some((v) => v <= 0 || (v !== g && Math.abs(v - g) < 0.05))) return null;
+      return num(`A study of ${what} with ${n} per group finds $z = ${X(z)}$. Before it, every size of effect, up or down, seemed equally plausible. It is repeated with ${k === 1 ? 'the same number' : `${k === 2 ? 'twice' : 'four times'} as many`} per group. Allow for the error in both estimates. What is the chance that the new study finds $z > 1.96$? Give a percentage to 1 decimal place.`, ans, [
+        'Measure effects in standard errors of the first study. With a flat prior the true effect is Normal around the estimate, with SD 1.',
+        `${k === 1 ? 'The new $z$ scatters around that true effect' : `In the larger study a true effect counts $\\sqrt{${k}}$ times as many standard errors, and the new $z$ scatters around that`} with SD 1 more.`,
+        `So the new $z$ is centred at ${P(zz, 3)} with variance ${k === 1 ? '$1 + 1 = 2$' : `$${k} \\times 1 + 1 = ${k + 1}$`}, not 1.`,
+        `The chance is $\\Phi\\left(\\frac{${X(zz, 3)} - 1.96}{\\sqrt{${k + 1}}}\\right) \\approx \\Phi(${g}) = ${X(Phi(g), 4)}$.`,
+        `Taking the estimate for the truth would give ${P(100 * Phi(zz - 1.96), 1)}%, which is too hopeful. Selection for striking results lowers it further.`,
+      ], { near: 0.26, unit: '%', ...table(['x', 'Φ(x)'], cells.map((v) => [v.toFixed(2), Phi(v).toFixed(4)])) });
+    }],
   ] },
   { id: 't-assumptions', name: 'Which assumptions matter', lesson: '9.7', rungs: [
     [1550, 60, (r) => {
@@ -336,8 +347,8 @@ export default [
       const n = int(r, 20, 60), [what, unit, things] = pick(r, WHAT), m = int(r, 40, 150), s = pick(r, [6, 8, 10, 12, 15]), se = s / Math.sqrt(n), t = 2.3 + 0.9 * r(), x = round(m + t * se, 1), T = (x - m) / se, half = 2.05 * se;
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `A report on whether mean ${what} is still ${m} ${unit}, from ${n} independent ${things} with mean ${P(x)} and SD ${s}. The two-sided 5% cut-off for $t$ is close to 2.05.`, [
         [`Null hypothesis: the population mean is ${m}.`, [`Null hypothesis: the sample mean is ${m}.`, `Null hypothesis: the population mean is ${P(x)}.`], ['Hypotheses are about the population. The sample mean is known.', `${P(x)} is what the sample gave. The hypothesis is the claim under test, ${m}.`]],
-        [`The standard error is $${s}/\\sqrt{${n}} = ${X(se, 2)}$.`, [`The standard error is ${s}, the SD of the ${things}.`, `The standard error is $${s}/${n} = ${X(s / n, 2)}$.`], ['The SD describes single values. The mean of many wobbles less, by $\\sqrt n$.', 'The SD is divided by the square root of $n$, not by $n$.']],
-        [`So $t = (${X(x)} - ${m})/${X(se, 2)} = ${X(T, 2)}$, on ${n - 1} degrees of freedom.`, `So $t = (${X(x)} - ${m})/${X(se, 2)} = ${X(T, 2)}$, on ${n} degrees of freedom.`, 'One degree of freedom goes on estimating the mean before the SD can be found.'],
+        [`The standard error is $${s}/\\sqrt{${n}} \\approx ${X(se, 3)}$.`, [`The standard error is ${s}, the SD of the ${things}.`, `The standard error is $${s}/${n} \\approx ${X(s / n, 3)}$.`], ['The SD describes single values. The mean of many wobbles less, by $\\sqrt n$.', 'The SD is divided by the square root of $n$, not by $n$.']],
+        [`So $t = (${X(x)} - ${m})/${X(se, 3)} \\approx ${X(T, 2)}$, on ${n - 1} degrees of freedom.`, `So $t = (${X(x)} - ${m})/${X(se, 3)} \\approx ${X(T, 2)}$, on ${n} degrees of freedom.`, 'One degree of freedom goes on estimating the mean before the SD can be found.'],
         ['This is past the cut-off, so the claim is rejected at the 5% level.', [`This is past the cut-off, so there is at most a 5% chance that the claim is true.`, `This is past the cut-off, so 95% of the ${things} have changed.`], ['The level is about how the test behaves when the claim is true, not about the probability of the claim.', 'The test is about the mean. It says nothing on how many single values changed.']],
         [`The change is estimated at ${P(x - m)} ${unit}, give or take ${P(half, 1)}.`, [`Since the result is significant, the change must be large.`, `The change is ${P(x - m)} ${unit}, and since the result is significant, this figure is exact.`], ['Significance says the change is distinguishable from zero. Its size is read from the estimate and the interval.', 'The estimate still wobbles by its standard error. Significance doesn’t remove that.']],
       ], ['A t-test may only be used with fewer than 30 values.', 'The p-value should have been halved, since the mean rose.']);

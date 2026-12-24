@@ -36,7 +36,7 @@ export default {
       { say: 'Here everything goes round. The patch keeps its size, and the cross turns. That is curl without divergence.', move: 3 },
       { say: 'Now the water only moves sideways, faster higher up. The cross still turns: its top is pushed more than its bottom.', move: 3 },
       { say: 'So curl is not about going round in circles. It compares neighbours: $Q_x - P_y$. Divergence is $P_x + Q_y$.' },
-      { say: 'Mix the three flows. Can you make the water go round the centre while the cross does not turn?' },
+      { say: 'Mix the three flows. Let round and sideways cancel, so that the cross stands still. Does the water still go round the centre then?' },
     ],
     controls: [slider('d', 'outwards', -1, 1, 0.05, 0.3, n2), slider('s', 'round', -1, 1, 0.05, 0.6, n2), slider('h', 'sideways', -2, 2, 0.05, 0, n2)],
     draw(g, at, v) {
@@ -62,7 +62,7 @@ export default {
     controls: [slider('n', 'power of z', -4, 3, 1, 2, n0), slider('t', 'way round', 0, 1, 0.01, 0.6, n2)],
     draw(g, at, v) {
       const end = at(5) > 0, n = end ? Math.round(v.n) : at(4) > 0 ? -2 : at(2) > 0 ? -1 : 1, T = end ? mix(1, v.t, at(5)) : at(4) > 0 ? at(4) : at(2) > 0 ? at(2) : at(1) > 0 ? at(1) : at(0), m = 40, k = Math.round(T * m), st = (2 * PI) / m, R = end ? 1 : at(4) > 0 ? mix(0.6, 1, Math.min(1, 5 * at(4))) : mix(1, 0.6, at(3)), z = (i) => [R * Math.cos(i * st), R * Math.sin(i * st)], sum = [[0, 0]], on = Math.max(at(1), end ? 1 : 0);
-      for (let i = 0; i < m; i++) { const a = (n + 1) * (i + 0.5) * st + PI / 2, p = sum[i]; const q = st * R ** (n + 1); sum.push([p[0] + q * Math.cos(a), p[1] + q * Math.sin(a)]); }
+      for (let i = 0; i < m; i++) { const a = (n + 1) * (i + 0.5) * st + PI / 2, p = sum[i]; const q = R ** (n + 1) * (n === -1 ? st : (2 * Math.sin(((n + 1) * st) / 2)) / (n + 1)); sum.push([p[0] + q * Math.cos(a), p[1] + q * Math.sin(a)]); }
       g.panel([10, 40, 190, 200], [-1.45, 1.45, -1.5, 1.5], () => { g.line([[-1.4, 0], [1.4, 0]], { c: 'soft', w: 1 }); g.line([[0, -1.4], [0, 1.4]], { c: 'soft', w: 1 }); g.line(range(m + 1, z), { c: 'blue', w: 1.5, o: 0.5 }); for (const i of range(k, (i) => i)) g.line([z(i), z(i + 1)], { c: i % 2 ? 'blue' : 'green', w: 4 }); const w = z(k); g.line([[0, 0], w], { c: 'ink', w: 2 }); g.arrow(w, [w[0] - (0.42 * w[1]) / R, w[1] + (0.42 * w[0]) / R], { c: 'yellow', w: 3 }); g.dot(w, { r: 5, c: 'ink' }); });
       g.panel([210, 8, 180, 260], [-2.7, 2.7, -1.2, 6.6], () => { if (on <= 0) return; g.line([[-2.2, 0], [2.2, 0]], { c: 'soft', w: 1, o: on }); g.line([[0, -1.1], [0, 6.5]], { c: 'soft', w: 1, o: on }); for (const i of range(k, (i) => i)) g.line([sum[i], sum[i + 1]], { c: i % 2 ? 'blue' : 'green', w: 4, o: on }); g.dot(sum[k], { r: 6, c: 'yellow', o: on }); });
       hud(g); g.text('steps dz', [105, 262], { size: 13, c: 'soft' }); const S = sum[k], u = Math.abs(S[0]) < 0.01 ? 0 : S[0], w = Math.abs(S[1]) < 0.01 ? 0 : S[1]; math(g, n === -1 ? 'f(z) = 1/z' : n === 0 ? 'f(z) = 1' : n === 1 ? 'f(z) = z' : n > 0 ? `f(z) = z^${n}` : `f(z) = 1/z^${-n}`, 105, 24, { size: 16, o: on, align: 'center' }); g.text(`sum ${n2(u)} ${w < 0 ? '−' : '+'} ${n2(Math.abs(w))} i`, [300, 286], { size: 14, bold: true, c: 'yellow', o: on });

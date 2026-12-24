@@ -1,6 +1,6 @@
 // Checks for the second-pass skills of chapter 28. Programs in two variables are solved by scanning one variable and taking the best end of the other.
 import assert from 'node:assert/strict';
-import { add, close, dice, grab, graphOf, ints, judgeFlaw, once, only, plain, proved, rows, twos, upto } from './b-kit.js';
+import { add, close, dice, grab, graphOf, ints, judgeFlaw, marked, once, only, plain, proved, rows, twos, upto } from './b-kit.js';
 
 const big = (s) => plain(s).replace(/(\d),(?=\d{3})/g, '$1'), tex = (s) => plain(s).replace(/\$/g, '').replace(/\\le/g, '<=').replace(/\\ge/g, '>=');
 /** Turns 3x_1 - x_2 <= 5 into a function of the named numbers. */
@@ -47,6 +47,10 @@ export default {
     // A mixture proves its right side only if no plan at all, however large, satisfies the mixture and beats it.
     (q) => { const c = grab(q.ask, /maximise \$(\d*)x_1 \+ (\d*)x_2\$/).map((x) => x || 1), A = [...plain(q.ask).matchAll(/\$(\d*)x_1 \+ (\d*)x_2 \\le (\d+)\$/g)].map((m) => [Number(m[1] || 1), Number(m[2] || 1), +m[3]]), T = rows(q).map((x) => x.slice(1).map(Number)), good = T.map(([y, w, s]) => { assert.equal(s, A[0][2] * y + A[1][2] * w); return solve(c, [[A[0][0] * y + A[1][0] * w, A[0][1] * y + A[1][1] * w, s]]).top <= s + 1e-6 ? s : Infinity; }); const m = Math.min(...good); assert.equal(good.filter((x) => x === m).length, 1); assert.ok(m >= solve(c, A).top - 1e-6); return good.indexOf(m); },
     (q) => { facts(); return /Then both are best/.test(q.claim) ? proved(q, [[/^So with y, .* most (\d+)/, (m) => q.claim.includes(`worth ${m[1]},`)]]) : proved(q, [[/none of the (\d+) numbers in x/, (m) => q.claim.includes(`in ${m[1]} variables`)], [/none of the (\d+) numbers in y/, (m) => q.claim.includes(`with ${m[1]} limits`)]]); },
+    // The dual's solutions are mixtures of the three ways from s to t, so an equation holds for all if it holds for these.
+    (q) => { const w = Object.fromEntries([...q.ask.matchAll(/([sab])→([abt]) (\d+)/g)].map((m) => [m[1] + m[2], +m[3]])); assert.equal(Object.keys(w).length, 5); const ways = [['sa', 'at'], ['sb', 'bt'], ['sa', 'ab', 'bt']].map((p) => Object.fromEntries(Object.keys(w).map((e) => [e, p.includes(e) ? 1 : 0]))), len = (y, u = w) => add(Object.keys(y).map((e) => y[e] * u[e])), short = (u) => Math.min(...ways.map((y) => len(y, u))), D = short(w), best = ways.filter((y) => len(y) === D); assert.equal(best.length, 1);
+      const side = (s, y) => add(s.split('+').map((t) => { const m = t.trim().match(/^(\d*)y_\{(\w+)\}$/); return m ? Number(m[1] || 1) * y[m[2]] : Number(t); })), law = (s) => { const [l, r] = s.split(' = '); return ways.every((y) => side(l, y) === side(r, y)); }, goal = (s) => ways.every((y) => side(s, y) === len(y));
+      return marked(q, [[/^The dual asks for \$(.*)\$$/, (m) => law(m[1])], [/^The dual makes \$(.*)\$ as small/, (m) => goal(m[1])], [/^The dual makes .* as large/, false], [/have the value (\d+)$/, (m) => +m[1] === D], [/\$y_\{(\w+)\} = 1\$$/, (m) => best[0][m[1]] === 1], [/edge (\w)→(\w) gets 1 longer/, (m) => short({ ...w, [m[1] + m[2]]: w[m[1] + m[2]] + 1 }) === D + 1]].map(([re, ok], i) => (i === 4 ? [/^In the best solution of the dual \$y_\{(\w+)\} = 1\$$/, ok] : [re, ok]))); },
   ],
   'shadow-prices': [
     (q) => { facts(); const v = grab(q.claim, /= (\d+)\./)[0]; return proved(q, [[/both ends are (\d+)/, (m) => +m[1] === v], ...(/Product/.test(q.claim) ? [[/^Product (\d+) falls short by (\d+)/, (m) => { const [j, e, c] = grab(q.claim, /Product (\d+) earns (\d+), .* costs (\d+)/); return +m[1] === j && +m[2] === c - e; }]] : [])]); },

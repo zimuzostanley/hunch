@@ -36,7 +36,7 @@ export default {
       { say: 'The height of the curve is the distance from $x$ to one place. Left or right, it grows by 1 with each step.', move: 4 },
       { say: 'Two places: add the two distances. Between them a step nearer to one is a step away from the other.', move: 5 },
       { say: 'So the bottom is flat, at the height of their distance. Outside, each step counts twice.', move: 4 },
-      { say: 'Now a third place comes in. The flat part is gone, and there is one best point.' },
+      { say: 'Now a third place comes in on the right. Along the flat part the first two do not care where you stand, so the third decides: every step towards it saves 1. One best point is left, the right end of the flat part.' },
       { say: 'Move the third place far away. Where is the best point then, and why does it not follow?' },
     ],
     controls: [slider('c', 'third place', -5, 15, 0.1, 6, n1), slider('x', 'you stand at', -5, 15, 0.1, 4, n1)],

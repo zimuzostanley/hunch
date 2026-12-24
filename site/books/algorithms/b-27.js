@@ -66,6 +66,25 @@ const equivFlaw = (r) => { const n = int(r, 2, 60) * 10, c = pick(r, ['2.2', '2.
     [`Building D and reading off the block takes $O(n^2)$ steps, which is less. So the product takes $O(n^{${c}})$.`],
   ], ['This shows that inversion can be done by multiplication.', 'The method of inversion must itself use a fast multiplication.'], { data: { n, c }, moral: 'So multiplying is no harder than inverting. The other direction needs its own argument, and holds as well.' }); };
 
+const byBlocks = (r) => { const k = int(r, 3, 24), e = String(int(r, 221, 289) / 100);
+  return proof(PUT, `Two n × n matrices can be multiplied in $O(n^{${e}})$ steps. Then a symmetric matrix D with xᵀDx > 0 for all x ≠ 0 can be inverted in $O(n^{${e}})$ steps too, for n = $2^{${k}}$ and every other power of 2.`, [
+    ['Cut D into four blocks of half the size: B and Cᵀ on top, C and E below. B is of the same kind as D, so invert it in the same way.', []],
+    ['S = E − C · B⁻¹ · Cᵀ is of the same kind, too. Form it with two products, and invert it.', [0]],
+    ['The four blocks of the inverse of D come from the two inverses by a few more products of blocks.', [1]],
+    [`So $T(n) = 2\\,T(n/2) + O(n^{${e}})$.`, [2]],
+    [`From one level to the next there are twice as many products, each $2^{${e}}$ times as cheap. So a level costs less than half of the one above.`, [3]],
+    [`So the first level settles the sum, and $T(n) = O(n^{${e}})$.`, [4]],
+  ], ['Two inversions of half the size, and otherwise only products.', 'Together with the matrix of size 3n this shows: inverting and multiplying have the same exponent.'], { data: { k, e } }); };
+const byGram = (r) => { const n = int(r, 2, 900);
+  return proof(PUT, `A method can only invert symmetric matrices G with xᵀGx > 0 for all x ≠ 0. With two products of matrices more, it inverts any ${n} × ${n} matrix A that has an inverse.`, [
+    ['Form G = AᵀA. That is the first product.', []],
+    ['G is symmetric, since (AᵀA)ᵀ = AᵀA.', [0]],
+    ['xᵀGx is the square of the length of Ax. For x ≠ 0 this is positive, as A has an inverse.', [0]],
+    ['So the method may be used on G, and gives G⁻¹.', [1, 2]],
+    ['G⁻¹Aᵀ times A is G⁻¹G, the identity.', [3]],
+    ['So G⁻¹Aᵀ is the inverse of A. That is the second product.', [4]],
+  ], ['Make a matrix of the special kind out of A, and undo it afterwards.', 'So a method for the special case is enough for all. The same G stands in the normal equations of a best fit.'], { data: { n } }); };
+
 // ---------- Best fits
 const fit = (r) => { const m = int(r, 3, 5), from = int(r, 0, 2), t = range(from, from + m - 1), c0 = int(r, -4, 6), c1 = nz(r, -3, 3), S0 = m, S1 = sum(t), S2 = sum(t.map((x) => x * x)); let e = null; for (let i = 0; i < 60 && !e; i++) { const q = t.map(() => int(r, -2, 2)); if (q.some(Boolean) && sum(q) === 0 && sum(q.map((x, j) => x * t[j])) === 0) e = q; } if (!e) return null; const y = t.map((x, i) => c0 + c1 * x + e[i]), Y = sum(y), T = sum(y.map((v, i) => v * t[i]));
   return nums('Which line $y = c_0 + c_1 t$ fits these points best, in the sense of least squares?', [['$c_0$', c0], ['$c_1$', c1]], [`Sums: there are ${m} points, the t add up to ${S1}, the t² to ${S2}, the y to ${neg(Y)}, and the t·y to ${neg(T)}.`, `Normal equations: $${S0} c_0 + ${S1} c_1 = ${Y}$ and $${S1} c_0 + ${S2} c_1 = ${T}$.`, `Solving gives $c_1 = (${S0} \\cdot ${tn(T)} - ${S1} \\cdot ${tn(Y)}) / (${S0} \\cdot ${S2} - ${S1}^2) = ${c1}$ and $c_0 = ${c0}$.`, `The misses are ${e.map(neg).join(', ')}. They add up to 0, and so do they times t.`], table(['t', 'y'], t.map((x, i) => [x, neg(y[i])]))); };
@@ -93,6 +112,6 @@ export default [27, 'Matrix operations',
   S('seven-products', 'Trading a product for sums', '27.2', [1450, 60, cancel], [1550, 90, levelsDown], [1750, 110, recurFlaw], [1850, 120, betterScheme]),
   S('factor-once', 'Factor once, solve many times', '27.3', [1450, 150, twoSolves], [1500, 90, manySolves], [1550, 70, swaps]),
   S('tiny-pivots', 'Why the rows are swapped', '27.4', [1850, 130, tinyPivot]),
-  S('inverse-and-product', 'Inverting and multiplying', '27.5', [1500, 90, corner], [1650, 80, calls], [1800, 120, equivFlaw]),
+  S('inverse-and-product', 'Inverting and multiplying', '27.5', [1500, 90, corner], [1650, 80, calls], [1800, 120, equivFlaw], [1950, 150, oneOf(byBlocks, byGram)]),
   S('best-fit', 'As close as you can get', '27.6', [1500, 140, fit], [1700, 120, lostMisses], [1850, 120, oneOf(nearestProof, twiceProof)]),
 ];

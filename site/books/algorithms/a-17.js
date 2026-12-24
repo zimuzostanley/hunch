@@ -7,7 +7,7 @@ const signed = (x) => (x < 0 ? `− ${-x}` : `+ ${x}`);
 const KINDS = ['cost per operation in the worst case', 'amortised cost', 'expected cost of a randomised method', 'average cost over random inputs'];
 const kind = (r) => { const k = int(r, 0, 3), n = int(r, 2, 90) * 100, c = int(r, 2, 19), m = int(r, 3, 9) * 100, what = pick(r, ['insertion', 'deletion', 'search', 'update']), s = [
   [`No ${what} ever takes more than ${c} steps, whatever happened before it.`, `The promise is about each single ${what}.`],
-  [`From an empty structure, any ${big(n)} ${what}s take at most ${big(n * c)} steps together. A single one may take ${big(m)}.`, `The promise is about each whole sequence, and it leaves room for single expensive steps. ${big(n * c)} : ${big(n)} = ${c} per ${what}.`],
+  [`From an empty structure, any ${big(n)} ${what === 'search' ? 'searches' : `${what}s`} take at most ${big(n * c)} steps together. A single one may take ${big(m)}.`, `The promise is about each whole sequence, and it leaves room for single expensive steps. ${big(n * c)} : ${big(n)} = ${c} per ${what}.`],
   [`The structure throws coins. For each input, the mean over its own throws is ${c} steps per ${what}. An unlucky run may take ${big(m)}.`, 'The chance lies in the method itself, not in the input.'],
   [`If all orders of the ${big(n)} items are equally likely, the mean is ${c} steps per ${what}. For some orders it is ${big(m)}.`, 'The chance lies in the input. For a bad input there is no promise.']][k];
   return fixed(`${s[0]} What kind of statement is this?`, KINDS, k, [s[1], 'Amortised costs involve no chance at all: they hold for every sequence.'], { data: {} }); };

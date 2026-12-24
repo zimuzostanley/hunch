@@ -2,12 +2,15 @@
 import { PIX, range, total, mean, fix, to, memo, seeded, during, mix, bell, through } from './kit.js';
 
 // ---------- 5.1  A thousand users in two tiers; 400 repeated samples of 100 under each design.
-const W = 0.2, S1 = 2, S2 = 5, M1 = 3, NS = 100, REPS = 400;
+const W = 0.2, S1 = 2, S2 = 5, M1 = 3, NS = 100, REPS = 400, ALL = 1000;
+/** Nobody is asked twice, so a mean of n out of m people varies less, by this factor. */
+const once = (n, m) => Math.sqrt((m - n) / (m - 1));
 const gaussOf = (r) => () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 /** Sample means in units that do not depend on the gap: each is [share of paid users drawn, noise of the free mean, noise of the paid mean]. */
-const draws51 = memo((s) => { const r = seeded(5100 + s), g = gaussOf(r); return range(1, REPS).map(() => { let k = 0; for (let i = 0; i < NS; i++) if (r() < W) k++; return [k, g(), g(), g(), g()]; }); });
+const draws51 = memo((s) => { const r = seeded(5100 + s), g = gaussOf(r); return range(1, REPS).map(() => { let k = 0; for (let i = 0; i < NS; i++) if (r() < (W * ALL - k) / (ALL - i)) k++; return [k, g(), g(), g(), g()]; }); });
 const estimates = (s, gap) => draws51(s).map(([k, a, b, c, d]) => { const kk = Math.max(1, Math.min(NS - 1, k));
-  const srs = ((NS - kk) * (M1 + (S1 * a) / Math.sqrt(NS - kk)) + kk * (M1 + gap + (S2 * b) / Math.sqrt(kk))) / NS, strat = (1 - W) * (M1 + (S1 * c) / Math.sqrt(NS * (1 - W))) + W * (M1 + gap + (S2 * d) / Math.sqrt(NS * W)); return [srs, strat, kk]; });
+  const free = (n) => (S1 / Math.sqrt(n)) * once(n, ALL * (1 - W)), paid = (n) => (S2 / Math.sqrt(n)) * once(n, ALL * W);
+  const srs = ((NS - kk) * (M1 + free(NS - kk) * a) + kk * (M1 + gap + paid(kk) * b)) / NS, strat = (1 - W) * (M1 + free(NS * (1 - W)) * c) + W * (M1 + gap + paid(NS * W) * d); return [srs, strat, kk]; });
 const sdAbout = (xs, m) => Math.sqrt(mean(xs.map((x) => (x - m) ** 2)));
 // ---------- 5.2  Six hundred users with a hidden engagement score that drives retention.
 const NU = 600;
@@ -40,7 +43,7 @@ export default {
       const row = (y, j, col, label, exact, o, grow) => { const shown = Math.round(REPS * grow), xs = E.slice(0, shown).map((e) => e[j]);
         g.line([[30, y], [370, y]], { c: 'soft', w: 1, o }); xs.forEach((x) => { if (x > mu - 2.4 && x < mu + 2.4) g.line([[X(x), y - 16], [X(x), y]], { c: col, w: 1, o: o * 0.5 }); });
         g.text(label, [30, y - 26], { align: 'left', size: 12, c: col, o }); if (shown > 20) g.text(`spread ${fix(sdAbout(xs, mu))}   exact SE ${fix(exact)}`, [370, y - 26], { align: 'right', size: 12, c: col, o }); };
-      row(128, 0, 'pink', 'simple random', Math.sqrt((within + between) / NS), at(2), during(at(2), 0.05, 0.9)); row(206, 1, 'green', 'stratified 80 + 20', Math.sqrt(within / NS), at(3), at(4) > 0 ? during(at(4), 0.05, 0.9) : 0);
+      row(128, 0, 'pink', 'simple random', Math.sqrt((within + between) / NS) * once(NS, ALL), at(2), during(at(2), 0.05, 0.9)); row(206, 1, 'green', 'stratified 80 + 20', Math.sqrt(within / NS) * once(NS, ALL), at(3), at(4) > 0 ? during(at(4), 0.05, 0.9) : 0);
       g.line([[X(mu), 96], [X(mu), 232]], { c: 'ink', w: 1.5, dash: true, o: at(2) }); g.text(`true mean ${fix(mu, 1)}`, [X(mu), 246], { size: 12, o: at(2) });
       g.text(`tier means ${M1} and ${fix(M1 + gap, 0)}:  between ${fix(between, 1)},  within ${fix(within, 1)}`, [200, 276], { size: 12, c: 'soft', o: at(4) });
       void total;

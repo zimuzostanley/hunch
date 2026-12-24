@@ -52,7 +52,7 @@ const falseRoot = (r) => {
       { at: 0, line: `Adding logarithms adds the numbers: $(${xm(p)}) + (${xm(q)}) = ${b}^{${k}} = ${N}$.`, then: [`Collect: $2x = ${N + S}$.`, `So $x = ${(N + S) / 2}$.`, 'It makes both numbers positive, so it is the only solution.'], why: 'The sum of two logarithms is the logarithm of the product', fix: `It should be $(${xm(p)})(${xm(q)}) = ${N}$.` },
       { at: 3, line: `So the equation has two solutions, $x = ${x1}$ and $x = ${x2}$.`, why: 'A number for which a logarithm does not exist cannot be a solution', fix: `At $x = ${x2}$ the logarithms would be taken of negative numbers. The product is positive there, and that is how this root came in.` },
       { at: 0, line: `Adding logarithms multiplies the numbers: $(${xm(p)})(${xm(q)}) = ${b} \\cdot ${k} = ${b * k}$.`, then: [`Multiply out: $${Q(S, p * q - b * k)} = 0$.`, 'Solve this quadratic.', 'Keep a solution only if it makes both numbers positive.'], why: 'A logarithm is an exponent, so undoing it needs a power', fix: `It should be $${b}^{${k}} = ${N}$ on the right.` }].filter((f) => !(f.line.includes(`= ${b * k}$`) && b * k === N)),
-    decoys: ['A quadratic can have only one solution', 'The two logarithms must have different bases', 'A logarithm can never be negative', 'Logarithms may only be added when the numbers are equal'] });
+    decoys: ['A quadratic can have only one solution', 'The two logarithms must have different bases', 'A logarithm can never be negative', 'Logarithms may only be added when the numbers are equal', 'The logarithm of a product is the product of the two logarithms, not their sum', 'Both sides have to be divided by the base before a logarithm may be undone'] });
 };
 const logGraph = (r) => {
   const a = int(r, 0, 5), d = pick(r, [-4, -3, -2, -1, 1, 2, 3, 4]), T = int(r, 2, 16), b = a + d, [n, what] = pick(r, [['N', 'number of cells'], ['M', 'mass in milligrams'], ['P', 'number of people'], ['V', 'value in pounds']]); if (b < 0) return null;
@@ -75,7 +75,7 @@ const twinIdentity = (r) => {
     { at: 2, line: `$(${E(1)} - ${E(-1)})^2 = ${E(2)} - 2 - ${E(-2)}$.`, why: 'The square of the second term is added, whatever its sign', fix: `It should be $${E(2)} - 2 + ${E(-2)}$.` },
     { at: 4, line: 'A quarter of 4 is 1. So the point $(\\cosh, \\sinh)$ stays on the curve $u^2 + v^2 = 1$, a circle.', why: 'The squares are subtracted, so the curve is not a circle', fix: 'It is $u^2 - v^2 = 1$: a hyperbola, which gives these functions their name.' },
     { at: 0, line: `The definitions have a half in front, so $${c} = \\frac12(${E(1)} + ${E(-1)})^2$ and $${s} = \\frac12(${E(1)} - ${E(-1)})^2$.`, why: 'The half in front has to be squared too', fix: 'Squaring a half gives a quarter.' }],
-  decoys: ['The two exponentials cannot be multiplied together', `The identity can only hold at $${x} = 0$`, 'An even function minus an odd one is never constant'] });
+  decoys: ['The two exponentials cannot be multiplied together', `The identity can only hold at $${x} = 0$`, 'An even function minus an odd one is never constant', 'An exponential cannot be squared until its exponent is known to be positive', 'The two functions are defined only where the exponents are whole numbers'] });
 };
 const fromCosh = (r) => {
   let [p, q] = coprime(r, 1, 24); if (p < q) [p, q] = [q, p]; const neg = r() < 0.5, ch = [p * p + q * q, 2 * p * q], sh = p * p - q * q, t = int(r, 0, 2), S = neg ? '-' : '', O = neg ? '' : '-', f = (a, b) => `$${fr(a, b)}$`, m = (s, a, b) => `$${s}${fr(a, b)}$`;
@@ -101,7 +101,7 @@ const lostRoots = (r) => {
     { at: 0, line: `Divide both sides by $${g}$: $${2 * m}${f} = ${c}$.`, then: [`So $${f} = ${v}$.`, `$${f} = ${v}$ gives ${two(th)}.`, 'Together there are two solutions.'], why: `$${g}$ can be 0, and dividing by it loses those solutions`, fix: `Where $${g} = 0$ both sides are 0, so these $t$ are solutions too. Take the factor out instead.` },
     { at: 3, line: `$${f} = ${v}$ gives only $t = ${P(th[0])}$.`, then: ['Together there are three solutions.'], why: 'The circle has two points at that place, and one of them was left out', fix: `The mirror image, $t = ${P(th[1])}$, belongs to it as well.` },
     { at: 2, line: `$${g} = 0$ gives ${two(sine ? [0, 12] : [6, 18])}.`, why: `Those are the zeros of the other function`, fix: `$${g}$ is 0 at ${two(zero)}.` }],
-  decoys: ['An equation like this can have only one solution', 'The product of two factors can be 0 when neither is', 'Sine and cosine are never 0 between 0 and $2\\pi$', 'The equation has to be squared first'] });
+  decoys: ['An equation like this can have only one solution', 'The product of two factors can be 0 when neither is', 'Sine and cosine are never 0 between 0 and $2\\pi$', 'The equation has to be squared first', 'The angles have to be changed into degrees before the equation can be solved', 'A solution counts only when sine and cosine are both positive there'] });
 };
 const triangleTrick = (r) => {
   let [a, b] = [int(r, 1, 25), int(r, 1, 25)]; const g = gcd(a, b); a /= g; b /= g; const u = b === 1 ? times(a, 'x') : `\\frac{${times(a, 'x')}}{${b}}`, ax = times(a, 'x'), A2 = a === 1 ? 'x^2' : `${a * a}x^2`, m = `\\sqrt{${b * b} - ${A2}}`, p = `\\sqrt{${b * b} + ${A2}}`, over = (t) => (b === 1 ? t : `\\frac{${t}}{${b}}`);

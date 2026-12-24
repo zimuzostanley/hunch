@@ -34,6 +34,11 @@ export default {
     (q) => { const [n] = grab(big(q.ask), /^(\d+) points/), [h] = grab(q.ask, /and (\d+) of them/); let k = 0; while (k * n < n * Math.log2(n) - 1e-6) k++; return [n * h, k - 1]; },
     (q) => { const [n] = grab(q.ask, /through (\d+) points/), [k] = grab(q.ask, /first (\d+) points/); return [k - 2, n - 3]; },
     (q) => { if (/can also sort/.test(q.claim)) { const x = [...plain(q.claim).matchAll(/-?\d+/g)].map((m) => +m[0]).sort((a, b) => a - b); for (let i = 2; i < x.length; i++) assert.ok(shoe(...x.slice(i - 2, i + 1).map((t) => [t, t * t])) > 0); return proved(q); } if (/Gift wrapping/.test(q.claim)) return proved(q); const [o, a, b, c] = spots(q.claim), sides = [shoe(o, a, b), shoe(a, c, b), shoe(c, o, b)]; assert.ok(sides.every((s) => s > 0)); assert.ok(shoe(a, b, c) < 0); return proved(q); },
+    (q) => { const p = flat(q); if (/shortest tree/.test(p.claim)) { const [n] = grab(p.claim, /joins (\d+) points/);
+        // On a line the shortest tree, grown edge by edge, joins just the neighbours.
+        once('line-tree', () => { const r = dice(32); for (let t = 0; t < 40; t++) { const x = [...new Set(upto(9).map(() => Math.floor(r() * 500)))], S = [...x].sort((a, b) => a - b), inn = [x[0]], E = []; while (inn.length < x.length) { let b = null; for (const a of inn) for (const c of x) if (!inn.includes(c) && (!b || Math.abs(a - c) < Math.abs(b[0] - b[1]))) b = [a, c]; inn.push(b[1]); E.push([...b].sort((u, v) => u - v).join()); } assert.deepEqual(E.sort(), S.slice(1).map((v, i) => `${S[i]},${v}`).sort()); } });
+        return proved(p, [[/needs (\d+) edges/, (m) => +m[1] === n - 1]]); }
+      const [n, low] = grab(p.claim, /for any (\d+) numbers .* at least (\d+) comparisons/); let bits = 0, f = 1n; for (let i = 2n; i <= BigInt(n); i++) f *= i; bits = (f - 1n).toString(2).length; assert.equal(low, bits); return proved(p, [[/is above (\d+), so some list needs (\d+)\.$/, (m) => +m[1] === low - 1 && +m[2] === low]]); },
   ],
   'closest-strip': [
     (q) => { const [x0, d] = grab(q.ask, /x = (\d+), .* δ = (\d+)/), xs = q.ask.match(/x values ([\d, ]+)\./)[1].split(', ').map(Number), s = xs.filter((x) => x > x0 - d && x < x0 + d).length; let c = 0; for (let i = 0; i < s; i++) for (let j = i + 1; j < s && j <= i + 7; j++) c++; return [s, c]; },

@@ -1,5 +1,5 @@
 // Chapter 10, second pass: pooled and separate errors, expected counts, what chi-squared measures, Fisher, splitting variation, F and t, pairs after ANOVA, ranks and signs, and running an A/B test honestly.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, choose, fCdf, Phi, MOVES, WHAT, EVENTS, either, tCdf } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, distinct, list, num, nums, table, pickOf, square, fixed, plot, intervals, order, flawed, verdict, choose, fCdf, Phi, MOVES, WHAT, EVENTS, either, tCdf } from './kit.js';
 
 export const film = { 'chi-square': '10', anova: '10.1', 'rank-tests': '10.2' };
 
@@ -20,7 +20,7 @@ export default [
     [1350, 60, (r) => {
       const nA = int(r, 2, 40) * 100, nB = r() < 0.6 ? nA : int(r, 2, 40) * 100, a = int(r, 4, 60), b = a + pick(r, [-4, -3, -2, 2, 3, 4, 5, 6]), xA = (nA * a) / 100, xB = (nB * b) / 100, p = round((xA + xB) / (nA + nB), 4), test = r() < 0.5, [u, v] = pick(r, ARMS), pa = P(a / 100), pb = P(b / 100);
       if (b < 2) return null;
-      const pooled = `$\\sqrt{${p} \\times ${X(1 - p)}\\,(1/${nA} + 1/${nB})}$`, apart = `$\\sqrt{${pa} \\times ${X(1 - a / 100)}/${nA} + ${pb} \\times ${X(1 - b / 100)}/${nB}}$`, end = `$\\sqrt{${pa} \\times ${X(1 - a / 100)}/${nA}} + \\sqrt{${pb} \\times ${X(1 - b / 100)}/${nB}}$`, no = `$\\sqrt{${p} \\times ${X(1 - p)}/${nA + nB}}$`;
+      const pooled = `$\\sqrt{${p} \\times ${X(1 - p)}\\left(\\frac{1}{${nA}} + \\frac{1}{${nB}}\\right)}$`, fA = `\\frac{${pa} \\times ${X(1 - a / 100)}}{${nA}}`, fB = `\\frac{${pb} \\times ${X(1 - b / 100)}}{${nB}}`, apart = `$\\sqrt{${fA} + ${fB}}$`, end = `$\\sqrt{${fA}} + \\sqrt{${fB}}$`, no = `$\\sqrt{\\frac{${p} \\times ${X(1 - p)}}{${nA + nB}}}$`;
       return pickOf(r, `${gb(xA)} of ${gb(nA)} visitors to the ${u} sign up, and ${gb(xB)} of ${gb(nB)} to the ${v}. Together that is a rate of ${p}. You want ${test ? 'to test whether the two rates are equal' : 'a 95% interval for the difference in rates'}. Which standard error belongs in it?`, test ? pooled : apart, [test ? apart : pooled, end, no], [
         test ? 'A test works inside the world where the two rates are equal. In that world there is one rate, best estimated from everybody together.' : 'An interval does not suppose the rates are equal, so each arm supplies its own rate.',
         'Either way the variances of the two arms add. Standard errors themselves do not.',
@@ -80,8 +80,8 @@ export default [
   ] },
   { id: 'chi-squared-sense', name: 'What chi-squared measures', lesson: '10.5', rungs: [
     [1300, 50, (r) => {
-      const e = int(r, 2, 20) * 5, k = pick(r, [2, 3, 4, 5, 10]), d = int(r, 3, Math.max(4, Math.floor(e / 2))), [things] = pick(r, EVENTS), c = d * d / e;
-      return pickOf(r, `Two classes of ${things} each came out ${d} above expectation. One was expected to hold ${e}, the other ${e * k}. How do their contributions to $\\chi^2$ compare?`, `The class expecting ${e} adds ${k} times as much`, ['They add the same, since both miss by ' + d, `The class expecting ${e * k} adds ${k} times as much`, `The class expecting ${e} adds ${k * k} times as much`], [
+      const e = int(r, 2, 20) * 5, k = pick(r, [2, 3, 4, 4, 9, 9, 10, 16]), d = int(r, 3, Math.max(4, Math.floor(e / 2))), [things] = pick(r, EVENTS), c = d * d / e;
+      return square(r, `Two classes of ${things} each came out ${d} above expectation. One was expected to hold ${e}, the other ${e * k}. How do their contributions to $\\chi^2$ compare?`, (who, f) => `The class expecting ${who} adds ${P(f, 1)} times as much`, [e, [e * k]], [k, [Number.isInteger(Math.sqrt(k)) ? Math.sqrt(k) : k * k]], [
         `Contributions: $${d}^2/${e} = ${X(c, 3)}$ and $${d}^2/${e * k} = ${X(c / k, 3)}$.`,
         `A count has a natural wobble of about the square root of its expected size: ${P(Math.sqrt(e), 1)} here, ${P(Math.sqrt(e * k), 1)} there. The same miss is more surprising in the smaller class.`,
         'Dividing by $E$ turns each squared miss into a squared number of standard deviations, roughly.',
@@ -97,8 +97,8 @@ export default [
       ]);
     }],
     [1550, 70, (r) => {
-      const k = int(r, 3, 11), c0 = CRIT[k - 1], c1 = CRIT[k], kind = int(r, 0, 2), x = round(kind === 0 ? c0 + (c1 - c0) * (0.15 + 0.7 * r()) : kind === 1 ? c1 + 0.3 + 3 * r() : c0 - 0.3 - Math.min(3, c0 / 2) * r(), 2), rej = x > c0, n = int(r, 6, 60) * 10, [things] = pick(r, EVENTS), o = (df, c, y) => `${y ? 'Reject' : 'Do not reject'}: ${df} degrees of freedom, cut-off ${P(c)}`;
-      return pickOf(r, `${n} ${things} were sorted into ${k} classes and compared with fixed proportions stated beforehand. $\\chi^2 = ${X(x)}$. The 95% points for ${k - 2 ? `${k - 2}, ` : ''}${k - 1} and ${k} degrees of freedom are ${k - 2 ? `${P(CRIT[k - 2])}, ` : ''}${P(c0)} and ${P(c1)}. What does the test say at the 5% level?`, o(k - 1, c0, rej), [o(k - 1, c0, !rej), o(k, c1, x > c1), k > 2 ? o(k - 2, CRIT[k - 2], x > CRIT[k - 2]) : o(n - 1, x, false)], [
+      const k = int(r, 3, 11), c0 = CRIT[k - 1], c1 = CRIT[k], kind = int(r, 0, 2), x = round(kind === 0 ? c0 + (c1 - c0) * (0.15 + 0.7 * r()) : kind === 1 ? c1 + 0.3 + 3 * r() : c0 - 0.3 - Math.min(3, c0 / 2) * r(), 2), rej = x > c0, n = int(r, 6, 60) * 10, [things] = pick(r, EVENTS), o = ([df, c], y) => `${y ? 'Reject' : 'Do not reject'}: ${df} degrees of freedom, cut-off ${P(c)}`;
+      return square(r, `${n} ${things} were sorted into ${k} classes and compared with fixed proportions stated beforehand. $\\chi^2 = ${X(x)}$. The 95% points for ${k - 2 ? `${k - 2}, ` : ''}${k - 1} and ${k} degrees of freedom are ${k - 2 ? `${P(CRIT[k - 2])}, ` : ''}${P(c0)} and ${P(c1)}. What does the test say at the 5% level?`, o, [[k - 1, c0], [[k, c1], [k - 2, CRIT[k - 2]]]], [rej, [!rej]], [
         `The ${k} counts must add to ${n}, so once ${k - 1} are known the last is fixed: ${k - 1} degrees of freedom.`,
         `${P(x)} is ${rej ? 'past' : 'short of'} ${P(c0)}.`,
         `With nothing going on, $\\chi^2$ averages its degrees of freedom, ${k - 1}. The same value can be ordinary with many classes and striking with few.`,
@@ -268,7 +268,7 @@ export default [
       const alone = L3.filter((_, i) => far.filter((p) => p.includes(i)).length === 3);
       return pickOf(r, `The $F$ test for four ${gs} is significant. Mean ${what} (${unit}): A ${m[0]}, B ${m[1]}, C ${m[2]}, D ${m[3]}. Tukey's method calls two means different when they are more than ${P(h)} apart. How many of the pairs differ?`, say(n), [say(Math.max(0, n - 1)), say(Math.min(6, n + 1)), say(n === 6 ? 3 : 6), say(n > 2 ? 1 : 4)], [
         `In order the means are ${list(asc(m))}. Pairs more than ${P(h)} apart: ${far.map(([i, j]) => L3[i] + L3[j]).join(', ')}.`,
-        alone.length ? `${alone.join(' and ')} ${alone.length > 1 ? 'differ' : 'differs'} from all the others.` : 'No group stands clear of all the others.',
+        alone.length === 4 ? 'So each group differs from every other.' : alone.length ? `${alone.join(' and ')} ${alone.length > 1 ? 'each differ' : 'differs'} from all the others.` : 'No group stands clear of all the others.',
         '"Not told apart" can hold for A with B and for B with C, and still fail for A with C. It is a statement about evidence, not about equality.',
       ]);
     }],
@@ -356,7 +356,7 @@ export default [
     [1600, 60, (r) => {
       const [y, x, who] = pick(r, [['clicks', 'sessions', 'users'], ['pounds', 'orders', 'customers'], ['errors', 'requests', 'servers'], ['goals', 'matches', 'players'], ['litres', 'trips', 'vans'], ['faults', 'hours', 'machines']]), X0 = int(r, 2, 12), rr = pick(r, [0.2, 0.25, 0.4, 0.5, 0.75, 1.5, 2, 2.5, 3]), n = int(r, 3, 60) * 100, a = int(r, 1, 15), b = Math.round(a * rr + int(r, 1, 6) * pick(r, [-1, 1])), ans = round((b - rr * a) / X0, 3);
       if (b < 0 || !distinct([ans, round(b / a - rr, 3), round(b - rr * X0, 3), round((b - rr * a), 3)])) return null;
-      return pickOf(r, `The metric is ${y} per ${x === 'matches' ? 'match' : x.slice(0, -1)}: all ${y} over all ${x} of ${gb(n)} ${who}. It comes to ${P(rr)}, with ${X0} ${x} each on average. By the delta method each of the ${who} counts as $(Y - ${X(rr)}X)/${X0}$, and the metric behaves like an average of these. What does one with ${b} ${y} in ${a} ${x} contribute?`, P(ans), [P(round(b / a - rr, 3)), P(round(b - rr * X0, 3)), P(round(b - rr * a, 3)), P(-ans)], [
+      return square(r, `The metric is ${y} per ${x === 'matches' ? 'match' : x.slice(0, -1)}: all ${y} over all ${x} of ${gb(n)} ${who}. It comes to ${P(rr)}, with ${X0} ${x} each on average. By the delta method each of the ${who} counts as $(Y - ${X(rr)}X)/${X0}$, and the metric behaves like an average of these. What does one with ${b} ${y} in ${a} ${x} contribute?`, (v, s) => P(s * v, 3), [Math.abs(ans), [b / a - rr, b - rr * X0, b - rr * a].map(Math.abs).filter((v) => Math.abs(v - Math.abs(ans)) > 0.004 && v > 0.004)], [Math.sign(ans), [-Math.sign(ans)]], [
         `Its share is $(${b} - ${X(rr)} \\times ${a})/${X0} = ${X(ans)}$: how many ${y} it has beyond what ${a} ${x} at the usual rate would bring, scaled by the average number of ${x}.`,
         'The straight line replaces a ratio of two random totals by an average of independent terms, one for each unit randomised.',
         'Take the SD of these numbers and divide by $\\sqrt n$. That is the standard error of the ratio.',
@@ -384,18 +384,18 @@ export default [
     [1350, 50, (r) => {
       const L = int(r, 1, 6) / 2, A = int(r, 4, 10) / 2, q = pick(r, [0.7, 0.75, 0.8]), up = r() < 0.35, f = (t) => L + (up ? -0.8 : 1) * A * q ** (t - 1), days = range(21, (i) => i + 1), pts = days.map((t) => [t, round(f(t) + (r() - 0.5) * 0.25, 2)]), first = mean(pts.slice(0, 3).map((p) => p[1])), all = mean(pts.map((p) => p[1])), v = pts.map((p) => p[1]), lab = (x) => `About ${P(round(x, 1))} points`, [u, w] = pick(r, ARMS);
       if (Math.abs(all - L) < 0.4) return null;
-      return pickOf(r, `Each point is one day's lift, in percentage points, of the ${w} over the ${u}, for three weeks. The same people keep coming back. What lift should be expected once the ${w} is no longer new?`, lab(L), [lab(first), lab(all), lab(pts[0][1])], [
+      return pickOf(r, `Each point is one day's lift, in percentage points, of the ${w} over the ${u}, for three weeks. The same people keep coming back. What lift should be expected once the ${w} is no longer new?`, lab(L), [lab(first), lab(all), lab(up ? L + Math.abs(all - L) : 0)], [
         `The points settle at about ${P(L)}.`,
         `The first three days average ${P(first, 1)}, and the whole period ${P(all, 1)}. Both still contain the ${up ? 'early dislike of a change' : 'early curiosity'}.`,
         'Before trusting a lift, plot it by day and wait until it is level, for at least a week or two.',
       ], plot([0, 22], [Math.min(0, Math.floor(Math.min(...v))), Math.ceil(Math.max(...v) + 0.2)], [[[0, 0], [22, 0]]], pts));
     }],
     [1550, 70, (r) => {
-      const b = int(r, 10, 40) / 10, big = round(b + int(r, 15, 50) / 10, 1), j = () => int(r, -2, 2) / 10, kind = int(r, 0, 3), low = round(b - int(r, 15, 35) / 10, 1), [ret, neu] = [[[big, b], [b, b]], [[low, b], [b, b]], [[b, b], [b, b]], [[big, b], [big, b]]][kind], g = (v) => v.map((x) => `${P(round(x + j(), 1))}`), [u, w] = pick(r, ARMS);
+      const b = int(r, 10, 40) / 10, big = round(b + int(r, 15, 50) / 10, 1), j = () => int(r, -2, 2) / 10, kind = int(r, 0, 3), low = round(b - int(r, 15, 35) / 10, 1), [ret, neu] = [[[big, b], [b, b]], [[low, b], [b, b]], [[b, b], [b, b]], [[big, b], [big, b]]][kind], g = (v) => v.map((x) => round(x + j(), 1)), R = g(ret), N = g(neu), [u, w] = pick(r, ARMS), last = mean([[R[1], ...N], [R[1], ...N], [...R, ...N], [R[1], N[1]]][kind]);
       return fixed(`The table gives the lift (points) of the ${w} over the ${u}. New visitors have never seen the ${u}. The errors are about 0.2 points. What do the figures suggest?`, ['Novelty: regulars were curious at first', 'Primacy: regulars needed time to adjust', 'A steady effect from the start', 'Something in week 1 that affected everybody'], kind, [
         ['Only the regulars drop. New visitors, for whom nothing is a change, show the lasting effect from the start.', 'Only the regulars start low and climb. New visitors have no old habit to unlearn, and they show the lasting effect at once.', 'Both groups show the same lift in both weeks, so there is no sign of a reaction to change itself.', 'New visitors drop just as much, and they cannot be tired of something they have never seen. Look for a cause outside the design, such as a holiday or a sale.'][kind],
-        `The lasting lift looks like about ${P(b)} points.`,
-      ], table(['Visitors', 'Week 1', 'Week 3'], [['Returning', ...g(ret)], ['New', ...g(neu)]]));
+        `The lasting lift looks like about ${P(last, 1)} points, the average of ${['the figures without the regulars’ first week', 'the figures without the regulars’ first week', 'all four figures', 'the two figures from week 3'][kind]}.`,
+      ], table(['Visitors', 'Week 1', 'Week 3'], [['Returning', ...R.map((x) => P(x))], ['New', ...N.map((x) => P(x))]]));
     }],
   ] },
   { id: 'sample-ratio', name: 'Checking the split', lesson: '10.11', rungs: [
@@ -501,7 +501,7 @@ export default [
       if (b < 2 || Math.min(x1, x2) < 10 || Math.min(Math.abs(lo), Math.abs(hi)) < 0.05) return null;
       return nums(`In group A, ${gb(x1)} of ${gb(n1)} ${who} ${did}. In group B, ${gb(x2)} of ${gb(n2)} ${did}. Find the 95% interval (± 1.96 standard errors) for the difference in rates, B minus A, in percentage points. Give 2 decimal places.`, [['Lower', lo, 0.021], ['Upper', hi, 0.021]], [
         `The rates are ${a}% and ${b}%, a difference of ${P(b - a)} point${Math.abs(b - a) === 1 ? '' : 's'}.`,
-        `An interval lets each group keep its own rate: $\\sqrt{${X(a / 100)} \\times ${X(1 - a / 100)}/${n1} + ${X(b / 100)} \\times ${X(1 - b / 100)}/${n2}} = ${X(se / 100, 5)}$, or ${P(se, 3)} points.`,
+        `An interval lets each group keep its own rate: $\\sqrt{\\frac{${X(a / 100)} \\times ${X(1 - a / 100)}}{${n1}} + \\frac{${X(b / 100)} \\times ${X(1 - b / 100)}}{${n2}}} = ${X(se / 100, 5)}$, or ${P(se, 3)} points.`,
         `$${X(b - a)} \\pm 1.96 \\times ${X(se, 3)}$ is ${P(lo, 2)} to ${P(hi, 2)}. Zero is ${lo * hi > 0 ? 'outside, so the data do not fit equal rates' : 'inside, so equal rates are not ruled out'}.`,
       ]);
     }],
@@ -509,7 +509,7 @@ export default [
       const z = pick(r, [-1, 1]) * (int(r, 90, 330) / 100), L = pick(r, [1, 5, 10]), p = 2 * (1 - Phi(Math.abs(z))), [who, did] = pick(r, EVENTS), o = (x, rej) => `$p = ${X(x, 4)}$: ${rej ? 'the rates differ' : 'no difference shown'}`;
       if (Math.abs(p * 100 - L) < 0.15 * L || p < 0.0015) return null;
       const yes = 100 * p < L;
-      return pickOf(r, `Groups A and B are compared on the share of ${who} that ${did}. For B minus A, $z = ${X(z)}$, and $\\Phi(${X(Math.abs(z))}) = ${X(Phi(Math.abs(z)), 4)}$. What does the two-sided test say at the ${L}% level?`, o(p, yes), [o(p, !yes), o(p / 2, 50 * p < L), o(1 - p / 2, false)], [
+      return square(r, `Groups A and B are compared on the share of ${who} that ${did}. For B minus A, $z = ${X(z)}$, and $\\Phi(${X(Math.abs(z))}) = ${X(Phi(Math.abs(z)), 4)}$. What does the two-sided test say at the ${L}% level?`, o, [p, [p / 2, 1 - p / 2]], [yes, [!yes]], [
         `Beyond ${P(Math.abs(z))} lies $1 - ${X(Phi(Math.abs(z)), 4)} = ${X(p / 2, 4)}$. A gap as large in the other direction would be just as surprising, so double it: ${P(p, 4)}.`,
         `That is ${yes ? 'below' : 'above'} ${L / 100}, so equal rates are ${yes ? 'rejected' : 'not rejected'} at this level.`,
         yes ? `Group ${z > 0 ? 'B' : 'A'} has the higher rate. The sign of $z$ says which, the p-value does not.` : 'That does not show the rates to be equal. An interval would say how large a difference is still possible.',
@@ -519,8 +519,8 @@ export default [
       const n1 = int(r, 4, 40) * 50, n2 = r() < 0.5 ? n1 : int(r, 4, 40) * 50, a = int(r, 5, 60) / 100, x1 = Math.round(n1 * a), z0 = 0.6 + 3.4 * r(), x2 = Math.round(n2 * (a + pick(r, [-1, 1]) * z0 * Math.sqrt(a * (1 - a) * (1 / n1 + 1 / n2)))), p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2)), z = (x2 / n2 - x1 / n1) / se, A = Math.abs(z), CUT = [1.96, 2.576, 3.291], k = CUT.filter((c) => A > c).length, [who, did] = pick(r, EVENTS);
       if (x2 < 8 || x2 > n2 - 8 || CUT.some((c) => Math.abs(A - c) < 0.05)) return null;
       return fixed(`In group A, ${gb(x1)} of ${gb(n1)} ${who} ${did}. In group B, ${gb(x2)} of ${gb(n2)} ${did}. Test whether the rates are equal. Two-sided p-values: 5% at $z = 1.96$, 1% at 2.576, 0.1% at 3.291. Where does the p-value lie?`, ['Above 5%', 'Between 1% and 5%', 'Between 0.1% and 1%', 'Below 0.1%'], k, [
-        `Under equal rates there is one rate, $${x1 + x2}/${n1 + n2} = ${X(p, 4)}$. Standard error: $\\sqrt{${X(p, 4)} \\times ${X(1 - p, 4)} \\times (1/${n1} + 1/${n2})} = ${X(se, 5)}$.`,
-        `$z = (${X(x2 / n2, 4)} - ${X(x1 / n1, 4)})/${X(se, 5)} = ${X(z, 2)}$.`,
+        `Under equal rates there is one rate, $${x1 + x2}/${n1 + n2} = ${X(p, 4)}$. Standard error: $\\sqrt{${X(p, 4)} \\times ${X(1 - p, 4)}\\left(\\frac{1}{${n1}} + \\frac{1}{${n2}}\\right)} = ${X(se, 5)}$.`,
+        `$z = (${x2}/${n2} - ${x1}/${n1})/${X(se, 5)} \\approx ${X(z, 2)}$.`,
         k === 0 ? 'Short of 1.96 in size, so the test does not reject at 5%.' : `In size that is past ${CUT[k - 1]}${k < 3 ? ` but short of ${CUT[k]}` : ''}, so equal rates are rejected at ${['5%', '1%', '0.1%'][k - 1]}.`,
       ]);
     }],
@@ -536,8 +536,8 @@ export default [
       ], table(['Study', 'Values per group', 'Means', 'SDs'], range(4, (i) => [L3[i], n[i], list(mean3[i]), list(sd[i])])));
     }],
     [1550, 80, (r) => {
-      const k = int(r, 3, 6), N = k * int(r, 4, 10), c = fCut(k - 1, N - k), rej = r() < 0.5, F = round(rej ? c * (1.12 + r()) : c * (0.35 + 0.53 * r()), 2), sw = fCut(N - k, k - 1), mo = fCut(k, N - 1), [gs, , what] = pick(r, GROUPS), o = (a, b, x, y) => `${y ? 'Reject' : 'Do not reject'}: the 95% point is ${P(x)}, on ${a} and ${b}`;
-      return pickOf(r, `${k} ${gs} are compared on ${what}, with ${N} values in all, and $F = ${X(F)}$. The table gives 95% points of the $F$ distribution. What does the test of equal means say at the 5% level?`, o(k - 1, N - k, c, rej), [o(k - 1, N - k, c, !rej), o(N - k, k - 1, sw, F > sw), o(k, N - 1, mo, F > mo)], [
+      const k = int(r, 3, 6), N = k * int(r, 4, 10), c = fCut(k - 1, N - k), rej = r() < 0.5, F = round(rej ? c * (1.12 + r()) : c * (0.35 + 0.53 * r()), 2), sw = fCut(N - k, k - 1), mo = fCut(k, N - 1), [gs, , what] = pick(r, GROUPS), o = ([a, b, x], y) => `${y ? 'Reject' : 'Do not reject'}: the 95% point is ${P(x)}, on ${a} and ${b}`;
+      return square(r, `${k} ${gs} are compared on ${what}, with ${N} values in all, and $F = ${X(F)}$. The table gives 95% points of the $F$ distribution. What does the test of equal means say at the 5% level?`, o, [[k - 1, N - k, c], [[N - k, k - 1, sw], [k, N - 1, mo]]], [rej, [!rej]], [
         `Degrees of freedom: ${k - 1} on top, for ${k} means, and $${N} - ${k} = ${N - k}$ below. The order matters.`,
         `${P(F)} is ${rej ? 'past' : 'short of'} ${P(c)}, so equal means are ${rej ? 'rejected' : 'not rejected'}.`,
         rej ? 'It says that some mean stands apart, not which one.' : `Values above 1 are common by chance alone. ${P(F)} is not unusual enough.`,
@@ -552,9 +552,9 @@ export default [
       ], table(['Group', 'Values', 'SD'], ix.map((i, a) => [L3[a], n[i], sd[i]])));
     }],
     [1800, 130, (r) => {
-      const k = int(r, 3, 4), n = int(r, 5, 12), base = int(r, 30, 80), w = int(r, 2, 6), m = range(k, () => base + int(r, -w, w)), s = int(r, 4, 9), sd = range(k, () => s + int(r, -1, 1)), g = mean(m), msb = (n * sum(m.map((x) => (x - g) ** 2))) / (k - 1), msw = mean(sd.map((x) => x * x)), F = msb / msw, c = fCut(k - 1, k * n - k), [gs, , what, unit] = pick(r, GROUPS), o = (x, y = x > c) => `$F = ${X(x, 2)}$: ${y ? 'reject equal means' : 'do not reject'}`;
+      const k = int(r, 3, 4), n = int(r, 5, 12), base = int(r, 30, 80), w = int(r, 2, 6), m = range(k, () => base + int(r, -w, w)), s = int(r, 4, 9), sd = range(k, () => s + int(r, -1, 1)), g = mean(m), msb = (n * sum(m.map((x) => (x - g) ** 2))) / (k - 1), msw = mean(sd.map((x) => x * x)), F = msb / msw, c = fCut(k - 1, k * n - k), [gs, , what, unit] = pick(r, GROUPS), o = (x, y) => `$F = ${X(x, 2)}$: ${y ? 'reject equal means' : 'do not reject'}`;
       if (F < 0.2 || Math.abs(F / c - 1) < 0.12) return null;
-      return pickOf(r, `${k} ${gs}, ${n} values of ${what} (${unit}) each. The 95% point of $F$ on ${k - 1} and ${k * n - k} degrees of freedom is ${P(c)}. Test equal means at the 5% level.`, o(F), [o(F, !(F > c)), o(F / n), o(msb / mean(sd)), o((F * (k - 1)) / k)], [
+      return square(r, `${k} ${gs}, ${n} values of ${what} (${unit}) each. The 95% point of $F$ on ${k - 1} and ${k * n - k} degrees of freedom is ${P(c)}. Test equal means at the 5% level.`, o, [F, [F / n, msb / mean(sd), (F * (k - 1)) / k]], [F > c, [!(F > c)]], [
         `Between: the variance of the ${k} means is ${P(msb / n, 3)}. Times ${n} values each: ${P(msb, 2)}.`,
         `Within: the average of the squared SDs, ${P(msw, 2)}. So $F = ${X(F, 2)}$.`,
         `${F > c ? 'Past' : 'Short of'} ${P(c)}. ${F > c ? 'The means differ by more than the scatter inside the groups explains.' : 'Means this far apart arise often enough from scatter alone.'}`,
@@ -574,7 +574,7 @@ export default [
     [1700, 80, (r) => {
       const m = int(r, 30, 80), mk = (n, dn, up) => { const h = n % 2 ? 0 : int(r, 1, 4), side = Math.floor((n - 1) / 2); return asc([...sample(r, range(dn, (i) => m - h - 1 - i), side), ...(h ? [m - h, m + h] : [m]), ...sample(r, range(up, (i) => m + h + 1 + i), side)]); }, [na, nb] = pick(r, [[4, 4], [4, 5], [5, 4], [4, 6], [6, 4], [5, 6], [6, 5]]), flip = r() < 0.5, x = mk(na, flip ? 25 : 5, flip ? 5 : 25), y = mk(nb, flip ? 5 : 25, flip ? 25 : 5), u = uOf(x, y), T = na * nb, [what, unit] = pick(r, WHAT);
       if (!distinct([...x, ...y]) || Math.abs(u - T / 2) < 1.5) return null;
-      return pickOf(r, `${cap2(what)} (${unit}). A: ${list(x)}. B: ${list(y)}. Both medians are ${m}. In how many of the ${T} pairs is the A value larger, and what does that show about the Mann-Whitney test?`, `${u}: it is not a test of equal medians`, [`${P(T / 2)}: equal medians always give a half`, `${u}: so the medians cannot really be equal`, `${T - u}: it is not a test of equal medians`], [
+      return square(r, `${cap2(what)} (${unit}). A: ${list(x)}. B: ${list(y)}. Both medians are ${m}. In how many of the ${T} pairs is the A value larger, and what does that show about the Mann-Whitney test?`, (k, s) => `${P(k)}: ${s}`, [u, [T - u, T / 2]], ['it is not a test of equal medians', ['it is a test of equal medians']], [
         `B values below each A value: ${x.map((v) => y.filter((t) => t < v).length).join(', ')}. Together ${u}, not half of ${T}.`,
         'The test asks whether a random A value beats a random B value half the time. Two groups with the same middle can still fail that, if their shapes differ.',
         'Only when both groups have the same shape, one perhaps shifted, does it become a comparison of medians.',
@@ -602,22 +602,22 @@ export default [
     }],
     [1900, 170, (r) => {
       const n = [4, 4, 4], sh = pick(r, [0, 6, 12, 20]), g = n.map((c, i) => range(c, () => int(r, 10, 50) + i * sh)), all = g.flat(); if (!distinct(all)) return null;
-      const s = asc(all), R = shuffle(r, g).map((v) => ({ v, t: sum(v.map((x) => s.indexOf(x) + 1)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), c = 5.99, [gs, , what, unit] = pick(r, GROUPS), o = (h, y = h > c) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
+      const s = asc(all), R = shuffle(r, g).map((v) => ({ v, t: sum(v.map((x) => s.indexOf(x) + 1)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), c = 5.99, [gs, , what, unit] = pick(r, GROUPS), o = (h, y) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
       if (Math.abs(H - c) < 0.35 || H < 0.3) return null;
-      return pickOf(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. The rank sums are ${R.map((x) => x.t).join(', ')}. Compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$ and judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o(H), [o(H, !(H > c)), o(H / 4), o(H * 1.5), o(H / 2)], [
+      return square(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. The rank sums are ${R.map((x) => x.t).join(', ')}. Compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$ and judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o, [H, [H / 4, H * 1.5, H / 2]], [H > c, [!(H > c)]], [
         `Rank sums: ${R.map((x, i) => `${L3[i]}: ${x.t}`).join(', ')}. They add to 78, as the ranks 1 to 12 must.`,
         `Average ranks ${R.map((x) => P(x.t / 4, 2)).join(', ')} against 6.5. $H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$.`,
         `That is ${H > c ? 'past' : 'short of'} 5.99. With groups as small as this the chi-squared cut-off is only a rough guide.`,
       ]);
     }],
     [1950, 210, (r) => {
-      const n = [4, 4, 4], sh = pick(r, [0, 6, 12, 20]), g = n.map((c, i) => range(c, () => int(r, 10, 50) + i * sh)), all = g.flat(); if (!distinct(all)) return null;
-      const s = asc(all), R = shuffle(r, g).map((v) => ({ v, t: sum(v.map((x) => s.indexOf(x) + 1)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), [gs, , what, unit] = pick(r, GROUPS), o = (h, y = h > 5.99) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
-      if (Math.abs(H - 5.99) < 0.35 || H < 0.3) return null;
-      return pickOf(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. Rank all 12 together and compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$. Judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o(H), [o(H, !(H > 5.99)), o(H / 4), o(H * 1.5), o(H / 2)], [
-        `In order: ${list(s)}. These get the ranks 1 to 12.`,
+      const n = [4, 4, 4], sh = pick(r, [0, 6, 12, 20]), g = n.map((c, i) => range(c, () => int(r, 10, 50) + i * sh)), all = g.flat(), tied = all.length - new Set(all).size; if (!tied || tied > 2) return null;
+      const s = asc(all), rk = (x) => (s.indexOf(x) + s.lastIndexOf(x)) / 2 + 1, R = shuffle(r, g).map((v) => ({ v, t: sum(v.map(rk)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), twice = [...new Set(s.filter((x) => s.indexOf(x) !== s.lastIndexOf(x)))], [gs, , what, unit] = pick(r, GROUPS), o = (h, y) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
+      if (Math.abs(H - 5.99) < 0.35 || H < 0.3 || !twice.some((x) => g.filter((v) => v.includes(x)).length > 1)) return null;
+      return square(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. Rank all 12 together and compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$. Judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o, [H, [H / 4, H * 1.5, H / 2]], [H > 5.99, [!(H > 5.99)]], [
+        `In order: ${list(s)}. They take the places 1 to 12, and equal values share the average of their places: ${twice.map((x) => `each ${x} gets ${P(rk(x))}`).join(', ')}.`,
         `Rank sums: ${R.map((x, i) => `${L3[i]}: ${x.t}`).join(', ')}. They add to 78, as the ranks 1 to 12 must. So the average ranks are ${R.map((x) => P(x.t / 4, 2)).join(', ')}, against 6.5.`,
-        `$H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$, which is ${H > 5.99 ? 'past' : 'short of'} 5.99. With groups as small as this the cut-off is only a rough guide.`,
+        `$H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$, which is ${H > 5.99 ? 'past' : 'short of'} 5.99. A program would also correct for the ties, which raises $H$ a very little.`,
       ]);
     }],
   ] },

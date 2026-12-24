@@ -57,7 +57,7 @@ export default [
         const x = int(r, -6, 8), a = nonzero(r, -6, 7), b = int(r, -9, 9), c = nonzero(r, -3, 4), d = int(r, -9, 9), den = c * x + d, top = a * x + b;
         if (!den || top % den || a * d === b * c || gcd(gcd(a, b), gcd(c, d)) > 1) return null; const k = top / den;
         return num(`Let $f(x) = \\frac{${poly([a, b])}}{${poly([c, d])}}$. What is $f^{-1}(${k})$?`, x,
-          [`$f^{-1}(${k})$ is the $x$ with $f(x) = ${k}$`, `$${poly([a, b])} = ${k}(${poly([c, d])})$`, a - k * c === 1 ? `Collect the $x$ terms: $x = ${x}$` : `$${poly([a - k * c, 0])} = ${k * d - b}$, so $x = ${x}$`]);
+          [`$f^{-1}(${k})$ is the $x$ with $f(x) = ${k}$`, `$${poly([a, b])} = ${k === 0 ? 0 : Math.abs(k) === 1 ? poly([k * c, k * d]) : `${k}(${poly([c, d])})`}$`, a - k * c === 1 ? `Collect the $x$ terms: $x = ${x}$` : `$${poly([a - k * c, 0])} = ${k * d - b}$, so $x = ${x}$`]);
       }],
     [1500, 80, (r) => {
         const a = nonzero(r, -6, 6), c = int(r, 1, 4), b = int(r, -6, 6), d = int(r, 0, 9);

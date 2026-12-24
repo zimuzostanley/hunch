@@ -27,6 +27,18 @@ const chances = () => once('chances', () => { const r = dice(38);
 });
 
 export default {
+  'add-take-add': [
+    // Number by number.
+    (q) => { const [N, a, b, c] = grab(big(q.ask), /1 to (\d+) can .* of (\d+), (\d+) and (\d+)\?/), hits = one(1, N).map((k) => [a, b, c].filter((d) => k % d === 0).length); return [hits.filter((x) => x).length, hits.filter((x) => x === 1).length]; },
+    // Character by character, remembering which kinds are there.
+    (q) => { const [a, b, c, n] = grab(big(q.ask), /has (\d+) letters, (\d+) digits and (\d+) signs?\. A password has (\d+)/), kinds = [a, b, c]; let W = Array(8).fill(0); W[0] = 1; for (let i = 0; i < n; i++) { const V = Array(8).fill(0); W.forEach((x, m) => kinds.forEach((s, j) => { V[m | (1 << j)] += x * s; })); W = V; } return [W[7], W[3] + W[5] + W[6]]; },
+  ],
+  'one-step-ahead': [
+    // Follow the chances of all situations, sending after sending.
+    (q) => { const [p1, p2, p3] = grab(big(q.ask), /chance (\d+)%, part 2 with (\d+)%, part 3 with (\d+)%/).map((x) => x / 100), P = [p1, p2, p3]; const from = (s) => { let S = [0, 0, 0], T = 0; S[s] = 1; for (let i = 0; i < 4000; i++) { T += add(S); const N = [0, 0, 0]; S.forEach((x, j) => { N[0] += x * (1 - P[j]); if (j < 2) N[j + 1] += x * P[j]; }); S = N; } return T; }; return [from(0), from(2)]; },
+    // The same for the coins.
+    (q) => { const [i, u, N, j, M] = grab(big(q.ask), /have (\d+) coins? and win .* chance (\d+)%.* stop at (\d+) coins or at 0.* have (\d+) coins there and stop at (\d+) or/); const play = (s, top, p) => { let S = Array(top + 1).fill(0), T = 0; S[s] = 1; for (let k = 0; k < 40000; k++) { let live = 0; const V = Array(top + 1).fill(0); V[0] = S[0]; V[top] = S[top]; for (let x = 1; x < top; x++) { live += S[x]; V[x + 1] += S[x] * p; V[x - 1] += S[x] * (1 - p); } S = V; T += live; if (live < 1e-12) break; } return [S[top], T]; }; return [play(i, N, u / 100)[0], play(j, M, 0.5)[1]]; },
+  ],
   'sets-exactly': [
     (q) => { const s = plain(q.ask), [u] = grab(s, /from 1 to (\d+)/), [A, B] = [...s.matchAll(/= \{([^}]*)\}/g)].map((m) => new Set(ints(m[1]))), U = one(1, u), c = (f) => U.filter(f).length; let p = 0; for (const a of A) for (const b of B) if (a && b) p++; return [c((x) => A.has(x) || B.has(x)), c((x) => A.has(x) && !B.has(x)), c((x) => !A.has(x) && !B.has(x)), p]; },
     (q) => { const T = members(parseSet(q.ask.match(/T = (\{.*?\})\. This/)[1])); assert.equal(T.length, 4); return rows(q).filter(([, t]) => { const [a, op] = plain(t).split(/ (∈|⊆) /), v = a === '{ }' ? '{}' : parseSet(a); return op === '∈' ? T.includes(v) : members(v).every((x) => T.includes(x)); }).map((x) => x[0]).join(''); },

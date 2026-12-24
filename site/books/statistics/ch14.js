@@ -1,5 +1,5 @@
 // Chapter 14, second pass: bias and scatter, consistency, moments against likelihood, reading a likelihood, losses as noise models, curvature, likelihood ratios, priors and penalties.
-import { int, pick, shuffle, sample, round, P, X, gb, sum, mean, ss, asc, range, list, num, nums, table, pickOf, fixed, plot, order, flawed, verdict, choose, cap, ibeta, Phi, WHAT, EVENTS } from './kit.js';
+import { int, pick, shuffle, sample, round, P, X, gb, sum, mean, ss, asc, range, list, num, nums, table, pickOf, square, fixed, plot, order, flawed, verdict, choose, cap, ibeta, Phi, WHAT, EVENTS } from './kit.js';
 
 export const film = { 'maximum-likelihood': '14', 'beta-binomial': '14.2', 'bias-variance': '14.1' };
 
@@ -67,6 +67,15 @@ export default [
         `The unbiased choice $SS/${n - 1}$ has mean squared error ${P((2 * v * v) / (n - 1))}, ${mse < (2 * v * v) / (n - 1) ? 'which is larger' : 'which is smaller'}. A little bias can buy a larger cut in variance.`,
       ]);
     }],
+    [2100, 160, (r) => {
+      const n = int(r, 3, 20), t = int(r, 5, 40), [thing, unit, what] = pick(r, [['A bus comes every $\\theta$ minutes, and you arrive at random times', 'minutes', 'waits'], ['A lift takes $\\theta$ seconds a round, and you call it at random times', 'seconds', 'waits'], ['A lamp flashes every $\\theta$ seconds, and you look up at random times', 'seconds', 'waits'], ['A pump switches on every $\\theta$ hours, and you visit at random times', 'hours', 'waits']]), c = (n + 2) / (n + 1), mse = (t * t) / (n + 1) ** 2;
+      return nums(`${thing}, so ${what} are uniform on 0 to $\\theta$. From ${n} independent ${what}, the longest, $M$, has $E(M) = \\frac{${n}}{${n + 1}}\\theta$, $E(M^2) = \\frac{${n}}{${n + 2}}\\theta^2$. Which $c$ gives $cM$ the least mean squared error, and what is it if $\\theta$ is ${t} ${unit}? Give 3 decimal places.`, [['c', c, 0.0011], ['Least error', mse, Math.max(0.0011, 0.004 * mse)]], [
+        `$E(cM - \\theta)^2 = \\theta^2\\left(\\frac{${n}}{${n + 2}}c^2 - \\frac{${2 * n}}{${n + 1}}c + 1\\right)$, a parabola in $c$.`,
+        `Its lowest point is where $\\frac{${2 * n}}{${n + 2}}c = \\frac{${2 * n}}{${n + 1}}$, so $c = \\frac{${n + 2}}{${n + 1}} ${Math.abs(c - round(c, 4)) < 1e-9 ? '=' : '\\approx'} ${X(c, 4)}$.`,
+        `Put it back: $\\theta^2\\left(1 - \\frac{${n} \\times ${n + 2}}{${n + 1}^2}\\right) = \\frac{\\theta^2}{${(n + 1) ** 2}}$, which is ${P(mse, 3)} for $\\theta = ${t}$.`,
+        `The unbiased choice is $c = \\frac{${n + 1}}{${n}}$, with error $\\theta^2/${n * (n + 2)}$. Aiming a little low costs some bias and saves more in variance.`,
+      ]);
+    }],
   ] },
   { id: 'consistent-or-not', name: 'Does more data lead to the truth?', lesson: '14.6', rungs: [
     [1450, 60, (r) => {
@@ -86,10 +95,12 @@ export default [
     }],
     [1650, 80, (r) => {
       const va = int(r, 4, 40), vb = va + int(r, 4, 60), b = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.5, 2]), cross = (vb - va) / (b * b), n1 = pick(r, [5, 10, 20, 50]), n2 = n1 * pick(r, [10, 20, 40, 100]), better = (n) => (va / n + b * b < vb / n ? 'A' : 'B'), one = better(n1), two = better(n2), at = one === 'A' ? (two === 'A' ? 0 : 2) : 1, [what] = pick(r, WHAT), e = (n) => [va / n + b * b, vb / n];
-      if (Math.abs(n1 - cross) < cross * 0.15 || Math.abs(n2 - cross) < cross * 0.15) return null;
-      return fixed(`Two estimators of a mean ${what} from $n$ values. A has bias ${b} at every $n$, and variance $${va}/n$. B is unbiased, with variance $${vb}/n$. Which has the smaller mean squared error at $n = ${n1}$, and which at $n = ${n2}$?`, ['A at both', 'B at both', `A at ${n1}, B at ${gb(n2)}`, `B at ${n1}, A at ${gb(n2)}`], at, [
-        `At ${n1}: A has $${X(b * b)} + ${va}/${n1} = ${X(e(n1)[0], 3)}$, B has $${vb}/${n1} = ${X(e(n1)[1], 3)}$.`,
-        `At ${gb(n2)}: A has ${P(e(n2)[0], 3)}, B has ${P(e(n2)[1], 3)}.`,
+      const [A, B] = r() < 0.5 ? ['A', 'B'] : ['B', 'A'], swap = [1, 0, 3, 2]; // A stands for the biased one
+      if (Math.abs(n1 - cross) < cross * 0.15 || Math.abs(n2 - cross) < cross * 0.15 || at !== [0, 1, 2, 2][int(r, 0, 3)]) return null;
+      const lean = `${A} has bias ${b} at every $n$, and variance $${va}/n$.`, fair = `${B} is unbiased, with variance $${vb}/n$.`;
+      return fixed(`Two estimators of a mean ${what} from $n$ values. ${A === 'A' ? `${lean} ${fair}` : `${fair} ${lean}`} Which has the smaller mean squared error at $n = ${n1}$, and which at $n = ${n2}$?`, ['A at both', 'B at both', `A at ${n1}, B at ${gb(n2)}`, `B at ${n1}, A at ${gb(n2)}`], A === 'A' ? at : swap[at], [
+        `At ${n1}: ${A} has $${X(b * b)} + ${va}/${n1} = ${X(e(n1)[0], 3)}$, ${B} has $${vb}/${n1} = ${X(e(n1)[1], 3)}$.`,
+        `At ${gb(n2)}: ${A} has ${P(e(n2)[0], 3)}, ${B} has ${P(e(n2)[1], 3)}.`,
         `They cross at $n = (${vb} - ${va})/${b}^2 = ${X(cross, 1)}$. Variance fades as data come in, bias of this kind does not. So a steady biased recipe can win with few data but never in the long run.`,
       ]);
     }],
@@ -142,7 +153,7 @@ export default [
       const n = int(r, 5, 20), k = int(r, 1, n - 1), [a0, b0] = sample(r, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], 2), la = loglik(k, n, a0), lb = loglik(k, n, b0), [a, b] = la > lb ? [a0, b0] : [b0, a0], f = Math.exp(Math.abs(la - lb)), [things, did] = pick(r, EVENTS), half = Math.exp(k * Math.abs(Math.log(a / b))), size = (p) => { const v = Math.exp(loglik(k, n, p)), e = Math.floor(Math.log10(v)); return v >= 0.001 ? `${sig(v, 3)}` : `${(v / 10 ** e).toFixed(2)} \\times 10^{${e}}`; };
       if (f < 1.3 || f > 900 || Math.abs(half / f - 1) < 0.1) return null;
       const say = (p, v) => `${p} fits better, by a factor of ${sig(v)}`;
-      return pickOf(r, `Of ${n} ${things}, ${k} ${did}. Compare the rates $p = ${a0}$ and $p = ${b0}$ by how probable each makes these results. Which is right?`, say(a, f), [say(b, f), say(half > 1 ? a : b, half), say(a, Math.max(a, b) / Math.min(a, b))], [
+      return square(r, `Of ${n} ${things}, ${k} ${did}. Compare the rates $p = ${a0}$ and $p = ${b0}$ by how probable each makes these results. Which is right?`, say, [a, [b]], [f, [half, Math.max(a, b) / Math.min(a, b)]], [
         `Each success contributes $p$ and each failure $1 - p$. For $p = ${a}$: $${a}^{${k}} \\times ${X(1 - a)}^{${n - k}} = ${size(a)}$.`,
         `For $p = ${b}$: $${b}^{${k}} \\times ${X(1 - b)}^{${n - k}} = ${size(b)}$. The ratio is ${sig(f)}.`,
         'Both numbers are small, and that means nothing by itself: any particular run of results is unlikely. Only the ratio compares the two rates.',
@@ -230,9 +241,9 @@ export default [
         `This is the pinball loss, and its best constant is the ${P(100 * t)}% point of the data. With equal costs it would be the median.`,
       ]);
     }],
-    [1900, 90, (r) => {
-      const [e, s] = pick(r, EVEN), sh = shuffle(r, e), [what, unit] = pick(r, WHAT), f = (v) => Math.log(v) + (s * s) / (2 * v * v);
-      return pickOf(r, `A model of ${what} states a Normal error SD $\\sigma$ along with its predictions. Per case it pays $\\ln\\sigma + e^2/(2\\sigma^2)$, where $e$ is the error. Its errors on four cases are ${list(sh)} ${unit}. Which single $\\sigma$ gives the lowest total?`, P(s), [P(mean(e)), P(Math.max(...e)), P(s * s), P(s / 2), P(s * Math.SQRT2, 2)].filter((v) => Math.abs(Number(v) - s) > 0.3).slice(0, 3), [
+    [1800, 90, (r) => {
+      const [e, s] = pick(r, EVEN), sh = shuffle(r, e), [what, unit] = pick(r, WHAT), f = (v) => Math.log(v) + (s * s) / (2 * v * v), low = [mean(e), s / 2, Math.min(...e)].filter((v) => Number.isInteger(v) && v < s && v > 1), off = low.length && r() < 0.6 ? low : [Math.max(...e), 2 * s];
+      return square(r, `A model of ${what} states a Normal error SD $\\sigma$ along with its predictions. Per case it pays $\\ln\\sigma + e^2/(2\\sigma^2)$, where $e$ is the error. Its errors on four cases are ${list(sh)} ${unit}. Which single $\\sigma$ gives the lowest total?`, (v, k) => P(v ** k, 2), [s, off], [1, [2]], [
         `The slope in $\\sigma$ is $4/\\sigma - ${4 * s * s}/\\sigma^3$, which is zero at $\\sigma^2 = ${4 * s * s}/4 = ${s * s}$.`,
         `So $\\sigma = ${s}$, the root of the mean squared error. The average cost there is ${P(f(s), 3)}.`,
         'Claiming a small $\\sigma$ makes each error very expensive. Claiming a large one pays through $\\ln\\sigma$. The loss is lowest when the model is honest about how wrong it is.',
@@ -276,7 +287,7 @@ export default [
   ] },
   { id: 'curvature', name: 'A sharp hill means a small error', lesson: '14.3', rungs: [
     [1450, 90, (r) => {
-      if (r() < 0.5) { const n = int(r, 8, 90), k = int(r, 2, n - 2), p = k / n, [things, did] = pick(r, EVENTS); return nums(`${k} of ${n} ${things} ${did}. The log-likelihood of the rate has curvature $n/(\\hat p(1 - \\hat p))$ at its peak. Find the maximum likelihood estimate and its standard error, one over the root of the curvature (3 decimal places).`, [['Estimate', p, 0.0006], ['Standard error', Math.sqrt((p * (1 - p)) / n), 0.0006]], [`The peak is at the observed share: $${k}/${n} = ${X(p, 3)}$.`, `Curvature: $${n}/(${X(p, 3)} \\times ${X(1 - p, 3)}) = ${X(n / (p * (1 - p)), 1)}$. Standard error: $1/\\sqrt{${X(n / (p * (1 - p)), 1)}} = ${X(Math.sqrt((p * (1 - p)) / n), 3)}$.`, 'This is the familiar $\\sqrt{\\hat p(1-\\hat p)/n}$, now read off the shape of a hill. Software does the same for models with no formula of their own.']); }
+      if (r() < 0.5) { const n = int(r, 8, 90), k = int(r, 2, n - 2), p = k / n, [things, did] = pick(r, EVENTS); return nums(`${k} of ${n} ${things} ${did}. The log-likelihood of the rate has curvature $n/(\\hat p(1 - \\hat p))$ at its peak. Find the maximum likelihood estimate and its standard error, one over the root of the curvature (3 decimal places).`, [['Estimate', p, 0.0006], ['Standard error', Math.sqrt((p * (1 - p)) / n), 0.0006]], [`The peak is at the observed share: $${k}/${n} = ${X(p, 3)}$.`, `Curvature: $${n}/\\left(\\frac{${k}}{${n}} \\times \\frac{${n - k}}{${n}}\\right) \\approx ${X(n / (p * (1 - p)), 1)}$. Standard error: $1/\\sqrt{${X(n / (p * (1 - p)), 1)}} \\approx ${X(Math.sqrt((p * (1 - p)) / n), 3)}$.`, 'This is the familiar $\\sqrt{\\hat p(1-\\hat p)/n}$, now read off the shape of a hill. Software does the same for models with no formula of their own.']); }
       const n = int(r, 4, 7), k = range(n, () => int(r, 0, 12)), l = mean(k), w = pick(r, ['incidents', 'faults', 'visits', 'goals', 'calls', 'typos']), u = pick(r, ['days', 'weeks', 'shifts']); if (l < 1) return null;
       return nums(`Counts of ${w} over ${n} ${u} are ${list(k)}, modelled as Poisson with rate $\\lambda$. The log-likelihood has curvature $n/\\hat\\lambda$ at its peak. Find the maximum likelihood estimate and its standard error, one over the root of the curvature (3 decimal places).`, [['Estimate', l, 0.0006], ['Standard error', Math.sqrt(l / n), 0.0006]], [`The peak is at the mean count: $${sum(k)}/${n} = ${X(l, 3)}$.`, `Curvature: $${n}/${X(l, 3)} = ${X(n / l, 3)}$. Standard error: $1/\\sqrt{${X(n / l, 3)}} = ${X(Math.sqrt(l / n), 3)}$.`, 'A sharp hill leaves few plausible rates near the top, so its error is small.']);
     }],
@@ -312,10 +323,10 @@ export default [
     [1700, 100, (r) => {
       const n = pick(r, [20, 25, 40, 50, 60, 80, 100, 120, 150, 200]), k = int(r, Math.ceil(n * 0.15), Math.floor(n * 0.85)), p0 = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]), p = k / n, a = Math.log(p / p0), b = Math.log((1 - p) / (1 - p0)), L = 2 * (k * a + (n - k) * b), rej = L > 3.84, [things, did] = pick(r, EVENTS), S = (v, y) => `${P(v, 2)}, ${y ? 'reject' : 'do not reject'}`;
       if (L < 0.6 || L > 14 || Math.abs(L - 3.84) < 0.2) return null;
-      return pickOf(r, `${k} of ${n} ${things} ${did}. Test $H_0: p = ${p0}$ by the likelihood ratio $\\Lambda = 2[\\ell(\\hat p) - \\ell(${p0})]$ and the 5% cut-off 3.84. Use $\\ln(${X(p, 3)}/${p0}) = ${X(a, 4)}$ and $\\ln(${X(1 - p, 3)}/${X(1 - p0)}) = ${X(b, 4)}$. What are $\\Lambda$ and the verdict?`, S(L, rej), [S(L / 2, L / 2 > 3.84), S(L, !rej), S(2 * L, 2 * L > 3.84), S(2 * Math.abs(k * a - (n - k) * b), true)], [
-        `$\\ell(\\hat p) - \\ell(${p0}) = ${k} \\times ${X(a, 4)} + ${n - k} \\times ${b < 0 ? `(${X(b, 4)})` : X(b, 4)} = ${X(L / 2, 3)}$.`,
+      return pickOf(r, `${k} of ${n} ${things} ${did}. Test $H_0: p = ${p0}$ by the likelihood ratio $\\Lambda = 2[\\ell(\\hat p) - \\ell(${p0})]$ and the 5% cut-off 3.84. Use $\\ln(\\hat p/${p0}) = ${X(a, 4)}$ and $\\ln\\frac{1 - \\hat p}{${X(1 - p0)}} = ${X(b, 4)}$. What are $\\Lambda$ and the verdict?`, S(L, rej), [S(L / 2, L / 2 > 3.84), S(L, !rej), S(2 * L, 2 * L > 3.84), S(2 * Math.abs(k * a - (n - k) * b), true)], [
+        `$\\ell(\\hat p) - \\ell(${p0}) = ${k} \\times ${a < 0 ? `(${X(a, 4)})` : X(a, 4)} + ${n - k} \\times ${b < 0 ? `(${X(b, 4)})` : X(b, 4)} \\approx ${X(L / 2, 2)}$.`,
         `Doubled: ${P(L, 2)}, which is ${rej ? 'above' : 'below'} 3.84, so ${rej ? `${p0} is rejected` : `${p0} is not rejected`}.`,
-        'If the tested rate is true, twice the drop follows a chi-square with 1 degree of freedom, which passes 3.84 only 5% of the time.',
+        'If the tested rate is true, twice the drop follows a chi-square with 1 degree of freedom, which passes 3.84 only 5% of the time. Programs print such a doubled drop as the “deviance”.',
       ]);
     }],
     [1950, 110, (r) => {
@@ -323,7 +334,7 @@ export default [
       return num(`None of ${n} ${things} ${did}. The estimated rate is 0, and the usual standard error is 0 too. The ${lv[0]}% likelihood interval keeps every rate $p$ with $2[\\ell(0) - \\ell(p)] \\le ${lv[1]}$. What is its upper end, as a percentage to 2 decimal places?`, u, [
         `With no events the likelihood is $(1 - p)^{${n}}$, so $\\ell(p) = ${n}\\ln(1 - p)$ and $\\ell(0) = 0$.`,
         `The condition is $-${2 * n}\\ln(1 - p) \\le ${lv[1]}$, so $1 - p \\ge e^{-${lv[1]}/${2 * n}}$.`,
-        `Upper end: $1 - e^{-${X(lv[1] / 2 / n, 5)}} = ${X(u / 100, 4)}$, that is ${P(u, 2)}%.`,
+        `Upper end: $1 - e^{-${X(lv[1] / 2 / n, 6)}} \\approx ${X(u / 100, 5)}$, that is ${P(u, 2)}%.`,
         'The parabola picture fails at the edge of the range, where the hill has no flat top. The likelihood itself still gives a sensible answer.',
       ], { near: Math.max(0.0051, u * 0.004), unit: '%' });
     }],
@@ -335,7 +346,7 @@ export default [
       return pickOf(r, `A success rate is one of three values, with the beliefs shown. Then ${k} of ${n} ${things} ${did}. What is the new probability that the rate is ${ps[i]}?`, P(post[i], 3), [P(L[i] / sum(L), 3), P(w[i], 3), P(J[i] * choose(n, k), 3), P(J[(i + 1) % 3] / T, 3)], [
         `Prior times likelihood for each: ${ps.map((p, j) => `$${w[j]} \\times ${p}^{${k}} \\times ${X(1 - p)}^{${n - k}} = ${sig(J[j])}$`).join(', ')}.`,
         `They sum to ${sig(T)}. Dividing makes them add up to 1.`,
-        `For ${ps[i]}: ${sig(J[i])} / ${sig(T)} = ${P(post[i], 3)}, up or down from ${w[i]} according to how well that rate predicted the results.`,
+        `For ${ps[i]}: ${sig(J[i])} / ${sig(T)} ≈ ${P(post[i], 3)}, up or down from ${w[i]} according to how well that rate predicted the results.`,
       ], table(['Rate', 'Belief before'], ps.map((p, j) => [p, w[j]])));
     }],
     [1450, 60, (r) => {
@@ -451,9 +462,10 @@ export default [
       ]);
     }],
     [1700, 90, (r) => {
-      const n = pick(r, [4, 5, 8, 10, 16, 20, 25]), cut = pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), l = 2 * n * cut, b = shuffle(r, [round(cut * (0.3 + 0.6 * r()), 1), -round(cut * (0.3 + 0.6 * r()), 1), round(cut * (1.2 + r()), 1), -round(cut * (2 + 2 * r()), 1)]), zero = b.filter((v) => Math.abs(v) < cut), say = (s) => (s.length ? s.map((v) => P(v)).join(' and ') : 'None of them'), rest = b.filter((v) => !zero.includes(v));
-      if (new Set(b).size < 4 || b.some((v) => Math.abs(Math.abs(v) - cut) < 0.05) || zero.length !== 2) return null;
-      return pickOf(r, `Four unknown means are each estimated from ${n} values. The plain averages are ${list(b)}. A lasso estimate minimises $\\sum (x_i - \\mu)^2 + ${X(l)}|\\mu|$ for each. Which averages does it turn into exactly zero?`, say(zero), [say(rest), 'None of them', say([b[0], b[1], b[2], b[3]].filter((v) => v < 0)), 'All four'], [
+      const n = pick(r, [4, 5, 8, 10, 16, 20, 25]), cut = pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), l = 2 * n * cut, b = range(4, () => pick(r, [-1, 1]) * round(cut * (0.25 + 2.6 * r()), 1)), under = (c) => b.filter((v) => Math.abs(v) < c), zero = b.filter((v) => Math.abs(v) < cut), say = (s) => (s.length ? s.map((v) => P(v)).join(' and ') : 'None of them'), rest = b.filter((v) => !zero.includes(v));
+      const near0 = Math.min(...b.map(Math.abs)), wrong = [...new Set([say(under(2 * cut)), say(under(cut / 2)), say(b.filter((v) => v < cut)), say(b.filter((v) => Math.abs(v) === near0)), say(rest), say(b.filter((v) => v < 0)), say(b.slice(0, 2)), say(b.slice(2))])].filter((s) => s !== say(zero) && s !== say([]) && s !== say(b));
+      if (new Set(b.map(Math.abs)).size < 4 || b.some((v) => Math.abs(Math.abs(v) - cut) < 0.05) || wrong.length < 3 || r() < [1, 0, 0, 0.3, 1][zero.length]) return null;
+      return pickOf(r, `Four unknown means are each estimated from ${n} values. The plain averages are ${list(b)}. A lasso estimate minimises $\\sum (x_i - \\mu)^2 + ${X(l)}|\\mu|$ for each. Which averages does it turn into exactly zero?`, say(zero), sample(r, wrong, 3), [
         `Away from zero, setting the slope to zero moves the average towards 0 by $${X(l)}/(2 \\times ${n}) = ${X(cut)}$.`,
         `An average closer to zero than ${P(cut)} would cross it, so it stops there: ${say(zero)}.`,
         `The others become ${rest.map((v) => P(Math.sign(v) * (Math.abs(v) - cut), 2)).join(' and ')}. A squared penalty would shrink all four in proportion and leave none at zero.`,
@@ -497,7 +509,7 @@ export default [
       const s = int(r, 1, 12), t = int(r, 1, 12), n = int(r, 8, 200), k = int(r, 1, n - 1), a = s + k, b = t + n - k, m = a / (a + b), v = (m * (1 - m)) / (a + b + 1), [things, did] = pick(r, EVENTS);
       return nums(`The prior for a rate is $\\text{Beta}(${s}, ${t})$. Then ${k} of ${n} ${things} ${did}. A $\\text{Beta}(a, b)$ has mean $m = a/(a+b)$ and variance $m(1-m)/(a+b+1)$. Find the posterior mean and the posterior SD, to 3 decimal places.`, [['Mean', m, 0.0006], ['SD', Math.sqrt(v), 0.0006]], [
         `The posterior is $\\text{Beta}(${a}, ${b})$, with mean $${a}/${a + b} = ${X(m, 3)}$.`,
-        `Variance: $${X(m, 4)} \\times ${X(1 - m, 4)}/${a + b + 1} = ${X(v, 6)}$, so the SD is ${P(Math.sqrt(v), 3)}.`,
+        `Variance: $${X(m, 4)} \\times ${X(1 - m, 4)}/${a + b + 1} \\approx ${X(v, 6)}$, so the SD is ${P(Math.sqrt(v), 3)}.`,
         `The usual standard error, from the data alone, is ${P(Math.sqrt(((k / n) * (1 - k / n)) / n), 3)}. The posterior SD plays the same part, with the prior counted in.`,
       ]);
     }],

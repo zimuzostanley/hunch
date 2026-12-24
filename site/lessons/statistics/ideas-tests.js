@@ -160,7 +160,7 @@ export default {
       { say: 'Cheaper: start at the end. Take all 300 sick people, and 300 healthy ones to compare with. This is a case-control study.', move: 3 },
       { say: 'But now half of the study is sick, because you chose it so. Among its smokers $\\frac{200}{349} = 57\\%$ are sick, among the others 40%. That gives a ratio of 1.44, not 2.' },
       { say: 'What went wrong? Of the healthy you kept only 3 in 200. That shrinks both healthy boxes by the same factor, and leaves the sick ones alone.' },
-      { say: 'Odds are sick divided by healthy: $\\frac{200}{149}$ for smokers, $\\frac{100}{151}$ for the others. In the ratio of the two, that factor cancels: 2.02, close to the truth.' },
+      { say: 'Odds are sick divided by healthy: $\\frac{200}{149}$ for smokers, $\\frac{100}{151}$ for the others. In the ratio of the two, that factor cancels: about 2.0, close to the truth.' },
       { say: 'So a case-control study reports an odds ratio. For a rare illness it nearly equals the risk ratio, because then healthy and all are almost the same number.' },
       { say: 'Set how many healthy people you take per sick one, and how common the illness is. Which ratio stays?' },
     ],

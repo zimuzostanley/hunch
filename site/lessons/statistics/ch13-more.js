@@ -9,6 +9,9 @@ const LADDER = memo((n) => { const cols = range(0, 12).map((k) => (k ? normals(1
 const TAB = [['size', 1.8, 0.4], ['age', -0.9, 0.3], ['noise', -0.2, 0.25]];
 const LG = [[1, 0], [2, 0], [3, 0], [4, 1], [5, 0], [6, 1], [7, 1], [8, 1]], S = (z) => 1 / (1 + Math.exp(-z));
 const WALK = range(0, 8).reduce((w) => { const b = w.at(-1); return [...w, b - 0.12 * total(LG.map(([x, y]) => (S(b * (x - 4.5)) - y) * (x - 4.5))) / 2]; }, [0.05]);
+/** Slope and bend of the average log loss at steepness b, and three jumps of Newton's method from the same start. */
+const bend = (b) => [mean(LG.map(([x, y]) => (S(b * (x - 4.5)) - y) * (x - 4.5))), mean(LG.map(([x]) => { const p = S(b * (x - 4.5)); return p * (1 - p) * (x - 4.5) ** 2; }))];
+const LEAP = range(0, 2).reduce((w) => { const b = w.at(-1), [s, h] = bend(b); return [...w, b - s / h]; }, [0.05]);
 const CUTS = normals(13901, 40).map((z, i) => { const bad = i < 14; return [S((bad ? 0.5 : -1.3) + 1.1 * z), bad]; });
 
 export default {
@@ -107,15 +110,16 @@ export default {
       { say: 'The average of the eight is the log loss. Least log loss is the same as greatest likelihood.' },
       { say: 'Try every steepness, and plot the loss for each. It is a bowl, with one lowest point.' },
       { say: 'No formula gives that point. So walk downhill: the slope of the loss is an average of $(p - y)\\,x$. Step against it until it is flat: gradient descent.', move: 4 },
+      { say: 'Libraries take longer steps. Lay a parabola on the bowl where you stand, and jump to its lowest point: Newton’s method. Each jump is a least squares fit with weights $p(1 - p)$.', move: 3 },
       { say: 'If yes and no were split perfectly by $x$ (complete separation), a steeper curve would always be better. The bowl would have no bottom, and the coefficient would run away.' },
       { say: 'Set the steepness and the middle yourself. How low can you get the loss?' },
     ],
     controls: [{ id: 'b', label: 'steepness', min: 0, max: 3, step: 0.1, value: 2 }, { id: 'a', label: 'middle', min: 1, max: 8, step: 0.25, value: 5.5 }],
     draw(g, at, v) {
-      g.view(PIX, true); const e = at(7), w = at(5) * 8, k = Math.min(7, Math.floor(w)), sep = at(6) * (1 - e), b = mix(at(4) > 0.02 ? mix(WALK[k], WALK[k + 1], w - k) : 0.6, v.b, e), a = mix(4.5, v.a, e), D = sep > 0.5 ? LG.map(([x]) => [x, x > 4.5 ? 1 : 0]) : LG, lo = (q, m = a) => mean(D.map(([x, y]) => Math.log1p(Math.exp(-(y ? 1 : -1) * q * (x - m))))), X = to(0, 9, 34, 236), Y = to(0, 1, 130, 24); frame(g, 34, 240, 130, 18, 'minutes', ''); tag(g, '1', 26, Y(1)); tag(g, '0', 26, Y(0));
+      g.view(PIX, true); const e = at(8), w = at(5) * 8, k = Math.min(7, Math.floor(w)), sep = at(7) * (1 - e), jump = at(6) * 3, j = Math.min(2, Math.floor(jump)), nw = at(6) * (1 - at(7)), b = mix(at(6) > 0 ? mix(LEAP[j], LEAP[j + 1], during(jump - j, 0.5, 1)) : at(4) > 0.02 ? mix(WALK[k], WALK[k + 1], w - k) : 0.6, v.b, e), a = mix(4.5, v.a, e), D = sep > 0.5 ? LG.map(([x]) => [x, x > 4.5 ? 1 : 0]) : LG, lo = (q, m = a) => mean(D.map(([x, y]) => Math.log1p(Math.exp(-(y ? 1 : -1) * q * (x - m))))), X = to(0, 9, 34, 236), Y = to(0, 1, 130, 24); frame(g, 34, 240, 130, 18, 'minutes', ''); tag(g, '1', 26, Y(1)); tag(g, '0', 26, Y(0));
       curve(g, X, Y, (x) => S(b * (x - a)), 0, 9, { c: 'yellow', w: 2.5, o: at(0) }); D.forEach(([x, y], i) => { const p = S(b * (x - a)), o = turn(at(1), i, 8); g.line([[X(x), Y(p)], [X(x), Y(1 - y)]], { c: y ? 'green' : 'red', w: 4, o: o * 0.8 }); g.dot([X(x), Y(y)], { c: y ? 'green' : 'red', r: 5, o: turn(at(0), i, 8) }); const l = -Math.log(Math.max(1e-9, y ? p : 1 - p)), h = Math.min(74, 34 * l), q = turn(at(2), i, 8); g.rect(X(x) - 8, 252 - h * q, 16, h * q, { c: y ? 'green' : 'red', w: 0, fill: 0.8, o: at(2) }); });
       g.line([[34, 252], [240, 252]], { c: 'soft', w: 1.5, o: at(2) }); tag(g, 'loss of each: −ln(chance)', 34, 270, { align: 'left', o: at(2) }); const m = lo(b); g.line([[34, 252 - 34 * m], [240, 252 - 34 * m]], { c: 'blue', w: 2, dash: true, o: at(3) }); g.text(`log loss ${fix(m, 3)}`, [240, 288], { size: 15, bold: true, c: 'blue', align: 'right', o: at(3) });
-      const Bx = to(0, 3, 272, 386), By = to(0, 1.6, 200, 40), o = at(4); frame(g, 272, 388, 200, 36, 'steepness', '', o); tag(g, 'log loss', 330, 22, { o, c: 'blue' }); g.line(range(0, 60).map((i) => i / 20).map((q) => [Bx(q), By(Math.min(1.6, lo(q)))]), { c: 'blue', w: 2.5, o, upto: o }); g.dot([Bx(b), By(Math.min(1.6, m))], { c: 'yellow', r: 6.5, o }); range(0, k).forEach((i) => g.dot([Bx(WALK[i]), By(lo(WALK[i], 4.5))], { c: 'pink', r: 3, o: at(5) * (1 - at(6)) })); g.text('no bottom', [330, 120], { size: 14, bold: true, c: 'red', o: sep });
+      const Bx = to(0, 3, 272, 386), By = to(0, 1.6, 200, 40), o = at(4); frame(g, 272, 388, 200, 36, 'steepness', '', o); tag(g, 'log loss', 330, 22, { o, c: 'blue' }); g.line(range(0, 60).map((i) => i / 20).map((q) => [Bx(q), By(Math.min(1.6, lo(q)))]), { c: 'blue', w: 2.5, o, upto: o }); g.dot([Bx(b), By(Math.min(1.6, m))], { c: 'yellow', r: 6.5, o }); range(0, k).forEach((i) => g.dot([Bx(WALK[i]), By(lo(WALK[i], 4.5))], { c: 'pink', r: 3, o: at(5) * (1 - at(6)) })); if (nw > 0) { const q0 = LEAP[j], [s1, s2] = bend(q0), h0 = lo(q0, 4.5); g.line(range(0, 60).map((i) => i / 20).map((q) => [q, h0 + s1 * (q - q0) + (s2 * (q - q0) ** 2) / 2]).filter((p) => p[1] < 1.6 && p[1] > 0).map(([q, y]) => [Bx(q), By(y)]), { c: 'green', w: 2, dash: true, o: nw * during(jump - j, 0, 0.4) }); range(0, j).forEach((i) => g.dot([Bx(LEAP[i]), By(lo(LEAP[i], 4.5))], { c: 'green', r: 3.5, o: nw })); g.text(`Newton, jump ${j + 1}`, [330, 236], { size: 13, bold: true, c: 'green', o: nw }); } g.text('no bottom', [330, 120], { size: 14, bold: true, c: 'red', o: sep });
     },
   },
   13.9: {

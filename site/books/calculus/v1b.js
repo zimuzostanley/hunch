@@ -165,7 +165,7 @@ export default [
     [1650, 110, (r) => {
         const k = int(r, 0, 2), c = int(r, 1, 20), d = pick(r, [2, 4, 5, 8, 10, 16, 20, 25, 40, 50]), s = int(r, 2, 8);
         const [tex, a, n, m, dd, why] = k === 0 ? [`${co(c)}\\sqrt{x}`, s * s, c, 8 * s ** 3 * d * d, `\\frac{${c}}{4}x^{-3/2}`, fr(c, 4 * s ** 3)] : k === 1 ? [`${co(c)}\\ln x`, s, c, 2 * s * s * d * d, `\\frac{${c}}{x^2}`, fr(c, s * s)] : [`\\frac{${c}}{x}`, s, c, s ** 3 * d * d, `\\frac{${2 * c}}{x^3}`, fr(2 * c, s ** 3)];
-        const [N, M] = red(m, n); if (M !== 1) return null;
+        const [N, M] = red(m, n); if (M !== 1 || N > 2e5) return null;
         return num(`$f(x) = ${tex}$ is replaced by its tangent line at $x = ${a}$ to estimate $f(${round(a + 1 / d, 4)})$. Using the largest value of $|f''|$ on the interval between them, the error is guaranteed to be at most $\\frac{1}{N}$. Find $N$.`, N,
           [`The bound is $\\frac{M}{2}h^2$ with $h = ${round(1 / d, 4)}$`, `$|f''(x)| = ${dd}$, which is largest at the left end $x = ${a}$: $M = ${why}$`, `$\\frac12 \\times ${why} \\times \\frac{1}{${d * d}} = \\frac{1}{${N}}$`]);
       }],

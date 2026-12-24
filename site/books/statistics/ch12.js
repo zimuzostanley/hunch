@@ -1,5 +1,5 @@
 // Chapter 12, second pass: what the model claims, residuals, the proofs, reading slopes and R squared, two regression lines, diagnostics, leverage, inference for the slope, bands, logs, and least squares as maximum likelihood.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, ss, range, list, num, nums, table, pickOf, fixed, order, verdict, plot, gauss, Phi, tc, either } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, ss, range, list, num, nums, table, pickOf, square, fixed, order, verdict, plot, gauss, Phi, tc, either, rising } from './kit.js';
 
 export const film = { 'regression-to-the-mean': '12.1', 'prediction-intervals': '12.3' };
 
@@ -127,7 +127,7 @@ export default [
     [1500, 70, (r) => {
       const [[x1, x2, kx, xn], [y1, y2, ky, yn]] = [pick(r, [['MB', 'KB', 1000, 'file size'], ['km', 'm', 1000, 'distance'], ['hours', 'minutes', 60, 'practice time'], ['kg', 'g', 1000, 'load'], ['m', 'cm', 100, 'height'], ['years', 'months', 12, 'age']]), pick(r, [['seconds', 'milliseconds', 1000, 'time taken'], ['pounds', 'pence', 100, 'cost'], ['minutes', 'seconds', 60, 'waiting time'], ['kg', 'g', 1000, 'yield']])], b0 = int(r, 2, 40), b1 = int(r, 2, 60) / 10, both = r() < 0.6, k = both ? ky : 1, f = (a, b) => `Intercept ${P(a, 5)}, slope ${P(b, 5)}`;
       if (Math.abs(((b1 * k) / kx) * 1e5 - Math.round(((b1 * k) / kx) * 1e5)) > 1e-6) return null;
-      return pickOf(r, `For ${yn} in ${y1} against ${xn} in ${x1}, the fit is $${line(b0, b1)}$. The same data are refitted with $x$ in ${x2}${both ? ` and $y$ in ${y2}` : ''}. What are the new coefficients?`, f(b0 * k, (b1 * k) / kx), [f(b0 * k, b1 * k * kx), f((b0 * k) / kx, (b1 * k) / kx), f(b0, b1), f(b0 * k, b1 * k), f(b0, (b1 * k) / kx)], [
+      return square(r, `For ${yn} in ${y1} against ${xn} in ${x1}, the fit is $${line(b0, b1)}$. The same data are refitted with $x$ in ${x2}${both ? ` and $y$ in ${y2}` : ''}. What are the new coefficients?`, f, [b0 * k, [(b0 * k) / kx, b0 * kx, b0]], [(b1 * k) / kx, [b1 * k * kx, b1 * k]], [
         `The slope is an amount of $y$ per unit of $x$. The new unit of $x$ is $1/${kx}$ of the old one, so the slope is divided by ${gb(kx)}${both ? ` and, for the new unit of $y$, multiplied by ${gb(ky)}` : ''}: ${P((b1 * k) / kx, 6)}.`,
         `The intercept is a value of $y$, so only the unit of $y$ matters to it: ${P(b0 * k)}.`,
         'The points, the line and $R^2$ are the same as before. Only the labels on the axes changed.',
@@ -150,7 +150,7 @@ export default [
   { id: 'r-squared', name: 'What R squared tells you', lesson: '12.4', rungs: [
     [1300, 50, (r) => {
       const [xn, , yn, , things] = pick(r, XY), sst = int(r, 4, 60) * 10, q = pick(r, [0.1, 0.2, 0.25, 0.3, 0.4, 0.6, 0.7, 0.75, 0.8, 0.9]), sse = round(sst * (1 - q), 1), n = int(r, 8, 60);
-      return pickOf(r, `For ${n} ${things}, guessing the mean ${yn} every time leaves a sum of squared errors of ${sst}. Guessing from the least squares line on ${xn} leaves ${P(sse)}. What is $R^2$, and what does it say?`, `${P(q)}: the line removes that share of the squared error`, [`${P(1 - q)}: the line removes that share of the squared error`, `${P(q)}: that share of the ${things} lie on the line`, `${P(round(Math.sqrt(q), 3))}: the line removes that share of the squared error`, `${P(q)}: ${xn} causes that share of ${yn}`], [
+      return square(r, `For ${n} ${things}, guessing the mean ${yn} every time leaves a sum of squared errors of ${sst}. Guessing from the least squares line on ${xn} leaves ${P(sse)}. What is $R^2$, and what does it say?`, (v, s) => `${P(v, 3)}: ${s}`, [q, [1 - q, Math.sqrt(q)]], ['the line removes that share of the squared error', [`that share of the ${things} lie on the line`, `${xn} causes that share of ${yn}`]], [
         `The line removes $${sst} - ${X(sse)} = ${X(sst - sse)}$ of the ${sst}.`,
         `$R^2 = ${X(sst - sse)}/${sst} = ${X(q)}$.`,
         'It compares two ways of guessing. It counts no points on the line and says nothing about cause.',
@@ -187,16 +187,16 @@ export default [
   ] },
   { id: 'two-lines', name: 'Two lines for one cloud', lesson: '12.1', rungs: [
     [1500, 55, (r) => {
-      const [a, b, who] = pick(r, TWICE), rho = int(r, 4, 18) / 20, z = pick(r, [-1, 1]) * pick(r, [1, 1.2, 1.5, 1.6, 1.8, 2, 2.2, 2.5, 3]), side = z > 0 ? 'above' : 'below', A = Math.abs(z), f = (u, v) => `${P(u, 3)} and ${P(v, 3)}`;
-      return pickOf(r, `The correlation between ${a} and ${b} is ${rho}. One ${who} is ${P(A)} SDs ${side} the mean on ${a}; another is ${P(A)} SDs ${side} on ${b}. How many SDs ${side} the mean are the predictions of their other values, in that order?`, f(rho * A, rho * A), [f(rho * A, A / rho), f(A, A), f(rho * A, A), f(A / rho, A / rho)], [
+      const [a, b, who] = pick(r, TWICE), rho = int(r, 4, 18) / 20, z = pick(r, [-1, 1]) * pick(r, [1, 1.2, 1.5, 1.6, 1.8, 2, 2.2, 2.5, 3]), side = z > 0 ? 'above' : 'below', A = Math.abs(z), f = (u, v) => `${P(u, 3)} and ${P(v, 3)}`, w = pick(r, [A, A / rho]);
+      return square(r, `The correlation between ${a} and ${b} is ${rho}. One ${who} is ${P(A)} SDs ${side} the mean on ${a}; another is ${P(A)} SDs ${side} on ${b}. How many SDs ${side} the mean are the predictions of their other values, in that order?`, f, [rho * A, [w]], [rho * A, [w]], [
         `In SD units the prediction is $r$ times the known value: $${rho} \\times ${X(A)} = ${X(rho * A, 3)}$.`,
         'That holds in both directions. Predicting backwards is a separate regression, not the first one turned round.',
         'An extreme value is partly luck, and the luck does not carry over, whichever of the two you start from.',
       ]);
     }],
     [1750, 80, (r) => {
-      const [a, b] = pick(r, TWICE), rho = pick(r, [0.4, 0.5, 0.6, 0.7, 0.75, 0.8]), sx = int(r, 1, 10) * 2, k = pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), sy = sx * k, F = (v) => P(v, 3);
-      return pickOf(r, `Let $x$ be ${a} and $y$ be ${b}. The SDs are $s_x = ${sx}$ and $s_y = ${X(sy)}$, and $r = ${rho}$. Both regression lines are drawn on the same graph, $x$ across and $y$ up. What slope does the line that predicts $x$ from $y$ have on this graph?`, F(k / rho), [F(k * rho), F(rho / k), F(k), F(k * rho * rho)], [
+      const [a, b] = pick(r, TWICE), rho = pick(r, [0.4, 0.5, 0.6, 0.7, 0.75, 0.8]), sx = int(r, 1, 10) * 2, k = pick(r, [0.25, 0.4, 0.5, 0.75, 0.8, 1.25, 1.5, 2, 2.5, 3]), sy = sx * k, F = (u, v) => P(u * v, 3);
+      return square(r,`Let $x$ be ${a} and $y$ be ${b}. The SDs are $s_x = ${sx}$ and $s_y = ${X(sy)}$, and $r = ${rho}$. Both regression lines are drawn on the same graph, $x$ across and $y$ up. What slope does the line that predicts $x$ from $y$ have on this graph?`, F, [k, [1 / k]], [1 / rho, [rho]], [
         `Predicting $x$: its slope is $r\\,s_x/s_y = ${X(rho / k, 3)}$, in units of $x$ per unit of $y$.`,
         `On this graph slope means $y$ per $x$, so turn it over: $1/${X(rho / k, 3)} = ${X(k / rho, 3)}$.`,
         `The line that predicts $y$ has slope $r\\,s_y/s_x = ${X(k * rho, 3)}$. The two lie on either side of $s_y/s_x = ${X(k)}$ and would agree only if $r$ were 1.`,
@@ -260,6 +260,17 @@ export default [
         `A correction at the average, $x = ${m}$, would not tilt the line at all. Twice as far out, it would tilt it twice as much.`,
       ]);
     }],
+    [2100, 170, (r) => {
+      const [xn, xu, yn, yu, things] = pick(r, XY), u = pick(r, [[-3, -1, 1, 3], [-2, -1, 0, 1, 2], [-3, -1, 0, 1, 3]]), n = u.length, S = sum(u.map((v) => v * v)), y = u.map(() => int(r, 0, 9)), m = mean(y), b = sum(u.map((v, i) => v * y[i])) / S, e = u.map((v, i) => round(y[i] - m - b * v, 2)), h = u.map((v) => round(1 / n + (v * v) / S, 2)), sse = sum(e.map((v) => v * v)), d = e.map((v, i) => v / (1 - h[i])), ans = sum(d.map((v) => v * v));
+      if (sse < 1 || e.filter((v) => v === 0).length > 1) return null;
+      return num(`A line for ${yn} (${yu}) on ${xn} (${xu}) is fitted to ${n} ${things}. The table gives each residual and each leverage. Now leave out each case in turn, fit the line to the others, and predict the case left out. What is the sum of the ${n} squared prediction errors? Give 2 decimal places.`, ans, [
+        `Leave out case $i$, and call the prediction for it $p_i$. Put a made-up point exactly at $p_i$ in its place: it costs nothing, so the line doesn’t move.`,
+        'Now slide that point up to the real $y_i$. Its fitted value follows by the leverage times the move: $\\hat y_i - p_i = h_i(y_i - p_i)$.',
+        'So the residual is $y_i - \\hat y_i = (1 - h_i)(y_i - p_i)$, and the prediction error is $e_i/(1 - h_i)$. No line has to be fitted again.',
+        `The errors are ${list(d, 2)}. Their squares add to ${P(ans, 2)}.`,
+        `The squared residuals add to only ${P(sse, 2)}. A case far out drags the line towards itself, so its residual flatters the line most.`,
+      ], { near: Math.max(0.011, 0.004 * ans), ...table(['Case', 'Residual', 'Leverage'], e.map((v, i) => ['ABCDE'[i], P(v), P(h[i])])) });
+    }],
   ] },
   { id: 'cooks-distance', name: 'Cook’s distance', lesson: '12.11', rungs: [
     [1500, 60, (r) => {
@@ -308,8 +319,8 @@ export default [
     }],
     [1700, 90, (r) => {
       const n = int(r, 6, 40), b = pick(r, [-1, 1]) * int(r, 4, 60) / 10, t = int(r, 8, 60) / 10, se = round(Math.abs(b) / t, 2), T = Math.abs(b) / se, k = tc(95, n - 2), sig = T > k, lo = b - k * se, hi = b + k * se, [xn, xu, yn, yu] = pick(r, XY);
-      if (Math.abs(T - k) < 0.15 || se < 0.05) return null; const f = (a, c, s) => `${P(a, 2)} to ${P(c, 2)}; ${s ? 'zero is ruled out' : 'zero is not ruled out'}`;
-      return pickOf(r, `From ${n} cases, the slope of ${yn} on ${xn} is ${P(b)} ${yu} per ${per(xu)}, with standard error ${se} and $t^* = ${k}$ for 95% on ${n - 2} degrees of freedom. What is the 95% interval, and does it rule out a slope of zero?`, f(lo, hi, sig), [f(lo, hi, !sig), f(b - se, b + se, T > 1), f(b - (k * se) / Math.sqrt(n), b + (k * se) / Math.sqrt(n), true)], [
+      if (Math.abs(T - k) < 0.15 || se < 0.05) return null; const f = (h, s) => `${P(b - h, 2)} to ${P(b + h, 2)}; ${s ? 'zero is ruled out' : 'zero is not ruled out'}`;
+      return square(r,`From ${n} cases, the slope of ${yn} on ${xn} is ${P(b)} ${yu} per ${per(xu)}, with standard error ${se} and $t^* = ${k}$ for 95% on ${n - 2} degrees of freedom. What is the 95% interval, and does it rule out a slope of zero?`, f, [k * se, [se, (k * se) / Math.sqrt(n)]], [sig, [!sig]], [
         `$${X(b)} \\pm ${k} \\times ${se}$ is ${P(lo, 2)} to ${P(hi, 2)}.`,
         `Zero is ${sig ? 'outside' : 'inside'}, which agrees with $|t| = ${X(Math.abs(b))}/${se} = ${X(T, 2)}$ being ${sig ? 'more' : 'less'} than ${k}.`,
         'The standard error of a slope is already the SD of the estimate. Dividing it by $\\sqrt n$ again would be a mistake.',
@@ -317,7 +328,7 @@ export default [
     }],
     [1800, 80, (r) => {
       const rho = pick(r, [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8]), k = int(r, 5, 25), n = k * k + 2, t = (rho * k) / Math.sqrt(1 - rho * rho), [xn, , yn, , things] = pick(r, XY);
-      return pickOf(r, `A report gives only $r = ${rho}$ between ${xn} and ${yn}, from ${n} ${things}. What is the $t$ statistic for a zero slope?`, P(t, 2), [P(rho * k, 2), P((rho * Math.sqrt(n)) / (1 - rho * rho), 2), P(rho / Math.sqrt(1 - rho * rho), 2), P((rho * rho * k) / Math.sqrt(1 - rho * rho), 2)], [
+      return square(r, `A report gives only $r = ${rho}$ between ${xn} and ${yn}, from ${n} ${things}. What is the $t$ statistic for a zero slope?`, (a, b) => P(a * b, 2), [rho * k, [rho * rho * k, rho * k * k]], [1 / Math.sqrt(1 - rho * rho), [1, 1 / (1 - rho * rho)]], [
         'The slope is zero exactly when the correlation is, and the two tests are the same: $t = r\\sqrt{n-2}/\\sqrt{1 - r^2}$.',
         `$${rho} \\times ${k}/\\sqrt{${X(1 - rho * rho)}} = ${X(t, 2)}$.`,
         `The same $r$ from ${k * k * 4 + 2} ${things} would give twice this. A $t$ mixes the strength of a relation with the amount of data; $r$ does not.`,
@@ -334,6 +345,16 @@ export default [
       ], [
         'A slope is a weighted sum of the responses. Once it is written that way, the rules for sums do the rest.',
         'The third line also shows that $b_1$ is right on average, since the errors have mean 0. Normal errors were never needed.',
+      ]);
+    }],
+    [2000, 130, (r) => {
+      const [xn, xu, yn, yu, things] = pick(r, XY), n = int(r, 5, 30), b = pick(r, [-1, 1]) * int(r, 20, 95) / 100, se = round(Math.abs(b) / (1.2 + 2 * r()), 2), f = Math.sqrt((n - 2) / (2 * n - 2));
+      if (se < 0.1) return null;
+      return nums(`A line for ${yn} (${yu}) on ${xn} (${xu}) is fitted to ${n} ${things}. The slope is ${P(b)}, with standard error ${P(se)}. By mistake every row had been entered twice in the file, and the program is run on all ${2 * n} rows. What standard error and what $t$ does it print for the slope? Give 3 decimal places for the first and 2 for the second.`, [['Standard error', se * f, 0.0011], ['t', b / (se * f), 0.021]], [
+        'Every point pulls twice as hard in the same way, so the line and its slope stay where they are.',
+        `The residual sum of squares and $S_{xx}$ both double. The degrees of freedom go from $${n} - 2 = ${n - 2}$ to $${2 * n} - 2 = ${2 * n - 2}$.`,
+        `So $SE^2 = \\dfrac{SSE/df}{S_{xx}}$ is multiplied by $${n - 2}/${2 * n - 2}$: the SE becomes $${X(se)} \\times \\sqrt{${n - 2}/${2 * n - 2}} = ${X(se * f, 4)}$.`,
+        `$t = ${X(b)}/${X(se * f, 4)} \\approx ${X(b / (se * f), 2)}$, where it was about ${P(b / se, 2)}. Nothing new was learned: the formula took copies for independent cases.`,
       ]);
     }],
   ] },
@@ -356,7 +377,7 @@ export default [
     }],
     [1800, 70, (r) => {
       const [xn, xu, yn, yu, things] = pick(r, XY), s = int(r, 2, 40) / 2, n = int(r, 10, 80), y = int(r, 60, 200), x = int(r, 3, 40), f = (a, b) => `Average ± ${P(a, 2)}, new case ± ${P(b, 2)}`;
-      return pickOf(r, `A line for ${yn} (${yu}) on ${xn} fitted to ${n} ${things} has Normal errors with SD ${P(s)}. As the number of ${things} grows without limit, what do the 95% half-widths at ${xn} ${x} ${xu}, where the line stands at ${y}, approach?`, f(0, 1.96 * s), [f(0, 0), f(1.96 * s, 1.96 * s), f((1.96 * s) / Math.sqrt(n), 1.96 * s), f(0, s)], [
+      return square(r, `A line for ${yn} (${yu}) on ${xn} fitted to ${n} ${things} has Normal errors with SD ${P(s)}. As the number of ${things} grows without limit, what do the 95% half-widths at ${xn} ${x} ${xu}, where the line stands at ${y}, approach?`, f, [0, [1.96 * s, (1.96 * s) / Math.sqrt(n)]], [1.96 * s, [0, s]], [
         'With endless data the line is known exactly, so nothing is left to doubt about the average.',
         `A new case still has its own error, SD ${P(s)}. Its interval settles at $1.96 \\times ${X(s)} = ${X(1.96 * s, 2)}$ each way.`,
         'More data can tell you where the middle is. It cannot tell you what one case will do.',
@@ -384,13 +405,24 @@ export default [
         ['The interval for the average response is useless', false, 'The height of the line is a weighted average of the data, so it is nearly Normal here, like the slope.'],
       ], { flip: true });
     }],
+    [1900, 110, (r) => {
+      const [xn, xu, yn, yu, things] = pick(r, XY), s = int(r, 4, 20), e = int(r, 1, 12), b = int(r, 4, 60) / 10, k = (s * s) / (s * s + e * e), found = b * k, back = r() < 0.5, g = round(found, 2);
+      if (k > 0.96 || k < 0.4) return null;
+      return num(`Among ${things} the true ${xn} has SD ${s} ${xu}. It is recorded with an independent random error of SD ${e} ${xu}. A line for ${yn} on the recorded values is fitted to a very large sample. ${back ? `Its slope is ${P(g)} ${yu} per ${per(xu)}. What would the slope be on the true ${xn}` : `On the true ${xn} the slope would be ${P(b)} ${yu} per ${per(xu)}. What slope is found`}? Give 2 decimal places.`, back ? g / k : found, [
+        `The slope is $\\text{Cov}(x, y)/\\text{Var}(x)$. An error that has nothing to do with $y$ leaves the covariance alone.`,
+        `But it widens the recorded values: their variance is $${s}^2 + ${e}^2 = ${s * s + e * e}$ in place of ${s * s}.`,
+        `So the slope on the recorded values is $${s * s}/${s * s + e * e} \\approx ${X(k, 3)}$ of the true one: ${back ? `$${X(g)}/${X(k, 3)} \\approx ${X(g / k, 2)}$` : `$${X(b)} \\times ${X(k, 3)} \\approx ${X(found, 2)}$`}.`,
+        `Noise in $y$ only scatters the points about the line. Noise in $x$ also flattens it, and more data doesn’t help.`,
+      ], { near: Math.max(0.0101, 0.004 * (back ? g / k : found)) });
+    }],
   ] },
   { id: 'log-scales', name: 'Lines on log scales', lesson: '12.8', rungs: [
     [1500, 60, (r) => {
       const k = int(r, 0, 2), [xn, , yn] = pick(r, XY), b = k === 0 ? int(r, 3, 24) / 10 : k === 1 ? pick(r, [-1, 1]) * int(r, 2, 9) / 100 : int(r, 2, 60), a = int(r, 1, 9) / 2;
-      if (k === 0) return pickOf(r, `A fit gives $\\ln\\hat y = ${X(a)} + ${X(b)}\\ln x$ for ${yn} and ${xn}. If $x$ is 1% larger, how does the predicted $y$ differ?`, `About ${P(b)}% larger`, [`About ${P(b)} units larger`, `About ${P(100 * b)}% larger`, `About ${P(100 * (Math.exp(b) - 1), 0)}% larger`, '1% larger'].filter((v) => b !== 1 || v !== '1% larger'), [`$\\hat y$ is a constant times $x^{${X(b)}}$. Multiplying $x$ by 1.01 multiplies $\\hat y$ by $1.01^{${X(b)}} = ${X(1.01 ** b, 4)}$.`, 'With logs on both sides the slope is an elasticity: percent for percent.', 'Units have disappeared. The slope would be the same in any units of $x$ and $y$.']);
-      if (k === 1) return pickOf(r, `A fit gives $\\ln\\hat y = ${X(a)} ${signed(b)}$ for ${yn} and ${xn}. If $x$ is one unit larger, how does the predicted $y$ differ?`, `About ${P(100 * Math.abs(b))}% ${b > 0 ? 'larger' : 'smaller'}`, [`About ${P(Math.abs(b))} units ${b > 0 ? 'larger' : 'smaller'}`, `About ${P(Math.abs(b))}% ${b > 0 ? 'larger' : 'smaller'}`, `About ${P(100 * Math.abs(b))} units ${b > 0 ? 'larger' : 'smaller'}`], [`One more unit adds ${P(b)} to the log, which multiplies $\\hat y$ by $e^{${X(b)}} = ${X(Math.exp(b), 4)}$.`, `For a small slope that is close to a change of ${P(100 * b)}%.`, 'A log on $y$ alone turns equal steps in $x$ into equal percentages of $y$: steady growth or decay.']);
-      return pickOf(r, `A fit gives $\\hat y = ${X(a)} + ${b}\\log_{10}x$ for ${yn} and ${xn}. If $x$ is ten times larger, how does the predicted $y$ differ?`, `${b} units larger`, [`${10 * b} units larger`, `About ${b}% larger`, 'Ten times larger', `${P(b / 10)} units larger`], [`Ten times larger adds 1 to $\\log_{10}x$, so $\\hat y$ rises by the slope, ${b}.`, 'A log on $x$ alone turns equal ratios of $x$ into equal steps of $y$: diminishing returns.', `Going from 1 to 10 adds as much as going from 100 to 1,000.`]);
+      if (b === 1) return null;
+      if (k === 0) return square(r, `A fit gives $\\ln\\hat y = ${X(a)} + ${X(b)}\\ln x$ for ${yn} and ${xn}. If $x$ is 1% larger, how does the predicted $y$ differ?`, (v, u) => `About ${P(v, 1)}${u} larger`, [b, [100 * b, 100 * (Math.exp(b) - 1), 1]], ['%', [' units']], [`$\\hat y$ is a constant times $x^{${X(b)}}$. Multiplying $x$ by 1.01 multiplies $\\hat y$ by $1.01^{${X(b)}} = ${X(1.01 ** b, 4)}$.`, 'With logs on both sides the slope is an elasticity: percent for percent.', 'Units have disappeared. The slope would be the same in any units of $x$ and $y$.']);
+      if (k === 1) return square(r, `A fit gives $\\ln\\hat y = ${X(a)} ${signed(b)}$ for ${yn} and ${xn}. If $x$ is one unit larger, how does the predicted $y$ differ?`, (v, u) => `About ${P(v, 2)}${u} ${b > 0 ? 'larger' : 'smaller'}`, [100 * Math.abs(b), [Math.abs(b)]], ['%', [' units']], [`One more unit adds ${P(b)} to the log, which multiplies $\\hat y$ by $e^{${X(b)}} = ${X(Math.exp(b), 4)}$.`, `For a small slope that is close to a change of ${P(100 * b)}%.`, 'A log on $y$ alone turns equal steps in $x$ into equal percentages of $y$: steady growth or decay.']);
+      return square(r, `A fit gives $\\hat y = ${X(a)} + ${b}\\log_{10}x$ for ${yn} and ${xn}. If $x$ is ten times larger, how does the predicted $y$ differ?`, (v, u) => `About ${P(v, 1)}${u} larger`, [b, [10 * b, b / 10]], [' units', ['%']], [`Ten times larger adds 1 to $\\log_{10}x$, so $\\hat y$ rises by the slope, ${b}.`, 'A log on $x$ alone turns equal ratios of $x$ into equal steps of $y$: diminishing returns.', `Going from 1 to 10 adds as much as going from 100 to 1,000.`]);
     }],
     [1600, 70, (r) => {
       const b = pick(r, [0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.2, 1.25, 1.5]), k = pick(r, [1.05, 1.1, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10]), [xn, , yn, , things] = pick(r, XY), f = k ** b;
@@ -402,11 +434,12 @@ export default [
     }],
     [1700, 60, (r) => {
       const O = [0.33, 0.5, 0.75, 1, 1.5, 2], b = pick(r, O), a = int(r, -4, 12) / 10, n = int(r, 12, 18), lo = int(r, 0, 2), pts = range(n, (i) => lo + (3 * (i + 0.2 + 0.6 * r())) / n).map((u) => [round(u, 2), round(a + b * u + (r() - 0.5) * 0.16, 2)]), top = a + b * (lo + 3);
-      return pickOf(r, 'Both axes show $\\log_{10}$ of the measured values, and the points fall close to a line. Which rule describes the measurements themselves?', `$y$ is proportional to $x^{${b}}$`, [`$y$ is proportional to $${b === 2 ? 3 : 2}^{x}$`, ...(b === 1 ? [] : [`$y$ is a constant plus ${b} times $x$`]), ...sample(r, O.filter((v) => Math.abs(v - b) >= 0.25), 2).map((v) => `$y$ is proportional to $x^{${v}}$`)].slice(0, 4), [
+      const co = (v) => (v === 1 ? '' : v), rule = (v, how) => ({ power: `$y$ is proportional to $x^{${v}}$`, growth: `$y$ is proportional to $10^{${co(v)}x}$`, line: `$y$ is a constant plus $${co(v)}x$` })[how];
+      return square(r, 'Both axes show $\\log_{10}$ of the measured values, and the points fall close to a line. Which rule describes the measurements themselves?', rule, [b, O.filter((v) => Math.abs(v - b) >= 0.25)], ['power', b === 1 ? ['growth'] : ['growth', 'line']], [
         `Across the plot, 3 units to the right take the points up by about ${P(3 * b, 1)}. The slope is about ${b}.`,
         `$\\log y = c + ${b}\\log x$ is the same as $y = 10^c x^{${b}}$.`,
         'A straight line on log-log axes is a power law. An exponential would be straight with a log on $y$ only.',
-      ], plot([lo, lo + 3], [Math.floor(Math.min(a + b * lo, 0)), Math.ceil(top + 0.2)], [], pts));
+      ], plot([lo, lo + 3], [Math.floor(Math.min(...pts.map((p) => p[1]), 0)), Math.ceil(top + 0.2)], [], pts));
     }],
     [1800, 90, (r) => {
       const [xn, xu, yn, yu] = pick(r, XY), m = int(r, 10, 30) / 10, x0 = int(r, 5, 80), s = int(r, 1, 4) / 10, v = 10 ** m, f = 10 ** s;
@@ -479,7 +512,7 @@ export default [
         `The estimate divides by ${n}. The unbiased one divides by ${n - 2}, because the residuals are measured from a line that was fitted to the same points and so are a little too small.`,
       ]);
     }],
-    [2000, 120, (r) => {
+    [1750, 120, (r) => {
       const s = pick(r, [1, 2, 3, 4, 5]), k = pick(r, [1, 2, 3, 4, 5, 6, 7, 8]), a = int(r, 10, 200), b = a + k * s * s, n = int(r, 8, 60), [xn, , yn] = pick(r, XY), ans = Math.exp(k / 2);
       return num(`Two candidate lines for ${yn} on ${xn} leave sums of squared residuals ${a} and ${b} on the same ${n} points. The errors are independent and Normal with known SD ${s}. How many times more likely are the data under the first line than under the second? Give 3 significant figures or more.`, ans, [
         `For known $\\sigma$, $\\log L$ is a constant minus $\\text{SSE}/(2\\sigma^2)$, and the constant is the same for both lines.`,
@@ -489,4 +522,4 @@ export default [
       ], { near: ans * 0.005 });
     }],
   ] },
-];
+].map(rising);

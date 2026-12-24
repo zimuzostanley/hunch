@@ -34,7 +34,7 @@ export default {
       g.tex('0.006 \\times 20 = 0.12', [X(92), base - 78], { size: 15, c: 'yellow', o: at(3) * (1 - at(4)) }); g.line([[X(72), base - 36], [X(84), base - 68]], { c: 'yellow', w: 1.5, o: at(3) * (1 - at(4)) });
       const areas = COUNTS.map((k) => k / N), sum = at(4) * (1 - at(5));
       areas.forEach((a, i) => g.text(String(a), [X((EDGES[i] + EDGES[i + 1]) / 2), base - 5400 * DENS[i] - 9], { size: 11, o: during(sum, i * 0.08, i * 0.08 + 0.4) }));
-      g.tex('0.05 + 0.19 + \\dots + 0.015 = 1', [300, 60], { size: 14, o: sum });
+      g.tex('0.05 + 0.19 + \\dots + 0.015 = 1', [288, 60], { size: 14, o: sum });
       const lo = Math.min(v.a, v.b), up = Math.max(v.a, v.b), live = at(5); let area = 0;
       COUNTS.forEach((k, i) => { const p = Math.max(lo, EDGES[i]), q = Math.min(up, EDGES[i + 1]); if (q > p) { area += DENS[i] * (q - p); g.rect(X(p), base - 5400 * DENS[i], X(q) - X(p), 5400 * DENS[i], { c: 'yellow', w: 0, fill: 0.9, o: live }); } });
       const inside = LAT.filter((x) => x >= lo && x < up).length;

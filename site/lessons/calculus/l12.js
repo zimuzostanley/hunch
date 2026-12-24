@@ -25,7 +25,7 @@ export default {
         g.line([F([t - 1, 0]), F([t, 0])], { c: 'green', w: 4, o: on }); g.line([F([t, 0]), F([t, h])], { c: 'red', w: 4, o: on });
         g.dot(F([t, h]), { c: 'text', r: 5.5, o: at(0) });
       });
-      hud(g); g.tex(m < 0.5 ? 'y = e^x' : 'y = \\ln x', [386, 30], { align: 'right', size: 17, c: 'blue', o: at(0) * Math.min(1, Math.abs(m - 0.5) * 6) });
+      hud(g); g.tex(m < 0.5 ? 'y = e^x' : 'y = \\ln x', [386, 30], { align: 'right', size: 17, c: 'blue', o: at(0) * Math.max(0, 1 - 12 * Math.min(m, 1 - m)) });
       g.tex(m < 0.5 ? `\\text{rise } ${n2(h)}` : `\\text{run } ${n2(h)}`, [18, 276], { align: 'left', size: 16, c: 'red', o: lab }); g.tex(m < 0.5 ? '\\text{run } 1' : '\\text{rise } 1', [122, 276], { align: 'left', size: 16, c: 'green', o: lab });
       g.tex(m < 0.5 ? `\\text{slope } = \\frac{${n2(h)}}{1} = ${n2(h)}` : `\\text{slope } = \\frac{1}{${n2(h)}} = ${n2(1 / h)}`, [386, 276], { align: 'right', size: 16, c: 'yellow', o: lab });
     },

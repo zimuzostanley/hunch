@@ -16,6 +16,8 @@ export const proof = (ask, claim, lines, steps, x = {}) => ({ kind: 'order', ask
 export const PUT = 'Put the proof in order. Each line must come after the lines it uses.';
 /** One of several makers, each as likely. */
 export const oneOf = (...makers) => (r) => pick(r, makers)(r);
+/** Drops some draws whose answer comes up too often: keep gives the share to keep, by answer ("3", or "4 3" for two fields). */
+export const thin = (make, keep) => (r) => { const q = make(r); if (!q) return null; const a = q.fields ? q.fields.map((f) => f.answer).join(' ') : String(q.answer); return r() < (keep[a] ?? 1) ? q : null; };
 /** 1 → "1 edge", 3 → "3 edges". */
 export const s = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 export const and = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);

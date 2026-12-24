@@ -25,6 +25,18 @@ const growth = (m) => { const f = m[2] !== undefined && term(m[2], ['k', 'n']), 
 const solved = (m) => { const [, a, sub, by, rest, th] = m, g = thetaOf(th), c = rest.replace(/^(\d+)\/n$/, '$1*(1/n)'), f = new Function('n', `return ${c.replace(/(\d)n/, '$1*n').replace(/\^/g, '**')}`), memo = new Map(); const T = (n) => { if (n < (sub === '-' ? 1 : 1.5)) return 1; if (!memo.has(n)) memo.set(n, (a || 1) * T(sub === '-' ? n - by : n / by) + f(n)); return memo.get(n); }; if (sub === '-') { if (+a > 1) return order(T, g, 20, 40); for (let n = 1; n < 4001; n++) T(n); return order(T, g, 250, 4000, 1.3) ; } return order(T, g, by ** Math.round(12 / Math.log2(by)), by ** Math.round(60 / Math.log2(by)), 1.6); };
 
 export default {
+  'swap-the-sums': [
+    // Both loops, as they are written.
+    (q) => { const s = big(q.ask), [n, a, b] = s.match(/_\{i=1\}\^\{(\d+)\} \\sum_\{j=(\w+)\}\^\{(\w+)\}/).slice(1), [p, d, c] = s.match(/\\frac\{(\d+)\}\{([^}]+)\} \+ (\d*)/).slice(1), J = +s.match(/term with j = (\d+)/)[1], below = d === 'j' ? (j) => j : (j) => +d.match(/\d+/)[0] - j; let S = 0, times = 0; for (let i = 1; i <= +n; i++) for (let j = a === 'i' ? i : +a; j <= (b === 'i' ? i : +b); j++) { S += +p / below(j) + (c === '' ? 1 : +c); if (j === J) times++; } return [Math.round(S * 1e6) / 1e6, times]; },
+    // Each number by itself.
+    (q) => { const s = big(q.ask), p = +s.match(/divided by (\d+) without/)[1], N = Number(s.match(/… \+ a\((\d+)\)/)[1]); let A = 0, B = 0; for (let k = 1; k <= N; k++) { let x = k; while (x % p === 0) { x /= p; A++; } x = k; while (x >= p) { x = Math.floor(x / p); B++; } } return [A, B]; },
+  ],
+  'guess-and-fit': [
+    // Try all small a and b; add the sum term by term.
+    (q) => { const s = big(q.ask), [x, p, m, c, n] = s.match(/F\(k\) = \(ak \+ b\) \\cdot (\d+)\^k .* = \((\d*)k ([-+]) (\d+)\) \\cdot .*\^\{(\d+)\} \(/).slice(1), f = (k) => ((p === '' ? 1 : +p) * k + (m === '-' ? -c : +c)) * (+x) ** k, hits = []; for (let a = -40; a <= 40; a++) for (let b = -60; b <= 60; b++) { const F = (k) => (a * k + b) * (+x) ** k; if ([0, 1, 2, 5].every((k) => F(k + 1) - F(k) === f(k))) hits.push([a, b]); } assert.equal(hits.length, 1); return [...hits[0], sigma(1, +n, f)]; },
+    // Term by term, and the endless one far enough out, with the rest between two bounds.
+    (q) => { const s = big(q.ask), [n, p] = s.match(/\^\{(\d+)\} (\d*)k\(k/).slice(1), [m, c] = grab(s, /k=(\d+)\}\^\{∞\} \\frac\{(\d+)\}/); let e = 0; for (let k = 20000; k >= m; k--) e += c / (k * (k + 1) * (k + 2)); return [sigma(1, +n, (k) => (p === '' ? 1 : +p) * k * (k + 1) * (k + 2)), e]; },
+  ],
   'read-the-sigma': [
     (q) => { const v = [...plain(q.ask).matchAll(/\\sum_\{k=(-?\d+)\}\^\{(-?\d+)\} (\w+)/g)].map((m) => sigma(+m[1], +m[2], (k) => (m[3] === 'k' ? k : +m[3]))); return v; },
     (q) => { const s = plain(q.ask), [a, b, w] = grab(s, /k=(\d+)\}\^\{(\d+)\} .*j=(\d+)\}/), f = term(s.match(/\} \(([^)]*)\)\$? = /)[1]), c = f(1) - f(0), M = w + (b - a); const e = f(a) - c * w; assert.equal(f(b), c * M + e); return [M, e]; },

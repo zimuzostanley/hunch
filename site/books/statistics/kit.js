@@ -27,8 +27,19 @@ export const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const TRIES = 1000;
 /** A maker may turn a draw down by returning null. The asking again is done here, and it ends: after 1,000 refusals the draw comes from fixed seeds, and if all of those fail it is an error, not a freeze. */
 /** "a 80% interval" becomes "an 80% interval", "1 weeks" becomes "1 week" and "22th" becomes "22nd", wherever a number was dropped into a sentence. */
-const spoken = (q) => (typeof q === 'string' ? q.replace(/(\ba|(?:^|[.?!] )A) (?=(?:8\d*|11|18)(?:%|-|\.\d| \w+ (?:interval|chance|level)))/g, '$1n ').replace(/(?<![\d.,\]]|\bto )\b1 (minute|hour|day|second|pound|point|SD|value|unit|error|run|user|patient|request|call|order|session|build|phone|time|year|reminder|failure|week)s\b/g, '1 $1').replace(/\b(\d+)th\b/g, (_, k) => ord(k)) : Array.isArray(q) ? q.map(spoken) : q);
-const said = (q) => { for (const k of ['ask', 'claim', 'lines', 'options', 'because', 'steps']) if (q[k] !== undefined) q[k] = spoken(q[k]); return q; };
+const spoken = (q) => (typeof q === 'string' ? q.replace(/\bThe 1 (\w+?)(?:ies|s) /g, (m, w) => `The one ${/ies /.test(m) ? w + 'y' : w} `).replace(/(\ba|(?:^|[.?!] )A) (?=(?:8\d*|11|18)(?:%|-|\.\d| \w+ (?:interval|chance|level)))/g, '$1n ').replace(/(?<![\d.,\]]|\d to |[+×*/<>-] ?)\b1 (litre|minute|hour|day|second|pound|point|SD|value|unit|error|run|user|patient|request|call|order|session|build|phone|time|year|reminder|failure|week|degree|way|pair|click|shop|dot|case|step|month|test|sample|group|pupil|word|page|goal|fault|bug|server|customer|visitor|person|coefficient|predictor)s\b/g, '1 $1').replace(/(?<![\d.,]|\d to )\b1 (breach|match|branch)es\b/g, '1 $1').replace(/(?<![\d.,]|\d to )\b1 (cop|quer|reply|difficult)ies\b/g, '1 $1y').replace(/\b(\d+)th\b/g, (_, k) => ord(k)) : Array.isArray(q) ? q.map(spoken) : q);
+/** "3 + 1x" becomes "3 + x" inside a formula, and outside formulas and code a hyphen before a number becomes a minus sign. */
+const signs = (s) => (typeof s === 'string' ? s.replace(/\$[^$]*\$|`[^`]*`|[^$`]+/g, (t) => (t[0] === '`' ? t : t[0] === '$' ? t.replace(/(^\$|[-+=] ?|\\pm )1(?=[xd]\b|[xd]_|xd|\\mu|\\lambda|\\sum|\(1)/g, '$1') : t.replace(/(^|[\s(|,“"])-(?=\d)/g, '$1−'))) : Array.isArray(s) ? s.map(signs) : s);
+/** A plain sum of rounded numbers whose printed result misses its last digit, such as 2.571 × 1.406 = 3.62, gets ≈ in place of =. Nothing else changes, and a result far off (a planted slip) is left as it stands. */
+const PLAIN = /((?:^\$|= |\\approx )(\d[\d.]*(?:(?: \\times | \+ | - |\/)\d[\d.]*)+)) = (-?\d+(?:\.\d+)?)(?=\$|,|\.? | =)/g;
+const worked = (s) => s.split(/ (?=[-+] )/).reduce((t, part) => { const minus = part.startsWith('- '), v = part.replace(/^[-+] /, '').split(' \\times ').reduce((p, f) => { const [a, ...b] = f.split('/').map(Number); return p * b.reduce((x, y) => x / y, a); }, 1); return minus ? t - v : t + v; }, 0);
+const equals = (s) => (typeof s === 'string' ? s.replace(/\$[^$]*\$/g, (t) => t.replace(PLAIN, (all, before, sum, shown) => { const off = Math.abs(worked(sum) - Number(shown)), digit = 10 ** -(shown.split('.')[1] ?? '').length; return off > 0.5001 * digit + 1e-9 && off < 0.01 * Math.abs(Number(shown)) ? `${before} \\approx ${shown}` : all; })) : Array.isArray(s) ? s.map(equals) : s);
+const cell = (v) => (typeof v === 'number' && v < 0 ? `−${-v}` : typeof v === 'string' ? v.replace(/^-(?=\d)/, '−') : v);
+const said = (q) => {
+  for (const k of ['ask', 'claim', 'lines', 'options', 'because', 'steps']) if (q[k] !== undefined) q[k] = equals(signs(spoken(q[k])));
+  if (q.show?.table) q.show = { ...q.show, table: { ...q.show.table, rows: q.show.table.rows.map((v) => v.map(cell)) } };
+  return q;
+};
 export const ending = (make, where) => (r) => {
   for (let i = 0; i < TRIES; i++) { const q = make(r); if (q) return said(q); }
   for (let s = 1; s <= TRIES; s++) { const q = make(seeded(s)); if (q) return said(q); }
@@ -40,6 +51,14 @@ export const table = (head, rows) => ({ show: { table: { head, rows } } });
 export const code = (lines) => ({ show: { code: Array.isArray(lines) ? lines.join('\n') : lines } });
 /** One right answer and wrong ones from real mistakes; null when the wrong ones collide. */
 export const pickOf = (r, ask, right, wrongs, steps, more = {}) => { const c = choices(r, right, wrongs); return c && { kind: 'pick', ask, ...c, steps, ...more }; };
+/** An answer in two parts, a and b, each with the values that real mistakes give. The options are the full square: either part right or wrong, so every part stands in two options and comparing the options tells nothing. say(a, b) writes one option. */
+export function square(r, ask, say, [a, as], [b, bs], steps, more = {}) {
+  const is = say(a, b), x = as.filter((v) => say(v, b) !== is), y = bs.filter((v) => say(a, v) !== is); if (!x.length || !y.length) return null;
+  const p = pick(r, x), q = pick(r, y), options = shuffle(r, [is, say(p, b), say(a, q), say(p, q)]);
+  return new Set(options).size < 4 ? null : { kind: 'pick', ask, options, right: options.indexOf(is), steps, ...more };
+}
+/** A skill with its levels in order of rating. */
+export const rising = (s) => ({ ...s, rungs: [...s.rungs].sort((a, b) => a[0] - b[0]) });
 /** A choice among options that keep their order (up, down, the same). */
 export const fixed = (ask, options, right, steps, more = {}) => ({ kind: 'pick', ask, options, right, steps, ...more });
 export const MOVES = ['It gets larger', 'It gets smaller', 'It stays the same'];

@@ -22,7 +22,7 @@ export default {
             { at: 1, line: `Dividing by $${E(bot)}$ divides the exponents: the result is $${E(`\\frac{${top}}{${bot}}`)}$.`, then: [`$\\frac{${top}}{${bot}}$ does not simplify, so the fraction depends on $x$.`], why: 'Dividing powers of one base subtracts the exponents, because $a^{u-v} \\cdot a^{v} = a^{u}$', fix: `The result is $${E(`(${top}) - (${bot})`)} = ${E(p + q)}$.` },
             { at: 2, line: `$(${top}) - (${bot}) = ${p - q}$, so the fraction is $${E(p - q)}$, whatever $x$ is.`, why: `Subtracting $${bot}$ takes away $${mx}$ and adds $${q}$`, fix: `$(${top}) - (${bot}) = ${p + q}$.` },
           ],
-          decoys: ['The exponent law holds only for whole-number exponents', `A power of $${B}$ cannot be divided by another unless the exponents are equal`, 'The $x$ terms can be cancelled only when $x$ is positive', 'Exponents add only when the two powers are equal'] });
+          decoys: ['The exponent law holds only for whole-number exponents', `A power of $${B}$ cannot be divided by another unless the exponents are equal`, 'The $x$ terms can be cancelled only when $x$ is positive', 'Exponents add only when the two powers are equal', 'A power with a letter in the exponent cannot be simplified until a value for that letter is given', 'Powers may be multiplied together only after each of them has been written as a whole number', 'A power can never be negative', 'The two bases have to be different'] });
       }],
       [1400, 60, (r) => {
         const u = int(r, 1, 9), v = int(r, 1, 9), p = int(r, -4, 6), g = 2 * int(r, 1, 4), q = p + g, m = p + g / 2; if (u === v) return null;

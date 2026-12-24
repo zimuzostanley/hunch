@@ -168,4 +168,46 @@ const unroll = lesson('Every recurrence hides a sum', [
   const W = upto(6).map((i) => (v.a / 2) ** i); rowsOf(W, { parts: (i) => v.a ** i, flat: v.a === 2, cost: (i) => `${dp(W[i], 2)} n` }, 6); say(g, v.a < 2 ? 'the root settles it: n' : v.a === 2 ? 'all levels count: n lg n' : v.a === 4 ? 'the leaves settle it: n²' : `the leaves settle it: n to the ${dp(Math.log2(v.a), 2)}`);
 });
 
-export default { 37.1: reading, 37.2: folding, 37.3: geometric, 37.4: harmonic, 37.5: telescope, 37.6: areas, 37.7: unroll };
+// ---------- Two sums, in the other order
+const TX = (j) => 78 + (j - 1) * 46, TY = (i) => 40 + (i - 1) * 32;
+/** The dots (i, j) with j ≥ i, coloured by rows or by columns. */
+const staircase = (g, n, hue, seen = () => 1) => { upto(n).forEach((c) => { mid(g, c + 1, TX(c + 1), 18, { size: 14, c: 'soft' }); mid(g, c + 1, 44, TY(c + 1), { size: 14, c: 'soft' }); }); mid(g, 'j', TX(n) + 30, 18, { size: 16, c: 'soft' }); mid(g, 'i', 20, TY(n), { size: 16, c: 'soft' }); upto(n).forEach((a) => upto(n).forEach((b) => { if (b >= a) g.dot([TX(b + 1), TY(a + 1)], { c: hue(a + 1, b + 1), r: 9, o: seen(a + 1, b + 1) }); })); };
+const divides = (k, p) => { let c = 0; while (k && k % p === 0) { k /= p; c++; } return c; };
+const swapping = lesson('Add up in the other order', [
+  'A sum within a sum: for each $i$, add $6/j$ for all $j$ from $i$ to 6. Each dot is one term. The rows are the inner sums.',
+  'No row has a simple formula: $6/1 + 6/2 + 6/3 + …$. Row by row this is hard work.',
+  'But all dots in one column have the same $j$, so the same value. Column 4 has 4 dots, each worth $6/4$. Together that is 6.',
+  'Each column is worth 6. So the whole sum is $6 · 6 = 36$. The dots are the same. Only the order of adding has changed.',
+  'So ask of each term: how often is it added? Here $j$ is in all rows with $i \\le j$. That is $j$ times, and $j$ cancels.',
+  'Another case. How often can each number be divided by 2? One block for each time. The heights jump up and down.',
+  'So count by levels. In the first level stands each second number, in the next each fourth, then each eighth: $8 + 4 + 2 + 1 = 15$.',
+  'Choose how far to count. The levels are easy, though the columns look wild.',
+], [slide('n', 'numbers up to', 2, 32, 16)], (g, at, v) => {
+  const k = now(at, 8), t = at(k), n = 6;
+  if (k < 5) { const col = k === 2 ? 4 : k === 3 ? Math.min(6, 1 + Math.floor(t * 5.999)) : 0, row = k === 0 ? Math.min(6, 1 + Math.floor(t * 5.999)) : k === 1 ? Math.min(3, 1 + Math.floor(t * 2.999)) : 0, big = k === 4 ? Math.min(6, 1 + Math.floor(t * 5.999)) : 0; staircase(g, n, (i, j) => (k === 3 ? (j <= col ? HUE[j % 5] : 'soft') : (j === col && i <= 1 + Math.floor(t * 3.999)) || i === row || j === big ? 'yellow' : 'blue'), k === 0 ? (i) => (i <= row ? 1 : 0.15) : undefined);
+    if (k === 3) upto(col).forEach((j) => mid(g, '6', TX(j + 1), 236, { size: 18, bold: true, c: HUE[(j + 1) % 5] })); const s = [`row ${row}: j from ${row} to 6`, `row ${row}: ${dp(total(upto(n - row + 1).map((a) => 6 / (row + a))), 2)}`, `${Math.min(4, 1 + Math.floor(t * 3.999))} · 6/4 = ${dp(1.5 * Math.min(4, 1 + Math.floor(t * 3.999)), 1)}`, `${col} ${col === 1 ? 'column' : 'columns'}: ${6 * col}`, `j = ${big}: ${big} times 6/${big} is 6`][k]; say(g, s); return; }
+  const N = k === 7 ? Math.round(v.n) : 16, W = 352 / N, H = N > 16 ? 26 : 30, lev = k === 5 ? 0 : k === 6 ? 1 + Math.min(3, Math.floor(t * 3.999)) : 9; upto(N).forEach((a) => { const m = a + 1, h = divides(m, 2), o = k === 6 ? 1 : step(t, a, N); upto(h).forEach((l) => g.rect(24 + a * W + 0.7, 200 - (l + 1) * H, W - 1.4, H - 2, { c: lev && l < lev ? HUE[l % 5] : 'soft', fill: 0.5, w: 1, o })); if (N <= 16 || m % 4 === 0) mid(g, m, 24 + (a + 0.5) * W, 214, { size: 13, c: 'soft' }); });
+  const L = upto(5).map((l) => Math.floor(N / 2 ** (l + 1))).filter(Boolean), shown = L.slice(0, lev || 1); say(g, k === 5 ? '0, 1, 0, 2, 0, 1, 0, 3, …' : `${shown.join(' + ')}${shown.length > 1 ? ` = ${total(shown)}` : ''}`, { c: k === 5 ? 'soft' : 'yellow' });
+});
+
+// ---------- Guess the shape, then fit it
+const fitting = lesson('Guess the shape, then fit it', [
+  'To add up $k · 2^k$ one would like a height F whose steps are just these terms. Then the sum is the last height minus the first.',
+  'But which F? The step of $2^k$ is $2^k$ again. So F should have $2^k$ in it as well, with something simple in front.',
+  'So guess $F(k) = (ak + b) · 2^k$, and leave $a$ and $b$ open. Its step from $k$ to $k + 1$ is $(ak + 2a + b) · 2^k$.',
+  'That has to be $k · 2^k$ for every $k$. So the numbers in front of $k$ agree, $a = 1$, and the rest is 0: $2a + b = 0$, so $b = -2$.',
+  'So $F(k) = (k - 2) · 2^k$. Check the steps: from $-2$ to 0 is 2, from 0 to 8 is 8, from 8 to 32 is 24. They are the terms.',
+  'The same with products. The step of $(k - 1)k(k + 1)$ is $k(k + 1) · 3$. One factor more, and the step has the shape we want.',
+  'Below the line take one factor fewer. The step from $1/(k(k + 1))$ down to the next is $2/(k(k + 1)(k + 2))$. So half of it does.',
+  'Choose how far to add. The sum is always the last height minus the first.',
+], [slide('n', 'last k', 1, 7, 4)], (g, at, v) => {
+  const k = now(at, 8), t = at(k), F = (x) => (x - 2) * 2 ** x, big = (x) => (x < 0 ? `−${-x}` : comma(x));
+  if (k === 0) { upto(4).forEach((i) => { const y = 214 - i * 40, x = 60 + i * 76, o = step(t, i, 4); g.line([[x, y], [x + 76, y], [x + 76, y - 40]], { c: 'blue', w: 3, o }); mid(g, `${i + 1}·2${'¹²³⁴'[i]}`, x + 46, y - 20, { size: 16, c: 'green', o }); }); say(g, 'steps = terms'); return; }
+  if (k === 1) { upto(6).forEach((i) => { const h = 2 ** i * 5.4, o = step(t, i, 6); g.rect(50 + i * 52, 220 - h, 40, h, { c: 'blue', fill: 0.45, w: 1, o }); if (i < 5) g.rect(50 + i * 52, 220 - 2 * h, 40, h - 1, { c: 'green', fill: 0.35, w: 1, o }); mid(g, 2 ** i, 70 + i * 52, 234, { size: 14, o }); }); say(g, 'blue: height. green: its step.'); return; }
+  if (k === 2 || k === 3) { const L = k === 2 ? ['F(k) = (ak + b) · 2ᵏ', 'F(k+1) = (ak + a + b) · 2 · 2ᵏ', 'step = (ak + 2a + b) · 2ᵏ'] : ['(ak + 2a + b) · 2ᵏ = k · 2ᵏ', 'in front of k:  a = 1', 'the rest:  2a + b = 0', 'so  b = −2']; L.forEach((s, i) => mid(g, s, 200, 56 + i * 50, { size: 19, c: i === L.length - 1 ? 'yellow' : i && k === 3 ? 'green' : 'ink', bold: i === L.length - 1, o: step(t, i, L.length) })); return; }
+  if (k === 5) { [['k', '(k−1)k(k+1)', 'step'], ['1', '0', '6 = 3 · 1 · 2'], ['2', '6', '18 = 3 · 2 · 3'], ['3', '24', '36 = 3 · 3 · 4'], ['4', '60', '60 = 3 · 4 · 5']].forEach((R, i) => R.forEach((s, j) => mid(g, s, [50, 150, 290][j], 40 + i * 42, { size: 17, c: !i ? 'soft' : j === 2 ? 'green' : 'ink', o: step(t, i, 5) }))); say(g, '1·2 + 2·3 + 3·4 + 4·5 = 120/3 = 40', { o: during(t, 0.8, 1) }); return; }
+  if (k === 6) { const X = (x) => 24 + x * 690; g.line([[X(0), 120], [X(0.5), 120]], { c: 'soft', w: 2 }); upto(6).forEach((i) => { const m = i + 1, hi = 1 / (m * (m + 1)), lo = 1 / ((m + 1) * (m + 2)), o = step(t, i, 6); g.rect(X(lo) + 1, 80, X(hi) - X(lo) - 2, 40, { c: HUE[i % 5], fill: 0.5, w: 1, o }); if (i < 3) mid(g, ['1/2', '1/6', '1/12'][i], X(hi), 138, { size: 14, c: 'soft', o }); if (i < 2) mid(g, ['2/(1·2·3)', '2/24'][i], X((lo + hi) / 2), i ? 62 : 100, { size: 15, o }); }); mid(g, '0', X(0), 138, { size: 14, c: 'soft' }); mid(g, 'all together they fill 1/2', 200, 190, { size: 16, c: 'green', o: during(t, 0.6, 1) }); say(g, '1/(1·2·3) + 1/(2·3·4) + … = 1/4', { o: during(t, 0.8, 1) }); return; }
+  const n = k === 4 ? 3 : Math.round(v.n), M = n + 1, W = 330 / (M - 1), top = F(M), Y = (x) => 214 - ((x + 2) / (top + 2)) * 160, X = (i) => 40 + (i - 1) * W, q = t * n; upto(n).forEach((i) => { const o = clamp(q - i), a = i + 1, d = a * 2 ** a; if (o <= 0) return; g.line([[X(a), Y(F(a))], [X(a + 1), Y(F(a))]], { c: 'soft', w: 1.5, dash: true, o }); g.line([[X(a + 1), Y(F(a))], [X(a + 1), mix(Y(F(a)), Y(F(a + 1)), o)]], { c: 'green', w: 4 }); if (n < 5 || i > n - 3) plate(g, `+${comma(d)}`, X(a + 1) - 24, Math.min(Y(F(a)) - 10, (Y(F(a)) + Y(F(a + 1))) / 2), { size: 14, c: 'green', o }); }); upto(M).forEach((i) => { g.dot([X(i + 1), Y(F(i + 1))], { c: 'yellow', r: 6 }); mid(g, i + 1, X(i + 1), 240, { size: 14, c: 'soft' }); }); say(g, `F(${M}) − F(1) = ${big(top)} − (−2) = ${comma(top + 2)}`);
+});
+
+export default { 37.8: swapping, 37.9: fitting, 37.1: reading, 37.2: folding, 37.3: geometric, 37.4: harmonic, 37.5: telescope, 37.6: areas, 37.7: unroll };

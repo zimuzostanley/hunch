@@ -1,6 +1,7 @@
 // Checks for the third pass, chapter 3. Growth is measured, not looked up.
 import assert from 'node:assert/strict';
 import { ordered, only, read } from './a-01.js';
+import { hard } from './a-hard.js';
 import { co, close, grab, judgeFlaw, plain, runCode, upto } from './kit.js';
 
 /** lg of a term like "3n^2 \lg n" or "2^n" at a given (large) n. */
@@ -34,7 +35,8 @@ export default {
       const [lo, hi] = grab(c, /\$(\d+)g\(n\) \\le f\(n\) \\le (\d+)g/); return judgeFlaw(q, [[/^Divide the left .*\$g\(n\) (\\le|\\ge) \\tfrac\{1\}\{(\d+)\}f/, (x) => x[1] === '\\le' && Number(x[2]) === lo, /keeps the direction/], [/^Divide the right one by (\d+)/, (x) => Number(x[1]) === hi], [/c_1 = \\tfrac\{1\}\{(\d+)\}\$ and \$c_2 = \\tfrac\{1\}\{(\d+)\}/, (x) => 1 / x[1] <= 1 / hi + 1e-12 && 1 / x[2] >= 1 / lo - 1e-12, /lower constant must be the smaller/], [/trick fails for O alone/, true], [/trick works for O alone/, false, /a lower bound on g/]]); }],
   'growth-by-logs': [
     (q) => { const [a, b] = grab(q.ask, /power \$n\^\{(\d+)\}\$ is far larger than \$(\d)\^n/), wins = (k) => 2 ** k * Math.log2(b) > a * k; let k = 40; while (k > 1 && wins(k - 1)) k--; return k; },
-    (q) => { if (/not \$O/.test(q.claim)) { const m = q.claim.match(/\$(\d*)n\^(\d)\$ is not \$O\(n(?:\^(\d))?\)/); return ordered(q, [Number(m[2]) > Number(m[3] || 1), 'the claim'], [q.needs.slice(1).every((x, i) => x.includes(i)), 'one chain']); } const m = plain(q.claim).match(/\$(\d*)n\^\{(\d+)\} = o/), f = (n) => Math.log2(co(m[1])) + Number(m[2]) * Math.log2(n) - n; assert.ok(f(1e4) < -1000 && f(1e6) < f(1e4)); assert.deepEqual([...q.needs[3]].sort(), [1, 2]); return ordered(q, [true, '']); }],
+    (q) => { if (/not \$O/.test(q.claim)) { const m = q.claim.match(/\$(\d*)n\^(\d)\$ is not \$O\(n(?:\^(\d))?\)/); return ordered(q, [Number(m[2]) > Number(m[3] || 1), 'the claim'], [q.needs.slice(1).every((x, i) => x.includes(i)), 'one chain']); } const m = plain(q.claim).match(/\$(\d*)n\^\{(\d+)\} = o/), f = (n) => Math.log2(co(m[1])) + Number(m[2]) * Math.log2(n) - n; assert.ok(f(1e4) < -1000 && f(1e6) < f(1e4)); assert.deepEqual([...q.needs[3]].sort(), [1, 2]); return ordered(q, [true, '']); },
+    (q) => hard.slowFast(q)],
   'growth-of-loops': [(q) => measure(q.show.code, q.options), (q) => measure(q.show.code, q.options)],
   'best-and-worst': [
     (q) => { const [n, i, j] = grab(q.ask, /has (\d+) values, .* positions (\d+) and (\d+) hold/), run = (A) => { let c = 0; const seen = new Proxy({}, {}); void seen; for (let a = 1; a < n; a++) for (let b = a + 1; b <= n; b++) { c++; if (A[a] === A[b]) return c; } return c; }, A = upto(n + 1), B = [...A]; B[j] = B[i]; assert.equal(runCode(q.show.code.replace('= A[j]', '== A[j]'), { A: B, n }), true); return [run(B), run(A)]; },

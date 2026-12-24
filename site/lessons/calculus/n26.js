@@ -5,7 +5,39 @@ import { seeded } from '../../books/kit.js';
 const rnd = seeded(20), WAIT = range(4000, () => -Math.log(1 - rnd())), EXP = (l) => (x) => l * Math.exp(-l * x);
 const flat = (x) => (x ? Math.exp(-1 / (x * x)) : 0), bell = (x, n) => { let s = 0, t = 1; for (let k = 0; 2 * k <= n; k++) { s += t; t *= (-x * x) / (k + 1); } return s; };
 
+/** A curve that is flat, then steep, then flat again, and its slope. s says how much it rises. */
+const HILL = (s) => { const e = (x) => 1 / (1 + Math.exp(-5 * (x - 1.5))); return [(x) => 0.4 + s * e(x), (x) => 5 * s * e(x) * (1 - e(x))]; };
+const total = (h, n = 300) => { let t = 0; for (let i = 0; i < n; i++) t += h((3 * (i + 0.5)) / n) * (3 / n); return t; };
+
 export default {
+  '26.6': {
+    title: 'Spin a curve and unroll its skin',
+    beats: [
+      { say: 'A curve above an axis. Take a short piece of it, at the height $y$.' },
+      { say: 'Spin the piece round the axis. It sweeps out a band of skin.', move: 4 },
+      { say: 'Slit the band and unroll it. It is a strip $2\\pi y$ long and as wide as the piece of curve.', move: 4 },
+      { say: 'Move to where the curve is steep. The step $dx$ along the axis is the same, but the slanted piece is longer: $ds = \\sqrt{1 + f\'(x)^2}\\,dx$. So the strip is wider.', move: 5 },
+      { say: 'Lay band beside band, from one end to the other. In the limit the skin is $\\int 2\\pi f(x)\\sqrt{1 + f\'(x)^2}\\,dx$.', move: 5 },
+      { say: 'Why not steps with flat edges, each $dx$ wide? Take more and more of them. Their edges never add up to the skin, because every one is too narrow by the same share as before.', move: 5 },
+      { say: 'Change the curve and the number of steps. For which curve do flat edges give the true skin?' },
+    ],
+    controls: [slider('s', 'rise', 0, 1.1, 0.01, 0.6, n2), slider('n', 'steps', 3, 60, 1, 12, n0)],
+    draw(g, at, v) {
+      const end = at(6), [f, df] = HILL(mix(1.1, v.s, end)), root = (x) => Math.hypot(1, df(x)), dx = 0.24, x0 = mix(0.35, 1.38, at(3)), x1 = x0 + dx, ds = Math.hypot(dx, f(x1) - f(x0)), y = (f(x0) + f(x1)) / 2, k = 0.16, all = at(4), step = Math.max(at(5), end), n = end ? v.n : Math.round(mix(5, 45, at(5)));
+      const ring = (x, r, a, b) => range(49, (i) => { const t = a + ((b - a) * i) / 48; return [x + k * r * Math.sin(t), r * Math.cos(t)]; }), band = (a, b, ra, rb, turn, o) => { const p = ring(a, ra, 0, turn), q = ring(b, rb, 0, turn); for (let i = 0; i < 48; i++) g.poly([p[i], q[i], q[i + 1], p[i + 1]], { ...o, w: 0 }); g.line(p, { ...o, w: 1.5 }); g.line(q, { ...o, w: 1.5 }); };
+      g.panel([10, 8, 252, 252], [-0.2, 3.3, -1.75, 1.75], () => {
+        g.line([[-0.2, 0], [3.3, 0]], { c: 'soft', w: 1, dash: true });
+        if (all > 0) { const m = 25, w = 3 / m; for (let i = 0; i < m * all; i++) { const a = i * w, b = a + w; g.poly([[a, f(a)], [b, f(b)], [b, -f(b)], [a, -f(a)]], { c: 'yellow', w: 1, fill: 0.22, o: 1 - 0.75 * step }); } g.line(ring(3 * all, f(3 * all), 0, 2 * PI), { c: 'yellow', w: 1.5, o: 1 - 0.75 * step }); }
+        if (step > 0) { const w = 3 / n; range(n, (i) => i * w).forEach((a) => { const r = f(a + w / 2); g.poly([[a, r], [a + w, r], [a + w, -r], [a, -r]], { c: 'red', w: 1, fill: 0.12, o: step }); g.line([[a, r], [a + w, r]], { c: 'red', w: 3, o: step }); g.line([[a, -r], [a + w, -r]], { c: 'red', w: 3, o: step }); }); }
+        g.plot((x) => -f(x), 0, 3, { c: 'blue', w: 1.5, o: 0.5 * all }); g.plot(f, 0, 3, { c: 'blue', w: 3, upto: at(0) });
+        if (all < 1) { const o = 1 - all; if (at(1) > 0) band(x0, x1, f(x0), f(x1), 2 * PI * at(1), { c: 'yellow', w: 1.5, fill: 0.3, o }); g.line([[x0, 0], [x0, f(x0)]], { c: 'green', w: 1.5, o: at(0) * o }); g.line([[x0, f(x0)], [x1, f(x1)]], { c: 'yellow', w: 6, o: at(0) * o }); if (at(3) > 0) { g.line([[x0, f(x0)], [x1, f(x0)]], { c: 'red', w: 3, o: at(3) * o }); g.line([[x1, f(x0)], [x1, f(x1)]], { c: 'soft', w: 2, o: at(3) * o }); } }
+      });
+      hud(g); const X = 330, L = 34 * 2 * PI * y * at(2), W = 72 * ds, keep = at(2) * (1 - all);
+      if (keep > 0) { g.poly([[X - W / 2, 34], [X + W / 2, 34], [X + W / 2, 34 + L], [X - W / 2, 34 + L]], { c: 'yellow', w: 1.5, fill: 0.35, o: keep }); g.text('unrolled', [X, 22], { size: 13, c: 'soft', o: keep }); g.text(`length 2πy = ${n2(2 * PI * y)}`, [394, 268], { align: 'right', size: 13, c: 'green', o: keep }); g.text(`width ds = ${n2(ds)}`, [394, 288], { align: 'right', size: 13, c: 'yellow', o: keep }); }
+      if (at(3) > 0 && all < 1) g.text(`dx = ${n2(dx)}`, [14, 288], { align: 'left', size: 13, c: 'red', o: at(3) * (1 - all) });
+      if (all > 0) { const S = 2 * PI * total((x) => f(x) * root(x)), F = 2 * PI * total(f, n), bar = (yy, a, c, o) => g.rect(276, yy, (112 * a) / 32, 14, { c, fill: 0.8, w: 0, o }); g.text(`skin ${n2(S * all)}`, [276, 88], { align: 'left', size: 14, bold: true, c: 'yellow', o: all }); bar(98, S * all, 'yellow', all); if (step > 0) { g.text(`flat edges ${n2(F)}`, [276, 148], { align: 'left', size: 14, bold: true, c: 'red', o: step }); bar(158, F, 'red', step); g.text(`${n0(n)} steps`, [276, 194], { align: 'left', size: 13, c: 'soft', o: step }); } }
+    },
+  },
   '26.3': {
     title: 'Measuring a bent line with straight pieces',
     beats: [

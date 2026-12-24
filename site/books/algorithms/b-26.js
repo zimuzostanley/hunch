@@ -1,5 +1,5 @@
 // Chapter 26: flows, what limits them, and what can be written as a flow.
-import { PUT, S, and, comma, fixed, flawed, int, num, nums, oneOf, pick, pickOf, placed, proof, range, sample, set, shuffle, sum, tc, terms, text } from './b-lib.js';
+import { PUT, S, and, comma, fixed, flawed, int, num, nums, oneOf, pick, pickOf, placed, proof, range, sample, set, shuffle, sum, tc, terms, text, thin } from './b-lib.js';
 
 const AT = { s: [0, 0.5], a: [0.3, 0], b: [0.3, 1], c: [0.7, 0], d: [0.7, 1], t: [1, 0.5] }, IN = ['a', 'b', 'c', 'd'], INF = Infinity;
 /** The pipes of a small network, always from left to right except the two upright ones, which may point either way. */
@@ -67,7 +67,7 @@ const diamond = (r) => { const M = int(r, 2, 99) * 10 ** int(r, 1, 4), m = pick(
   return nums(`From s two edges of capacity ${comma(M)} go to a and to b, and from a and b two edges of capacity ${comma(M)} go to t. An edge a→b has capacity ${m}. How many augmentations are needed if one always picks the worst path, using a→b forwards and backwards in turn? How many with shortest paths?`, [['Worst', (2 * M) / m], ['Shortest', 2]], [`Along s→a→b→t only ${m} fits${m === 1 ? '' : ' at a time'}. Then s→b→a→t takes that back, and again only ${m} fits.`, `The largest flow is $2 \\cdot ${tc(M)} = ${tc(2 * M)}$, so that takes $${tc(2 * M)} / ${m} = ${tc((2 * M) / m)}$ augmentations.`, 'Shortest paths have two edges: s→a→t and s→b→t. Two augmentations fill everything.', 'The number of steps in the bad case depends on the size of the numbers written on the edges. With shortest paths it is at most about nm, whatever the numbers are.'], { data: { M, m } }); };
 const critical = (r) => { const n = int(r, 6, 60) * 2, m = n * int(r, 2, 8), k = int(r, 3, 9);
   return flawed(r, `With shortest augmenting paths, in a network of ${n} vertices and ${m} edges, a given edge u→v is filled up completely (is critical) at most ${n / 2} times.`, [
-    [`When u→v is on a shortest path, v is one step further from s than u.`],
+    ['When u→v is on a shortest path, v is one step further from s than u.', 'A shortest path may skip levels: when u→v is on it, v can be several steps further from s than u.', 'With the edge u→v one gets from u to v in a single step. So v is never more than one step further.'],
     [`Before it can be filled again, some flow must be taken back. Then a shortest path uses v→u, and u is one step further than v.`, `Before it can be filled again, some other edge into v must be emptied. Then a shortest path uses that edge.`, 'Room on u→v comes back in one way only: a path goes against it, from v to u.'],
     [`Distances from s in the residual network never fall. So the distance of u has grown by at least 2 between the two times.`, `Distances from s in the residual network never rise. So the distance of u has fallen by at least 2 between the two times.`, 'Augmenting removes steps, and adds only steps that lead one level back. So distances can’t fall, but they can rise.'],
     [`That distance is below ${n} as long as u can be reached. So there are at most about ${n} / 2 = ${n / 2} such times.`],
@@ -77,7 +77,8 @@ const levels = (r) => { const E = withCaps(r, pipes(r), 1, 9), f = E.map(() => 0
 
 // ---------- Problems that are flows in disguise
 const disjoint = (r) => { const W = ['a', 'b', 'c', 'd', 'e', 'f'], P = { s: [0, 0.5], a: [0.28, 0], b: [0.24, 0.5], c: [0.28, 1], d: [0.72, 0], e: [0.76, 0.5], f: [0.72, 1], t: [1, 0.5] }, E = [...['a', 'b', 'c'].map((x) => ['s', x]), ...['d', 'e', 'f'].map((x) => [x, 't'])], mid = shuffle(r, [['a', 'd'], ['a', 'e'], ['b', 'e'], ['c', 'e'], ['c', 'f'], ['a', 'b'], ['c', 'b'], ['d', 'e'], ['f', 'e'], ['e', 'd'], ['b', 'c']]), use = []; for (const e of mid) if (use.length < 6 && !use.some((x) => x[0] === e[1] && x[1] === e[0])) use.push(e); const all = [...E, ...use].filter(() => r() < 0.93).map((e) => [...e, 1]), M = most(all); void W; if (M.value < 1) return null; const side = M.S.filter((x) => x !== 's'), cut = all.filter(([a, b]) => M.S.includes(a) && !M.S.includes(b)); if ((all.filter((e) => e[0] === 's').length === M.value && r() < (M.value === 3 ? 0.2 : 0.7)) || (M.value === 2 && r() < 0.6)) return null; void side;
-  return num('Messengers go from s to t along the arrows. No two may use the same arrow, but they may meet at a vertex. How many can go at most?', M.value, [`Give each arrow capacity 1. A flow of whole numbers with value k splits into k routes that share no arrow.`, `${cut.length === 1 ? 'The arrow' : 'The arrows'} ${cut.map(E1).join(', ')} ${cut.length === 1 ? 'is' : 'are'} a cut: without ${cut.length === 1 ? 'it' : 'them'} nobody gets through. So ${M.value} is the most.`, `And ${M.value} can go, since the largest flow equals the least cut and can be taken in whole numbers.`], placed(P, all.map(([a, b]) => [a, b]), true)); };
+  const up = (v) => (v === 's' || v === 't' ? v : v.toUpperCase()), apart = most([...all.map(([a, b]) => [up(a), b, 1]), ...W.map((v) => [v, up(v), 1])]).value;
+  return nums('Messengers go from s to t along the arrows. No two may use the same arrow, but they may meet at a vertex. How many can go at most? And how many if no two may meet anywhere on the way?', [['May meet', M.value], ['May not meet', apart]], [`Give each arrow capacity 1. A flow of whole numbers with value k splits into k routes that share no arrow.`, `${cut.length === 1 ? 'The arrow' : 'The arrows'} ${cut.map(E1).join(', ')} ${cut.length === 1 ? 'is' : 'are'} a cut: without ${cut.length === 1 ? 'it' : 'them'} nobody gets through. So ${M.value} is the most.`, `And ${M.value} can go, since the largest flow equals the least cut and can be taken in whole numbers.`, `If they may not meet, split each vertex between s and t into an entry and an exit, joined by an arrow of capacity 1. The largest flow is then ${apart}.`], placed(P, all.map(([a, b]) => [a, b]), true)); };
 const PLACES = [['a pumping station', 'litres'], ['a sorting office', 'parcels'], ['a border post', 'lorries'], ['a router', 'packets'], ['a railway station', 'trains'], ['a warehouse', 'pallets']];
 const modelling = (r) => { const t = int(r, 0, 3), [place, what] = pick(r, PLACES), k = int(r, 3, 95), n = int(r, 2, 60);
   const ask = [`Besides the limits on the edges, at most ${k} ${what} an hour may pass through one vertex, ${place} v.`, `The ${what} start at ${n} places, each of which can send as many as it likes, and all go to one t.`, `Between u and v the ${what} can go either way, at most ${k} an hour in each direction, so there are edges both ways.`, `Each edge should carry a whole number of ${what} an hour, and all capacities are whole numbers from 1 to ${k}.`][t];
@@ -92,11 +93,34 @@ const matchFlaw = (r) => { const a = int(r, 4, 40), b = int(r, 4, 40), k = Math.
     [`So the job edges with 1 are a plan for ${k} people.`],
   ], ['The capacity of the edges in the middle must be larger than 1.', 'With more people than jobs the flow can’t have whole numbers.'], { data: { a, b, k }, moral: 'Both directions are needed: every plan is a flow, and some largest flow is a plan.' }); };
 
+const routesProof = (r) => { const k = int(r, 3, 990);
+  return proof(PUT, `At least ${k} edges must be taken away so that no way leads from s to t any more, and some ${k} are enough. Then there are ${k} routes from s to t of which no two share an edge, and there are never more.`, [
+    [`Give each edge the capacity 1. Without the edges that leave S no way leads to t. So each cut costs at least ${k}.`, []],
+    [`So the largest flow has a value of at least ${k}, and one can choose it so that each edge carries 0 or 1.`, [0]],
+    ['From s follow edges that carry 1. The walk can only end at t. Set its edges to 0: a flow that is worth 1 less is left.', [1]],
+    [`This can be done again and again, and gives ${k} routes that share no edge.`, [2]],
+    [`Take ${k} edges that cut t off. Each route needs one of them, and routes without a common edge need different ones. So there are at most ${k}.`, []],
+    [`So the largest number of such routes is exactly ${k}.`, [3, 4]],
+  ], ['Turn the edges into pipes of capacity 1, and use that the largest flow equals the cheapest cut.', 'The number of routes and the number of edges that cut them off are always the same. This is Menger’s theorem.'], { data: { k } }); };
+const meetProof = (r) => { const k = int(r, 3, 990);
+  return proof(PUT, `No edge leads straight from s to t. At least ${k} vertices, other than s and t, must be taken away to cut t off from s, and some ${k} are enough. Then ${k} routes from s to t meet only at s and t.`, [
+    [`Make v₁ and v₂ of each vertex v but s and t, with v₁→v₂ of capacity 1. Edges into v go to v₁, edges out of v leave v₂, with a capacity above ${k}.`, []],
+    [`Taking away ${k} vertices that cut t off means cutting their inner edges. So some cut costs ${k}.`, [0]],
+    [`A cut for less than ${k} would have inner edges only. Taking away their vertices would cut t off, and they are too few. So no cut is cheaper.`, [0]],
+    [`So the largest flow has the value ${k}, and one can choose it in whole numbers.`, [1, 2]],
+    [`It splits into ${k} routes that carry 1 each.`, [3]],
+    ['Only 1 fits through v₁→v₂. So no vertex other than s and t lies on two of them.', [4]],
+  ], ['A limit on a vertex becomes a limit on an edge if the vertex is split in two.', 'So the same theorem holds for vertices as for edges: as many separate routes as vertices that are needed to cut them.'], { data: { k } }); };
+/** People and jobs with one person too many for some group: the smallest such group is what s still reaches when the flow is largest. */
+const tooFew = (r) => { const n = pick(r, [6, 7, 7]), V = 'ABCDEFG'.slice(0, n).split(''), J = V.map(() => sample(r, range(1, n), pick(r, [2, 2, 3, 3, 4])).sort()), held = {}; const give = (i, seen) => J[i].some((j) => { if (seen.has(j)) return false; seen.add(j); if (held[j] === undefined || give(held[j], seen)) { held[j] = i; return true; } return false; }); const none = V.map((_, i) => i).filter((i) => !give(i, new Set())); if (none.length !== 1) return null;
+  const got = new Set(none), jobs = new Set(); for (const i of got) for (const j of J[i]) { jobs.add(j); got.add(held[j]); } const G = [...got].sort(), Q = [...jobs].sort(); if (G.length < 3 || G.length === n || (G.length === 3 && r() < 0.4) || (G.length === n - 1 && r() < 0.85)) return null;
+  return text('The table says who can do which jobs. Each job is for one person. Not everyone can get a job. Find the reason: a group of people who together can do fewer jobs than there are people in it. Give the smallest such group, in alphabetical order.', G.map((i) => V[i]), 'like A C D', [`Give out as many jobs as possible, as in ${Object.entries(held).sort((a, b) => a[1] - b[1]).map(([j, i]) => `${V[i]} ${j}`).join(', ')}. Then ${V[none[0]]} has none.`, `Search on from ${V[none[0]]}: each job a person can do leads to whoever holds it, and from there to that person’s other jobs. This reaches ${G.map((i) => V[i]).join(', ')} and the jobs ${Q.join(', ')}.`, `These ${G.length} people share ${Q.length} jobs. So one of them goes without, however the jobs are given out.`, 'This is the search in the residual network. What s still reaches is the cheapest cut. Hall’s theorem says: if no group has too few jobs, everyone can get one.'], { show: { table: { head: ['Person', 'Jobs'], rows: V.map((v, i) => [v, J[i].join(', ')]) } } }); };
+
 void and; void terms;
 export default [26, 'Flows and cuts',
   S('flow-balance', 'What flows in flows out', '26.1', [1200, 60, missing], [1450, 90, across]),
   S('residual-paths', 'Taking flow back', '26.2', [1500, 100, pushBack], [1600, 110, stillReach]),
-  S('cut-arguments', 'Cuts that prove it', '26.3', [1700, 130, raise], [1750, 120, oneOf(weakProof, latticeProof)], [1800, 120, doneFlaw], [1950, 170, howMany]),
+  S('cut-arguments', 'Cuts that prove it', '26.3', [1700, 130, raise], [1750, 120, oneOf(weakProof, latticeProof)], [1800, 120, doneFlaw], [1950, 170, thin(howMany, { 1: 0.6, 2: 0.55 })]),
   S('flow-speed', 'Which path to push along', '26.4', [1450, 70, diamond], [1700, 160, levels], [1900, 130, critical]),
-  S('flow-models', 'Flows in disguise', '26.5', [1450, 50, modelling], [1650, 110, disjoint], [1800, 120, matchFlaw]),
+  S('flow-models', 'Flows in disguise', '26.5', [1450, 50, modelling], [1650, 110, thin(disjoint, { '1 1': 0.43, '2 2': 0.5 })], [1800, 120, matchFlaw], [2000, 160, oneOf(routesProof, meetProof)], [2100, 180, tooFew]),
 ];

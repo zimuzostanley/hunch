@@ -102,9 +102,9 @@ export default {
     'A billion keys are too many to keep in memory. But maybe you only need to know: is this key certainly not there?',
     ['Keep only bits. For each key, three functions choose three places, and these bits are set to 1.', 5],
     'Question: look at the three bits of the key. If one is 0, the key was never added. That’s certain.',
-    'If all three are 1, the key is probably there. But other keys may have set them. That’s a false alarm.',
+    'If all three are 1, the key may be there. But other keys may have set these bits. Then it’s a false alarm.',
     'How many functions are best? Too few: one lucky bit is enough. Too many: the table fills with ones. Best is when half the bits are 1.',
-    'With 10 bits per key and 7 functions, there’s about 1% false alarm, however long the keys are.',
+    'With 10 bits per key and 7 functions, about 1 in 100 keys that aren’t there gives a false alarm, however long the keys are.',
     'Choose the space per key and the number of functions.',
   ], [slide('b', 'bits per key', 4, 20, 10), slide('k', 'functions', 1, 16, 7)], (g, at, v) => {
     const plot = (b, k, o, up) => { const top = Math.max(bloomErr(1, b), bloomErr(16, b)) * 1.08, u = [0.01, 0.02, 0.05, 0.1, 0.2].find((q) => top / q < 5.5), F = frame(50, 30, 310, 170, 16, top); axes(g, F, 'k', 'false alarms', { o, xt: [2, 4, 6, 8, 10, 12, 14, 16], yt: upto(Math.floor(top / u)).map((i) => (i + 1) * u), yn: (y) => `${Math.round(y * 100)}%` }); curve(g, F, (x) => bloomErr(x, b), { from: 1, c: 'yellow', upto: up, o }); if (k) g.dot([F.X(k), F.Y(bloomErr(k, b))], { r: 6, c: 'red', o }); }; const pct = (x) => `${x >= 0.01 ? dp(x * 100, 1) : dp(x * 100, 3)}%`;
@@ -128,7 +128,7 @@ export default {
     ['A', 'B', 'C'].forEach((k, i) => { mid(g, `${k}: ${N[k]} times`, 110 + i * 100, 40, { size: 15, bold: true, c: col[k], o: step(t, i, 3) || (t > 0 ? 0.2 : at(0) * 0.6) }); }); mid(g, look ? 'B: smallest of 14, 4, 4. That is 4' : at(2) > 0 ? '14 = 10 for A + 4 for B' : t > 0 ? 'each arrival counts once in every row' : '15 counters', 200, 246, { size: 16, bold: true, c: look ? 'yellow' : at(2) > 0 ? 'red' : 'ink', o: at(3) || at(2) || t || at(0) });
   }),
   11.9: film('Which table for the job', [
-    'Six structures, one question each. Start at the top, and stop at the first yes.',
+    'Which structure is right? Four questions decide. Start at the top, and stop at the first yes.',
     'Do you need neighbours, the smallest key, or a range? Hashing destroys the order. Take a search tree.',
     'Do the keys themselves not fit into memory? Then give up some certainty: a Bloom filter for “is it there”, a sketch for “how often”.',
     'Is there room for a slot per possible key? Then no hashing at all: direct addressing.',

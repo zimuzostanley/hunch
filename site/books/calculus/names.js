@@ -26,7 +26,7 @@ export default {
   'what-linear-gives': { 1600: 'With $A$ and $B$ free this is the general solution: one particular solution, plus all solutions of the homogeneous equation.', 1700: '$W$ is called the Wronskian of the two solutions.' },
   'the-right-guess': { 1450: 'This is the method of undetermined coefficients: guess the form, then find the numbers.' },
   'roots-and-motion': { 1250: 'On the border the motion is critically damped. With real, different roots it is overdamped, and with roots that are not real it is underdamped and swings.', 1550: 'This is the underdamped case.', 1800: (q) => `This is the ${/double root/.test(q.steps.join()) ? 'critically damped' : 'overdamped'} case.` },
-  'far-from-rest': { 1450: 'A law without any chance in it, whose near starts still part like this, is called chaotic.', 1550: 'Such a loop is called a limit cycle.' },
+  'far-from-rest': { 1450: 'A law without any chance in it, whose near starts still part like this, is called chaotic.', 1550: 'Such a loop is called a limit cycle. The best known one belongs to the Van der Pol oscillator, a circuit that feeds small swings and damps large ones.' },
   'archimedes-nesting': { 1650: 'Intervals that lie one inside the other like this are called nested.' },
 };
 

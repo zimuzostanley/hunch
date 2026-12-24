@@ -1,5 +1,5 @@
 // Chapter 1, second pass: types, tables, pictures of one variable, and what to do with what you see.
-import { int, pick, choose, shuffle, sample, round, P, X, sum, mean, asc, median, clean, range, distinct, num, nums, table, code, pickOf, fixed, histogram, cap, THINGS, SERVICES } from './kit.js';
+import { int, pick, choose, shuffle, sample, round, P, X, sum, mean, asc, median, clean, range, distinct, num, nums, table, code, pickOf, square, fixed, histogram, cap, THINGS, SERVICES } from './kit.js';
 
 const UNITS = ['request', 'order', 'patient', 'customer', 'delivery', 'student', 'support ticket', 'flight', 'match', 'device'];
 const TYPES = {
@@ -87,6 +87,27 @@ export default [
         [`Heads per batch: ${heads.join(', ')}. This variable is discrete numerical, though one flip is categorical.`, `Exactly ${j} happens in ${k} of ${g} batches: $${X(k / g, 3)}$.`, `Theory: $\\binom{${b}}{${j}} / 2^{${b}} = ${choose(b, j)} / ${2 ** b} = ${X(p, 4)}$.`, 'The gap between a relative frequency and the probability behind it is what inference is about.'], code(range(g, (i) => flips.slice(i * b, i * b + b).join(' ')).reduce((rows, x, i) => { if (i % 2) rows[rows.length - 1] += `   ${x}`; else rows.push(x); return rows; }, [])));
     }],
   ] },
+  { id: 'same-data-bins', name: 'One sample, several histograms', lesson: '1', rungs: [
+    [1150, 60, (r) => {
+      const s = 10 * int(r, 0, 6), k = pick(r, [2, 3]), c = range(6, () => int(r, 1, 14)), big = range(6 / k, (i) => sum(c.slice(k * i, k * i + k))), top = Math.max(...big), [thing, unit] = pick(r, THINGS);
+      if (big.filter((v) => v === top).length > 1) return null;
+      return num(`${thing} (${unit}), counted in bins 5 wide. The same values are drawn again in bins ${5 * k} wide, the first one starting at ${s}. How many values are in the tallest bar?`, top, [
+        `Each new bin takes in ${k} old ones: ${big.map((v, i) => `$${c.slice(k * i, k * i + k).join(' + ')} = ${v}$`).join(', ')}.`,
+        `The tallest holds ${top}, from ${s + 5 * k * big.indexOf(top)} to ${s + 5 * k * (big.indexOf(top) + 1)}. No value has moved. Only the grouping is new.`,
+      ], table(['Bin', 'Count'], c.map((v, i) => [`${s + 5 * i} to ${s + 5 * i + 5}`, v])));
+    }],
+    [1350, 70, (r) => {
+      const s = 10 * int(r, 1, 6), c = range(6, () => int(r, 1, 14)), at0 = [c[0] + c[1], c[2] + c[3], c[4] + c[5]], at5 = [c[0], c[1] + c[2], c[3] + c[4], c[5]], late = r() < 0.5, [thing, unit] = pick(r, THINGS), say = (v) => v.join(', ');
+      // The options cross the two starts with counts that are right and counts that have some values in the bin next door.
+      const slip = pick(r, [-1, 1]) * int(r, 1, 3), slipped = (v) => v.map((x, i) => x + (i === 1 ? slip : i === 2 ? -slip : 0)), show = (l, ok) => say(ok ? (l ? at5 : at0) : slipped(l ? at5 : at0));
+      if (Math.min(...slipped(at0), ...slipped(at5)) < 1) return null;
+      return square(r,`${thing} (${unit}), counted in bins 5 wide. Which counts belong to the same values in bins 10 wide, the first one starting at ${late ? s - 5 : s}?`, show, [late, [!late]], [true, [false]], [
+        late ? `The first bin runs from ${s - 5} to ${s + 5} and holds only the ${c[0]} values from ${s} up. Then the old bins join two by two: ${c[1]} + ${c[2]} and ${c[3]} + ${c[4]}. The last ${c[5]} stand alone.` : `The old bins join two by two: ${c[0]} + ${c[1]}, ${c[2]} + ${c[3]} and ${c[4]} + ${c[5]}.`,
+        `So the counts are ${say(late ? at5 : at0)}. Started ${late ? `at ${s}` : '5 earlier'}, they would be ${say(late ? at0 : at5)}.`,
+        'One sample, and two pictures that may look quite different. Before you trust a hump, move the edges.',
+      ], table(['Bin', 'Count'], c.map((v, i) => [`${s + 5 * i} to ${s + 5 * i + 5}`, v])));
+    }],
+  ] },
   { id: 'histogram-shape', name: 'Reading the shape of a histogram', lesson: '1.7', rungs: [
     [1100, 30, (r) => {
       const at = int(r, 0, 4), kind = ['sym', 'right', 'left', 'flat', 'two'][at], H = shaped(r, kind), [thing, unit] = pick(r, THINGS);
@@ -128,7 +149,7 @@ export default [
     }],
     [1650, 110, (r) => {
       const s = 10 * int(r, 1, 6), c = range(8, () => int(r, 1, 14)), peaks = (h) => h.filter((x, i) => (i === 0 || x > h[i - 1]) && (i === h.length - 1 || x > h[i + 1])).length, flat = (h) => h.some((x, i) => i && x === h[i - 1]);
-      const A = range(4, (i) => c[2 * i] + c[2 * i + 1]), B = [c[0], c[1] + c[2], c[3] + c[4], c[5] + c[6], c[7]], pa = peaks(A), pb = peaks(B); if (flat(A) || flat(B) || pa === pb || r() < (pa + pb > 3 ? 0 : 0.5)) return null;
+      const A = range(4, (i) => c[2 * i] + c[2 * i + 1]), B = [c[0], c[1] + c[2], c[3] + c[4], c[5] + c[6], c[7]], pa = peaks(A), pb = peaks(B); if (flat(A) || flat(B) || pa === pb || r() < (pa + pb > 3 ? 0 : pa > pb ? 0.92 : 0.85)) return null;
       return nums(`The counts below use bins 5 wide. Redraw them with bins 10 wide, first with a bin starting at ${s}, then with a bin starting at ${s + 5} (part-filled end bins are kept). Count a peak as a bar taller than every bar beside it. How many peaks does each picture have?`, [[`Bins from ${s}`, pa], [`Bins from ${s + 5}`, pb]],
         [`From ${s}: ${A.join(', ')}, which has ${pa} peak${pa > 1 ? 's' : ''}.`, `From ${s + 5}: ${B.join(', ')}, which has ${pb} peak${pb > 1 ? 's' : ''}.`, 'Same data, same width, and a bump appears or vanishes when the bin edges move by 5. A feature has to survive such changes before it is evidence of anything.'], table(['Bin', 'Count'], c.map((x, i) => [`${s + 5 * i} to ${s + 5 * i + 5}`, x])));
     }],

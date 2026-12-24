@@ -1,6 +1,7 @@
 // Checks for the third pass, chapter 21. A real van Emde Boas tree runs here, built by insertion as in the book, with counters; the questions keep plain sets instead.
 import assert from 'node:assert/strict';
 import { only, ordered } from './a-01.js';
+import { hard } from './a-hard.js';
 import { judgeFlaw, plain, rows, upto } from './kit.js';
 
 const amount = (x) => Number(String(x).replace(/,/g, ''));
@@ -36,7 +37,8 @@ export default {
   'next-key-exits': [
     (q) => { const V = build(8, held(q)), X = listOf(plain(q.ask).match(/next key after (.*?), one at a time/)[1]); return X.map((x) => { V.next(x); return V.how; }).join(' '); },
     (q) => { const K = held(q), V = build(8, K), [x] = nat(q.ask, /Successor\((\d+)\) runs/), log = [], y = V.next(x, log); assert.equal(y, Math.min(...K.filter((k) => k > x))); return [y, log.length]; },
-    (q) => only(q, (o, i) => { const [, min, max, ...c] = rows(q)[i], set = (t) => (t === '–' ? [] : String(t).split(' ').map(Number)), C = c.slice(0, 4).map(set), sum = set(c[4]), all = [min, ...C.flatMap((L, h) => L.map((l) => 4 * h + l))]; if (new Set(all).size < all.length) return true; const V = build(4, all); return V.min !== min || V.max !== max || V.used().join() !== sum.join(); })],
+    (q) => only(q, (o, i) => { const [, min, max, ...c] = rows(q)[i], set = (t) => (t === '–' ? [] : String(t).split(' ').map(Number)), C = c.slice(0, 4).map(set), sum = set(c[4]), all = [min, ...C.flatMap((L, h) => L.map((l) => 4 * h + l))]; if (new Set(all).size < all.length) return true; const V = build(4, all); return V.min !== min || V.max !== max || V.used().join() !== sum.join(); }),
+    (q) => hard.nextFlaw(q)],
   'door-empties': [
     (q) => { const V = build(8, held(q)), [x] = nat(q.ask, /Now (\d+) is deleted/); V.remove(x); return [V.min, V.max, V.used().length]; },
     (q) => { const V = build(4, held(q)), k = ['two', 'three', 'four'].indexOf(q.ask.match(/deleted (\w+) times/)[1]) + 2, out = []; for (let i = 0; i < k; i++) { V.remove(V.min); out.push(Math.floor(V.min / 4)); } return [...out, ...V.used()].join(' '); },

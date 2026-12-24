@@ -23,7 +23,7 @@ export default {
         if (at(4) > 0 && end < 1) for (const s of [-0.6, 0.6, 0.93, 1.07, 1.6, 3.6]) g.line(follow(f, 0, s, 0.02 + 7.98 * at(4)), { c: s < 1 ? 'blue' : 'yellow', w: 2.5, o: 1 - end });
         const o = Math.max(at(2), end); if (o > 0) { g.line(P, { c: 'yellow', w: 4, o }); g.dot(P[0], { r: 5, c: 'yellow', o }); g.dot(P[P.length - 1], { r: 6, c: 'yellow', o }); }
       }, true);
-      hud(g); g.text('time', [384, 282], { align: 'right', size: 13, c: 'soft' }); g.text(`now at ${P[P.length - 1][1].toFixed(7)}`, [20, 282], { align: 'left', size: 14, bold: true, c: 'yellow', o: Math.max(at(2), end) });
+      hud(g); g.text('time', [384, 282], { align: 'right', size: 13, c: 'soft' }); g.text(`now at ${P[P.length - 1][1].toFixed(5)}`, [20, 282], { align: 'left', size: 14, bold: true, c: 'yellow', o: Math.max(at(2), end) });
     },
   },
   '36.2': {
@@ -38,7 +38,7 @@ export default {
     ],
     controls: [slider('p', 'power of h', 0.3, 1.5, 0.05, 1, n2), slider('h', 'start height', 0.4, 3.6, 0.05, 2.4, n1)],
     draw(g, at, v) {
-      const end = at(5), p = mix(0.5, v.p, end), T = 8, H = (h0, s, t) => { if (t < s) return null; const u = t - s; if (Math.abs(p - 1) < 1e-6) return h0 * Math.exp(-u); const b = h0 ** (1 - p) - (1 - p) * u; return p < 1 && b <= 0 ? 0 : b ** (1 / (1 - p)); }, C = (h0, s, X, m = 160) => range(m + 1, (i) => [s + ((X - s) * i) / m, H(h0, s, s + ((X - s) * i) / m)]), h0 = mix(2.6, v.h, end), t = end > 0 ? T : 0.01 + (T - 0.01) * Math.max(0.36 * at(0), at(1)), now = H(h0, 0, t);
+      const end = at(5), p = mix(0.5, v.p, end), T = 8, H = (h0, s, t) => { if (t < s) return null; const u = t - s; if (Math.abs(p - 1) < 1e-6) return h0 * Math.exp(-u); const b = h0 ** (1 - p) - (1 - p) * u; return p < 1 && b <= 0 ? 0 : b ** (1 / (1 - p)); }, C = (h0, s, X, m = 160) => range(m + 1, (i) => [s + ((X - s) * i) / m, H(h0, s, s + ((X - s) * i) / m)]), h0 = mix(2.6, v.h, end), t = end > 0 ? T : 0.01 + (T - 0.01) * Math.max(0.22 * at(0), at(1)), now = H(h0, 0, t);
       g.panel([14, 40, 84, 200], [0, 1, 0, 4], () => { g.rect(0.12, 0, 0.76, Math.max(0.001, now), { c: 'blue', w: 0, fill: 0.5 }); g.line([[0.12, 4], [0.12, 0], [0.42, 0]], { c: 'ink', w: 3 }); g.line([[0.58, 0], [0.88, 0], [0.88, 4]], { c: 'ink', w: 3 }); }, true);
       g.panel([112, 40, 276, 200], [0, T, -0.15, 4], () => {
         if (at(4) > 0) field(g, (x, y) => (y > 0 ? -(y ** p) : 0), [0, T, 0, 4], 14, 12, at(4)); g.line([[0, 0], [T, 0]], { c: 'soft', w: 1.5 }); g.line([[0, 0], [0, 4]], { c: 'soft', w: 1.5 });

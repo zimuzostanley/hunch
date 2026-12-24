@@ -1,5 +1,5 @@
 // Chapter 16, the formula sheet and decision guide, second pass: choosing a test, reading a report, tables, code, degrees of freedom, variance rules, models, and planning.
-import { int, pick, sample, round, P, X, gb, mean, ss, range, num, nums, table, code, pickOf, fixed, tInv, chiInv, WHAT, EVENTS } from './kit.js';
+import { int, pick, sample, round, P, X, gb, mean, ss, range, num, nums, table, code, pickOf, square, fixed, tInv, chiInv, WHAT, EVENTS } from './kit.js';
 
 export const film = { 'choose-a-test': '16.1' };
 
@@ -46,8 +46,8 @@ export default [
       const s1 = int(r, 10, 30) / 10, s2 = int(r, 10, 40) / 10, z1 = int(r, 21, 32) / 10, z2 = int(r, 2, 17) / 10, a = round(s1 * z1, 1), b = round(s2 * z2, 1), se = Math.hypot(s1, s2), z = (a - b) / se, [what] = pick(r, WHAT);
       if (Math.abs(Math.abs(z) - 1.96) < 0.1) return null; const sig = Math.abs(z) > 1.96, S = (v) => `The difference is ${v} standard errors: ${v === P(z, 2) && !sig ? 'not significant' : Number(v.replace('−', '-')) > 1.96 ? 'significant' : 'not significant'}`;
       return pickOf(r, `Two separate studies estimate the effect of a change on mean ${what}. Study A: ${P(a)}, standard error ${P(s1)}, significant at 5%. Study B: ${P(b)}, standard error ${P(s2)}, not significant. Is A's effect different from B's, at the 5% level?`, S(P(z, 2)), ['Yes, since one is significant and the other is not', S(P((a - b) / (s1 + s2), 2)), S(P((a - b) / s1, 2)), S(P((a - b) / Math.abs(s1 - s2 || 1), 2))], [
-        `Test the difference itself: $${X(a)} - ${X(b)} = ${X(a - b)}$, with standard error $\\sqrt{${X(s1)}^2 + ${X(s2)}^2} = ${X(se, 2)}$.`,
-        `$${X(a - b)}/${X(se, 2)} = ${X(z, 2)}$, ${sig ? 'beyond' : 'short of'} 1.96.`,
+        `Test the difference itself: $${X(a)} - ${X(b)} = ${X(a - b)}$, with standard error $\\sqrt{${X(s1)}^2 + ${X(s2)}^2} \\approx ${X(se, 4)}$.`,
+        `$${X(a - b)}/${X(se, 4)} \\approx ${X(z, 2)}$, ${sig ? 'beyond' : 'short of'} 1.96.`,
         'That one result crosses a line and another does not says nothing about their difference. Two nearly equal results can sit on either side of the line.',
       ]);
     }],
@@ -113,7 +113,9 @@ export default [
   { id: 'variance-toolkit', name: 'Squares, links and mixtures', lesson: '16.2', rungs: [
     [1350, 80, (r) => {
       const m = int(r, 3, 40), s = int(r, 2, 15), k = pick(r, [1, 1, 2, 3, 5, 10]), [thing, cost] = pick(r, [['The side of a square tile', 'area'], ['The error of a forecast', 'penalty, the error squared'], ['The current in a wire', 'heating, the current squared'], ['The speed of a car', 'energy, the speed squared']]), v = k * (m * m + s * s);
-      return pickOf(r, `${thing} varies, with mean ${m} and SD ${s}. What is the mean ${cost}${k > 1 ? `, times ${k}` : ''}?`, gb(v), [k * m * m, k * (m + s) ** 2, k * k * (m * m + s * s), k * (m * m - s * s), k * s * s].filter((w) => w > 0 && w !== v).map((w) => gb(w)), [
+      if (m <= s) return null;
+      const off = [m * m, (m + s) ** 2, m * m - s * s, (m - s) ** 2], ask = `${thing} varies, with mean ${m} and SD ${s}. What is the mean ${cost}${k > 1 ? `, times ${k}` : ''}?`;
+      return (k > 1 ? (steps) => square(r, ask, (a, b) => gb(a * b), [m * m + s * s, off], [k, [k * k]], steps) : (steps) => pickOf(r, ask, gb(v), sample(r, off, 3).map((w) => gb(w)), steps))([
         `The variance is the mean square minus the squared mean, so the mean square is $${m}^2 + ${s}^2 = ${m * m + s * s}$.`,
         k > 1 ? `Times ${k}: ${gb(v)}. A constant comes straight out of a mean.` : `Squaring the mean gives only ${gb(m * m)}. The spread adds the other ${gb(s * s)}.`,
         'Values above the mean gain more by squaring than values below it lose. So the mean of a square is always more than the square of the mean.',
@@ -180,6 +182,15 @@ export default [
         `At ${m} from each: $${X((n0 * de) / m, 2)}$, rounded up to ${c}.`,
         `However many ${inner} are measured in each, at least about ${Math.ceil(n0 * rho)} ${box} are needed, since values within one repeat each other.`,
       ]);
+    }],
+    [2150, 160, (r) => {
+      const k = int(r, 2, 9), N = int(r, 4, 60) * 50, q = Math.sqrt(k), c = N / (1 + q), m = (N - c) / k, even = N / (k + 1), [who, kind, old] = pick(r, [['users', 'new pages', 'the old page'], ['patients', 'doses', 'a placebo'], ['plots', 'fertilisers', 'no treatment'], ['pupils', 'teaching plans', 'the present plan'], ['shops', 'price labels', 'the present label']]);
+      return num(`${k} ${kind} will each be compared with ${old}, not with each other. ${gb(N)} ${who} are shared out at random: equal numbers to each of the ${k}, and a control group of its own size. All values have the same SD. How many ${who} in the control group make the ${k} estimated differences most precise? Give the nearest whole number.`, c, [
+        `With $c$ controls and $m$ in each other group, a difference has variance $\\sigma^2(1/c + 1/m)$, where $m = (${N} - c)/${k}$.`,
+        `So make $\\frac1c + \\frac{${k}}{${N} - c}$ small. Its slope is zero when $\\frac{1}{c^2} = \\frac{${k}}{(${N} - c)^2}$, that is $${N} - c = \\sqrt{${k}}\\,c$.`,
+        `$c = ${N}/(1 + \\sqrt{${k}}) \\approx ${X(c, 1)}$, which leaves about ${P(m, 0)} for each of the others: $\\sqrt{${k}}$ times fewer.`,
+        `The variance is then $${X(1000 * (1 / c + 1 / m), 3)}\\,\\sigma^2/1000$. Equal groups would give $${X(2000 / even, 3)}\\,\\sigma^2/1000$. The control serves in every comparison, so it deserves more.`,
+      ], { near: 1 });
     }],
   ] },
 ];

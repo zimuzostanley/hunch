@@ -1,5 +1,6 @@
 // Checks for the third pass, chapters 1 and 2. Code is run, claims are tested on data, sums are added up term by term.
 import assert from 'node:assert/strict';
+import { hard } from './a-hard.js';
 import { add, arr, close, grab, ints, judgeFlaw, lists, one, perm, plain, runCode, sorted, twos, upto } from './kit.js';
 
 /** Numbers written with thousands commas, joined up again. */
@@ -53,7 +54,8 @@ export default {
     (q) => { const [p, n] = grab(q.ask, /first (\d+) of (\d+) distinct/); let c = 0, m = 0; for (let k = p; k < n; k++) { let h = 0; while (2 ** h < k + 1) h++; c += h; m += k; } return [c, m]; },
     (q) => { const [, A] = [0, lists(q.claim)[0]], key = A.at(-1), j = A.length, a = one(A), P = A.slice(0, -1); assert.deepEqual(P, sorted(P)); let i = j - 1; const inv = () => { assert.deepEqual(a.slice(1, i + 1), A.slice(0, i)); assert.deepEqual(a.slice(i + 2, j + 1), A.slice(i, j - 1)); assert.ok(a.slice(i + 2, j + 1).every((x) => x > key)); }; inv(); while (i > 0 && a[i] > key) { a[i + 1] = a[i]; i--; inv(); } const stop = i; a[i + 1] = key;
       return judgeFlaw(q, [[/^Invariant, at each test/, true], [/^At the first test .* is empty\.$/, true], [/^At the first test .* holds \d+, which is larger than key/, false, /it is empty/], [/^One pass copies A\[i\], which is larger than key/, true], [/^One pass copies A\[i\] into .* puts key into A\[i\]/, false, /written once, after the loop/],
-        [/^The loop stops at i = (\d+), because A\[(\d+)\] = (\d+) .* As A\[1/, (m) => Number(m[1]) === stop && A[stop - 1] === Number(m[3])], [/So key must go into A\[(\d+)\]/, (m) => Number(m[1]) === stop + 1, /still in use/], [/^Writing (\d+) into A\[(\d+)\] gives A\[1\.\.\d+\] = \[([\d, ]+)\]/, (m) => Number(m[2]) === stop + 1 && ints(m[3]).join() === a.slice(1).join() && ints(m[3]).join() === sorted(A).join()]]); }],
+        [/^The loop stops at i = (\d+), because A\[(\d+)\] = (\d+) .* As A\[1/, (m) => Number(m[1]) === stop && A[stop - 1] === Number(m[3])], [/So key must go into A\[(\d+)\]/, (m) => Number(m[1]) === stop + 1, /still in use/], [/^Writing (\d+) into A\[(\d+)\] gives A\[1\.\.\d+\] = \[([\d, ]+)\]/, (m) => Number(m[2]) === stop + 1 && ints(m[3]).join() === a.slice(1).join() && ints(m[3]).join() === sorted(A).join()]]); },
+    (q) => hard.movesCount(q)],
   'line-costs': [
     (q) => { const [n] = grab(q.ask, /on (\d+) distinct/), c = q.show.table.rows.map((x) => x[1]), run = (A) => { const a = one(A); let T = 0; for (let j = 2; j <= n; j++) { const key = a[j]; let i = j - 1; T += c[0]; for (;;) { T += c[1]; if (!(i > 0 && a[i] > key)) break; a[i + 1] = a[i]; i--; T += c[2]; } a[i + 1] = key; T += c[3]; } return T; }; return [run(upto(n)), run(upto(n).reverse())]; },
     (q) => { const moves = (A) => { let m = 0; A.forEach((x, i) => A.slice(0, i).forEach((y) => { if (y > x) m++; })); return m; };

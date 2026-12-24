@@ -159,6 +159,7 @@
   "01-data-and-distributions.tex > Bin width changes the picture": {
    "skills": [
     "bin-width",
+    "same-data-bins",
     "chart-flaws"
    ],
    "lessons": [

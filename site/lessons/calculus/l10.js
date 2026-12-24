@@ -11,7 +11,7 @@ export default {
       { say: 'Do the same at a corner. However far you zoom, it is still a corner. No line appears, so there is no derivative.', move: 5 },
       { say: 'This one swings for ever, trapped between two lines. Zooming keeps the trap the same shape, so the swings never flatten.', move: 5 },
       { say: 'Trap the swings between two parabolas instead. Now zooming squashes the trap flat, and a line appears after all.', move: 5 },
-      { say: 'So a derivative does not mean "no wiggles". It means that from close enough, the graph is a line. Choose a shape and zoom.' },
+      { say: 'So a curve may wiggle and still have a derivative. What counts is that from close enough, the graph is a line. Choose a shape and zoom.' },
     ],
     controls: [slider('s', 'shape', 1, 4, 1, 1, (s) => NAMES[Math.round(s) - 1]), slider('z', 'zoom', 0, 2.4, 0.01, 0, (z) => `×${Math.round(10 ** z)}`)],
     draw(g, at, v) {

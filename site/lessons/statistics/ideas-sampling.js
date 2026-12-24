@@ -101,7 +101,7 @@ export default {
       { say: 'The true mean is 3. A good part of it comes from giants, claims so rare that most samples of fifty hold none. So most sample means lie below the truth.' },
       { say: 'The bootstrap can only copy the claims you have. If no giant is among them, there is none in any copy. It reports a small spread, and is sure of it.' },
       { say: 'Test it: forty samples, each with its own 95% interval. Green ones catch the true mean. Count the red ones, and see on which side they lie.' },
-      { say: 'With $\\alpha = 1.1$ the book’s simulation finds only 26 of 100 intervals catching the mean. More resamples change nothing. The giants are missing from the data.' },
+      { say: 'With $\\alpha = 1.1$ it gets worse: in one simulation only 26 of 100 intervals caught the mean. More resamples change nothing. The giants are missing from the data.' },
       { say: 'So ask for something that a giant can’t move: the median, a trimmed mean, or the mean of the logs. For those the bootstrap works.' },
       { say: 'Set how heavy the tail is. Do the intervals catch the mean as often as promised, even with a light one?' },
     ],

@@ -1,5 +1,5 @@
 // Chapter 13, second pass: the design matrix, least squares as a projection, what holding fixed means, dummies, interactions, overfitting, collinearity, the output table, and logistic regression from odds to decisions.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, range, num, nums, table, pickOf, fixed, order, verdict, plot, tCdf, tc, either } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, range, num, nums, table, pickOf, square, fixed, order, verdict, plot, tCdf, tc, either } from './kit.js';
 
 export const film = { 'normal-equations': '13.1', 'extra-predictors': '13.3' };
 
@@ -36,9 +36,9 @@ export default [
       ]);
     }],
     [1650, 80, (r) => {
-      const n = pick(r, [4, 5, 8, 10, 20, 25]), m = int(r, 2, 15), S = int(r, 2, 60) * 5, my = int(r, 3, 40), b = pick(r, [-3, -2, -1, 1, 2, 3, 4]), a = n * m, c = S + n * m * m, F = (s, t) => `$S_{xx} = ${X(s)}$, $S_{xy} = ${X(t)}$`, xy = b * S + n * m * my;
+      const n = pick(r, [4, 5, 8, 10, 20, 25]), m = int(r, 2, 15), S = n * int(r, 2, 30), my = int(r, 3, 40), b = pick(r, [-3, -2, -1, 1, 2, 3, 4]), a = n * m, c = S + n * m * m, F = (s, t) => `$S_{xx} = ${X(s)}$, $S_{xy} = ${X(t)}$`, xy = b * S + n * m * my;
       if (c > 9000) return null;
-      return pickOf(r, `For a straight-line fit, $X^\\top X = ${mat(n, a, a, c)}$ and $X^\\top y = \\begin{pmatrix}${n * my} \\\\ ${xy}\\end{pmatrix}$, with the column of ones first. What are the centred sums $S_{xx} = \\sum(x_i - \\bar x)^2$ and $S_{xy} = \\sum(x_i - \\bar x)(y_i - \\bar y)$?`, F(S, b * S), [F(c, xy), F(c - a, xy - n * my), F(c - m * m, xy - m * my), F(S * n, b * S * n)], [
+      return pickOf(r, `For a straight-line fit, $X^\\top X = ${mat(n, a, a, c)}$ and $X^\\top y = \\begin{pmatrix}${n * my} \\\\ ${xy}\\end{pmatrix}$, with the column of ones first. What are the centred sums $S_{xx} = \\sum(x_i - \\bar x)^2$ and $S_{xy} = \\sum(x_i - \\bar x)(y_i - \\bar y)$?`, F(S, b * S), [F(c, xy), F(c - a, xy - n * my), F(S / n, (b * S) / n)], [
         `Read the entries: $n = ${n}$, $\\sum x = ${a}$, $\\sum x^2 = ${c}$, $\\sum y = ${n * my}$, $\\sum xy = ${xy}$. So $\\bar x = ${m}$ and $\\bar y = ${my}$.`,
         `$S_{xx} = ${c} - ${n} \\times ${m}^2 = ${S}$ and $S_{xy} = ${xy} - ${n} \\times ${m} \\times ${my} = ${b * S}$.`,
         `The slope is $S_{xy}/S_{xx} = ${b}$, just as in the last chapter. The matrix form is the same two equations, stacked.`,
@@ -129,7 +129,7 @@ export default [
   { id: 'angles-and-leftovers', name: 'R squared as an angle, and what is left', lesson: '13.1', rungs: [
     [1600, 60, (r) => {
       const c = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]), T = int(r, 2, 90) * 10, [y, , , , , , things] = pick(r, M), n = int(r, 10, 90), F = (a, b) => `$R^2 = ${X(a)}$, SSE ${P(b)}`;
-      return pickOf(r, `${Cap(y)} of ${n} ${things} is centred and drawn as one arrow, of squared length ${T}. Its angle with the plane of the centred predictors is ${P((Math.acos(c) * 180) / Math.PI, 1)}°, whose cosine is ${c}. What are $R^2$ and the sum of squared residuals?`, F(c * c, T * (1 - c * c)), [F(c, T * (1 - c)), F(1 - c * c, T * c * c), F(c * c, T * c * c), F(c, T * (1 - c * c))], [
+      return square(r, `${Cap(y)} of ${n} ${things} is centred and drawn as one arrow, of squared length ${T}. Its angle with the plane of the centred predictors is ${P((Math.acos(c) * 180) / Math.PI, 1)}°, whose cosine is ${c}. What are $R^2$ and the sum of squared residuals?`, F, [c * c, [c, 1 - c * c]], [T * (1 - c * c), [T * (1 - c), T * c * c]], [
         `The fit is the shadow of the arrow on the plane. Its length is the cosine times that of the arrow, so its squared length is $${c}^2 \\times ${T} = ${X(c * c * T)}$.`,
         `$R^2$ is that share of ${T}: $${c}^2 = ${X(c * c)}$. The residual is the other side of the right angle: $${T} - ${X(c * c * T)} = ${X(T * (1 - c * c))}$.`,
         'An angle of 0° is a perfect fit. At 90° the predictors explain nothing.',
@@ -203,7 +203,8 @@ export default [
     }],
     [1550, 70, (r) => {
       const [y, yu] = pick(r, M), G = pick(r, [['north', 'south', 'west'], ['basic', 'plus', 'pro'], ['clay', 'loam', 'sand'], ['spring', 'summer', 'winter']]), a = int(r, 20, 90), [p, q] = sample(r, range(41, (i) => i - 20).filter((v) => v), 2), F = (u, v, w) => `Intercept ${P(u)}, ${G[0]} ${P(v)}, ${G[2]} ${P(w)}`;
-      return pickOf(r, `A model of ${y} (${yu}) with ${G[0]} as baseline has intercept ${a}, coefficient ${P(p)} for ${G[1]} and ${P(q)} for ${G[2]}. The same data are refitted with ${G[1]} as baseline. What are the new coefficients?`, F(a + p, -p, q - p), [F(a + p, p, q), F(a, -p, q - p), F(a + p, -p, q), F(a + p, -p, p - q)], [
+      const part = int(r, 0, 2), is = [a + p, -p, q - p], off = [[a, a - p], [p], [q, p - q]], [i, j] = [[0, 1], [0, 2], [1, 2]][part];
+      return square(r, `A model of ${y} (${yu}) with ${G[0]} as baseline has intercept ${a}, coefficient ${P(p)} for ${G[1]} and ${P(q)} for ${G[2]}. The same data are refitted with ${G[1]} as baseline. What are the new coefficients?`, (u, v) => F(...is.map((x, k) => (k === i ? u : k === j ? v : x))), [is[i], off[i]], [is[j], off[j]], [
         `The group means do not change: ${G[0]} ${a}, ${G[1]} ${P(a + p)}, ${G[2]} ${P(a + q)}.`,
         `Measured from ${G[1]}: ${G[0]} is $${a} - ${X(a + p)} = ${X(-p)}$ and ${G[2]} is $${X(a + q)} - ${X(a + p)} = ${X(q - p)}$.`,
         'Changing the baseline changes every coefficient and its $t$ test, yet no prediction. A test on a dummy is a comparison with whichever group was chosen.',
@@ -226,7 +227,7 @@ export default [
     [1650, 90, (r) => {
       const [y, yu, , , , , things] = pick(r, M), one = oneOf(things), n1 = int(r, 4, 40), n0 = int(r, 4, 40), m0 = int(r, 20, 90), D = pick(r, [-1, 1]) * int(r, 2, 15), s = int(r, 3, 20), se = s * Math.sqrt(1 / n1 + 1 / n0), f = (v) => P(v, 2);
       if (Math.abs(D / se) > 8 || n1 === n0) return null;
-      return pickOf(r, `Mean ${y} (${yu}) is ${m0 + D} for ${n1} ${things} and ${m0} for ${n0} others, with pooled SD ${s}. The model $\\hat y = b_0 + b_1d$ is fitted, where $d$ is 1 for each ${one} in the first group and 0 in the second. What $t$ value does the output show for $b_1$?`, f(D / se), [f(-D / se), f(D / s), f(D / (s / Math.sqrt(n1 + n0))), f((m0 + D) / (s / Math.sqrt(n1))), f(D / (s * s * (1 / n1 + 1 / n0)))], [
+      return square(r, `Mean ${y} (${yu}) is ${m0 + D} for ${n1} ${things} and ${m0} for ${n0} others, with pooled SD ${s}. The model $\\hat y = b_0 + b_1d$ is fitted, where $d$ is 1 for each ${one} in the first group and 0 in the second. What $t$ value does the output show for $b_1$?`, (v, k) => f(v * k), [D / se, [D / s, D / (s / Math.sqrt(n1 + n0)), D / (s * s * (1 / n1 + 1 / n0))]], [1, [-1]], [
         `$b_1$ is the difference between the group means, ${P(D)}. The residuals are deviations from each group's own mean, so $s$ is the pooled SD, ${s}.`,
         `Its standard error is $${s}\\sqrt{1/${n1} + 1/${n0}} = ${X(se, 3)}$, and $t = ${X(D)}/${X(se, 3)} = ${X(D / se, 2)}$.`,
         `This is the pooled two-sample $t$ test, on $${n1} + ${n0} - 2 = ${n1 + n0 - 2}$ degrees of freedom. The old test is a regression on one dummy.`,
@@ -326,7 +327,7 @@ export default [
     }],
     [1650, 60, (r) => {
       const [y, , x, , , , things] = pick(r, M), R = pick(r, [0.36, 0.5, 0.51, 0.64, 0.75, 0.8, 0.84, 0.9, 0.91, 0.95, 0.96, 0.98, 0.99]), v = 1 / (1 - R), n = int(r, 3, 60) * 10, F = (u) => `${P(u, 2)} times as wide`, w = int(r, 5, 40) / 10;
-      return pickOf(r, `In a regression of ${y} on several predictors for ${n} ${things}, the 95% interval for ${x} is ± ${P(w)}. Regressing ${x} on the other predictors gives $R_j^2 = ${R}$. How wide is that interval, compared with one from equally noisy data in which ${x} was unrelated to the others?`, F(Math.sqrt(v)), [F(v), F(1 / Math.sqrt(R)), F(1 + R), F(v * v)], [
+      return square(r, `In a regression of ${y} on several predictors for ${n} ${things}, the 95% interval for ${x} is ± ${P(w)}. Regressing ${x} on the other predictors gives $R_j^2 = ${R}$. How wide is that interval, compared with one from equally noisy data in which ${x} was unrelated to the others?`, (u, k) => F(u ** k), [Math.sqrt(v), [v]], [1, [-1]], [
         `The variance inflation factor is $1/(1 - ${R}) = ${X(v, 2)}$. It multiplies the variance.`,
         `Widths go with the standard error, so take the root: ${P(Math.sqrt(v), 2)}.`,
         `Only the part of ${x} that the others cannot predict tells us about its own effect, and that part is ${P(100 * (1 - R), 0)}% of its variation.`,
@@ -391,6 +392,16 @@ export default [
         `The adjusted values are ${ad.map((v) => P(v, 3)).join(', ')}.`,
         `Plain $R^2$ can only rise as predictors are added, so D is always best on it, even if its extra columns are random numbers. ${at === 3 ? 'Here the extra columns earn their place.' : 'Here they add less than they cost.'}`,
       ], table(['Model', 'Predictors p', 'R²'], Rs.map((R, i) => ['ABCD'[i], ps[i], R.toFixed(3)])));
+    }],
+    [1950, 120, (r) => {
+      const [y, , , , , , things] = pick(r, M), p = int(r, 1, 6), n = int(r, 15, 90), R0 = int(r, 20, 85) / 100, R1 = round(R0 + int(r, 1, 9) / 100, 2), df = n - p - 2, F = (R1 - R0) / ((1 - R1) / df), t = Math.sqrt(F);
+      if (R1 > 0.95 || t > 6 || t < 0.5) return null;
+      return num(`A model of ${y} for ${n} ${things}, with an intercept and ${p} predictor${p > 1 ? 's' : ''}, has $R^2 = ${R0}$. With one more predictor $R^2$ is ${R1}. How large is $|t|$ for the new predictor's coefficient? Give 2 decimal places.`, t, [
+        `Take the total variation as 1. The new column removes $${R1} - ${R0} = ${X(R1 - R0, 2)}$ of it, with one degree of freedom.`,
+        `What is left is ${P(1 - R1, 2)}, on $${n} - ${p + 2} = ${df}$ degrees of freedom: ${P((1 - R1) / df, 5)} for each.`,
+        `So $F = ${X(R1 - R0, 2)}/(${X(1 - R1, 2)}/${df}) \\approx ${X(F, 3)}$.`,
+        `For one added column $F = t^2$, so $|t| \\approx ${X(t, 2)}$. The two printed values of $R^2$ and the sample size were enough.`,
+      ], { near: Math.max(0.0101, 0.004 * t) });
     }],
   ] },
   { id: 'aic-and-bic', name: 'Choosing a model by AIC or BIC', lesson: '13.6', rungs: [
@@ -472,7 +483,7 @@ export default [
   { id: 'line-for-yes-no', name: 'Why a straight line fails for yes or no', lesson: '13', rungs: [
     [1300, 55, (r) => {
       const [ev, x] = pick(r, YES), w = pick(r, [4, 5, 8, 10, 12.5, 20, 25, 40]), lo = int(r, 1, 15), hi = lo + w, up = r() < 0.6, n = int(r, 3, 60) * 10, say = (a, b) => `Below ${P(a)} and above ${P(b)}`; if (w <= lo) return null;
-      return pickOf(r, `For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${up ? X(-lo / w, 3) : X(hi / w, 3)} ${up ? '+' : '-'} ${X(1 / w, 3)}x$, where $x$ is ${x}. For which $x$ is its answer impossible as a chance?`, say(lo, hi), [say(lo, w), say(w, hi), say(lo, hi + w), `Between ${lo} and ${P(hi)}`], [
+      return square(r,`For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${up ? X(-lo / w, 3) : X(hi / w, 3)} ${up ? '+' : '-'} ${X(1 / w, 3)}x$, where $x$ is ${x}. For which $x$ is its answer impossible as a chance?`, say, [lo, [w, lo + w / 2]], [hi, [hi + w, hi + w / 2]], [
         `Find where the line meets 0 and where it meets 1. ${up ? `$${X(1 / w, 3)}x = ${X(lo / w, 3)}$ gives $x = ${lo}$ for 0` : `$${X(1 / w, 3)}x = ${X(hi / w, 3)}$ gives $x = ${X(hi)}$ for 0`}.`,
         `From there to 1 takes a run of $1/${X(1 / w, 3)} = ${X(w)}$, so it reaches 1 at $x = ${up ? X(hi) : lo}$.`,
         'Outside those two values it gives negative chances on one side and chances over 100% on the other. Any line that is not flat does that somewhere.',
@@ -531,21 +542,20 @@ export default [
     }],
     [1450, 60, (r) => {
       const [ev, x] = pick(r, YES), OR = pick(r, [1.2, 1.5, 1.8, 2, 2.5, 3, 0.5, 0.4, 0.8]), b = Math.log(OR), k = int(r, OR === 2 ? 3 : 2, 4), n = int(r, 5, 90) * 20, up = OR > 1, pc = P(Math.abs(100 * (OR - 1)), 0);
-      return verdict(r, `A logistic regression on ${gb(n)} cases models the chance that ${ev}. The coefficient of ${x} is ${P(b, 3)}, so the odds ratio is ${OR}. Which statement is right?`, [
-        [`One more unit multiplies the odds by ${OR}, wherever it starts`, true, `Adding ${P(b, 3)} to the log-odds multiplies the odds by $e^{${X(b, 3)}} = ${OR}$, at any starting point.`],
-        [`${k} more units multiply the odds by ${P(OR ** k, 3)}`, true, `Each unit multiplies again: $${OR}^{${k}} = ${X(OR ** k, 3)}$.`],
-        [`One more unit makes the event ${pc}% ${up ? 'more' : 'less'} likely`, false, `The odds change by ${pc}%, not the probability. The two are close only when the event is rare.`],
-        [`One more unit ${up ? 'adds' : 'removes'} ${P(Math.abs(b), 3)} ${up ? 'to' : 'from'} the probability`, false, 'The coefficient is added to the log-odds. How far the probability moves depends on where it starts.'],
-        [`${k} more units multiply the odds by ${P(OR * k, 3)}`, false, `Factors multiply; they do not add. It is $${OR}^{${k}}$.`],
-        [`At 0 ${x} the odds are ${OR}`, false, `The odds at 0 are set by the intercept. The odds ratio is a comparison.`],
+      return either(r, `A logistic regression on ${gb(n)} cases models the chance that ${ev}. The coefficient of ${x} is ${P(b, 3)}, so the odds ratio is ${OR}. Which statement is right?`, [
+        [`One more unit multiplies the odds by ${OR}, wherever it starts`, `One more unit multiplies the probability by ${OR}, wherever it starts`, `Adding ${P(b, 3)} to the log-odds multiplies the odds by $e^{${X(b, 3)}} = ${OR}$, at any starting point. A probability multiplied like that could pass 1.`],
+        [`${k} more units multiply the odds by ${P(OR ** k, 3)}`, `${k} more units multiply the odds by ${P(OR * k, 3)}`, `Each unit multiplies again: $${OR}^{${k}} = ${X(OR ** k, 3)}$. Factors multiply; they do not add.`],
+        [`One more unit makes the odds ${pc}% ${up ? 'larger' : 'smaller'}`, `One more unit makes the event ${pc}% ${up ? 'more' : 'less'} likely`, `The odds change by ${pc}%, not the probability. The two are close only when the event is rare.`],
+        [`One more unit ${up ? 'adds' : 'removes'} ${P(Math.abs(b), 3)} ${up ? 'to' : 'from'} the log-odds`, `One more unit ${up ? 'adds' : 'removes'} ${P(Math.abs(b), 3)} ${up ? 'to' : 'from'} the probability`, 'The coefficient is added to the log-odds. How far the probability moves depends on where it starts.'],
+        [`One unit less divides the odds by ${OR}`, `One unit less divides the probability by ${OR}`, `Going back undoes the multiplication: the odds are divided by ${OR}.`],
       ]);
     }],
     [1600, 70, (r) => {
       const [ev, x] = pick(r, YES), p = int(r, 1, 18) / 20, OR = pick(r, [0.25, 0.4, 0.5, 0.6, 0.75, 1.25, 1.5, 2, 2.5, 3, 4]), o = (p / (1 - p)) * OR, q = o / (1 + o), f = (v) => `${P(100 * v, 1)}%`;
       const w = [p * OR, o, p + (OR > 1 ? p * (OR - 1) / 2 : -p * (1 - OR) / 2), (p / (1 - p)) / OR / (1 + p / (1 - p) / OR)].filter((v) => v > 0 && v < 1);
       return pickOf(r, `The chance that ${ev} is ${f(p)}. One more unit of ${x} has odds ratio ${OR}. What is the chance after that?`, f(q), [...w.map(f), f((p + q) / 2), f(Math.min(0.99, q + 0.08))].slice(0, 4), [
-        `Odds before: $${X(p)}/${X(1 - p)} = ${X(p / (1 - p), 3)}$. After: $\\times ${OR} = ${X(o, 3)}$.`,
-        `Back to a probability: $${X(o, 3)}/(1 + ${X(o, 3)}) = ${X(q, 3)}$.`,
+        `Odds before: $${X(p)}/${X(1 - p)} \\approx ${X(p / (1 - p), 4)}$. Times ${OR}, after: ${P(o, 4)}.`,
+        `Back to a probability: $${X(o, 4)}/(1 + ${X(o, 4)}) \\approx ${X(q, 3)}$.`,
         `Multiplying ${f(p)} itself by ${OR} would give ${f(p * OR)}${p * OR > 1 ? ', which is not a probability at all' : ''}. The factor belongs to the odds.`,
       ]);
     }],
@@ -580,12 +590,12 @@ export default [
       ], table(['Case', 'A', 'B', 'C', 'Happened'], y.map((v, i) => [i + 1, ...set.map((p) => p[i].toFixed(2)), v ? 'yes' : 'no'])));
     }],
     [1600, 80, (r) => {
-      const [ev] = pick(r, YES), a = int(r, 52, 96) / 100, b = int(r, 4, 48) / 100; if (Math.abs(a + b - 1) < 0.005) return null;
-      const L = (u) => -Math.log(u), v = (L(a) + L(1 - b)) / 2, f = (x) => P(x, 3);
-      return pickOf(r, `A model gives chances ${a} and ${b} that ${ev} in two cases. It happened in the first and not in the second. What is the average log loss? Use $\\ln ${a} = ${X(Math.log(a), 3)}$, $\\ln ${b} = ${X(Math.log(b), 3)}$, $\\ln ${X(1 - a)} = ${X(Math.log(1 - a), 3)}$ and $\\ln ${X(1 - b)} = ${X(Math.log(1 - b), 3)}$.`, f(v), [f((L(a) + L(b)) / 2), f((L(1 - a) + L(1 - b)) / 2), f(L(a) + L(1 - b)), f((L(1 - a) + L(b)) / 2)], [
+      const [ev] = pick(r, YES), a = int(r, 5, 95) / 100, b = int(r, 5, 95) / 100; if (Math.abs(a + b - 1) < 0.045 || Math.abs(a - b) < 0.045 || a === 0.5 || b === 0.5) return null;
+      const L = (u) => -Math.log(u), v = (L(a) + L(1 - b)) / 2, f = (x, k) => P(x / k, 3);
+      return square(r,`A model gives chances ${a} and ${b} that ${ev} in two cases. It happened in the first and not in the second. What is the average log loss? Use $\\ln ${a} = ${X(Math.log(a), 3)}$, $\\ln ${b} = ${X(Math.log(b), 3)}$, $\\ln ${X(1 - a)} = ${X(Math.log(1 - a), 3)}$ and $\\ln ${X(1 - b)} = ${X(Math.log(1 - b), 3)}$.`, f, [2 * v, [L(a) + L(b), L(1 - a) + L(1 - b), L(1 - a) + L(b)]], [2, [1]], [
         `Each case costs $-\\ln$ of the probability given to what really happened: ${a} for the first, $1 - ${b} = ${X(1 - b)}$ for the second.`,
         `$(${X(L(a), 3)} + ${X(L(1 - b), 3)})/2 = ${X(v, 3)}$.`,
-        'For a "no" the model is judged on one minus its number. Adding logs is multiplying probabilities, so a small loss is a high likelihood.',
+        'For a "no" the model is judged on one minus its number. Adding logs is multiplying probabilities, so a small loss is a high likelihood. Guessing one half every time would cost 0.693.',
       ]);
     }],
     [1750, 70, (r) => {
@@ -637,11 +647,22 @@ export default [
         'Then the chances are worked out afresh and the step repeated until the gradient is 0. No formula gives the end point directly.',
       ], table(['x', 'y'], x.map((v, i) => [v, y[i]])));
     }],
+    [1900, 130, (r) => {
+      const n = int(r, 4, 6), x = range(n, () => pick(r, [-1, 1]) * int(r, 1, 9)), y = range(n, () => int(r, 0, 1)), [ev, xn] = pick(r, YES), g = sum(x.map((v, i) => (y[i] - 0.5) * v)), S = sum(x.map((v) => v * v)), b = g / (S / 4), fit = x.filter((v, i) => (v > 0) === !!y[i]).length;
+      if (Math.abs(g) < 1 || !fit || fit === n) return null; // yes and no must overlap, or the slope would grow for ever
+      return num(`The table gives $x$, the ${xn} less a fixed value, and $y = 1$ if ${ev}. The log-odds are $\\beta x$. Newton’s method goes to the top of the parabola that shares the log-likelihood’s slope and bend at the present $\\beta$. Where does its first step from $\\beta = 0$ land? Give 3 decimal places.`, b, [
+        `At $\\beta = 0$ every chance is 0.5. The log-likelihood has slope $\\sum(y - p)x = ${X(g)}$ there.`,
+        `Its bend is $-\\sum p(1 - p)x^2 = -0.25 \\times ${S} = ${X(-S / 4)}$.`,
+        `The top of the matching parabola is at slope over size of bend: $${X(g)}/${X(S / 4)} ${Math.abs(b - round(b, 4)) < 1e-9 ? '=' : '\\approx'} ${X(b, 4)}$.`,
+        `This is also a weighted least squares fit: each case has weight $p(1 - p)$ and the made-up response $\\beta x + \\frac{y - p}{p(1 - p)}$, here 2 or −2.`,
+        'Work out new chances, new weights and new responses, and fit again. A few such rounds are enough: this is how most programs fit a logistic model.',
+      ], { near: 0.0011, ...table(['x', 'y'], x.map((v, i) => [P(v), y[i]])) });
+    }],
   ] },
   { id: 'decision-line', name: 'From a probability to a decision', lesson: '13.9', rungs: [
     [1450, 50, (r) => {
       const [ev, x] = pick(r, YES), b = pick(r, [-1, 1]) * int(r, 2, 15) / 10, c = int(r, 4, 60) / 2, a = round(-b * c, 2), f = (v) => P(v, 2), side = b > 0 ? 'above' : 'below', other = b > 0 ? 'below' : 'above';
-      return pickOf(r, `The log-odds that ${ev} are $${X(a)} ${pm(b, 'x')}$, where $x$ is ${x}. The rule is to predict "yes" when the chance is at least one half. For which $x$ is that?`, `${Cap(side)} ${f(c)}`, [`${Cap(other)} ${f(c)}`, `${Cap(side)} ${f(Math.abs((0.5 - a) / b))}`, `${Cap(side)} ${f(Math.abs(a))}`], [
+      return square(r,`The log-odds that ${ev} are $${X(a)} ${pm(b, 'x')}$, where $x$ is ${x}. The rule is to predict "yes" when the chance is at least one half. For which $x$ is that?`, (s, v) => `${Cap(s)} ${f(v)}`, [side, [other]], [c, [Math.abs((0.5 - a) / b), Math.abs(a)]], [
         'A chance of one half is odds of 1, or log-odds of 0.',
         `Solve $${X(a)} ${pm(b, 'x')} = 0$: $x = ${X(c)}$.`,
         b > 0 ? 'The coefficient is positive, so the chance rises with $x$ and "yes" lies above.' : 'The coefficient is negative, so the chance falls as $x$ grows and "yes" lies below.',
@@ -673,10 +694,10 @@ export default [
       if (new Set(z).size < 3 || E[at] / T < 0.04 || E[at] / T > 0.95) return null;
       const w = [z[at] / u, 1 / (1 + Math.exp(-z[at])), E[at] / (T - E[at]), 1 / 3, E[(at + 1) % 3] / T].filter((v) => v > 0 && v < 1);
       return pickOf(r, `A classifier gives the three scores below, each a weighted sum of the predictors. Softmax raises $e$ to each score and divides by the total. What chance does it give to "${names[at]}", whose score is ${P(z[at])}?`, f(E[at] / T), w.map(f), [
-        `The total is $${E.map((v) => X(v, 2)).join(' + ')} = ${X(T, 2)}$.`,
-        `$${X(E[at], 2)}/${X(T, 2)} = ${X(E[at] / T, 3)}$. The three chances are all positive and add up to 1.`,
+        `The total is $${E.map((v) => X(v, 4)).join(' + ')} \\approx ${X(T, 4)}$.`,
+        `$${X(E[at], 4)}/${X(T, 4)} \\approx ${X(E[at] / T, 3)}$. The three chances are all positive and add up to 1.`,
         'With two classes, one of them with score 0, the other gets $1/(1 + e^{-z})$ for its score $z$, the same as in logistic regression. Adding the same number to every score changes nothing, so only differences count.',
-      ], table(['Class', 'Score', 'e to the score'], names.map((s, i) => [s, P(z[i]), E[i].toFixed(2)])));
+      ], table(['Class', 'Score', 'e to the score'], names.map((s, i) => [s, P(z[i]), E[i].toFixed(4)])));
     }],
     [1700, 60, (r) => {
       const z = [int(r, -20, 30) / 10, int(r, -20, 30) / 10, int(r, -20, 30) / 10], d = int(r, 3, 20) / 10, [A, B, C] = pick(r, [['cat', 'dog', 'bird'], ['bus', 'train', 'car'], ['basic', 'plus', 'pro'], ['rain', 'snow', 'dry']]);
@@ -708,7 +729,7 @@ export default [
       if (Math.abs(b * k) < 0.2 || m > 150 || m < 0.5 || m * Math.exp(b * k) > 400 || m * Math.exp(b * k) < 0.1) return null;
       return pickOf(r, `A Poisson regression for the expected number of ${what} has $\\ln(\\text{mean}) = ${X(a)} ${pm(b, 'x')}$, where $x$ is the ${per}. At $x = ${x}$ the expected number is ${f(m)}. What is it at $x = ${x + k}$?`, f(m * Math.exp(b * k)), [f(m + b * k), f(m * (1 + b * k)), f(m * Math.exp(-b * k)), f(m + Math.exp(b * k)), f(Math.log(m) + b * k)].filter((v) => !v.startsWith('−') && v !== '0'), [
         `${k === 1 ? 'One step adds' : `${k} steps add`} $${X(b * k)}$ to the log of the mean.`,
-        `That multiplies the mean by $e^{${X(b * k)}} = ${X(Math.exp(b * k), 3)}$: $${X(m, 2)} \\times ${X(Math.exp(b * k), 3)} = ${X(m * Math.exp(b * k), 2)}$.`,
+        `That multiplies the mean by $e^{${X(b * k)}} \\approx ${X(Math.exp(b * k), 4)}$: $${X(m, 3)} \\times ${X(Math.exp(b * k), 4)} \\approx ${X(m * Math.exp(b * k), 2)}$.`,
         'Equal steps in $x$ give equal ratios of the mean. However far you go, the prediction never drops below zero.',
       ]);
     }],

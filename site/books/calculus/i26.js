@@ -32,7 +32,7 @@ const cubicSkin = (r) => {
     `$y' = ${share(p, q)} \\cdot \\frac{x^2}{${b * b}}$. So a band has the area $2\\pi y\\sqrt{1 + (y')^2}\\,dx$.`, `Put $u = 1 + (y')^2$. Then $du = 2y'y''\\,dx$ is a fixed multiple of $y\\,dx$, because $y$ holds $x^3$: $y\\,dx = ${fr(b * b * q, 12 * p)}\\,du$.`, `$u$ runs from 1 to $1 + ${share(p, q)}^2 = ${share(h, q)}^2$.`.replace(/(\\frac\{\d+\}\{\d+\})\^2/g, '\\left($1\\right)^2'), `The area is $2\\pi \\cdot ${fr(b * b * q, 12 * p)} \\cdot \\frac23\\left(\\left(${share(h, q)}\\right)^3 - 1\\right) = ${fr(top / s, bot)}\\pi$ cm².`, ...(s > 1 ? [`Times ${s}: $K = ${fr(top, bot)}$.`] : [])]);
 };
 const aboutTheOther = (r) => {
-  const [q, p, h] = pick(r, SLANT), m = int(r, 1, 8), s = int(r, 1, 40), a = q * m, b = p * m, top = 2 * s * m * m * (h ** 3 - q ** 3), bot = 3 * q; if (bot / gcd(top, bot) > 60) return null;
+  const [q, p, h] = pick(r, SLANT), m = int(r, 1, 8), s = int(r, 1, 40), a = q * m, b = p * m, top = 2 * s * m * m * (h ** 3 - q ** 3), bot = 3 * q; if (bot / gcd(top, bot) > 60 || top / gcd(top, bot) > 60000) return null;
   return ratio(`A bowl is made by spinning the curve $y = \\frac{x^2}{${2 * a}}$, from $x = 0$ to $x = ${b}$, about the $y$-axis. Lengths are in cm. The inside gets a coat of ${s === 1 ? '1 gram' : `${s} grams`} per cm². The coat weighs $K\\pi$ grams. Find $K$.`, top, bot, [
     'The axis is another one, but the piece of curve is the same. So the width of a band is still $\\sqrt{1 + (y\')^2}\\,dx$.', 'Only the radius is new. It is the distance from the $y$-axis, and that is $x$.', `The area is $\\int_0^{${b}} 2\\pi x\\sqrt{1 + \\frac{x^2}{${a * a}}}\\,dx$. With $u = 1 + \\frac{x^2}{${a * a}}$ this is $\\pi \\cdot ${a * a}\\int \\sqrt u\\,du$.`, `$u$ runs from 1 to $\\left(${share(h, q)}\\right)^2$. The area is $${fr(2 * a * a, 3)}\\pi\\left(\\left(${share(h, q)}\\right)^3 - 1\\right) = ${fr(top / s, bot)}\\pi$ cm².`, ...(s > 1 ? [`Times ${s}: $K = ${fr(top, bot)}$.`] : [])]);
 };
@@ -53,8 +53,39 @@ const chainSkin = (r) => {
     `The slope is $\\sinh\\frac{x}{${a}}$. Under the root stands $1 + \\sinh^2\\frac{x}{${a}} = \\cosh^2\\frac{x}{${a}}$, so $ds = \\cosh\\frac{x}{${a}}\\,dx$.`, `That is $\\frac{y}{${a}}\\,dx$: the higher the curve, the steeper it is.`, `So a band of the skin is $2\\pi y\\,ds = ${fr(2, a)} \\cdot \\pi y^2\\,dx$, and $\\pi y^2\\,dx$ is the disc inside it.`, `Skin and volume differ by the factor $${fr(2, a)}$ in every slice, so also as a whole: ${way ? `$${fr(2, a)} \\cdot ${V}\\pi = ${S}\\pi$` : `$${S}\\pi : ${fr(2, a)} = ${V}\\pi$`}.`, 'A soap film between two rings takes this shape, because it pulls itself together to as little skin as it can.'] };
 };
 
+// ---------- The skin of a ball
+const paintedCap = (r) => {
+  const [a, b, h] = pick(r, SLANT), k = int(r, 1, 6), d = a * k, p = b * k, R = h * k, small = r() < 0.5, H = small ? R - d : R + d, s = int(r, 1, 30), K = 2 * R * H * s;
+  return { kind: 'num', ask: `A ball of radius ${R} cm is cut by a plane. The cut is a circle of radius ${p} cm. The ${small ? 'smaller' : 'larger'} part of the ball's skin is painted with ${s === 1 ? '1 milligram' : `${s} milligrams`} per cm². The paint weighs $K\\pi$ milligrams. Find $K$.`, answer: K, steps: [
+    `The plane is $\\sqrt{${R}^2 - ${p}^2} = ${d}$ cm from the centre.`, `So the ${small ? 'smaller' : 'larger'} part is $${R} ${small ? '-' : '+'} ${d} = ${H}$ cm thick.`, `Every slice of a ball has skin of the area $2\\pi R$ times its thickness, wherever it is. Here that is $2\\pi \\cdot ${R} \\cdot ${H} = ${2 * R * H}\\pi$ cm².`, ...(s > 1 ? [`Times ${s}: $K = ${K}$.`] : [])] };
+};
+const viewFromAbove = (r) => {
+  const R = 100 * int(r, 10, 90), h = 100 * int(r, 1, 90); if ((2 * (R + h)) / gcd(h, 2 * (R + h)) > 400) return null;
+  return ratio(`A planet is a ball of radius ${R} km. An astronaut is ${h} km above the ground. At most what share of the planet's surface can he see?`, h, 2 * (R + h), [
+    `His view ends where his line of sight touches the ball. That line is square to the radius there.`, `Similar right triangles give the distance of the touching circle's plane from the centre: $\\frac{R^2}{R + h}$, with $R = ${R}$ and $h = ${h}$.`, `So the cap he sees is $R - \\frac{R^2}{R + h} = \\frac{Rh}{R + h}$ thick.`, `Skin goes by thickness. The whole ball is $2R$ thick, so his share is $\\frac{h}{2(R + h)} = ${fr(h, 2 * (R + h))}$.`, 'Even from very far away the share stays below one half.']);
+};
+const hatBoxProof = (r) => {
+  const R = int(r, 3, 40), a = int(r, -R + 1, R - 2), b = int(r, a + 1, R - 1), Q = R * R;
+  return orderQ(`Cut a ball of radius ${R}, with its centre at $x = 0$, by the planes $x = ${a}$ and $x = ${b}$. The skin between them has the area $2\\pi \\cdot ${R} \\cdot ${b - a}$.`, [
+    `The skin comes from spinning the curve $y = \\sqrt{${Q} - x^2}$ about the $x$-axis. On it, $x^2 + y^2 = ${Q}$.`, "Differentiate this equation: $2x + 2yy' = 0$, so $y' = -\\frac xy$.", `So $1 + (y')^2 = \\frac{y^2 + x^2}{y^2} = \\frac{${Q}}{y^2}$, and the slanted width of a band is $\\frac{${R}}{y}\\,dx$.`, `Its area is $2\\pi y \\cdot \\frac{${R}}{y}\\,dx = 2\\pi \\cdot ${R}\\,dx$. The height $y$ has cancelled.`, `Add the bands up from $x = ${a}$ to $x = ${b}$. Each gives the same for the same $dx$, so only the distance ${b - a} counts.`], [
+    'Near the ends the bands are shorter, but they lean more. The two effects cancel exactly.', 'Archimedes knew this. A round box that just holds the ball has the same skin between the same two planes.']);
+};
+const withinReach = (r) => {
+  const R = int(r, 2, 40), s = int(r, 1, 2 * R - 1);
+  return ratio(`A point is chosen at random on the surface of a ball of radius ${R} cm, evenly by area. What is the chance that its straight distance from the north pole, through the ball, is less than ${s} cm?`, s * s, 4 * R * R, [
+    `The points nearer than $s$ form a cap round the pole. We need its thickness $h$.`, `A point at the depth $h$ below the pole is $\\sqrt{R^2 - (R - h)^2}$ from the axis. So $s^2 = h^2 + R^2 - (R - h)^2 = 2Rh$.`, `The skin of the cap is $2\\pi Rh = \\pi s^2$: just the area of a flat disc of radius $s$.`, `Out of $4\\pi R^2$ this is $\\frac{s^2}{4R^2} = ${fr(s * s, 4 * R * R)}$, with $s = ${s}$ and $R = ${R}$.`]);
+};
+const bead = (r) => {
+  const [a, b, h] = pick(r, SLANT), k = int(r, 1, 6), H = a * k, q = b * k, R = h * k, s = int(r, 1, 30), K = 4 * H * (R + q) * s;
+  return { kind: 'num', ask: `A round hole is drilled right through the centre of a ball of radius ${R} mm. What is left is a bead with a hole ${2 * H} mm long. All of the bead, outside and inside the hole, gets a coat of ${s === 1 ? '1 microgram' : `${s} micrograms`} per mm². The coat weighs $K\\pi$ micrograms. Find $K$.`, answer: K, steps: [
+    `Half the length of the hole, its radius $q$ and the ball's radius make a right triangle: $q = \\sqrt{${R}^2 - ${H}^2} = ${q}$ mm.`, `Outside, a slice of the ball ${2 * H} mm thick is left. Its skin is $2\\pi \\cdot ${R} \\cdot ${2 * H} = ${4 * R * H}\\pi$ mm².`, `The wall of the hole is a tube: $2\\pi \\cdot ${q} \\cdot ${2 * H} = ${4 * q * H}\\pi$ mm².`, `Together $${4 * H * (R + q)}\\pi$ mm²${s > 1 ? `, times ${s}: $K = ${K}$` : `, so $K = ${K}$`}.`] };
+};
+
 export default { n: 26, skills: [
-  { id: 'bands-of-skin', name: 'The skin of a spun curve', lesson: '26.1', rungs: [
+  { id: 'skin-of-a-ball', name: 'The skin of a ball, slice by slice', lesson: '26.1', rungs: [
+    [1400, 70, paintedCap], [1550, 100, viewFromAbove], [1600, 100, hatBoxProof], [1700, 100, withinReach], [1800, 110, bead],
+  ] },
+  { id: 'bands-of-skin', name: 'The skin of a spun curve', lesson: '26.6', rungs: [
     [1250, 50, oneBand], [1400, 60, coneBand], [1450, 55, forgotSlant], [1550, 65, stackOfDiscs], [1650, 120, cubicSkin], [1750, 110, aboutTheOther], [1800, 100, skinProof], [1900, 110, halfRing], [1950, 90, chainSkin],
   ] },
 ] };

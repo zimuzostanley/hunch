@@ -28,7 +28,7 @@ export default [
       if (s * s === n) return null; // then the variance of the mean and its standard error are the same number
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `${n} random ${things} have mean ${what} ${m} ${unit}. The population SD is known to be ${s} ${unit}.`, [
         [`The standard error of the mean is $${s}/\\sqrt{${n}} = ${X(e, 3)}$ ${unit}.`, [`The standard error of the mean is $${s}/${n} = ${X(s / n, 3)}$ ${unit}.`, `The standard error of the mean is $${s}^2/${n} = ${X((s * s) / n, 3)}$ ${unit}.`], ['The SD must be divided by the square root of the sample size.', 'That is the variance of the mean. The standard error is its square root.']],
-        [`In 95% of samples the sample mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of the true mean.`, [`In 95% of samples the true mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of ${m}.`, `In 95% of samples the sample mean lands within $1.96 \\times ${s} = ${X(1.96 * s, 2)}$ ${unit} of the true mean.`], ['The true mean is fixed; it is the sample mean that varies from sample to sample.', 'That uses the spread of single values. Means vary much less, by one standard error.']],
+        [`In 95% of samples the sample mean lands within $1.96 \\times ${X(e, 3)} \\approx ${X(w, 2)}$ ${unit} of the true mean.`, [`In 95% of samples the true mean lands within $1.96 \\times ${X(e, 3)} \\approx ${X(w, 2)}$ ${unit} of ${m}.`, `In 95% of samples the sample mean lands within $1.96 \\times ${s} \\approx ${X(1.96 * s, 2)}$ ${unit} of the true mean.`], ['The true mean is fixed; it is the sample mean that varies from sample to sample.', 'That uses the spread of single values. Means vary much less, by one standard error.']],
         [`So a 95% interval for the true mean is ${a} to ${b}.`, `So a 95% interval for the true mean is ${P(m - e, 2)} to ${P(m + e, 2)}.`, 'One standard error each way covers only about 68%.'],
         [`The method that produced ${a} to ${b} catches the true mean in 95% of samples.`, [`There is a 95% chance that the true mean lies between ${a} and ${b}.`, `If the study were repeated, 95% of the new sample means would fall between ${a} and ${b}.`], ['Once computed, the interval either holds the fixed true mean or does not; 95% describes the method.', `That would need ${m} to be the true mean itself. New means scatter around the true one.`]],
         [`Single ${things} spread far wider than this: about 95% lie within ${P(1.96 * s, 1)} ${unit} of the true mean if they are Normal.`, [`About 95% of single ${things} lie between ${a} and ${b} ${unit}.`, `With four times as many ${things} the interval would be a quarter as wide.`], ['The interval is about the mean, not about individuals.', 'The width falls with the square root of the sample size.']],
@@ -59,8 +59,8 @@ export default [
     [1750, 90, (r) => {
       const n = pick(r, SQ), m = int(r, 40, 300), e = int(r, 4, 60) / 10, [l1, l2] = pick(r, [[95, 90], [95, 99], [90, 99], [95, 80], [90, 80], [99, 90]]), h1 = zc(l1) * e, h2 = zc(l2) * e, [what, unit] = pick(r, WHAT);
       return pickOf(r, `One report gives a ${l1}% z interval for mean ${what}: ${iv(m - h1, m + h1)} ${unit}. Another, from the same data, gives ${iv(m - h2, m + h2)}. What confidence level did the second use?`, `${l2}%`, [80, 90, 95, 98, 99, 99.9].filter((l) => l !== l2).map((l) => `${l}%`), [
-        `The half-widths are ${P(h1, 2)} and ${P(h2, 2)}. Same data means the same standard error: $${X(h1, 2)}/${zc(l1)} = ${X(e, 2)}$.`,
-        `The second reaches out $${X(h2, 2)}/${X(e, 2)} = ${X(h2 / e, 3)}$ standard errors each way.`,
+        `The half-widths are ${P(h1, 2)} and ${P(h2, 2)}. Same data means the same standard error: $${X(h1, 2)}/${zc(l1)} \\approx ${X(e, 2)}$.`,
+        `The second reaches out $${X(h2, 2)}/${X(e, 2)} \\approx ${X(round(h2, 2) / e, 2)}$ standard errors each way. The critical value nearest to that is ${zc(l2)}.`,
         `A standard Normal is within ${P(h2 / e, 3)} of 0 with probability ${P(l2 / 100, 3)}. The level is nothing but the share trapped by the critical value.`,
       ]);
     }],
@@ -156,6 +156,15 @@ export default [
         'A coverage is a sum over every possible result of its probability times whether that result catches the truth.',
       ]);
     }],
+    [1950, 130, (r) => {
+      const n = int(r, 4, 40) * 5, x = int(r, 4, Math.floor(n * 0.4)), p = x / n, l = Math.log(x / (n - x)), se = Math.sqrt(1 / x + 1 / (n - x)), back = (v) => 100 / (1 + Math.exp(-v)), lo = back(l - 1.96 * se), hi = back(l + 1.96 * se), [things, did] = pick(r, RATES), h = 196 * Math.sqrt((p * (1 - p)) / n);
+      return nums(`${x} of ${n} ${things} ${did}. The log-odds $\\ln\\frac{\\hat p}{1 - \\hat p}$ have standard error $1/\\sqrt{n\\hat p(1 - \\hat p)}$. Build a 95% interval on the log-odds scale, with ± 1.96, and turn its ends back into rates. Give percentages to 1 decimal place.`, [['Lower, %', lo, 0.11], ['Upper, %', hi, 0.11]], [
+        `The odds are $${x}/${n - x}$, so the log-odds are ${P(l, 4)}.`,
+        `$n\\hat p(1 - \\hat p) = ${x} \\times ${n - x}/${n} \\approx ${X((x * (n - x)) / n, 3)}$, so the standard error is ${P(se, 4)}.`,
+        `The interval is ${P(l - 1.96 * se, 3)} to ${P(l + 1.96 * se, 3)} in log-odds. A log-odds $u$ is the rate $\\frac{1}{1 + e^{-u}}$, which gives ${P(lo, 1)}% to ${P(hi, 1)}%.`,
+        `The plain interval would be ${P(100 * p - h, 1)}% to ${P(100 * p + h, 1)}%${p * 100 < h ? ', which starts below zero' : ''}. On the log-odds scale the ends can never leave 0 to 100%, and the interval leans towards 50%.`,
+      ]);
+    }],
   ] },
   { id: 'planning-precision', name: 'Planning for a margin of error', lesson: '7.4', rungs: [
     [1400, 50, (r) => {
@@ -240,9 +249,10 @@ export default [
       const n1 = pick(r, [800, 1000, 1200, 1500, 2000, 2400, 3000, 4000]), n2 = pick(r, [800, 1000, 1500, 2000, 2400, 4000]), p1 = int(r, 30, 150) / 10, p2 = round(p1 + pick(r, [0.6, 0.8, 1, 1.4, 1.8, 2.2, 2.6]), 1), x1 = (n1 * p1) / 100, x2 = (n2 * p2) / 100;
       if (Math.abs(x1 - Math.round(x1)) > 1e-6 || Math.abs(x2 - Math.round(x2)) > 1e-6) return null;
       const e = Math.sqrt((p1 * (100 - p1)) / n1 + (p2 * (100 - p2)) / n2), d = p2 - p1, [page, act] = pick(r, [['checkout', 'bought'], ['sign-up form', 'joined'], ['email', 'replied'], ['landing page', 'clicked'], ['price list', 'asked for a quote']]);
+      if (Math.abs(d - 1.96 * e) < 0.03) return null;
       return nums(`The old ${page} was shown to ${gb(n1)} users and ${gb(Math.round(x1))} ${act}. The new one was shown to ${gb(n2)} others and ${gb(Math.round(x2))} ${act}. Find the 95% interval for the rise in the rate, in percentage points to 2 decimal places.`, [['Lower', d - 1.96 * e, 0.012], ['Upper', d + 1.96 * e, 0.012]], [
         `Rates: ${P(p1)}% and ${P(p2)}%, a rise of ${P(d)} points.`,
-        `SE $= \\sqrt{${X(p1)} \\times ${X(100 - p1)}/${n1} + ${X(p2)} \\times ${X(100 - p2)}/${n2}} = ${X(e, 3)}$ points: independent groups, so variances add.`,
+        `SE $= \\sqrt{\\frac{${X(p1)} \\times ${X(100 - p1)}}{${n1}} + \\frac{${X(p2)} \\times ${X(100 - p2)}}{${n2}}} = ${X(e, 3)}$ points: independent groups, so variances add.`,
         `$${X(d)} \\pm 1.96 \\times ${X(e, 3)}$ gives ${iv(d - 1.96 * e, d + 1.96 * e)}. ${d > 1.96 * e ? 'Zero is outside, so the direction is fairly clear.' : 'Zero is inside, so even the direction is open.'}`,
       ]);
     }],

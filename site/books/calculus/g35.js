@@ -35,7 +35,7 @@ export default { n: 35, lessons: { 'skins-and-rims': '35.4', 'line-integrals': '
     }],
     [1650, 100, (r) => {
       const { F, curl } = turning(r), S = pick(r, ['a dome', 'a cone without its base', 'a bent sheet', 'a bowl', 'a butterfly net']); if (curl.every((x) => !x)) return null;
-      return orderQ(`Let $S$ be ${S} with the rim $C$, and $\\mathbf F = ${F}$. The work of $\\mathbf F$ once round $C$ is the flux of $${vec3(curl)}$ through $S$.`, [
+      return orderQ(`Let $S$ be ${S} with the rim $C$, and $\\mathbf F = ${F}$. The work of $\\mathbf F$ once round $C$ is the flux of $${vec3(curl)}$ through $S$. (Seen from the side to which the normals of $S$ point, the round is anticlockwise.)`, [
         'Cut $S$ into tiles so small that each is almost flat, and walk once round the edge of every tile, always the same way round.',
         `Round one tile of area $dS$ with the normal $\\mathbf n$ the work is about $${vec3(curl)} \\cdot \\mathbf n\\,dS$. That is Green's theorem in the plane of the tile.`,
         `Add this up over all the tiles. The total tends to the flux of $${vec3(curl)}$ through $S$.`,

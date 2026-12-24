@@ -85,7 +85,7 @@ const loops = lesson('Handing out the work', [
   'Better: split the rounds in two halves and give one away. Then both split again. After 4 levels all 16 are at work.',
   'At the end they report back the same way. So the longest chain is about 2 lg n, plus one round of the loop.',
   'A parallel loop inside a parallel loop: the spans add up. But an ordinary loop inside is a chain, and all of it counts.',
-  'Splitting costs something, too. So real systems stop early, and do small pieces in order. That saves many splits, and the span hardly grows.',
+  'Splitting costs something, too. So real systems stop early, and do small pieces in order. That saves most of the splits. The span grows, but only by one small piece.',
   'Choose the number of rounds. Compare handing out one by one with halving.',
 ], [slide('k', 'rounds', 1, 20, 5, 1, (x) => comma(2 ** x))], (g, at, v) => {
   const k = now(at, 7), t = at(k), X = (i) => 28 + i * 23;

@@ -51,6 +51,7 @@ export default [
     }],
     [1500, 40, (r) => {
       const R = [-0.9, -0.4, 0, 0.4, 0.9], at = int(r, 0, 4), n = 40, [xn, yn, mx, sx, my, sy, who] = pick(r, AXES), z = pair(r, n, R[at]);
+      if (z.some((p) => Math.max(...p.map(Math.abs)) > 2.95)) return null;
       return fixed(`${n} ${who}: ${yn} against ${xn}, each axis running 3 standard deviations either side of its mean. Which is closest to the correlation $r$?`, R.map((v) => `About ${P(v)}`), at,
         [['Falling, and close to a line: strongly negative.', 'A falling drift inside a cloud that is still nearly round: moderate and negative.', 'A round cloud with no tilt.', 'A rising drift inside a cloud that is still nearly round: moderate and positive.', 'Rising, and close to a line: strongly positive.'][at], `Here $r = ${X(R[at])}$. Moderate correlations look weaker than most people expect: the cloud only resembles a line as $|r|$ nears 0.9.`], { data: { at }, ...plot([mx - 3 * sx, mx + 3 * sx], [my - 3 * sy, my + 3 * sy], [], z.map(([a, b]) => [round(mx + sx * a, 1), round(my + sy * b, 1)])) });
     }],

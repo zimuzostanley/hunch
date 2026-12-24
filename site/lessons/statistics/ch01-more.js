@@ -52,8 +52,8 @@ export default {
     beats: [
       { say: 'Twelve light bulbs were left on until they failed. Each dot is one lifetime, in thousands of hours.' },
       { say: 'Describe: what is the average of these twelve? That is arithmetic. The answer is exact, and it is about these bulbs only.' },
-      { say: 'Infer: what is the average of the whole batch they came from? Nobody measured that, so the honest answer is a range.' },
-      { say: 'Predict: how long will the next bulb last? One bulb can be a good or a bad one, so this range is much wider.' },
+      { say: 'Infer: what is the average of the whole batch they came from? Nobody measured that, so the honest answer is a range. This one is made to be right 95% of the time.' },
+      { say: 'Predict: how long will the next bulb last? One bulb can be a good or a bad one, so its 95% range is much wider.' },
       { say: 'Test sixty instead of twelve. The range for the average shrinks. The range for one bulb hardly changes.', move: 3.2 },
       { say: 'Set how many are tested. One range can be made as narrow as you like. What sets the width of the other?' },
     ],

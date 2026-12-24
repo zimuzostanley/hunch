@@ -1,5 +1,6 @@
 // Chapter 3: the five notations, their algebra, and reading growth off a program.
 import { S, arrange, big, co, code, fixed, flawed, int, lg, num, nums, pick, pickOf, range, sample, shuffle } from './a-kit.js';
+import { HARD } from './a-hard.js';
 
 const SETS = ['O, Ω and Θ', 'O and o only', 'Ω and ω only', 'O only', 'Ω only', 'none of the five'];
 const pw = (c, p) => `${co(c)}n${p === 1 ? '' : p > 9 ? `^{${p}}` : `^${p}`}`;
@@ -77,7 +78,7 @@ const loops = (r, deep) => { const [i, j] = pick(r, [['i', 'j'], ['p', 'q'], ['a
   const [a, b] = r() < 0.12 ? shuffle(r, all.filter((x) => x[1] === 'lg')) : sample(r, all, 2), RANK = ['1', 'lg', 'lg2', 'n', 'nlg', 'n2'], top = RANK.indexOf(a[1]) >= RANK.indexOf(b[1]) ? a : b, cls = { n: 1, lg: 0, nlg: 1.1, n2: 2, lg2: 0.1 };
   if (r() < 0.5) { const w = (x) => x.map((l) => l); void cls; return [[...w(a[0]), ...w(b[0])], top[1], `First part: ${G[a[1]]}. Second part: ${G[b[1]]}. They run one after the other, so ${a[1] === b[1] ? 'the sum has the same growth' : 'the larger one is the answer'}.`]; }
   const mul = { n: 'n2', lg: 'nlg', nlg: 'n2lg', n2: 'n3' }, one = pick(r, all.filter((x) => mul[x[1]])); return [[`for t = 1 to n:`, ...one[0].map((l) => `    ${l}`)], mul[one[1]], `The inner part costs ${G[one[1]]}. ${one[2]} It runs n times, so multiply by n.`]; };
-const growthOf = (r, deep) => { const [lines, cls, why] = loops(r, deep), right = G[cls], wrongs = shuffle(r, NEAR[cls].filter((x) => deep || !['n3', 'n2lg'].includes(x))).slice(0, 3).map((k) => G[k]);
+const growthOf = (r, deep) => { const want = pick(r, ['lg', 'lg2', 'lg2', 'n', 'nlg', 'n2', 'n2lg', 'n3']); let got = loops(r, deep); if (deep) for (let i = 0; i < 300 && got[1] !== want; i++) got = loops(r, deep); const [lines, cls, why] = got, right = G[cls], wrongs = shuffle(r, NEAR[cls].filter((x) => deep || !['n3', 'n2lg'].includes(x))).slice(0, 3).map((k) => G[k]);
   return pickOf(r, 'How does the final value of work grow with n? It starts at 0.', right, wrongs, [why, `So the count is ${right}.`, deep ? 'One after another: take the larger. One inside the other: multiply, if the inner cost is the same each time.' : 'Add up the rounds. Do not multiply the longest round by the number of rounds without checking that most rounds are that long.'], { ...code(lines), data: { cls } }); };
 
 export default [
@@ -92,7 +93,8 @@ export default [
     S('growth-by-logs', 'Powers against exponentials', '3.6',
       [1450, 90, (r) => { const a = r() < 0.5 ? int(r, 5, 400) : 10 * int(r, 41, 900), b = pick(r, [2, 2, 4, 8]), e = lg(b); let k = 1; for (let i = 60; i >= 1; i--) if (e * 2 ** i <= a * i) { k = i + 1; break; }
         return num(`At n = 2 the power $n^{${a}}$ is far larger than $${b}^n$. Take $n = 2^k$. What is the smallest whole k from which on $${b}^n > n^{${a}}$, for this k and every larger one?`, k, [`Take logarithms: $${b}^n$ becomes ${e === 1 ? 'n' : `${e}n`}, and $n^{${a}}$ becomes $${a} \\lg n$.`, `With $n = 2^k$ the question is when $${e === 1 ? '' : `${e} \\cdot `}2^k > ${a}k$.`, `At k = ${k - 1}: ${big(e * 2 ** (k - 1))} against ${big(a * (k - 1))}. At k = ${k}: ${big(e * 2 ** k)} against ${big(a * k)}. After that the left side doubles each time and the right side hardly moves.`, 'Compare logarithms, and any power loses to any exponential. The size of the power only decides when.'], { data: { a, b } }); }],
-      [1650, 100, contradiction]),
+      [1650, 100, contradiction],
+      [1950, 150, HARD.slowFast]),
     S('growth-of-loops', 'Reading growth off a program', '3.4',
       [1400, 70, (r) => growthOf(r, false)],
       [1600, 100, (r) => growthOf(r, true)]),

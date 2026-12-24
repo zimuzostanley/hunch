@@ -66,7 +66,7 @@ export default {
       { say: 'For base 2 the slope is always 0.69 of the height, wherever you stand.' },
       { say: 'For base 3 it is 1.10 of the height. Too much this time.' },
       { say: 'So somewhere between 2 and 3 there is a base for which the two bars match exactly.' },
-      { say: 'That base is $e$, about 2.718. For $y = e^x$, the slope at any point is the height there.' },
+      { say: 'That base is $e$, about 2.718. For $y = e^x$, the slope at any point is the height there. So going back 1 along the tangent takes you down to the axis.' },
       { say: 'Change the base, move the point, and see where the tangent meets the axis. For $e$ it is always 1 behind.' },
     ],
     controls: [slider('b', 'base', 1.4, 3.6, 0.01, 2.72), slider('x', '$x$', -1.5, 1.6, 0.01, 1)],
@@ -133,7 +133,7 @@ export default {
     beats: [
       { say: 'The claim: as $x$ tends to 2, $f(x)$ tends to 3. How could you convince a doubter?' },
       { say: 'The doubter draws a band round 3, from $3-\\varepsilon$ to $3+\\varepsilon$, and says: keep the curve inside that.' },
-      { say: 'You answer with a distance $\\delta$. Every $x$ within $\\delta$ of 2 must have its height in the band.' },
+      { say: 'You answer with a distance $\\delta$. Every $x$ within $\\delta$ of 2, except 2 itself, must have its height in the band.' },
       { say: 'Too wide, and the curve escapes through the top or bottom. Narrow it until nothing escapes.' },
       { say: 'The doubter tightens the band. You reply with a smaller $\\delta$.', move: 4 },
       { say: 'If you have a reply to every $\\varepsilon$, however small, the limit is proved. That is the whole definition.' },
@@ -266,7 +266,7 @@ export default {
       g.line([[X(x), Y[0]], [X(u), Y[1]]], { c: 'faint', w: 2, o: go }); g.line([[X(u), Y[1]], [X(y), Y[2]]], { c: 'faint', w: 2, o: go });
       g.poly([[X(x), Y[0]], [X(nx), Y[0]], [X(nu), Y[1]], [X(u), Y[1]]], { c: 'green', w: 1, fill: 0.25, o: a }); g.poly([[X(u), Y[1]], [X(nu), Y[1]], [X(ny), Y[2]], [X(y), Y[2]]], { c: 'pink', w: 1, fill: 0.25, o: b });
       P.forEach((p, i) => { g.line([[X(p), Y[i]], [X(Q[i]), Y[i]]], { c: col[i], w: 7, o: [on, a, b][i] }); g.dot([X(p), Y[i]], { c: col[i], o: i ? go : Math.max(go, at(0)) }); });
-      const right = 386; g.tex(`\\frac{du}{dx} \\approx ${n2((nu - u) / d)}`, [right, 104], { align: 'right', c: 'green', size: 15, o: a }); g.tex(`\\frac{dy}{du} \\approx ${n2((ny - y) / (nu - u))}`, [right, 194], { align: 'right', c: 'pink', size: 15, o: b }); g.tex(`\\frac{dy}{dx} \\approx ${n2((ny - y) / d)}`, [right, 278], { align: 'right', size: 15, o: at(4) }); g.tex(`${n2((nu - u) / d)} \\times ${n2((ny - y) / (nu - u))} = ${n2((ny - y) / d)}`, [34, 278], { align: 'left', size: 15, o: at(4) });
+      const right = 386; g.tex(`\\frac{du}{dx} \\approx ${n2((nu - u) / d)}`, [right, 104], { align: 'right', c: 'green', size: 15, o: a }); g.tex(`\\frac{dy}{du} \\approx ${n2((ny - y) / (nu - u))}`, [right, 194], { align: 'right', c: 'pink', size: 15, o: b }); g.tex(`\\frac{dy}{dx} \\approx ${n2((ny - y) / d)}`, [right, 278], { align: 'right', size: 15, o: at(4) }); g.tex(`${n2((nu - u) / d)} \\times ${n2((ny - y) / (nu - u))} \\approx ${n2((ny - y) / d)}`, [34, 278], { align: 'left', size: 15, o: at(4) });
     },
   },
   12: {
@@ -311,7 +311,7 @@ export default {
         g.line([[0, 5.5], [0, 0], [5.5, 0]], { c: 'soft', w: 3 }); g.circle([0, 0], 5, { c: 'faint', w: 1.5, from: 0, to: 90, o: at(2) }); g.poly([[0, 0], [x, 0], [0, y]], { c: 'blue', w: 0, fill: 0.15, o: at(2) });
         const nudge = at(3) * (1 - during(at(4), 0, 0.3)), x2 = x + 0.6 * at(3), y2 = Math.sqrt(Math.max(0, 25 - x2 * x2)); g.line([[x2, 0], [0, y2]], { c: 'soft', w: 4, dash: true, o: nudge }); g.line([[x, 0], [x2, 0]], { c: 'yellow', w: 8, o: nudge }); g.line([[0, y], [0, y2]], { c: 'red', w: 8, o: nudge }); g.tex('dx', [(x + x2) / 2, 0], { dy: 15, c: 'yellow', size: 14, o: nudge }); g.tex('dy', [0, (y + y2) / 2], { dx: -13, c: 'red', size: 14, o: nudge });
         g.line([[x, 0], [0, y]], { c: 'ink', w: 6 }); g.dot([x, 0], { c: 'yellow', r: 6 }); g.dot([0, y], { c: 'red', r: 6 });
-        const k = 0.55; g.arrow([x, 0], [x + k, 0], { c: 'yellow', w: 4, o: at(0) }); g.arrow([0, y], [0, Math.max(-0.7, y - k * Math.min(vy, 7))], { c: 'red', w: 4, o: at(0) });
+        const k = 0.55; g.arrow([x, 0], [x + k, 0], { c: 'yellow', w: 4, o: at(0) }); g.arrow([0, y], [0, Math.max(-0.7, y - k * Math.min(vy, 7))].map((t, i) => (i ? Math.max(0, t) : t)), { c: 'red', w: 4, o: at(0) });
         g.tex(`x = ${n1(x)}`, [x / 2, 0], { dy: 15, c: 'yellow', size: 14, o: at(2) }); if (y > 0.9) g.tex('y', [0, y / 2], { dx: -10, c: 'red', size: 14, o: at(2) }); g.tex('5', [x / 2, y / 2], { dx: 12, dy: -12, o: at(2) });
       }, false);
       hud(g); const X = 276, bar = (h, w, c, name, val) => { g.text(name, [X, h - 18], { align: 'left', size: 13, c }); g.rect(X, h - 8, 110 * Math.min(1, w / 5), 16, { c, w: 0, fill: 0.85 }); g.text(val, [386, h - 18], { align: 'right', size: 13, c }); };
@@ -492,7 +492,7 @@ export default {
         g.axes({}); g.area(F, 0, x * at(0), { c: 'blue', fill: 0.35 }); g.plot(F, 0, 6, { c: 'blue' });
         g.rect(x, 0, dx, F(x), { c: 'yellow', w: 0, fill: 0.85, o: at(2) });
         g.line([[x, 0], [x, F(x)]], { c: 'yellow', w: 3, o: at(0) });
-        g.tex('f(x)', [x, Math.max(0.35, F(x) / 2)], { c: 'yellow', o: Math.max(at(3) * (1 - at(6)), end), dx: x < 0.8 ? 30 : -8, align: x < 0.8 ? 'left' : 'right' }); g.tex('dx', [x + dx / 2, 0], { c: 'yellow', o: at(2) * (1 - end), dy: 9, size: 13 });
+        const low = F(x) < 0.75; g.tex('f(x)', low ? [x, 1.35] : [x, Math.max(0.35, F(x) / 2)], { c: 'yellow', o: Math.max(at(3) * (1 - at(6)), end), dx: low ? 0 : x < 0.8 ? 30 : -8, align: low ? 'center' : x < 0.8 ? 'left' : 'right' }); g.tex('dx', [x + dx / 2, 0], { c: 'yellow', o: at(2) * (1 - end), dy: 9, size: 13 });
       });
       g.panel([12, 164, 376, 130], [-0.35, 6.2, -0.8, 9.6], () => {
         g.axes({ o: at(1) }); g.plot(A, 0, mix(0.01, 6, at(1)), { c: 'green', o: at(1) }); const s = F(x), w = 0.9 * at(5);
@@ -706,7 +706,7 @@ export default {
       { say: 'A power series works inside a disc. The disc grows from the centre until it meets a bad point: here, at distance 1.' },
       { say: 'Move the centre. The radius is always the distance to $\\pm i$. Compare it with where the copy breaks away above.' },
     ],
-    controls: [slider('c', 'centre', -2, 2, 0.05, 1), slider('n', 'degree', 0, 40, 1, 20, n0)],
+    controls: [slider('c', 'centre', -1, 1, 0.05, 0.8), slider('n', 'degree', 0, 40, 1, 20, n0)],
     draw(g, at, v) {
       const end = at(5), c = mix(0, v.c, end), away = c > 0 ? 'left' : 'right', ax = c > 0 ? 14 : 386, live = end > 0.5 ? Math.round(v.n) + 1 : mix(1, 13, at(1)) * (at(1) > 0 ? 1 : 0) + 12 * at(2), F = (x) => 1 / (1 + x * x), R = Math.hypot(1, c), a = []; let re = -c / (R * R), im = -1 / (R * R); const qr = re, qi = im; for (let k = 0; k < 41; k++) { a.push(-im); [re, im] = [re * qr - im * qi, re * qi + im * qr]; }
       const P = (x) => { let s = 0, t = 1; for (let k = 0; k < 41; k++) { const o = clamp(live - k); if (o <= 0) break; s += o * a[k] * t; t *= x - c; } return clamp(s, -9, 9); }, band = Math.max(at(2), 0);
@@ -744,7 +744,7 @@ export default {
     beats: [
       { say: 'A map of a hill, seen from above. Each ring joins points at the same height, and the summit is in the middle.' },
       { say: 'Stand at one point and turn right round. In each direction the ground rises or falls at its own rate.', move: 5 },
-      { say: 'Along the ring you neither rise nor fall. The quickest way up must cross the ring squarely.' },
+      { say: 'Along the ring you neither rise nor fall. Close up the ground is a flat, tilted sheet. A step along the ring gains nothing, so only the part of a step square to the ring climbs. The best step wastes none of it.' },
       { say: 'The gradient $\\nabla f = (f_x, f_y)$ points exactly that way, and its length is the steepness there.' },
       { say: 'In a direction at angle $\\theta$ to it, the slope is $|\\nabla f|\\cos\\theta$. Plotted all round, the climbs make a circle.' },
       { say: 'Move about and turn. Does the gradient point straight at the summit? On which lines through the middle does it?' },
@@ -788,7 +788,7 @@ export default {
       { say: 'Arrows show a flow. Walk once round this loop and add up how much the flow pushes you along. That’s the circulation.', move: 4 },
       { say: 'Cut the region in two and walk round each half. The shared edge is walked twice, in opposite directions, so it cancels.' },
       { say: 'Cut again and again. Every inner edge cancels with its neighbour, and only the outside loop is left.' },
-      { say: 'Round one tiny cell, the total is its area times $Q_x - P_y$, the local spin of the flow. Brighter cells spin more.' },
+      { say: 'Take one tiny cell, $dx$ by $dy$. Up on the right beats down on the left by $Q_x\\,dx$, over a length $dy$. The bottom beats the top by $-P_y\\,dy$, over $dx$. In all: the area times $Q_x - P_y$, the local spin.' },
       { say: 'So adding up the spin inside gives the push round the edge: $\\oint P\\,dx + Q\\,dy = \\iint (Q_x - P_y)\\,dA$.' },
       { say: 'Stretch the loop and change the cells. The two totals stay equal, because the cancelling never fails.' },
     ],

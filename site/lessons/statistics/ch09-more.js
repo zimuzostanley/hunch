@@ -92,7 +92,7 @@ export default {
       { say: 'Must the values be Normal? These are not: many small ones and a long tail. The t-test asks something else.' },
       { say: 'It looks at the mean. So what must be near a bell is the pile of means. With 5 values each, the pile still leans.' },
       { say: 'With 40 values each it is close to a bell. The larger the sample, the less the shape of the single values matters.', move: 3 },
-      { say: 'Run the test on many samples in which nothing is wrong. It should shout 5% of the time. With 5 values it does so 11 or 12% of the time, with 40 about 7%.' },
+      { say: 'Run the test on many samples in which nothing is wrong. It should shout 5% of the time. With 5 values it does so 11 or 12% of the time, with 40 only 6 or 7%.' },
       { say: 'What size does not cure is dependence. Ten readings from one person are not ten people. Counted as ten, the error comes out far too small.' },
       { say: 'If all ten are the same, the test shouts over half the time. Average them to one number per person first, then test those.' },
       { say: 'Try the sizes, and how many copies of each value are counted. Which of the two does the damage?' },

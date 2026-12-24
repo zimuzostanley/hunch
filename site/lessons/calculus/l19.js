@@ -9,7 +9,7 @@ export default {
     beats: [
       { say: 'A rule turns $x$ into $g(x)$: go across to $x$, then up to the curve. Now feed the answer back in as the next $x$.' },
       { say: 'The diagonal does the feeding back. Go across to it, and your height has become your new $x$.' },
-      { say: 'Up to the curve, across to the diagonal, again and again. Here the steps close in on the crossing, where output equals input.' },
+      { say: 'Up to the curve, across to the diagonal, again and again. Here the steps close in on the crossing, where output equals input. Such a picture is called a cobweb diagram.' },
       { say: 'Tilt the curve so that it falls there. The same steps now wind round the crossing, but they still close in.' },
       { say: 'Make it steeper than 1 and they wind outwards. Same crossing, same start, opposite fate.' },
       { say: 'Lay the curve flat at the crossing and the steps arrive almost at once. Newton\'s method builds a rule with exactly this slope: 0.' },

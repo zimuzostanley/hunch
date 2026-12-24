@@ -91,8 +91,8 @@ const twice = lesson('Two ways to count one thing', [
   'Multiply out (x + y)³. Each bracket gives an x or a y. Terms with two x arise in 3 ways, as one chooses the brackets for the x.',
   'Now sums: in how many ways is 5 a sum, if the order counts? Take 5 dots. In each of the 4 gaps cut or don’t: 2⁴ = 16.',
   'That is the best trick in counting: turn one thing into another, without losing anything. Then count the easier one.',
-  'Choose the cuts. The number of the pattern runs through all sums.',
-], [slide('n', 'dots', 2, 9, 6), slide('c', 'pattern', 0, 255, 37)], (g, at, v) => {
+  'Choose the number of dots. The second slider goes through all the ways to cut, from no cut to every cut.',
+], [slide('n', 'dots', 2, 9, 6), slide('c', 'way through', 0, 255, 148, 1, (x) => `${Math.round(x / 2.55)}%`)], (g, at, v) => {
   const k = now(at, 8), t = at(k);
   if (k === 0) { const u = during(t, 0.1, 0.4), w = during(t, 0.5, 0.8); [['with Eva', 'pink', 100, u, ['AB', 'AC', 'AD', 'BC', 'BD', 'CD'].map((x) => `E${x}`)], ['without her', 'blue', 300, w, ['ABC', 'ABD', 'ACD', 'BCD']]].forEach(([s, c, x, o, L]) => { mid(g, s, x, 34, { size: 17, c, o }); L.forEach((p, i) => box(g, [x - 42 + (i % 2) * 84, 78 + Math.floor(i / 2) * 50], 72, 38, p, { c, size: 18, o: clamp(o * (L.length + 1) - i) })); }); say(g, '6 + 4 = 10', { o: during(t, 0.8, 1) }); return; }
   if (k === 1) { const f = t * 27, idx = (n, j) => (n * (n + 1)) / 2 + j; triangle(g, 7, (n, j) => ({ o: clamp(f - idx(n, j)), c: idx(n, j) > f - 1.5 ? 'yellow' : 'ink' }), 30, 35); const cur = Math.min(26, Math.floor(f)); upto(7).forEach((n) => upto(n + 1).forEach((j) => { if (idx(n, j) === cur && j > 0 && j < n) [j - 1, j].forEach((q) => link(g, [200 + (q - (n - 1) / 2) * 46, 30 + (n - 1) * 35], [200 + (j - n / 2) * 46, 30 + n * 35], { r: 11, c: 'yellow', w: 1.5 })); })); return; }
@@ -102,7 +102,7 @@ const twice = lesson('Two ways to count one thing', [
   const cutPic = (n, m, y, o = 1) => { const s = Math.min(44, 330 / n), x0 = 200 - ((n - 1) * s) / 2; let part = 0; const L = []; let len = 0; upto(n).forEach((i) => { g.dot([x0 + i * s, y], { c: HUE[part % 4], r: Math.min(12, s * 0.3), o }); len++; if (i < n - 1 && (m >> i) & 1) { g.line([[x0 + (i + 0.5) * s, y - 22], [x0 + (i + 0.5) * s, y + 22]], { c: 'yellow', w: 3, o }); part++; L.push(len); len = 0; } }); L.push(len); return L; };
   if (k === 5) { const m = Math.min(15, Math.floor(t * 16)), L = cutPic(5, m, 110); mid(g, `5 = ${L.join(' + ')}`, 200, 176, { size: 22 }); say(g, `sum ${m + 1} of 16`); return; }
   if (k === 6) { [['sums with the total 5', 'sets of gaps', 'blue'], ['shortest routes', 'words of R and U', 'green'], ['teams', 'words of 0 and 1', 'pink']].forEach(([a, b, c], i) => { const y = 56 + i * 72, o = step(t, i, 3); box(g, [105, y], 176, 44, a, { c, size: 15, o }); link(g, [196, y], [232, y], { r: 0, c: 'yellow', o }); box(g, [310, y], 146, 44, b, { c, size: 15, o }); }); return; }
-  const m = v.c % 2 ** (v.n - 1), L = cutPic(v.n, m, 100, 0.3 + 0.7 * t); mid(g, `${v.n} = ${L.join(' + ')}`, 200, 172, { size: 22 }); say(g, `one of ${comma(2 ** (v.n - 1))} sums`);
+  const m = Math.floor((v.c * 2 ** (v.n - 1)) / 256), L = cutPic(v.n, m, 100, 0.3 + 0.7 * t); mid(g, `${v.n} = ${L.join(' + ')}`, 200, 172, { size: 22 }); say(g, `sum ${comma(m + 1)} of ${comma(2 ** (v.n - 1))}`);
 });
 
 // ---------- Conditional chance
@@ -194,4 +194,56 @@ const union = lesson('The chance that anything goes wrong', [
   const pr = (v.n * (v.n - 1)) / 2, b = pr / v.m, T = true_(v.n, v.m); bar(g, `bound: ${comma(pr)}/${v.m} = ${dp(b, 2)}`, 80, 300 * Math.min(1.15, b) * t, '', { c: 'red', t: 30 }); bar(g, `true chance: ${dp(T, 2)}`, 160, 300 * T * t, '', { c: 'green', t: 30 }); g.line([[324, 58], [324, 180]], { c: 'soft', w: 2, dash: true }); mid(g, '1', 324, 194, { size: 15, c: 'soft' }); say(g, b >= 1 ? 'above 1 the bound says nothing' : b <= 0.5 ? 'no collision is more likely than not' : 'a collision is possible, but not certain');
 });
 
-export default { 38.1: setLesson, 38.2: mapping, 38.3: ordering, 38.4: twice, 38.5: smaller, 38.6: averages, 38.7: spread, 38.8: union };
+// ---------- Add, take away, add again
+const V3 = [[160, 96], [240, 96], [200, 164]], V3R = 66, V3C = ['blue', 'pink', 'green'], REG = [[[130, 78], [1, 0, 0]], [[270, 78], [0, 1, 0]], [[200, 200], [0, 0, 1]], [[200, 68], [1, 1, 0]], [[154, 142], [1, 0, 1]], [[246, 142], [0, 1, 1]], [[200, 118], [1, 1, 1]]];
+/** Three circles; each region shows how often it has been counted. */
+const venn = (g, hot, value, prog = 1) => { V3.forEach((c, i) => g.circle(c, V3R, { c: V3C[i], fill: hot.circles.includes(i) ? 0.12 + 0.2 * prog : 0.05, w: 2.5 })); REG.forEach(([p, m]) => { const x = value(m), on = hot.regions && hot.regions(m); mid(g, x, p[0], p[1], { size: 22, bold: true, c: on ? 'yellow' : x === 1 ? 'ink' : 'red' }); }); [['A', 78, 60], ['B', 322, 60], ['C', 276, 214]].forEach(([s, x, y], i) => mid(g, s, x, y, { size: 18, c: V3C[i] })); };
+const incl = lesson('Add, take away, add again', [
+  'How many numbers can be divided by 4, by 6 or by 10? Three sets that overlap. In each part stands how often it has been counted. So far 0.',
+  'Add the three sizes. Then what lies in two sets is counted twice, and the middle even three times.',
+  'So take away the three overlaps, each once. The parts with two are right now. But the middle was in all three overlaps: $3 - 3 = 0$.',
+  'So add the middle once more. Now each part counts exactly once: $S_1 - S_2 + S_3$.',
+  'In both 4 and 6: that isn’t “divisible by 24”. 12 is in both as well. It is the least common multiple that counts, and that is 12.',
+  'Up to 60: $15 + 10 + 6 = 31$, minus $5 + 3 + 2 = 10$, plus 1. So 22 numbers.',
+  'It also helps when something has to be there. Passwords with all kinds: all, minus those that lack one kind, plus those that lack two.',
+  'Exactly one? Change the numbers in front, until each part is counted as it should be. Try it: you want 1, 1, 1 outside and 0 elsewhere.',
+], [slide('a', 'overlaps, times', -3, 0, -1), slide('b', 'middle, times', 0, 4, 1)], (g, at, v) => {
+  const k = now(at, 8), t = at(k), inn = (m) => total(m);
+  const two = (m) => (inn(m) === 3 ? 3 : inn(m) === 2 ? 1 : 0), three = (m) => (inn(m) === 3 ? 1 : 0);
+  if (k === 0) { V3.forEach((c, i) => g.circle(c, V3R, { c: V3C[i], fill: 0.1, w: 2.5, o: step(t, i, 4) })); REG.forEach(([p]) => mid(g, 0, p[0], p[1], { size: 20, c: 'soft', o: during(t, 0.75, 1) })); [['by 4', 70, 60], ['by 6', 330, 60], ['by 10', 294, 214]].forEach(([s, x, y], i) => mid(g, s, x, y, { size: 17, c: V3C[i], o: step(t, i, 4) })); return; }
+  if (k === 1) { const n = Math.min(3, 1 + Math.floor(t * 2.999)); venn(g, { circles: upto(n), regions: (m) => m[n - 1] }, (m) => total(m.slice(0, n))); say(g, ['A', 'A + B', 'A + B + C'][n - 1]); return; }
+  if (k === 2) { const P = [[0, 1], [0, 2], [1, 2]], n = Math.min(3, 1 + Math.floor(t * 2.999)); venn(g, { circles: P[n - 1], regions: (m) => P[n - 1].every((i) => m[i]) }, (m) => inn(m) - P.slice(0, n).filter((p) => p.every((i) => m[i])).length); say(g, `take away ${['A and B', 'A and C', 'B and C'][n - 1]}`); return; }
+  if (k === 3) { venn(g, { circles: [0, 1, 2], regions: (m) => t > 0.5 && inn(m) === 3 }, (m) => inn(m) - two(m) + (t > 0.5 ? three(m) : 0), t); say(g, t > 0.5 ? 'each part once' : 'the middle is missing', { c: t > 0.5 ? 'green' : 'red' }); return; }
+  if (k === 4) { const X = (x) => 24 + x * 5.7; [[4, 'blue', 70], [6, 'pink', 130], [12, 'yellow', 190]].forEach(([d, c, y], r) => { const o = step(t, r, 3); g.line([[X(0), y], [X(60), y]], { c: 'soft', w: 1.5, o }); upto(60 / d).forEach((i) => g.dot([X((i + 1) * d), y], { c, r: 5, o })); words(g, r === 2 ? 'both: by 12' : `by ${d}`, 24, y - 20, { size: 15, c, o }); }); mid(g, 24, X(24), 212, { size: 14, c: 'soft', o: during(t, 0.8, 1) }); mid(g, 12, X(12), 212, { size: 14, c: 'yellow', o: during(t, 0.8, 1) }); return; }
+  if (k === 5) { [['one', '60/4, 60/6, 60/10', '15 + 10 + 6 = 31', 'blue'], ['two', '60/12, 60/20, 60/30', '5 + 3 + 2 = 10', 'red'], ['three', '60/60', '1', 'green']].forEach(([a, b, c, h], i) => { const y = 50 + i * 60, o = step(t, i, 4); words(g, a, 24, y, { size: 17, c: h, o }); words(g, b, 90, y, { size: 16, c: 'soft', o }); words(g, c, 250, y, { size: 17, o }); }); say(g, '31 − 10 + 1 = 22', { o: during(t, 0.75, 1) }); return; }
+  if (k === 6) { ['all passwords', '− no letter, − no digit, − no sign', '+ only letters, + only digits, + only signs'].forEach((s, i) => box(g, [200, 56 + i * 64], 350, 42, s, { c: ['blue', 'red', 'green'][i], size: 16, o: step(t, i, 4) })); say(g, '= all three kinds are there', { o: during(t, 0.75, 1) }); return; }
+  const a = Math.round(v.a), b = Math.round(v.b), val = (m) => inn(m) + a * two(m) + b * three(m), ok = a === -2 && b === 3, all1 = a === -1 && b === 1; venn(g, { circles: [0, 1, 2], regions: (m) => inn(m) > 1 && t < 0.6 }, val, t); say(g, ok ? 'exactly one: S₁ − 2S₂ + 3S₃' : all1 ? 'at least one' : `middle: 3 ${a < 0 ? `− ${-3 * a}` : '+ 0'} + ${b} = ${val([1, 1, 1]) < 0 ? `−${-val([1, 1, 1])}` : val([1, 1, 1])}`, { c: ok ? 'green' : 'yellow' });
+});
+
+// ---------- One step ahead
+const wins = (i, N, p) => (Math.abs(p - 0.5) < 1e-9 ? i / N : (1 - ((1 - p) / p) ** i) / (1 - ((1 - p) / p) ** N));
+const ahead = lesson('Look one step ahead', [
+  'Two rounds have to be won in a row, each with chance ½. After a loss you start again. How many rounds does it take on average?',
+  'Don’t list all the ways it can go: there is no end to them. Give each situation a letter instead: $x$ from the start, $y$ after one win.',
+  'Now look only one round ahead. From the start: one round is played in any case. Then you are at $y$ or back at $x$: $x = 1 + y/2 + x/2$.',
+  'After one win: one round, and then you are done or back at the start: $y = 1 + x/2$. Two equations, two letters: $x = 6$, $y = 4$.',
+  'Coins: with chance $p$ you win one, else you lose one. You stop at 5 or at 0. Let $h(k)$ be the chance to end at 5, with $k$ coins now.',
+  'One round ahead: $h(k) = p·h(k+1) + (1-p)·h(k-1)$. So each step of $h$ is the step before times $(1-p)/p$. The steps make a geometric sum.',
+  'In a fair game all steps are equal, so $h$ is a straight line. And the average number of rounds is $k(5 - k)$: far from both ends it takes longest.',
+  'Change the chance and see how the stairs bend. A small disadvantage does much.',
+], [slide('p', 'chance to win', 0.3, 0.7, 0.4, 0.01, (x) => `${dp(100 * x, 0)}%`)], (g, at, v) => {
+  const k = now(at, 8), t = at(k);
+  if (k < 4) { const X = [60, 200, 340], y = 110, q = k === 0 ? [0, 1, 0, 0, 1, 2][Math.min(5, Math.floor(t * 5.999))] : -1, hue = (i) => (i === q || (k === 2 && i === 0) || (k === 3 && i === 1) ? 'yellow' : i === 2 ? 'green' : 'blue');
+    link(g, [X[0], y], [X[1], y], { c: k === 2 ? 'yellow' : 'green', w: 3, r: 26 }); link(g, [X[1], y], [X[2], y], { c: k === 3 ? 'yellow' : 'green', w: 3, r: 26 }); mid(g, 'win ½', 130, y - 16, { size: 14, c: 'green' }); mid(g, 'win ½', 270, y - 16, { size: 14, c: 'green' });
+    const arc = (a, b, h, c) => { const P = upto(17).map((i) => { const u = i / 16; return [mix(a, b, u), y + 24 + h * 4 * u * (1 - u)]; }); g.line(P.slice(0, 16), { c, w: 3 }); g.arrow(P[14], P[16], { c, w: 3 }); }; arc(X[1] - 6, X[0] + 10, 40, k === 3 ? 'yellow' : 'red'); arc(X[0] + 2, X[0] - 24, 26, k === 2 ? 'yellow' : 'red'); mid(g, 'loss ½', 136, y + 80, { size: 14, c: 'red' });
+    ['start', '1 win', 'done'].forEach((s, i) => { g.node(k === 0 ? '' : ['x', 'y', '0'][i], [X[i], y], { c: hue(i), r: 22 }); mid(g, s, X[i], y - 40, { size: 15, c: 'soft', o: 1 }); });
+    say(g, [['start', 'win', 'loss: start again', 'loss: start again', 'win', 'win: done after 5 rounds'][Math.min(5, Math.floor(t * 5.999))], 'rounds still to play, on average', 'x = 1 + ½y + ½x', t < 0.5 ? 'y = 1 + ½ · 0 + ½x' : 'x = 6, y = 4'][k], { o: k === 2 ? t : k === 1 ? t : 1 }); return; }
+  const N = 5, G = frame(0, 5, 0, 1, [50, 372, 30, 218]);
+  if (k === 4) { const path = [2, 3, 2, 1, 2, 3, 4, 5], i = Math.min(path.length - 1, Math.floor(t * 7.999)); upto(6).forEach((c) => { const x = 50 + c * 60; g.circle([x, 120], 20, { c: c === 0 ? 'red' : c === 5 ? 'green' : 'blue', fill: 0.2, w: 2 }); mid(g, c, x, 120, { size: 18 }); if (c && c < 5) { g.arrow([x + 4, 92], [x + 52, 92], { c: 'green', w: 2 }); g.arrow([x - 4, 148], [x - 52, 148], { c: 'red', w: 2 }); } }); mid(g, 'p', 320, 74, { size: 16, c: 'green' }); mid(g, '1 − p', 80, 168, { size: 16, c: 'red' }); g.circle([50 + path[i] * 60, 120], 25, { c: 'yellow', fill: 0, w: 3 }); say(g, i === path.length - 1 ? 'at 5: stop' : `${path[i]} ${path[i] === 1 ? 'coin' : 'coins'}`); return; }
+  const p = k === 7 ? mix(0.5, v.p, t) : k === 5 ? 0.4 : 0.5, H = upto(6).map((i) => wins(i, N, p)); axes(g, G, 'coins', 'chance to end at 5'); upto(6).forEach((i) => mid(g, i, G.X(i) + (i === 5 ? -14 : 0), G.B + 13, { size: 13, c: 'soft', o: i === 5 ? 0 : 1 })); g.line([[G.X(0), G.Y(0)], [G.X(5), G.Y(1)]], { c: 'soft', w: 1.5, dash: true });
+  upto(5).forEach((i) => { const o = k === 7 ? 1 : step(during(t, 0, 0.7), i, 5); g.line([[G.X(i), G.Y(H[i])], [G.X(i + 1), G.Y(H[i])]], { c: 'soft', w: 1.5, o }); g.line([[G.X(i + 1), G.Y(H[i])], [G.X(i + 1), G.Y(H[i + 1])]], { c: 'green', w: 5, o }); if (k !== 6) words(g, dp(H[i + 1] - H[i], 2), G.X(i + 1) - 8, (G.Y(H[i]) + G.Y(H[i + 1])) / 2, { size: 13, c: 'green', align: 'right', o }); g.dot([G.X(i + 1), G.Y(H[i + 1])], { c: 'yellow', r: 5, o }); });
+  if (k === 6) [1, 2, 3, 4].forEach((i) => plate(g, i * (5 - i), G.X(i) + 14, G.Y(H[i]) + 16, { size: 16, c: 'pink', o: during(t, 0.7, 1) }));
+  say(g, k === 6 ? 'pink: rounds on average' : k === 5 ? 'each step 0.6/0.4 = 1.5 times the last' : `from 2 coins: ${dp(100 * H[2], 0)}%`, { c: k === 6 ? 'pink' : 'yellow' });
+});
+
+export default { 38.9: incl, 38.95: ahead, 38.1: setLesson, 38.2: mapping, 38.3: ordering, 38.4: twice, 38.5: smaller, 38.6: averages, 38.7: spread, 38.8: union };

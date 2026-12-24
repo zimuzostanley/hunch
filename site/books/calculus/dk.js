@@ -9,10 +9,14 @@ export const orderQ = (claim, lines, steps, more = {}) => ({ kind: 'order', ask:
  * { at, line, why, fix, then? }: line replaces lines[at], `then` replaces the lines after it (so that they follow from
  * the faulty one), or `all` gives every line when the set-up differs too; why is the true reason and fix says what the line should have been. `decoys` are plausible wrong reasons.
  */
+/** About how long a text looks when it is set. */
+export const wide = (s) => String(s).replace(/\\(?:text|operatorname|mathbf|mathrm)\{([^}]*)\}/g, '$1').replace(/\\(?:left|right|quad|[dt]?frac|[,;!])/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}$^_\\]/g, '').trim().length;
+/** Two wrong reasons to stand beside the right one. Now it is the longest of the three, now the shortest, now neither, so that length tells nothing. */
+function beside(r, why, decoys) { const w = wide(why), all = shuffle(r, decoys.filter((d) => d !== why)), more = all.filter((d) => wide(d) >= w), less = all.filter((d) => wide(d) < w), n = int(r, 0, 2); return [...more.slice(0, n), ...less.slice(0, 2 - n), ...more.slice(n), ...less.slice(2 - n)].slice(0, 2); }
 export function flawQ(r, { claim, lines, faults, decoys, steps = [], sound = 0.12, show, data, ask = 'Find the first line that does not follow.' }) {
   const more = { ...(show && { show }), ...(data && { data }) }, f = r() < sound ? null : pick(r, faults);
   if (!f) return { kind: 'flaw', ask, claim, lines, bad: -1, because: sample(r, decoys, 3), right: -1, steps: [...steps, 'Every line follows from the ones before it.'].slice(-6), ...more };
-  const out = f.all ?? [...lines.slice(0, f.at), f.line, ...(f.then ?? lines.slice(f.at + 1))], because = shuffle(r, [f.why, ...sample(r, decoys.filter((d) => d !== f.why), 2)]);
+  const out = f.all ?? [...lines.slice(0, f.at), f.line, ...(f.then ?? lines.slice(f.at + 1))], because = shuffle(r, [f.why, ...beside(r, f.why, decoys)]);
   return { kind: 'flaw', ask, claim, lines: out, bad: f.at, because, right: because.indexOf(f.why), steps: [...steps, `Line ${f.at + 1} is where it fails. ${f.why}.`, f.fix].filter(Boolean).slice(-6), ...more };
 }
 /** Points along y = f(x), leaving out anything not finite or far outside [lo, hi] in height. */

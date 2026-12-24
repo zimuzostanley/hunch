@@ -770,7 +770,11 @@
   },
   "08-continuity-and-ivt.tex > A gallery of discontinuities": {
    "skills": [
-    "classify-break"
+    "classify-break",
+    "broken-everywhere"
+   ],
+   "lessons": [
+    "8.3"
    ]
   },
   "08-continuity-and-ivt.tex > Removable discontinuity: the patchable hole": {
@@ -910,11 +914,13 @@
   "08-continuity-and-ivt.tex > Why continuity is the right notion of ``no jumps''": {
    "skills": [
     "ivt-proofs",
-    "extremes-attained"
+    "extremes-attained",
+    "broken-everywhere"
    ],
    "lessons": [
     "8",
-    "8.1"
+    "8.1",
+    "8.3"
    ]
   },
   "08-continuity-and-ivt.tex > Looking ahead: zooming out to the horizon": {
@@ -2951,10 +2957,12 @@
   "26-applications-of-integration.tex > Surface Area of Revolution": {
    "skills": [
     "bands-of-skin",
+    "skin-of-a-ball",
     "lengths-and-chances"
    ],
    "lessons": [
-    "26.1"
+    "26.1",
+    "26.6"
    ]
   },
   "26-applications-of-integration.tex > Work: Accumulating Force Over Distance": {

@@ -50,6 +50,16 @@ export default [
         'Variances add only for independent parts. Shared causes make totals wider than the simple sum of variances predicts.',
       ]);
     }],
+    [2100, 130, (r) => {
+      const [a, b, c] = [0, 0, 0].map(() => int(r, 2, 40) * 10), va = 1 / a + 1 / c, vb = 1 / b + 1 / c, rho = 1 / c / Math.sqrt(va * vb), [who, kind] = pick(r, [['users', 'versions of a page'], ['patients', 'drugs'], ['pupils', 'teaching plans'], ['plots', 'fertilisers'], ['drivers', 'routes']]);
+      if (rho < 0.08 || rho > 0.92) return null;
+      return num(`Two ${kind}, A and B, are tried on ${a} and ${b} ${who}, and both are compared with the same ${c} controls. All values are independent with the same SD. Both estimated differences, $\\bar A - \\bar C$ and $\\bar B - \\bar C$, contain the controls’ mean. What is their correlation? Give 3 decimal places.`, rho, [
+        `Write the SD as $\\sigma$. The three means are independent, with variances $\\sigma^2/${a}$, $\\sigma^2/${b}$ and $\\sigma^2/${c}$.`,
+        `The only shared part is $-\\bar C$, so $\\text{Cov}(\\bar A - \\bar C, \\bar B - \\bar C) = \\text{Var}(\\bar C) = \\sigma^2/${c}$.`,
+        `The two differences have variances $\\sigma^2(1/${a} + 1/${c})$ and $\\sigma^2(1/${b} + 1/${c})$.`,
+        `The correlation is $\\dfrac{1/${c}}{\\sqrt{(1/${a} + 1/${c})(1/${b} + 1/${c})}} \\approx ${X(rho, 3)}$. An unlucky control group makes both look good at once. More controls would weaken the tie.`,
+      ], { near: 0.0011 });
+    }],
   ] },
   { id: 'sampling-by-hand', name: 'A sampling distribution in full', lesson: '6.3', rungs: [
     [1250, 100, (r) => {
@@ -173,8 +183,8 @@ export default [
     [1750, 110, (r) => {
       const n = pick(r, [500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000]), a = int(r, 60, 94), gap = pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), b = a + gap, sa = Math.sqrt((a * (100 - a)) / n), sb = Math.sqrt((b * (100 - b)) / n), sd = Math.sqrt(sa * sa + sb * sb);
       return nums(`Model A scores ${a}% on a test set of ${fmt(n)} examples. Model B scores ${P(b)}% on a different, independent test set of ${fmt(n)}. Find the standard error of A's accuracy, the standard error of the gap, and how many of those standard errors the gap is. Give 2 decimal places.`, [['SE of A (points)', sa, 0.006], ['SE of the gap (points)', sd, 0.006], ['Gap in SEs', gap / sd, 0.011]], [
-        `A: $\\sqrt{${a} \\times ${100 - a}/${n}} = ${X(sa, 2)}$ points. B: ${P(sb, 2)}.`,
-        `Independent estimates: variances add. $\\sqrt{${X(sa, 2)}^2 + ${X(sb, 2)}^2} = ${X(sd, 2)}$ points.`,
+        `A: $\\sqrt{${a} \\times ${100 - a}/${n}} \\approx ${X(sa, 4)}$ points. B: ${P(sb, 4)}.`,
+        `Independent estimates: variances add. $\\sqrt{${X(sa, 4)}^2 + ${X(sb, 4)}^2} \\approx ${X(sd, 3)}$ points.`,
         `The gap of ${P(gap)} points is ${P(gap / sd, 2)} standard errors. ${gap / sd < 2 ? 'That is well inside what two equally good models would show by luck.' : 'That is more than luck usually produces.'}`,
         'A test-set accuracy is a sample proportion, with the same error bars as a poll.',
       ]);
@@ -203,7 +213,7 @@ export default [
         `The curve is centred near $${c} + ${t} = ${c + t}$ whatever $n$ is, so the centre says nothing. Read the spread: a bell falls to about 60% of its peak one standard error from the centre.`,
         `Here that happens about ${P(se, 1)} ms out. $\\sigma/\\sqrt{n} = ${t}/\\sqrt{n} = ${X(se, 1)}$ gives $\\sqrt{n} = ${Math.sqrt(n)}$, so $n = ${n}$.`,
         n <= 16 ? 'The curve is still visibly lopsided, with the longer tail on the right: the skewness of the mean is $2/\\sqrt{n}$, not yet small.' : 'The curve is nearly symmetric although single latencies are strongly skewed: the skewness of the mean is $2/\\sqrt{n}$.',
-      ], plot([round(lo, 1), round(hi, 1)], [0, Math.max(...pts.map((p) => p[1])) * 1.12], [pts]));
+      ], plot([round(Math.floor(lo * 10) / 10, 1), round(Math.ceil(hi * 10) / 10, 1)], [0, Math.max(...pts.map((p) => p[1])) * 1.12], [pts]));
     }],
     [1800, 80, (r) => {
       const heavy = r() < 0.3, G = [0.5, 1, 2, 3, 4, 6, 8, 10], N = [10, 20, 30, 50, 100, 200, 500, 1000, 2000], cases = range(4, () => [pick(r, G), pick(r, N)]), sk = cases.map(([g, n]) => g / Math.sqrt(n)), at0 = sk.indexOf(Math.max(...sk)), second = Math.max(...sk.filter((_, i) => i !== at0)), where = int(r, 0, 3);
@@ -258,7 +268,7 @@ export default [
       const s = int(r, 5, 90), n = pick(r, [64, 81, 100, 144, 225, 400, 625, 900, 1600, 2500]), q = Math.sqrt(n), f = Math.sqrt(Math.PI / 2);
       return nums(`For Normal data the large-sample standard error of the median is $\\sqrt{\\pi/2}$ times that of the mean. With $\\sigma = ${s}$ and $n = ${n}$, find both standard errors (3 decimal places), and the number of observations a median needs to be as precise as this mean.`, [['SE of the mean', s / q, 0.0011], ['SE of the median', (f * s) / q, 0.0011], ['n for the median', up((n * Math.PI) / 2), 1]], [
         `Mean: $${s}/${q} = ${X(s / q, 3)}$. Median: $1.2533 \\times ${X(s / q, 3)} = ${X((f * s) / q, 3)}$.`,
-        `Standard errors fall like $1/\\sqrt{n}$, so matching needs $1.2533^2 = \\pi/2 = 1.571$ times the data: $${n} \\times 1.571 = ${up((n * Math.PI) / 2)}$.`,
+        `Standard errors fall like $1/\\sqrt{n}$, so matching needs $1.2533^2 \\approx \\pi/2 \\approx 1.5708$ times the data: $${n} \\times 1.5708 \\approx ${X((n * Math.PI) / 2, 1)}$, so ${up((n * Math.PI) / 2)}.`,
         'That 57% is the price of the median for Normal data. What it buys is indifference to wild values.',
       ]);
     }],

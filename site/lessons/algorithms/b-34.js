@@ -95,7 +95,7 @@ const odds = lesson('Add only what is missing', [
   'A round trip that uses each road once needs an even number of roads at each town: for each way in, a way out.',
   'In the tree, only some towns are odd. Their number is even, as all the counts together make twice the number of edges.',
   'So pair up the odd towns as cheaply as possible, and add just these roads. Now every town is even, and there is a round trip.',
-  'What can the pairs cost? Take the best tour, and visit only the odd towns, in the same order. With cuts, that is no longer.',
+  'What can the pairs cost? Take the best tour, and visit only the odd towns, in the same order. With such cuts the round is at most as long as the best tour.',
   'Colour its legs in turn. Each colour pairs up all odd towns. So one of them costs at most half of the best tour.',
   'The tree is shorter than the best tour, and the pairs are at most half of it. So the method of Christofides has the factor 1.5.',
   'Try other maps. How far is it from the best tour?',

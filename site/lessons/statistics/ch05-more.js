@@ -76,7 +76,7 @@ export default {
       { say: 'Second gate: who answers? The ill may be too tired to reply. They were asked, but nothing came back. That is nonresponse bias.' },
       { say: 'Third gate: is the answer true? Some who are ill say they are well, from shame or a badly worded question. That is response bias.' },
       { say: 'In the end the survey says far less than 40%. And a bigger survey with the same three gates gives the same wrong figure.' },
-      { say: 'What can still be said? If 30 of 100 are silent, assume first that none of them is ill, then that all are. The truth lies between.' },
+      { say: 'What can still be said? If 30 of 100 are silent, assume first that none of them is ill, then that all are. If the list is complete and the answers honest, the share among the 100 lies between.' },
       { say: 'Set how many ill people get through each gate. When is the answer right again?' },
     ],
     controls: [{ id: 'a', label: 'ill who are listed', min: 0.2, max: 1, step: 0.05, value: 0.9, format: (x) => pct(x) }, { id: 'b', label: 'ill who answer', min: 0.2, max: 1, step: 0.05, value: 0.7, format: (x) => pct(x) }, { id: 'c', label: 'ill who admit it', min: 0.2, max: 1, step: 0.05, value: 0.9, format: (x) => pct(x) }],

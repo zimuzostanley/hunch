@@ -19,5 +19,6 @@ import a18 from './a-18.js';
 import a19 from './a-19.js';
 import a20 from './a-20.js';
 import a21 from './a-21.js';
+import hard from './a-hard.js';
 
-export default { ...a01, ...a03, ...a04, ...a05, ...a06, ...a07, ...a08, ...a09, ...a10, ...a11, ...a12, ...a13, ...a14, ...a15, ...a16, ...a17, ...a18, ...a19, ...a20, ...a21 };
+export default { ...a01, ...a03, ...a04, ...a05, ...a06, ...a07, ...a08, ...a09, ...a10, ...a11, ...a12, ...a13, ...a14, ...a15, ...a16, ...a17, ...a18, ...a19, ...a20, ...a21, ...hard };
