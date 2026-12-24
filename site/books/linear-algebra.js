@@ -1,8 +1,10 @@
 // Linear algebra from the ground up, chapters 1 to 39. Matrices are built backwards from clean answers.
-// The helpers are in linear-algebra/lib.js; the second, deeper pass is in linear-algebra/a.js to d.js.
+// The helpers are in linear-algebra/lib.js; the second, deeper pass is in linear-algebra/a.js to d.js, the third in e.js to g.js.
 import { An, C, D, F, J, L, M, MOVES, N, P, T, TRIPLES, V, X, XYZ, adj, big, cross, d2, det, dot, exact, eye, frame, full, grid, inverse, minor, mix, mul, mv, nth, power, rankOf, sq, sum, system, tidy, turned, uni, vec, wholeRoot, xs, choose, fact, frac, gcd, int, lcm, mod, nonzero, pick, poly, round, sample, shuffle, K, tick, which, Fl, Or, S, staircase, co, plus, minus, by, par } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js';
-const deep = { ...a, ...b, ...c, ...d };
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e, { widen } from './linear-algebra/e.js'; import f, { more } from './linear-algebra/f.js'; import g3 from './linear-algebra/g.js';
+// Skills of the second and third pass, by chapter. Some proof levels get more theorems to choose from.
+const wider = { ...widen, ...more }, open = (s) => { if (!wider[s.id]) return s; const [at, list] = wider[s.id]; return { ...s, rungs: s.rungs.map(([a, b, make], i) => [a, b, i === at ? (r) => pick(r, [make, ...list])(r) : make]) }; };
+const deep = {}; for (const part of [a, b, c, d, e, f, g3]) for (const [n, list] of Object.entries(part)) deep[n] = [...(deep[n] ?? []), ...list.map(open)];
 
 
 const linearity = [
@@ -71,7 +73,7 @@ const inSpan = [
   [1800, 130, (r) => {
     const p = int(r, -5, 5), q = int(r, p + 1, 7), a = int(r, -4, 4), b = p + q - a, sw = a * b - p * q; if (!sw || Math.abs(sw) > 24) return null; const s = pick(r, [1, 2, 3, 4, -1, -2, -3].filter((x) => sw % x === 0)), w = sw / s, [l, m] = full(r, 2, 2), [e, f] = full(r, 2, 3);
     const t = (k) => (k ? `t ${k < 0 ? '-' : '+'} ${Math.abs(k)}` : 't'), cols = [[1, l, m], [e, t(l * e - a), m * e + w], [f, l * f + s, t(m * f - b)]];
-    return F(`The vectors $${V(cols[0])}$, $${V(cols[1])}$ and $${V(cols[2])}$ span all of $\\mathbb{R}^3$ except for two values of $t$. Find them, smaller first.`, [['smaller $t$', p], ['larger $t$', q]], ['They fail to span exactly when the matrix with these columns has a zero determinant', `Clear the first column: what is left is $${M([[t(-a), s], [w, t(-b)]])}$`, `Its determinant is $(${t(-a)})(${t(-b)}) ${sw < 0 ? '+' : '-'} ${Math.abs(sw)} = ${poly([1, -p - q, p * q], 't')}$`, `Zero when $t = ${p}$ or $t = ${q}$`]);
+    return F(`The vectors $${V(cols[0])}$, $${V(cols[1])}$ and $${V(cols[2])}$ span all of $\\mathbb{R}^3$ except for two values of $t$. Find them, smaller first.`, [['smaller $t$', p], ['larger $t$', q]], ['Put the vectors into the columns of a matrix. They span all of space exactly when elimination finds three pivots', `The first pivot is 1. Below and beside it, elimination leaves $${M([[t(-a), s], [w, t(-b)]])}$`, `Two more pivots come out of this unless its rows are proportional, that is, unless $(${t(-a)})(${t(-b)}) = ${sw}$`, `Bring everything to one side: $${poly([1, -p - q, p * q], 't')} = 0$, so $t = ${p}$ or $t = ${q}$`]);
   }],
 ];
 const perpendicular = [
@@ -363,9 +365,9 @@ const rankBounds = [
   [1900, 120, (r) => {
     const n = int(r, 5, 40), k = int(r, 2, 5), a = int(r, Math.ceil(n / 2), n - 1), b = int(r, Math.max(0, 2 * a - n), a - 1);
     return pick(r, [
-      () => (n % k ? N(`$A$ is $${n} \\times ${n}$ and $A^{${k}} = 0$. What is the largest rank $A$ can have?`, n - Math.ceil(n / k), [`Let $d$ be the nullity of $A$. Each further power of $A$ kills at most $d$ more dimensions`, `After ${k} powers everything is gone, so $${k}d \\ge ${n}$ and $d \\ge ${Math.ceil(n / k)}$`, `Jordan blocks of size at most ${k} reach this, so the largest rank is $${n} - ${Math.ceil(n / k)} = ${n - Math.ceil(n / k)}$`]) : null),
-      () => (2 * b <= a ? null : N(`$A$ is $${n} \\times ${n}$ with rank ${a}, and $A^2$ has rank ${b}. What is the smallest rank $A^3$ can have?`, 2 * b - a, [`Going from $A$ to $A^2$ loses $${a} - ${b} = ${a - b}$ dimensions`, 'The next power never loses more than the last one did', `So the rank of $A^3$ is at least $${b} - ${a - b} = ${2 * b - a}$, and Jordan blocks of size 3 reach it`])),
-      () => { const c = int(r, 1, n - 1), p = nonzero(r, -6, 6), q = nonzero(r, -6, 6); return p === q ? null : N(`$A$ is a real $${n} \\times ${n}$ matrix with $${L([1, -p - q, p * q], ['A^2', 'A', 'I'])} = 0$, and $${L([1, -p], ['A', 'I'])}$ has rank ${c}. What is the trace of $A$?`, p * (n - c) + q * c, [`The equation factors as $(${L([1, -p], ['A', 'I'])})(${L([1, -q], ['A', 'I'])}) = 0$ with different roots, so $A$ is diagonalisable with eigenvalues $${p}$ and $${q}$ only`, `The eigenspace for $${p}$ is the nullspace of $${L([1, -p], ['A', 'I'])}$, of dimension $${n} - ${c} = ${n - c}$. The other has dimension ${c}`, `Trace $= ${D([n - c, c], [p, q])} = ${p * (n - c) + q * c}$`]); },
+      () => (n % k ? N(`$A$ is $${n} \\times ${n}$ and $A^{${k}} = 0$. What is the largest rank $A$ can have?`, n - Math.ceil(n / k), [`Let $d$ be the nullity of $A$. Each further power of $A$ kills at most $d$ more dimensions`, `After ${k} powers everything is gone, so $${k}d \\ge ${n}$ and $d \\ge ${Math.ceil(n / k)}$`, `A matrix that passes basis vectors along in chains of at most ${k}, the last one to 0, reaches this. So the largest rank is $${n} - ${Math.ceil(n / k)} = ${n - Math.ceil(n / k)}$`]) : null),
+      () => (2 * b <= a ? null : N(`$A$ is $${n} \\times ${n}$ with rank ${a}, and $A^2$ has rank ${b}. What is the smallest rank $A^3$ can have?`, 2 * b - a, [`Going from $A$ to $A^2$ loses $${a} - ${b} = ${a - b}$ dimensions`, 'What a step loses is the part of the nullspace that lies in the column space reached so far. That space only shrinks, so the next step never loses more', `So the rank of $A^3$ is at least $${b} - ${a - b} = ${2 * b - a}$. Chains of three basis vectors, each sent to the next, reach it`])),
+      () => { const c = int(r, 1, n - 1), p = nonzero(r, -6, 6), q = nonzero(r, -6, 6); return p === q ? null : N(`$A$ is a real $${n} \\times ${n}$ matrix with $${L([1, -p - q, p * q], ['A^2', 'A', 'I'])} = 0$, and $${L([1, -p], ['A', 'I'])}$ has rank ${c}. What is the rank of $${L([1, -q], ['A', 'I'])}$?`, n - c, [`The equation factors as $(${L([1, -p], ['A', 'I'])})(${L([1, -q], ['A', 'I'])}) = 0$. When a product is 0, the two ranks add up to at most ${n}`, `The difference of the two factors is $${co(q - p)}I$, which has rank ${n}. Ranks add at most, so together they have at least ${n}`, `So the two ranks add up to exactly ${n}: $${n} - ${c} = ${n - c}$`]); },
     ])();
   }],
 ];
@@ -407,8 +409,8 @@ const projector = [
     return N(`$P$ projects onto a subspace of $\\mathbb{R}^n$. A vector $\\vec x$ has $\\|\\vec x\\|^2 = ${total}$ and $\\|P\\vec x\\| = ${p}$. Find $\\|${L([a - b, b], ['P\\vec x', '\\vec x'])}\\|^2$.`, a * a * p * p + b * b * e * e, [`Split $\\vec x$ into $P\\vec x$ and the error $\\vec e = \\vec x - P\\vec x$, which are perpendicular`, `Pythagoras: $\\|\\vec e\\|^2 = ${total} - ${p * p} = ${e * e}$`, `The vector is $${L([a, b], ['P\\vec x', '\\vec e'])}$`, `Squared length: $${a * a} \\times ${p * p} + ${b * b} \\times ${e * e} = ${a * a * p * p + b * b * e * e}$`]);
   }],
   [1750, 80, (r) => {
-    const n = int(r, 3, 6), k = int(r, 1, n - 1), a = pick(r, [-3, -2, -1, 2, 3]), b = nonzero(r, -5, 5), s = a + b, vecs = grid(r, k, n, 3); if (!s || Math.abs(s) > 5 || k > 2 || vecs.flat().some((x) => !x) || rankOf(vecs) < k) return null; const v = a ** (n - k) * s ** k;
-    return N(`$P$ is the projection of $\\mathbb{R}^{${n}}$ onto the span of ${vecs.map((u) => `$${V(u)}$`).join(' and ')}. Find $\\det(${L([a, b], ['I', 'P'])})$.`, v, ['The exact vectors do not matter, only the dimension of their span', `$P$ has eigenvalue 1 on that span (dimension ${k}) and 0 on its complement (dimension ${n - k})`, `So $${L([a, b], ['I', 'P'])}$ has eigenvalue $${s}$ (${k} time${k > 1 ? 's' : ''}) and $${a}$ (${n - k} time${n - k > 1 ? 's' : ''})`, `The determinant is their product: $${P(s)}^{${k}} \\times ${P(a)}^{${n - k}} = ${v}$`]);
+    const a = pick(r, [-3, -2, -1, 1, 2, 3]), b = nonzero(r, -5, 5), s = a + b, u = full(r, 3, 3), m = nonzero(r, -2, 2), e = cross(u, vec(r, 3, 2)), p = u.map((x) => m * x), y = p.map((x, i) => x + e[i]), c = p.map((x, i) => s * x + a * e[i]); if (!s || e.every((x) => !x) || big([c]) > 60) return null;
+    return F(`$P$ is the projection of $\\mathbb{R}^3$ onto the line through $${V(u)}$. Solve $(${L([a, b], ['I', 'P'])})\\vec y = ${V(c)}$.`, y.map((x, i) => [`$y_${i + 1}$`, x]), ['Split $\\vec y$ into its part $\\vec p$ on the line and its part $\\vec e$ perpendicular to it. $P$ keeps $\\vec p$ and removes $\\vec e$', `So the left side is $${co(s)}\\vec p ${a < 0 ? '-' : '+'} ${co(Math.abs(a))}\\vec e$`, `The part of $${V(c)}$ on the line is $${V(p.map((x) => s * x))}$. The rest is $${V(e.map((x) => a * x))}$`, `Divide each part by its own number: $\\vec p = ${V(p)}$ and $\\vec e = ${V(e)}$`, `$\\vec y = ${V(y)}$`]);
   }],
 ];
 const dataLine = (r, m) => {
@@ -541,10 +543,12 @@ const spirals = [
   }],
 ];
 const pairOf = (r, pool = [-3, -2, -1, 1, 2, 3], max = 14) => { const S = grid(r, 2, 2, 3), d = det(S), [p, q] = sample(r, pool, 2), A = Math.abs(d) >= 1 ? mul(mul(S, [[p, 0], [0, q]]), inverse(S)).map((row) => row.map((x) => Math.round(x * 1e6) / 1e6 + 0)) : null, [u, v] = T(S); return !A || A.flat().some((x) => !Number.isInteger(x) || !x) || big(A) > max || gcd(...u) > 1 || gcd(...v) > 1 ? null : { A, p, q, u, v }; };
+/** The two steps that find eigenvalues and eigenvectors. */
+const solveEigen = (A, p, q, u, v) => { const less = (k) => M(A.map((w, i) => w.map((x, j) => x - (i === j ? k : 0)))), name = (k) => `A ${k < 0 ? '+' : '-'} ${co(Math.abs(k))}I`; return [`The eigenvalues solve $${poly([1, -p - q, p * q], '\\lambda ')} = 0$: they are $${p}$ and $${q}$`, `$${name(p)} = ${less(p)}$ sends $${V(u)}$ to $\\vec 0$, and $${name(q)} = ${less(q)}$ sends $${V(v)}$ to $\\vec 0$: these are the eigenvectors`]; };
 const powers = [
   [1550, 95, (r) => {
     const g = pairOf(r, [-2, -1, 1, 2, 3, 4, -3]); if (!g) return null; const { A, p, q, u, v } = g, c = nonzero(r, -3, 3), d = nonzero(r, -3, 3), x = mix([c, d], [u, v]), n = int(r, 4, 6), y = mix([c * p ** n, d * q ** n], [u, v]); if (big([y]) > 6000 || x.every((z) => !z)) return null;
-    return F(`$A = ${M(A)}$. Find $A^{${n}}\\vec x$ for $\\vec x = ${V(x)}$.`, [['first entry', y[0]], ['second entry', y[1]]], [`Eigenvalues: $${p}$ with eigenvector $${V(u)}$, and $${q}$ with $${V(v)}$`, `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `Each part is only multiplied: $${P(p)}^{${n}} = ${p ** n}$ and $${P(q)}^{${n}} = ${q ** n}$`, `$${L([c * p ** n, d * q ** n], [V(u), V(v)])} = ${V(y)}$`]);
+    return F(`$A = ${M(A)}$. Find $A^{${n}}\\vec x$ for $\\vec x = ${V(x)}$.`, [['first entry', y[0]], ['second entry', y[1]]], [...solveEigen(A, p, q, u, v), `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `Each part is only multiplied: $${P(p)}^{${n}} = ${p ** n}$ and $${P(q)}^{${n}} = ${q ** n}$`, `$${L([c * p ** n, d * q ** n], [V(u), V(v)])} = ${V(y)}$`]);
   }],
   [1700, 110, (r) => {
     const [p, q] = sample(r, [-4, -3, -2, -1, 1, 2, 3, 4, 5], 2).sort((a, b) => a - b), a = nonzero(r, -5, 5), b = nonzero(r, -5, 5), x0 = a + b, x1 = a * p + b * q; if (p === -q) return null;
@@ -565,11 +569,11 @@ const pw2 = (x) => 2 ** x;
 const flows = [
   [1600, 95, (r) => {
     const g = pairOf(r, [-4, -3, -2, -1, 1, 2, 3], 12); if (!g) return null; let { A, p, q, u, v } = g, c = nonzero(r, -3, 3), d = nonzero(r, -3, 3); if (p > q) [p, q, u, v] = [q, p, v, u]; const x = mix([c, d], [u, v]), i = int(r, 0, 1); if (!u[i] || !v[i]) return null; const e = (k) => (k === 1 ? 'e^t' : k === -1 ? 'e^{-t}' : `e^{${k}t}`);
-    return F(`$\\vec u' = ${M(A)}\\vec u$ with $\\vec u(0) = ${V(x)}$. The ${nth(i + 1)} component is $\\alpha e^{at} + \\beta e^{bt}$ with $a < b$. Find all four numbers.`, [['$a$', p], ['$b$', q], ['$\\alpha$', c * u[i]], ['$\\beta$', d * v[i]]], [`Eigenvalues $${p}$ and $${q}$, with eigenvectors $${V(u)}$ and $${V(v)}$`, `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `Each part rides its own exponential: $\\vec u(t) = ${L([c, d], [`${e(p)}${V(u)}`, `${e(q)}${V(v)}`])}$`, `The ${nth(i + 1)} component is $${L([c * u[i], d * v[i]], [e(p), e(q)])}$`]);
+    return F(`$\\vec u' = ${M(A)}\\vec u$ with $\\vec u(0) = ${V(x)}$. The ${nth(i + 1)} component is $\\alpha e^{at} + \\beta e^{bt}$ with $a < b$. Find all four numbers.`, [['$a$', p], ['$b$', q], ['$\\alpha$', c * u[i]], ['$\\beta$', d * v[i]]], [...solveEigen(A, p, q, u, v), `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `Each part rides its own exponential: $\\vec u(t) = ${L([c, d], [`${e(p)}${V(u)}`, `${e(q)}${V(v)}`])}$`, `The ${nth(i + 1)} component is $${L([c * u[i], d * v[i]], [e(p), e(q)])}$`]);
   }],
   [1750, 110, (r) => {
     const g = pairOf(r, [-2, -1, 1, 2, 3, 4], 12); if (!g) return null; const { A, p, q, u, v } = g, c = nonzero(r, -4, 4), d = nonzero(r, -4, 4), x = mix([c, d], [u, v]), k = pick(r, [2, 2, 3]), y = mix([c * k ** p, d * k ** q], [u, v]); if (!y.every(exact) || !x.some(Boolean)) return null;
-    return F(`$\\vec u' = ${M(A)}\\vec u$ and $\\vec u(0) = ${V(x)}$. Find $\\vec u(\\ln ${k})$ exactly, where $\\ln$ is the natural log.`, [['first entry', y[0]], ['second entry', y[1]]], [`Eigenvalues $${p}$ and $${q}$, with eigenvectors $${V(u)}$ and $${V(v)}$`, `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `At $t = \\ln ${k}$, $e^{\\lambda t} = ${k}^\\lambda$: the factors are $${frac(...(p < 0 ? [1, k ** -p] : [k ** p]))}$ and $${frac(...(q < 0 ? [1, k ** -q] : [k ** q]))}$`, `$\\vec u = ${V(y.map((z) => round(z, 2)))}$`]);
+    return F(`$\\vec u' = ${M(A)}\\vec u$ and $\\vec u(0) = ${V(x)}$. Find $\\vec u(\\ln ${k})$ exactly, where $\\ln$ is the natural log.`, [['first entry', y[0]], ['second entry', y[1]]], [...solveEigen(A, p, q, u, v), `Split the start: $${V(x)} = ${L([c, d], [V(u), V(v)])}$`, `At $t = \\ln ${k}$, $e^{\\lambda t} = ${k}^\\lambda$: the factors are $${frac(...(p < 0 ? [1, k ** -p] : [k ** p]))}$ and $${frac(...(q < 0 ? [1, k ** -q] : [k ** q]))}$`, `$\\vec u = ${V(y.map((z) => round(z, 2)))}$`]);
   }],
 ];
 const stability = [
@@ -916,7 +920,12 @@ const deMoivre = [
 
 const skill = (id, name, rungs) => ({ id, name, rungs });
 // Each skill points at the lesson that teaches it: the chapter's own unless FILM names a closer one.
-const FILM = { linearity: '1.1', schwarz: '4.1', lu: '9.1', transpose: '10.1' };
+const FILM = {
+  linearity: '1.1', verbs: '8', points: '2.1', lengths: '2.2', span: '3.1', schwarz: '4.1', 'turns-flips': '5.2', planes: '6.2', elimination: '7.1', slip: '7.1', products: '8.1', inverses: '8.2', lu: '9.1', transpose: '10.1', permutations: '10',
+  'space-size': '11.2', nullspace: '12.2', complete: '13.2', trimming: '14.1', 'four-spaces': '15', splitting: '17.2', 'rank-one': '8.1', complement: '17.2', projecting: '18.2', residuals: '19.2', 'gram-schmidt': '20.2', areas: '21.3', cofactors: '22.2', cramer: '22',
+  eigenpairs: '23', 'spectral-map': '23.4', spirals: '23.2', powers: '24.1', defective: '24.2', flows: '25', stability: '25.3', spectral: '26.1', 'functions-of-a': '26', cholesky: '27.3', 'jordan-blocks': '28.2', 'jordan-powers': '28.2', 'low-rank': '29.3', covariance: '30.1', components: '30.3',
+  translate: '31', operators: '31.2', hermitian: '32.1', iterating: '33.4', network: '34.4', attention: '34.3', 'graph-matrices': '35.1', extrema: '36.2', rotations: '37.1', 'function-space': '37', mappings: '38.1', sums: '39.2', toolkit: '39.5',
+};
 const chapter = (n, title, ...skills) => ({ n, title, skills: [...skills, ...(deep[n] ?? [])].map((s) => ({ ...s, lesson: s.lesson ?? FILM[s.id] ?? String(n) })) });
 
 export default {

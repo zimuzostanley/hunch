@@ -1,6 +1,6 @@
-// Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js.
+// Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js, the third in e.js onwards.
 import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js';
 
 
 export default {
@@ -849,5 +849,5 @@ export default {
       note(g, 'S = 1 + zS', 388, 24, 100, { align: 'right', c: 'yellow', o: at(4) * (1 - end) }); note(g, `S = \\frac{1}{1 - z} = ${n2(S[0])} ${S[1] < 0 ? '-' : '+'} ${n2(Math.abs(S[1]))}i`, 388, end || at(4) ? 272 : 272, 206, { t: 40, align: 'right', o: Math.max(at(4) * (1 - at(5)), end) }); note(g, 'I + A + A^2 + \\cdots = (I - A)^{-1}', 388, 272, 232, { t: 30, align: 'right', o: at(5) * (1 - end) });
     },
   },
-  ...a, ...b, ...c, ...d,
+  ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k,
 };

@@ -78,4 +78,6 @@ export const K = (r, ask, right, wrongs, steps, more = {}) => { const w = [...ne
 export const Fl = (r, claim, lines, bad, reasons, steps, more = {}) => { const because = shuffle(r, reasons); return { kind: 'flaw', ask: 'Find the first line that does not follow, and say why.', claim, lines, bad, because, right: bad < 0 ? -1 : because.indexOf(reasons[0]), steps, ...more }; };
 /** Put a proof in order. */
 export const Or = (claim, lines, steps, more = {}) => ({ kind: 'order', ask: 'Put the lines in the order that proves the claim.', claim, lines, steps, ...more });
+/** The same when some lines may change places: for each line the lines it must follow, like '- 0 0 12'. */
+export const By = (code) => (claim, lines, steps, more = {}) => Or(claim, lines, steps, { needs: code.split(' ').map((x) => (x === '-' ? [] : [...x].map(Number))), ...more });
 export const skill = (id, name, lesson, rungs) => ({ id, name, ...(lesson ? { lesson: String(lesson) } : {}), rungs });
