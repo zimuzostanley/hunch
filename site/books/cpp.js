@@ -1,0 +1,8 @@
+// C++, for someone who knows C. One file per chapter in cpp/, helpers in cpp/lib.js.
+import c01 from './cpp/c01.js';
+import c02 from './cpp/c02.js';
+import c03 from './cpp/c03.js';
+import c04 from './cpp/c04.js';
+import c05 from './cpp/c05.js';
+import c06 from './cpp/c06.js';
+export default { id: 'cpp', name: 'C++', chapters: [c01, c02, c03, c04, c05, c06] };
