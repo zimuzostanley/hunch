@@ -1,5 +1,5 @@
 // Chapter 8, second pass: what a resample is, the bootstrap SE, reading a bootstrap distribution, percentile against basic, bootstrap-t and BCa, exact intervals from order statistics, Monte Carlo error, what to resample, and where it all breaks.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, sd, asc, range, list, num, nums, table, pickOf, fixed, ord, order, flawed, verdict, Phi, binom, binomUpTo, WHAT } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, sd, asc, range, list, num, nums, table, pickOf, fixed, ord, order, flawed, verdict, Phi, binom, binomUpTo, WHAT, either } from './kit.js';
 
 export const film = { 'resample-odds': '8', 'bootstrap-intervals': '8' };
 
@@ -19,14 +19,14 @@ export default [
     }],
     [1500, 70, (r) => {
       const n = int(r, 8, 60), miss = (1 - 1 / n) ** n, B = pick(r, [1000, 2000, 5000, 10000]), st = pick(r, STATS), [what, , things] = pick(r, WHAT);
-      return verdict(r, `You bootstrap the ${st} of ${what} from ${n} ${things}, with ${gb(B)} resamples. Which statement is true?`, [
-        [`A given one of the ${things} is missing from about ${P(100 * miss, 0)}% of the resamples`, true, `It is missed by all ${n} draws with probability $(1 - 1/${n})^{${n}} = ${X(miss, 3)}$, close to $1/e$.`],
-        [`A resample uses about ${P(n * (1 - miss), 0)} different ${things} on average`, true, `Each is present with probability $1 - ${X(miss, 3)}$, and $${n} \\times ${X(1 - miss, 3)} = ${X(n * (1 - miss), 1)}$.`],
-        [`The SD of the ${gb(B)} copies of the ${st} estimates its standard error`, true, 'That is the whole method: the data stand in for the population, and the spread over resamples stands in for the spread over samples.'],
-        [`Each resample should hold fewer than ${n} values, so that they differ`, false, `Resamples must be the size of the sample. A smaller one would show the wobble of a smaller study. They differ because draws are put back.`],
-        [`Averaging the ${gb(B)} copies gives a better estimate of the true ${st} than the sample does`, false, 'The copies centre near the sample value, not near the truth. Resampling adds no information about the population.'],
-        [`Taking ${gb(4 * B)} resamples would halve the standard error of the ${st}`, false, 'More resamples only settle the simulation. The standard error is set by the sample size, and only more data reduces it.'],
-        [`The method needs the ${things} to be roughly Normal`, false, 'No shape is assumed. The data themselves are used as the population, whatever their shape.'],
+      return either(r, `You bootstrap the ${st} of ${what} from ${n} ${things}, with ${gb(B)} resamples. Which statement is true?`, [
+        [`A given one of the ${things} is missing from about ${P(100 * miss, 0)}% of the resamples`, `A given one of the ${things} is missing from about ${P(100 * (1 - miss), 0)}% of the resamples`, `It is missed by all ${n} draws with probability $(1 - 1/${n})^{${n}} = ${X(miss, 3)}$, close to $1/e$.`],
+        [`A resample holds about ${P(n * (1 - miss), 0)} different ${things} on average`, `A resample holds about ${P(n * miss, 0)} different ${things} on average`, `Each is present with probability ${P(1 - miss, 3)}, and $${n} \\times ${X(1 - miss, 3)} = ${X(n * (1 - miss), 1)}$.`],
+        [`The SD of the ${gb(B)} copies estimates the standard error of the ${st}`, `The SD of the ${gb(B)} copies estimates the SD of ${what} over single ${things}`, 'The data stand in for the population, and the spread over resamples stands in for the spread over samples.'],
+        [`Each resample should hold ${n} values`, `Each resample should hold fewer than ${n} values`, 'Resamples must be as large as the sample. A smaller one would show the wobble of a smaller study. They differ because draws are put back.'],
+        [`The copies centre near the sample’s ${st}, wherever the true one lies`, `The mean of the copies is a better guess at the true ${st} than the sample’s own`, 'The copies centre near the sample value, not near the truth. Resampling adds no information about the population.'],
+        [`${gb(4 * B)} resamples would leave the standard error about as large as it is`, `${gb(4 * B)} resamples would cut the standard error to about a half`, 'More resamples only settle the simulation. The standard error is set by the sample size.'],
+        [`The method works whether or not ${what} is Normal`, `The method needs ${what} to be roughly Normal`, 'No shape is assumed. The data themselves are used as the population, whatever their shape.'],
       ]);
     }],
   ] },
@@ -58,7 +58,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'read-bootstrap', name: 'Reading a bootstrap distribution', lesson: '8', rungs: [
+  { id: 'read-bootstrap', name: 'Reading a bootstrap distribution', lesson: '8.9', rungs: [
     [1400, 70, (r) => {
       const est = int(r, 40, 200), a = int(r, 4, 16), b = a + int(r, 3, 14), st = pick(r, STATS.slice(0, 3)), [what, unit] = pick(r, WHAT), q = { 1: est - Math.ceil(a * 1.2), 2.5: est - a, 5: est - Math.floor(a * 0.82), 50: est + int(r, 0, 1), 95: est + Math.floor(b * 0.8), 97.5: est + b, 99: est + Math.ceil(b * 1.25) }, lv = pick(r, [90, 95, 98]), t = (100 - lv) / 2, lo = q[t], hi = q[100 - t];
       return pickOf(r, `The ${st} of ${what} is ${est} ${unit}. The table gives percentiles of 5,000 bootstrap copies of it. Which is the ${lv}% percentile interval?`, iv(lo, hi), [iv(2 * est - hi, 2 * est - lo), ...[1, 2.5, 5].filter((u) => u !== t).map((u) => iv(q[u], q[100 - u])), iv(q[t], q[95] === hi ? q[99] : q[95])], [
@@ -66,15 +66,15 @@ export default [
         `It reaches ${est - lo} below ${est} and ${hi - est} above. Nothing forces an interval to be symmetric; this one follows the shape of the distribution.`,
       ], table(['Percentile', 'Copy of the statistic'], Object.entries(q).sort((u, v) => u[0] - v[0]).map(([k, v]) => [k, v]).slice(0, 7)));
     }],
-    [1650, 80, (r) => {
-      const e = int(r, 3, 24), est = Math.round(e * (2.6 + 0.3 * r())), n = pick(r, [30, 40, 50, 80, 100]), k = int(r, 1, 9), B = 2000, [what, unit, things] = pick(r, WHAT), lo = est - 2 * e + int(r, 0, 1), hi = est + 2 * e + int(r, 1, 4);
-      return verdict(r, `Median ${what} fell by ${est} ${unit} after a change. Each period had ${n} ${things}. Of ${gb(B)} bootstrap copies of the fall, 95% lie between ${lo} and ${hi}, and ${k} are at or below zero. Which reading is right?`, [
-        [`Falls from about ${lo} to ${hi} ${unit} are compatible with the data`, true, 'That is what an interval says. The percentile interval simply cuts 2.5% of the copies off each end.'],
-        [`${gb(2 * B)} resamples would leave the interval about as wide as it is`, true, `Its width comes from the ${n} ${things} in each period. More resamples only steady the last digits.`],
-        [`The copies centre near ${est} because the sample fall is ${est}, whether or not that is the true fall`, true, 'The bootstrap copies the size and shape of the error, not the location of the truth. An unlucky sample stays unlucky however often it is resampled.'],
-        [`There is a ${P((100 * k) / B, 2)}% chance that the change did nothing`, false, `${k} of ${gb(B)} copies fall below zero around the estimate ${est}. That is not the probability of a hypothesis, and not a test in which nothing changed.`],
-        [`The true fall is ${est}, since the copies centre there`, false, `They would centre on the sample's value whatever the truth was.`],
-        [`For 95% of ${things}, ${what} fell by between ${lo} and ${hi} ${unit}`, false, 'The interval is about the change in a median. Nothing here describes individual changes.'],
+    [1550, 80, (r) => {
+      const e = int(r, 3, 24), est = Math.round(e * (2.6 + 0.3 * r())), n = pick(r, [30, 40, 50, 80, 100]), k = int(r, 1, 9), B = 2000, [what, unit, things] = pick(r, WHAT), lo = est - 2 * e + int(r, 0, 1), hi = est + 2 * e + int(r, 1, 4), near = int(r, 0, 1) ? lo + 1 : hi - 1, off = hi + e + int(r, 1, 5);
+      return either(r, `Median ${what} fell by ${est} ${unit} after a change. Each period had ${n} ${things}. Of ${gb(B)} bootstrap copies of the fall, 95% lie between ${lo} and ${hi}, and ${k} are at or below zero. Which reading is right?`, [
+        [`The data are compatible with a true fall of ${near} ${unit}`, `The data are compatible with a true fall of ${off} ${unit}`, `The interval from ${lo} to ${hi} lists the falls that fit the data.`],
+        [`${gb(2 * B)} resamples would leave the interval about as wide as it is`, `${gb(2 * B)} resamples would leave the interval about 0.7 times as wide`, `Its width comes from the ${n} ${things} in each period. More resamples only steady the last digits.`],
+        [`With ${4 * n} ${things} in each period the interval would be about half as wide`, `With ${4 * n} ${things} in each period the interval would be about as wide as now`, 'Four times the data halve the standard error. That is where the width comes from.'],
+        [`The copies would centre on the sample’s fall even if the true fall were far off`, `That the copies centre near ${est} shows that the true fall is close to it`, 'The bootstrap copies the size and shape of the error, not the location of the truth. An unlucky sample stays unlucky however often it is resampled.'],
+        [`The ${k} copies at or below zero don’t give the chance that the change did nothing`, `There is a ${P((100 * k) / B, 2)}% chance that the change did nothing`, `The copies lie around the estimate ${est}, not around a world in which nothing changed. Their share below zero is not the probability of a hypothesis.`],
+        [`Single ${things} may have changed by far more than ${hi} ${unit}`, `For 95% of ${things}, ${what} fell by ${lo} to ${hi} ${unit}`, 'The interval is about the change in a median. It says nothing on individual changes.'],
       ]);
     }],
     [1800, 90, (r) => {
@@ -172,26 +172,24 @@ export default [
     }],
   ] },
   { id: 'what-to-resample', name: 'What to resample', lesson: '8.7', rungs: [
-    [1450, 50, (r) => {
-      const n = int(r, 3, 30) * 10, m = int(r, 4, 25), [what] = pick(r, WHAT), kind = int(r, 0, 4), W = pick(r, [['users', 'sessions', 'length'], ['schools', 'pupils', 'score'], ['patients', 'visits', 'cost'], ['drivers', 'trips', 'distance'], ['shops', 'orders', 'value']]), XY = pick(r, [['height', 'weight'], ['age', 'income'], ['load', 'latency'], ['rainfall', 'yield'], ['price', 'sales']]);
-      const [text, right, why] = [
-        [`the mean ${W[2]} of ${n * m} ${W[1]} that came from ${n} randomly chosen ${W[0]}`, `Whole ${W[0]}, each with all of its ${W[1]}`, `The ${W[0]} were drawn independently; ${W[1]} within one are alike. Resampling ${W[1]} would treat ${n * m} related values as independent and give too narrow an interval.`],
-        [`the correlation of ${XY[0]} and ${XY[1]} in ${n} randomly chosen units`, `Units, keeping each one's ${XY[0]} and ${XY[1]} together`, 'Drawing the two columns separately breaks the pairing, and every copy becomes a correlation between unrelated numbers, near zero.'],
-        [`the mean of ${what} logged every minute for ${n * m} minutes, where slow spells last several minutes`, 'Blocks of consecutive minutes', 'Neighbouring minutes are alike. Shuffling single minutes destroys the slow spells, and with them the reason the mean wanders. Blocks keep them.'],
-        [`the difference in median ${what} between ${n} old and ${n + m} new independent cases`, `${n} values from the old group and ${n + m} from the new, separately`, 'The two samples were drawn separately, so imitate that. Pooling them first assumes there is no difference, which is a test, not an interval.'],
-        [`the median ${what} of ${n} independently chosen cases`, `${n} single values, with replacement`, 'The cases were drawn one by one and independently, so resample them that way.'],
+    [1450, 55, (r) => {
+      const n = int(r, 3, 30) * 10, m = int(r, 4, 25), [what, , cases] = pick(r, WHAT), kind = int(r, 0, 3), alt = r() < 0.5, W = pick(r, [['users', 'sessions', 'length'], ['schools', 'pupils', 'score'], ['patients', 'visits', 'cost'], ['drivers', 'trips', 'distance'], ['shops', 'orders', 'value']]), XY = pick(r, [['height', 'weight', 'people'], ['age', 'income', 'people'], ['load', 'latency', 'requests'], ['rainfall', 'yield', 'plots'], ['price', 'sales', 'products']]), thing = pick(r, ['machines', 'runners', 'servers', 'patients']);
+      const [text, A, B, w1, w2, whyA, whyB] = [
+        [alt ? `the mean ${W[2]} of ${n * m} ${W[1]}, each picked at random from a different one of the ${W[0]}` : `the mean ${W[2]} of ${n * m} ${W[1]}: all those of ${n} randomly chosen ${W[0]}`, `Whole ${W[0]}, each with all of its ${W[1]}`, `Single ${W[1]}, whoever they came from`, `${n} of the ${W[1]}, without replacement`, `Values from a Normal curve with the same mean and SD`, `The ${W[0]} were drawn, and ${W[1]} within one are alike. Resampling single ${W[1]} would treat ${n * m} related values as independent and give too narrow an interval.`, `The ${W[1]} were drawn one by one, and no two are related. So single ${W[1]} are the unit.`],
+        [alt ? `the difference between the median ${XY[0]} of ${n} ${XY[2]} and that of ${n + m} other ${XY[2]}` : `the correlation of ${XY[0]} and ${XY[1]} in ${n} randomly chosen ${XY[2]}`, `Whole ${XY[2]}, each with all its values, from one pool`, `Values from each of the two sets, separately`, `The ${XY[2]} with the largest values, repeatedly`, `Labels, shuffled over all the ${XY[2]}`, 'Drawing the two columns separately breaks the pairing. Every copy would be a correlation between unrelated numbers, near zero.', 'The two samples were drawn separately, so imitate that. Pooling them first assumes there is no difference, which is a test and not an interval.'],
+        [alt ? `the mean ${what} of ${n * m} single minutes, picked at random over a whole year` : `the mean ${what} logged in each of ${n * m} minutes in a row, where slow spells last several minutes`, 'Blocks of neighbouring minutes, with replacement', 'Single minutes, with replacement', 'All minutes, shuffled into a new order', 'Minutes above the mean and below it, separately', 'Neighbouring minutes are alike. Drawing single minutes destroys the slow spells, and with them the reason the mean wanders. Blocks keep them.', 'Minutes picked at random over a year are hardly ever neighbours. So they are as good as independent.'],
+        [alt ? `the difference in mean ${what} between ${n} ${cases} before a change and ${n} other ${cases} after it` : `the mean change of ${n} ${thing}, each measured before and after a repair or a rest`, alt ? `${n} pairs, one from before and one from after` : `${n} of the ${thing}, each with both its values`, alt ? `${n} from before and, separately, ${n} from after` : `${n} values from before and, separately, ${n} from after`, `${2 * n} values from both sets pooled`, 'Values from the set with the larger spread', 'The two values of one belong together. Their difference is what was sampled, once per case.', 'Nothing links any value before with one after. The two samples were drawn separately, so draw them separately.'],
       ][kind];
-      const wrong = [[`Single ${W[1]}, ignoring who they came from`, `${n} of the ${n * m} values, without replacement`, `${n * m} values from a Normal curve with the same mean and SD`], [`${n} values of ${XY[0]} and, separately, ${n} values of ${XY[1]}`, `Only the units with the largest ${XY[0]}`, `${n} units without replacement`], ['Single minutes, with replacement', 'The whole series, shuffled into a new order', 'The minutes above the mean and those below it, separately'], [`${2 * n + m} values from the two groups pooled`, `${n} pairs, one old and one new each`, `The group labels, shuffled over all ${2 * n + m} values`], [`${n} single values, without replacement`, `${Math.floor(n / 2)} single values, with replacement`, 'Blocks of neighbouring values from the sorted list']][kind];
-      return pickOf(r, `You want a bootstrap interval for ${text}. What should each resample draw?`, right, wrong, [why, 'Resample the unit that was sampled independently, in the way it was sampled.']);
+      return pickOf(r, `You want a bootstrap interval for ${text}. What should each resample draw?`, alt ? B : A, [alt ? A : B, w1, w2], [alt ? whyB : whyA, 'Resample the unit that was sampled independently, in the way it was sampled.']);
     }],
     [1750, 100, (r) => {
       const u = int(r, 4, 20) * 5, m = int(r, 5, 20), N = u * m, B = pick(r, [2000, 5000, 10000]), [who, what, of] = pick(r, [['users', 'sessions', 'length'], ['patients', 'visits', 'length'], ['drivers', 'trips', 'duration'], ['schools', 'pupils', 'travel time']]), st = pick(r, ['mean', 'median', 'p90']), est = int(r, 20, 90), lo = est - int(r, 4, 9), hi = est + int(r, 5, 14);
       return flawed(r, 'Which step is the first that is wrong? If every step is sound, say so.', `A bootstrap report on the ${st} ${of} of ${gb(N)} ${what} from ${u} randomly chosen ${who}.`, [
         [`The estimate is the ${st} of all ${gb(N)} ${what}: ${est} minutes.`],
-        [`Each resample draws ${u} ${who} with replacement and takes all of their ${what}.`, `Each resample draws ${gb(N)} ${what} with replacement, whoever they belong to.`, `The ${who} were sampled independently; ${what} of one of them are alike and must stay together.`],
+        [`Each resample draws ${u} ${who} with replacement and takes all of their ${what}.`, [`Each resample draws ${gb(N)} ${what} with replacement, whoever they belong to.`, `Each resample draws ${u} ${who} with replacement and one of the ${what} of each.`], [`The ${who} were sampled independently; ${what} of one of them are alike and must stay together.`, `The report rests on all ${gb(N)} ${what}. Copies with only ${u} would wobble like a much smaller study.`]],
         [`In each resample the ${st} is worked out again, ${gb(B)} times in all.`, `In each resample the ${st} is worked out again, and the ${gb(B)} results are averaged to improve the estimate.`, 'The copies centre on the sample value, so averaging them adds nothing; their spread is what is wanted.'],
-        [`The middle 95% of the results, ${lo} to ${hi}, is the percentile interval.`, `The results have SD close to 1.96 standard errors, so estimate ± 1 SD is the 95% interval.`, 'The SD of the copies is one standard error, so ± 1 SD is only about a 68% interval.'],
-        [`A narrower interval needs more ${who}.`, `Raising ${gb(B)} to ${gb(10 * B)} resamples would make the interval much narrower.`, 'More resamples steady the simulation and leave the width where it is.'],
+        [`The middle 95% of the results, ${lo} to ${hi}, is the percentile interval.`, [`The results have SD close to 1.96 standard errors, so estimate ± 1 SD is the 95% interval.`, `The smallest and the largest result are the ends of the 95% interval.`], ['The SD of the copies is one standard error, so ± 1 SD is only about a 68% interval.', 'All copies lie between the two extremes, not 95% of them, and more resamples would push the extremes ever further out.']],
+        [`A narrower interval needs more ${who}.`, [`Raising ${gb(B)} to ${gb(10 * B)} resamples would make the interval much narrower.`, `Drawing ${2 * u} ${who} in each resample would give a better interval.`], ['More resamples steady the simulation and leave the width where it is.', `A resample of ${2 * u} shows the error of a study twice as large, which was never done.`]],
       ], ['A percentile interval must be symmetric about the estimate.', `The ${st} has no bootstrap distribution because it has no formula.`]);
     }],
   ] },

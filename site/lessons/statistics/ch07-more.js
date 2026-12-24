@@ -9,7 +9,7 @@ export default {
   7.4: {
     title: 'How many do you need?',
     beats: [
-      { say: 'You want the mean delivery time to within 2 minutes, at 95%. The margin is $z \\times SD/\\sqrt n$. An earlier pilot study gave an SD of 14.' },
+      { say: 'You want the mean delivery time to within 2 minutes, at 95%. The margin of error is $z \\times SD/\\sqrt n$. An earlier pilot study gave an SD of 14.' },
       { say: 'The margin falls as $n$ grows, fast at first and then hardly at all. Find where it meets the line at 2 minutes.' },
       { say: 'Solve for $n$: $n = \\left(\\frac{1.96 \\times 14}{2}\\right)^2 = 188.2$. Always round up, as 188 would just miss. So 189 orders.' },
       { say: 'Want it twice as fine, within 1 minute? The margin sits under a square, so you need four times as many, not twice.' },

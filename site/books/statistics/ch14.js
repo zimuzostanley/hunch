@@ -47,7 +47,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'divisor-choice', name: 'Unbiased is not always best', lesson: '14.1', rungs: [
+  { id: 'divisor-choice', name: 'Unbiased is not always best', lesson: '14.10', rungs: [
     [1500, 70, (r) => {
       const n = int(r, 4, 30), ds = range(2 * n + 2, (i) => n - 1 + i), [a, b] = sample(r, ds, 2), f = (d) => ((n - 1) / d - 1) ** 2 + (2 * (n - 1)) / (d * d), up = b > a, rise = f(b) > f(a), [what] = pick(r, WHAT);
       if (Math.abs(f(b) - f(a)) < 0.04 * f(a) || (a < n + 1 && b > n + 1 && Math.abs(f(b) - f(a)) < 0.15 * f(a))) return null;
@@ -137,7 +137,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'read-likelihood', name: 'Reading a likelihood', lesson: '14', rungs: [
+  { id: 'read-likelihood', name: 'Reading a likelihood', lesson: '14.11', rungs: [
     [1300, 70, (r) => {
       const n = int(r, 5, 20), k = int(r, 1, n - 1), [a0, b0] = sample(r, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], 2), la = loglik(k, n, a0), lb = loglik(k, n, b0), [a, b] = la > lb ? [a0, b0] : [b0, a0], f = Math.exp(Math.abs(la - lb)), [things, did] = pick(r, EVENTS), half = Math.exp(k * Math.abs(Math.log(a / b))), size = (p) => { const v = Math.exp(loglik(k, n, p)), e = Math.floor(Math.log10(v)); return v >= 0.001 ? `${sig(v, 3)}` : `${(v / 10 ** e).toFixed(2)} \\times 10^{${e}}`; };
       if (f < 1.3 || f > 900 || Math.abs(half / f - 1) < 0.1) return null;
@@ -183,13 +183,12 @@ export default [
       ][k];
       return pickOf(r, `A model is trained on ${gb(n)} past cases to ${text}. Which loss is made for that?`, right, wrong, [why, 'Choosing a loss is choosing a belief about the noise: the loss is minus the log of its probability.'], unit ? {} : {});
     }],
-    [1500, 80, (r) => {
-      const y = shuffle(r, [1, 1, 0, 0]), good = [int(r, 80, 97), int(r, 80, 97), int(r, 80, 97), int(r, 1, 4)], mild = [int(r, 60, 80), int(r, 60, 80), int(r, 40, 48), int(r, 40, 48)], g = shuffle(r, good), m = shuffle(r, mild), prod = (a) => a.reduce((p, v) => p * (v / 100), 1), flip = r() < 0.5, [A, B] = flip ? [g, m] : [m, g], [win, lose] = flip ? ['B', 'A'] : ['A', 'B'], pw = prod(m), pl = prod(g);
-      if (pw < 1.5 * pl) return null;
-      return pickOf(r, 'Two classifiers give each case a probability of being "yes". Which has the lower total cross-entropy, the sum of $-\\ln$ of the probability given to what really happened?', `${win}: the product of the four probabilities it gave to what happened is larger`, [`${lose}: the product of the four probabilities it gave to what happened is larger`, `${lose}: it is on the right side of 0.5 more often`, `${win}: it is on the right side of 0.5 more often`], [
-        'A "yes" given 0.8 got probability 0.8. A "no" given 0.8 got only 0.2.',
-        `Multiply them. A: ${A.map((v) => P(v / 100)).join(' × ')} = ${sig(prod(A))}. B: ${B.map((v) => P(v / 100)).join(' × ')} = ${sig(prod(B))}. The larger product has the smaller sum of $-\\ln$.`,
-        `${lose} is right more often, but one confident mistake costs it $-\\ln ${X(Math.min(...good) / 100)} = ${X(-Math.log(Math.min(...good) / 100), 2)}$, more than all its good answers save.`,
+    [1500, 90, (r) => {
+      const y = shuffle(r, [1, 1, 0, 0]), pr = () => pick(r, [int(r, 60, 97), int(r, 60, 97), int(r, 5, 45)]), A = y.map(pr), B = y.map(pr), L = (a) => -sum(a.map((v) => Math.log(v / 100))), right = (a) => a.filter((v) => v > 50).length, la = L(A), lb = L(B); if (Math.abs(la - lb) < 0.15 || A.concat(B).includes(50)) return null;
+      return nums('Two classifiers give each case a probability of being “yes”. Find the total cross-entropy of each: the sum of $-\\ln$ of the probability it gave to what really happened (2 decimal places).', [['A', la, 0.0151], ['B', lb, 0.0151]], [
+        'A “yes” given 0.8 got probability 0.8. A “no” given 0.8 got only 0.2.',
+        `A gave what happened ${A.map((v) => P(v / 100)).join(', ')}. The sum of $-\\ln$ is ${P(la, 2)}.`, `B gave it ${B.map((v) => P(v / 100)).join(', ')}, which makes ${P(lb, 2)}.`,
+        (la < lb) === (right(A) > right(B)) && right(A) !== right(B) ? `${la < lb ? 'A' : 'B'} has the smaller loss, and is on the right side of 0.5 more often as well. The two need not agree.` : `${la < lb ? 'A' : 'B'} has the smaller loss, though it is not on the right side of 0.5 more often. What counts is how sure each was, above all when wrong.`,
       ], table(['Truth', 'A says', 'B says'], y.map((t, i) => [t ? 'yes' : 'no', ...[A, B].map((v) => P(t ? v[i] / 100 : 1 - v[i] / 100))])));
     }],
     [1650, 100, (r) => {
@@ -258,10 +257,10 @@ export default [
       if (T < 4 || T % n === 0) return null;
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `Counts of ${w} in ${n} ${u} are ${list(k)}, modelled as independent Poisson with rate $\\lambda$. Find the maximum likelihood estimate and its standard error.`, [
         [`Each count $k$ has probability $e^{-\\lambda}\\lambda^{k}/k!$, and the ${n} probabilities multiply.`, `Each count $k$ has probability $e^{-\\lambda}\\lambda^{k}/k!$, and the ${n} probabilities add.`, 'The counts are independent and all of them happened, so their probabilities multiply.'],
-        [`The counts sum to ${T}, so the log-likelihood is $${T}\\ln\\lambda - ${n}\\lambda$ plus a constant.`, `The counts sum to ${T}, so the log-likelihood is $${T}\\ln\\lambda - \\lambda$ plus a constant.`, `Each of the ${n} counts brings its own $-\\lambda$.`],
-        [`Its slope $${T}/\\lambda - ${n}$ is zero at $\\hat\\lambda = ${T}/${n} = ${X(T / n, 3)}$.`, `Its slope $${T}/\\lambda - ${n}$ is zero at $\\hat\\lambda = ${n}/${T} = ${X(n / T, 3)}$.`, 'The equation was solved upside down. The estimate is the mean count.'],
+        [`The counts sum to ${T}, so the log-likelihood is $${T}\\ln\\lambda - ${n}\\lambda$ plus a constant.`, [`The counts sum to ${T}, so the log-likelihood is $${T}\\ln\\lambda - \\lambda$ plus a constant.`, `The counts sum to ${T}, so the log-likelihood is $${n}\\ln\\lambda - ${T}\\lambda$ plus a constant.`], [`Each of the ${n} counts brings its own $-\\lambda$.`, 'Each count multiplies $\\ln\\lambda$. The number of counts multiplies $-\\lambda$.']],
+        [`Its slope $${T}/\\lambda - ${n}$ is zero at $\\hat\\lambda = ${T}/${n} = ${X(T / n, 3)}$.`, [`Its slope $${T}/\\lambda - ${n}$ is zero at $\\hat\\lambda = ${n}/${T} = ${X(n / T, 3)}$.`, `Its slope $${T}/\\lambda - ${n}$ is zero at $\\hat\\lambda = ${T}/${n - 1} = ${X(T / (n - 1), 3)}$.`], ['The equation was solved upside down. The estimate is the mean count.', `Put it into the slope and it isn’t zero. A divisor of ${n - 1} belongs to a variance, not here.`]],
         [`Its second derivative there is $-${T}/\\hat\\lambda^2 = ${X(-T / (T / n) ** 2, 3)}$, so the information is ${P(T / (T / n) ** 2, 3)}.`, `Its second derivative there is $-${T}/\\hat\\lambda = -${n}$, so the information is ${n}.`, 'Differentiating $1/\\lambda$ gives $-1/\\lambda^2$, not $-1/\\lambda$.'],
-        [`The standard error is $1/\\sqrt{${X(T / (T / n) ** 2, 3)}} = ${X(Math.sqrt(T) / n, 3)}$.`, `The standard error is $1/${X(T / (T / n) ** 2, 3)} = ${X(((T / n) ** 2) / T, 3)}$.`, 'One over the information is the variance. The standard error is its square root.'],
+        [`The standard error is $1/\\sqrt{${X(T / (T / n) ** 2, 3)}} = ${X(Math.sqrt(T) / n, 3)}$.`, [`The standard error is $1/${X(T / (T / n) ** 2, 3)} = ${X(((T / n) ** 2) / T, 3)}$.`, `The standard error is $\\sqrt{${X(T / (T / n) ** 2, 3)}} = ${X(Math.sqrt(T / (T / n) ** 2), 3)}$.`], ['One over the information is the variance. The standard error is its square root.', 'More information must mean a smaller error, so the square root belongs under a 1.']],
       ], ['Counts cannot have a rate that is not a whole number.', 'The constant $\\ln k!$ must be kept, because it moves the peak.']);
     }],
   ] },
@@ -290,7 +289,7 @@ export default [
       ], { near: ans * 0.04 });
     }],
   ] },
-  { id: 'likelihood-ratio', name: 'How far down the hill?', lesson: '14.3', rungs: [
+  { id: 'likelihood-ratio', name: 'How far down the hill?', lesson: '14.12', rungs: [
     [1550, 70, (r) => {
       const n = int(r, 10, 80), k = int(r, 2, n - 2), top = loglik(k, n, k / n), [things, did] = pick(r, EVENTS), all = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], i0 = Math.min(3, Math.max(0, Math.round((k / n) * 10) - 4)), c = all.slice(i0, i0 + 6), d = c.map((p) => top - loglik(k, n, p)), keep = c.filter((_, i) => d[i] <= 1.92), say = (s) => s.join(', ');
       if (keep.length < 1 || keep.length > 5 || d.some((v) => Math.abs(v - 1.92) < 0.03 || Math.abs(v - 3.84) < 0.03)) return null;
@@ -351,7 +350,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'prior-weight', name: 'How much a prior weighs', lesson: '14.2', rungs: [
+  { id: 'prior-weight', name: 'How much a prior weighs', lesson: '14.13', rungs: [
     [1400, 70, (r) => {
       const s = int(r, 1, 3), c = int(r, 8, 60), n = pick(r, [10, 20, 40, 100, 200, 400, 1000]), k = Math.round(n * (0.1 + 0.8 * r())), m = pick(r, [0.5, 0.5, 0.25, 0.2]), A = Math.round(c * m), B = c - A, [things, did] = pick(r, EVENTS), u = (s + k) / (2 * s + n), w = (A + k) / (c + n);
       if (Math.abs(k / n - 0.5) < 0.05) return null;
@@ -380,7 +379,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'credible-or-confident', name: 'Credible or confidence interval', lesson: '14.2', rungs: [
+  { id: 'credible-or-confident', name: 'Credible or confidence interval', lesson: '14.14', rungs: [
     [1450, 60, (r) => {
       const [things, did] = pick(r, EVENTS), n = int(r, 3, 60) * 10, k = int(r, Math.ceil(n * 0.2), Math.floor(n * 0.8)), p = k / n, h = 1.96 * Math.sqrt((p * (1 - p)) / n), lo = P(p - h, 2), hi = P(p + h, 2);
       return verdict(r, `${k} of ${n} ${things} ${did}. One report gives a 95% confidence interval for the rate, another a 95% credible interval from a stated prior. Both come out at ${lo} to ${hi}. Which reading is correct?`, [

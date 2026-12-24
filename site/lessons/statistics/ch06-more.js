@@ -82,10 +82,10 @@ export default {
       { say: 'A school year of 60 pupils. We measure some of them and want the mean of all 60. The rule SD over $\\sqrt n$ says how far off we are.' },
       { say: 'Measure 6. Repeat it 120 times, and the means spread out as the rule says.' },
       { say: 'Now measure 45 of the 60. The rule still leaves an error. But only 15 pupils are unknown, so the mean can hardly be off.', move: 3 },
-      { say: 'The correction: multiply by $\\sqrt{\\frac{N-n}{N-1}}$. The top counts those not measured. Here it is $\\sqrt{15/59} = 0.50$, so the error is halved.' },
+      { say: 'The finite population correction: multiply by $\\sqrt{\\frac{N-n}{N-1}}$. The top counts those not measured. Here it is $\\sqrt{15/59} = 0.50$, so the error is halved.' },
       { say: 'Measure everyone, and the factor is 0. Nothing is left to be wrong about.' },
       { say: 'For a poll of 1,000 out of 50 million the factor is 0.99999. That is why a poll need not grow with the country.' },
-      { say: 'Move the number measured. From about 10% of the group on, the correction starts to be worth making.' },
+      { say: 'Move the number measured. From about 5% of the group on, the correction starts to be worth making.' },
     ],
     controls: [{ id: 'n', label: 'pupils measured', min: 2, max: 60, step: 1, value: 20 }],
     draw(g, at, v) {

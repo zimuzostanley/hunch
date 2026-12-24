@@ -53,11 +53,19 @@ export function verdict(r, ask, items, { flip, ...more } = {}, want = true) {
   const options = shuffle(r, [one, ...rest]).map((x) => x[0]); if (new Set(options).size < 4) return null;
   return { kind: 'pick', ask, options, right: options.indexOf(one[0]), steps: [...new Set([one, ...rest].map((x) => x[2]))].filter(Boolean), ...more };
 }
+/** Statements to judge, given as pairs [true version, false version, why]. Either one true version stands among three false ones, or one false among three true ones and the question asks for the wrong statement. So any subject can turn up on either side, and only what it says decides. */
+export function either(r, ask, pairs, more = {}) {
+  const want = r() < 0.5, all = pairs.filter(Boolean); let four, say; if (all.length < 4) return null;
+  for (let i = 0; i < 9; i++) { four = sample(r, all, 4); say = four.map((p, j) => p[(j === 0) === want ? 0 : 1]); if (say.slice(1).some((s) => wide(s) >= wide(say[0])) || r() < 0.2) break; }
+  const options = shuffle(r, say); if (new Set(options).size < 4) return null;
+  return { kind: 'pick', ask: want ? ask : ask.replace(/(Which|What) [^.?]*\?$/, 'Which statement is wrong?'), options, right: options.indexOf(say[0]), steps: [...new Set(four.map((p) => p[2]))], ...more };
+}
 export const order = (ask, claim, lines, steps, more = {}) => ({ kind: 'order', ask, claim, lines, steps, ...more });
-/** A chain of reasoning with at most one broken line. parts: [good, bad, why]; bad may be missing. */
-export function flawed(r, ask, claim, parts, spare, more = {}) {
+/** A chain of reasoning with at most one broken line. parts: [good, bad, why]; bad may be missing. A line can break in several ways: then bad and why are lists of the same length. `spare` reasons are never right, so they only fill up when the lines have fewer than three. */
+export function flawed(r, ask, claim, ways, spare, more = {}) {
+  const parts = ways.map(([good, bad, why]) => { if (!Array.isArray(bad)) return [good, bad, why]; const i = int(r, 0, bad.length - 1); return [good, bad[i], why[i]]; });
   const can = parts.map((p, i) => (p[1] ? i : -1)).filter((i) => i >= 0), bad = r() < 0.15 ? -1 : pick(r, can);
-  const lines = parts.map((p, i) => (i === bad ? p[1] : p[0])), whys = [...new Set([...can.map((i) => parts[i][2]), ...spare])];
+  const lines = parts.map((p, i) => (i === bad ? p[1] : p[0])), own = [...new Set(can.map((i) => parts[i][2]))], whys = own.length > 2 ? own : [...own, ...spare];
   const because = bad < 0 ? sample(r, whys, 3) : shuffle(r, [parts[bad][2], ...sample(r, whys.filter((w) => w !== parts[bad][2]), 2)]);
   return { kind: 'flaw', ask, claim, lines, bad, because, right: bad < 0 ? -1 : because.indexOf(parts[bad][2]), steps: bad < 0 ? ['Each line follows from the ones before it, and the arithmetic checks.', 'No line fails.'] : [`Line ${bad + 1} is the first to fail. ${parts[bad][2]}`, `It should read: ${parts[bad][0]}`], ...more };
 }

@@ -1,5 +1,5 @@
 // Chapter 2, second pass: what each centre and spread is for, why n - 1, and what a z-score promises.
-import { int, pick, shuffle, sample, round, P, X, sum, mean, ss, sd, asc, median, clean, range, distinct, list, num, nums, table, fixed, flawed, order, THINGS } from './kit.js';
+import { int, pick, shuffle, sample, round, P, X, sum, mean, ss, sd, asc, median, clean, range, list, num, nums, table, fixed, flawed, order, THINGS, gb, either } from './kit.js';
 
 const some = (r, n, lo, hi) => { const a = sample(r, range(hi - lo + 1, (i) => lo + i), n); return a; };
 const ord = (k) => `${k}${k % 10 === 1 && k !== 11 ? 'st' : k % 10 === 2 && k !== 12 ? 'nd' : k % 10 === 3 && k !== 13 ? 'rd' : 'th'}`;
@@ -25,10 +25,16 @@ export default [
     }],
   ] },
   { id: 'mean-vs-median', name: 'Which centre answers the question', lesson: '2', rungs: [
-    [1250, 40, (r) => {
-      const up = r() < 0.5, md = 10 * int(r, 12, 60), gap = 10 * int(r, 3, 25), m = up ? md + gap : md - gap, what = pick(r, WHAT), n = pick(r, [61, 85, 120, 240, 500, 1300]); if (m <= 0) return null;
-      return fixed(`A report on ${n} ${what} gives a mean of ${m} and a median of ${md}. Which of these must be true?`, [`At least half the values are below ${m}`, `At least half the values are above ${m}`, `Exactly half the values are below ${m}`, `The most common value is ${m}`], up ? 0 : 1,
-        [`Half the values are at or ${up ? 'below' : 'above'} the median, ${md}, and ${md} is ${up ? 'below' : 'above'} the mean. So at least half are ${up ? 'below' : 'above'} ${m}.`, `The mean has been pulled ${up ? 'up by a long right tail: the data are skewed right' : 'down by a long left tail: the data are skewed left'}. When mean and median differ this much, that gap is itself the finding.`], { data: { m, md } });
+    [1250, 55, (r) => {
+      const up = r() < 0.5, md = 10 * int(r, 12, 60), gap = 10 * int(r, 3, 25), m = up ? md + gap : md - gap, what = pick(r, WHAT), n = pick(r, [61, 85, 121, 241, 501, 1301]); if (m <= 0) return null;
+      const S = [`At least half the values are below ${m}`, `At least half the values are above ${m}`];
+      return either(r, `A report on ${gb(n)} ${what} gives a mean of ${m} and a median of ${md}. Which of these must be true?`, [
+        [up ? S[0] : S[1], up ? S[1] : S[0], `Half the values are at or ${up ? 'below' : 'above'} the median, ${md}, and ${md} is ${up ? 'below' : 'above'} ${m}. The mean has been pulled ${up ? 'up by a long right' : 'down by a long left'} tail.`],
+        [`All the values together come to ${gb(n * m)}`, `All the values together come to ${gb(n * md)}`, `The mean is the total divided by ${gb(n)}, so the total is $${n} \\times ${m}$.`],
+        [`One of the values is ${md}`, `One of the values is ${m}`, `${gb(n)} is odd, so the median is the middle value itself. The mean need not be any of the values.`],
+        [`Doubling the largest value would leave ${md} as it is and raise ${m}`, `Doubling the largest value would leave ${m} as it is and raise ${md}`, 'The median only asks which value stands in the middle. The mean feels every value.'],
+        [`The values below ${m} fall short of it by as much in all as the others exceed it`, `The values below ${md} fall short of it by as much in all as the others exceed it`, 'Deviations from the mean add up to 0. Deviations from the median don’t, unless the two are equal.'],
+      ]);
     }],
     [1450, 45, (r) => {
       const at = int(r, 0, 3), n = int(r, 7, 60), m = 10 * int(r, 30, 90), md = m - 10 * int(r, 5, 20), k = pick(r, [5, 7, 9]);
@@ -90,8 +96,8 @@ export default [
         [`$\\sum (X_i - \\bar X)^2 = \\sum (X_i - \\mu)^2 - ${n}(\\bar X - \\mu)^2$, from $S(c) = S(\\bar x) + n(\\bar x - c)^2$ at $c = \\mu$.`, `$\\sum (X_i - \\bar X)^2 = \\sum (X_i - \\mu)^2 + ${n}(\\bar X - \\mu)^2$, from $S(c) = S(\\bar x) + n(\\bar x - c)^2$ at $c = \\mu$.`, 'Squared distances from the sample mean are the smaller ones: the gap is subtracted, not added.'],
         [`Each $(X_i - \\mu)^2$ has expectation $\\sigma^2$, so the first sum has expectation $${n} \\times ${v} = ${n * v}$.`, `Each $(X_i - \\mu)^2$ has expectation $\\sigma^2$, but only ${n - 1} of the terms are free, so the first sum has expectation $${n - 1} \\times ${v} = ${(n - 1) * v}$.`, 'Measured from the true mean, all the terms are independent and each counts in full.'],
         [`$\\bar X$ has variance $\\sigma^2 / ${n} = ${v / n}$: the total has variance $${n}\\sigma^2$, and dividing by ${n} divides a variance by ${n * n}.`, `$\\bar X$ has variance $\\sigma^2 = ${v}$, the same as a single value, since averaging does not change the spread.`, 'Averaging independent values divides the variance by their number.'],
-        [`So $${n}(\\bar X - \\mu)^2$ has expectation $${n} \\times ${v / n} = ${v}$: one value's worth of variance.`],
-        [`Hence the expectation is $${n * v} - ${v} = ${(n - 1) * v}$, which is $(n - 1)\\sigma^2$.`],
+        [`So $${n}(\\bar X - \\mu)^2$ has expectation $${n} \\times ${v / n} = ${v}$: one value's worth of variance.`, `So $${n}(\\bar X - \\mu)^2$ has expectation $${v / n} / ${n} = ${X(v / n / n, 3)}$: a small share of one variance.`, 'The square is multiplied by $n$, not divided by it.'],
+        [`Hence the expectation is $${n * v} - ${v} = ${(n - 1) * v}$. Divided by ${n - 1} it gives $\\sigma^2$ on average.`, `Hence the expectation is $${n * v} - ${v} = ${(n - 1) * v}$. Divided by ${n} it gives $\\sigma^2$ on average.`, 'What it is divided by must match how many variances it holds.'],
       ], ['The expectation of a sum is not the sum of the expectations.', 'Deviations from the sample mean do not sum to zero.']);
     }],
     [1900, 100, (r) => {
@@ -167,7 +173,7 @@ export default [
     [1250, 60, (r) => {
       const [a, b, how] = pick(r, [[32, 1.8, 'converted from Celsius to Fahrenheit, $F = 32 + 1.8C$'], [0, 1.2, 'raised by 20% for tax'], [5, 1, 'raised by a flat 5'], [100, -2, 'replaced by $100 - 2x$'], [50, -1, 'replaced by $50 - x$'], [-10, 0.5, 'halved and then reduced by 10'], [3, 2.5, 'replaced by $3 + 2.5x$']]), m = int(r, 10, 40), s = pick(r, [2, 3, 4, 5, 6, 8]);
       return nums(`A set of readings has mean ${m} and SD ${s}. Every reading is ${how}. Find the new mean, SD and variance.`, [['Mean', a + b * m], ['SD', Math.abs(b) * s], ['Variance', b * b * s * s]],
-        [`For $y = a + bx$ the mean follows the map: $${a} + ${b < 0 ? `(${X(b)})` : X(b)} \\times ${m} = ${X(a + b * m)}$.`, `Deviations are $y_i - \\bar y = b(x_i - \\bar x)$: the shift cancels and the scale multiplies them. SD: $|${X(b)}| \\times ${s} = ${X(Math.abs(b) * s)}$.`, `Variance: $${X(b)}^2 \\times ${s * s} = ${X(b * b * s * s)}$. ${b < 0 ? 'A negative scale flips the data, but spread is never negative.' : a ? 'The shift does not touch the spread.' : 'Scaling changes centre and spread alike.'}`]);
+        [`For $y = a + bx$ the mean follows the map: $${a} + ${b < 0 ? `(${X(b)})` : X(b)} \\times ${m} = ${X(a + b * m)}$.`, `Deviations are $y_i - \\bar y = b(x_i - \\bar x)$: the shift cancels and the scale multiplies them. SD: $|${X(b)}| \\times ${s} = ${X(Math.abs(b) * s)}$.`, `Variance: $${b < 0 ? `(${X(b)})` : X(b)}^2 \\times ${s * s} = ${X(b * b * s * s)}$. ${b < 0 ? 'A negative scale flips the data, but spread is never negative.' : a ? 'The shift does not touch the spread.' : 'Scaling changes centre and spread alike.'}`]);
     }],
     [1500, 90, (r) => {
       const m = int(r, 40, 70), s = pick(r, [4, 5, 8, 10, 12]), [M, S] = pick(r, [[100, 15], [500, 100], [50, 10], [0, 1], [70, 6]]), z = pick(r, [-1.5, -1, -0.5, 0.5, 1.25, 1.5, 2]), x = m + z * s, b = S / s, a = M - b * m; if (!clean(b, 3) || !clean(a, 2)) return null;
@@ -202,10 +208,10 @@ export default [
     [1600, 80, (r) => {
       const n = int(r, 4, 12), xb = int(r, 8, 30), d = pick(r, [-4, -3, -2, 2, 3, 4, 5]), c = xb - d, S = int(r, 10, 90), sg = (v) => (v < 0 ? `- ${-v}` : `+ ${v}`);
       return flawed(r, 'Find the first line that does not follow, or accept the argument.', `For ${n} values with mean ${xb} and $\\sum (x_i - ${xb})^2 = ${S}$, the sum $\\sum (x_i - ${c})^2$ equals ${S + n * d * d}.`, [
-        [`Write $x_i - ${c} = (x_i - ${xb}) ${sg(d)}$.`],
-        [`Squaring, $(x_i - ${c})^2 = (x_i - ${xb})^2 ${sg(2 * d)}(x_i - ${xb}) + ${d * d}$.`, `Squaring, $(x_i - ${c})^2 = (x_i - ${xb})^2 + ${d * d}$.`, 'The square of a sum has a cross term. It vanishes only after summing.'],
+        [`Write $x_i - ${c} = (x_i - ${xb}) ${sg(d)}$.`, `Write $x_i - ${c} = (x_i - ${xb}) ${sg(-d)}$.`, 'The sign is wrong: put in any value for $x_i$ and the two sides differ.'],
+        [`Squaring, $(x_i - ${c})^2 = (x_i - ${xb})^2 ${sg(2 * d)}(x_i - ${xb}) + ${d * d}$.`, [`Squaring, $(x_i - ${c})^2 = (x_i - ${xb})^2 + ${d * d}$.`, `Squaring, $(x_i - ${c})^2 = (x_i - ${xb})^2 ${sg(d)}(x_i - ${xb}) + ${d * d}$.`], ['The square of a sum has a cross term. It vanishes only after summing.', 'The cross term of a square is twice the product.']],
         [`Summing over the ${n} values, $\\sum (x_i - ${c})^2 = ${S} ${sg(2 * d)}\\sum (x_i - ${xb}) + ${n * d * d}$.`, `Summing over the ${n} values, $\\sum (x_i - ${c})^2 = ${S} ${sg(2 * d)}\\sum (x_i - ${xb}) + ${d * d}$.`, `The constant ${d * d} is added once for each of the ${n} values.`],
-        [`Deviations from the mean sum to zero, so the middle term vanishes.`, `The deviations $x_i - ${xb}$ are as often negative as positive, so their sum is small and can be ignored.`, 'The deviations from the mean sum to exactly zero, by the definition of the mean, not approximately.'],
+        [`Deviations from the mean sum to zero, so the middle term vanishes.`, [`The deviations $x_i - ${xb}$ are as often negative as positive, so their sum is small and can be ignored.`, `Deviations from the mean sum to ${S}, so the middle term is ${2 * d * S}.`], ['The deviations from the mean sum to exactly zero, by the definition of the mean, not approximately.', `It is the squared deviations that sum to ${S}. The deviations themselves sum to 0.`]],
         [`So $\\sum (x_i - ${c})^2 = ${S} + ${n * d * d} = ${S + n * d * d}$.`],
       ], ['The identity holds about the median, not the mean.', 'Squared deviations cannot be summed term by term.']);
     }],
@@ -213,9 +219,9 @@ export default [
       const n = pick(r, [5, 7]), x = asc([...some(r, n - 1, 1, 14), int(r, 30, 70)]), M = x[(n - 1) / 2], k = (n - 1) / 2, far = x[n - 1], m = mean(x);
       return flawed(r, 'Find the first line that does not follow, or accept the argument.', `For the data ${list(x)}, the total distance $A(c) = \\sum |x_i - c|$ is smallest at $c = ${M}$.`, [
         ['Put $c$ strictly between two neighbouring data values, with $L$ values to its left and $R$ to its right.'],
-        ['Move $c$ right by a small $\\delta$ without crossing a value: each value on the left is now $\\delta$ farther away, each on the right $\\delta$ nearer.'],
+        ['Move $c$ right by a small $\\delta$ without crossing a value: each value on the left is now $\\delta$ farther away, each on the right $\\delta$ nearer.', 'Move $c$ right by a small $\\delta$ without crossing a value: each value on the left is now $\\delta$ nearer, each on the right $\\delta$ farther away.', 'Moving right leaves the values on the left behind and comes closer to those on the right.'],
         ['So $A$ changes by $\\delta(L - R)$: it falls while $R > L$ and rises once $L > R$.', 'So $A$ changes by $\\delta(R - L)$: it falls while $L > R$ and rises once $R > L$.', 'Values on the right get nearer and reduce the total: the change is $\\delta(L - R)$.'],
-        [`Below ${M} there are at most ${k} values on the left and at least ${k + 1} on the right, so $A$ is falling; above ${M} the counts are reversed and $A$ is rising.`, `But ${far} lies ${far - M} from ${M}, farther than the rest, so it pulls the lowest point of $A$ to the right of ${M}, towards the mean, ${P(m, 1)}.`, 'Only the number of values on each side matters, never how far away they are.'],
+        [`Below ${M} there are at most ${k} values on the left and at least ${k + 1} on the right, so $A$ is falling; above ${M} the counts are reversed and $A$ is rising.`, [`But ${far} lies ${far - M} from ${M}, farther than the rest, so it pulls the lowest point of $A$ to the right of ${M}, towards the mean, ${P(m, 1)}.`, `Next to ${M}, on either side, the counts on the left and right are equal, so $A$ is flat there.`], ['Only the number of values on each side matters, never how far away they are.', `With ${n} values, an odd number, the two counts can’t be equal.`]],
         [`Hence $A$ is smallest at $c = ${M}$, the median.`],
       ], ['The argument needs an even number of values.', '$A$ is a parabola, so its minimum is at the mean.']);
     }],

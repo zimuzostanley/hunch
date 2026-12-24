@@ -1,5 +1,5 @@
 // Skills added after a reader compared the book with its source, section by section and exercise by exercise.
-import { int, pick, P, X, gb, round, num, nums, table, pickOf, fixed, zc, WHAT } from './kit.js';
+import { int, pick, P, X, gb, round, num, nums, table, pickOf, fixed, zc, WHAT, sample, shuffle } from './kit.js';
 
 const RATES = [['runs of a test', 'failed'], ['emails', 'bounced'], ['parcels', 'arrived late'], ['patients', 'recovered'], ['uploads', 'timed out'], ['visitors', 'signed up'], ['seeds', 'germinated'], ['calls', 'were dropped']];
 const BIAS = ['Selection bias', 'Nonresponse bias', 'Survivorship bias', 'Response bias'];
@@ -26,30 +26,28 @@ export const extra = {
   5: [
     { id: 'name-the-bias', name: 'Naming the bias, and the cure', lesson: '5.5', rungs: [
       [1150, 45, (r) => { const k = int(r, 0, 3), n = int(r, 4, 90) * 10, d = int(r, 11, 45); return pickOf(r, `${pick(r, CASES[k])(n, d)}. Which name fits the main worry most exactly?`, BIAS[k], BIAS.filter((_, i) => i !== k), [BWHY[k], 'Follow a unit from the population to the final table and ask where it could be lost or changed: on the way in, by not replying, by not lasting, or in the answer itself.']); }],
-      [1350, 50, (r) => { const k = int(r, 0, 3), n = int(r, 4, 90) * 10, d = int(r, 11, 45); return pickOf(r, `${pick(r, CASES[k])(n, d)}. What would do most to reduce the bias?`, FIX[k][0], FIX[k].slice(1), [`This is ${BIAS[k].toLowerCase()}. ${BWHY[k]}`, 'More of the same data repeats the same mistake with greater confidence. The cure has to act at the point where the bias comes in.']); }],
+      [1350, 50, (r) => { const k = int(r, 0, 3), n = int(r, 4, 90) * 10, d = int(r, 11, 45), cure = FIX.map((f) => f[0]); return pickOf(r, `${pick(r, CASES[k])(n, d)}. What would do most to reduce the bias?`, cure[k], cure.filter((_, i) => i !== k), [`This is ${BIAS[k].toLowerCase()}. ${BWHY[k]}`, 'More of the same data repeats the same mistake with greater confidence. The cure has to act at the point where the bias comes in.']); }],
     ] },
     { id: 'name-the-confounder', name: 'Finding the confounder', lesson: '5.2', rungs: [
       [1350, 70, (r) => {
-        const S = pick(r, CONF), p1 = int(r, 40, 85), p2 = int(r, 5, 22), e = int(r, 65, 90), u = int(r, 10, 35), A = Math.round((e * p1 + (100 - e) * p2) / 100), B = Math.round((u * p1 + (100 - u) * p2) / 100), none = r() < 0.25, j = () => int(r, -1, 1), half = (v) => { const d = int(r, 1, 4); return [v + d, v - d]; }, other = ['Office that kept the record', ['Office 1', 'Office 2']];
-        const flat = (n, l) => { const a = half(A), b = half(B); return l.map((t, i) => [`${n}: ${t}`, `${a[i]}%`, `${b[i]}%`]); }, key = none ? flat(...other) : [[`${S.z}: ${S.lv[0]}`, `${p1 + j()}%`, `${p1 + j()}%`], [`${S.z}: ${S.lv[1]}`, `${p2 + j()}%`, `${p2 + j()}%`]], z = none ? other[0] : S.z;
-        return fixed(`${S.c}. The table gives the share that ${S.out}: overall, and split by two other variables. Which of the two could explain the link?`, [z, S.w, 'Either of them', 'Neither of them'], none ? 3 : 0, [
-          'If a third variable explains a link, the link should vanish among cases that agree on that variable.',
-          none ? `Inside every part of the table the gap is still about ${A - B} points. So neither split accounts for it; the explanation must be sought elsewhere.` : `Within each level of "${S.z}" the two columns agree to within a point or two. Within each level of "${S.w}" the gap of about ${A - B} points is still there.`,
-          none ? `A likely candidate that is not in the table: ${S.z.toLowerCase()}. In the end, ${S.how}.` : `The story fits as well: ${S.how}.`,
-        ], table(['', S.yes, S.no], [['Overall', `${A}%`, `${B}%`], ...key, ...flat(S.w, S.wl)]));
+        const S = pick(r, CONF), p1 = int(r, 40, 85), p2 = int(r, 5, 22), e = int(r, 65, 90), u = int(r, 10, 35), A = Math.round((e * p1 + (100 - e) * p2) / 100), B = Math.round((u * p1 + (100 - u) * p2) / 100), k = int(r, 0, 3), j = () => int(r, -1, 1), half = (v) => { const d = int(r, 1, 4); return [v + d, v - d]; };
+        const O = ['Office that kept the record', ['Office 1', 'Office 2']], flat = (n, l) => { const a = half(A), b = half(B); return l.map((t, i) => [`${n}: ${t}`, `${a[i]}%`, `${b[i]}%`]); }, gone = (n, l) => l.map((t, i) => [`${n}: ${t}`, ...[0, 0].map(() => `${[p1, p2][i] + j()}%`)]);
+        const [one, two] = k === 2 ? [O, [S.w, S.wl]] : k === 1 ? [[S.z, S.lv], O] : [[S.z, S.lv], [S.w, S.wl]], parts = [[...(k === 2 ? flat(...one) : gone(...one))], [...(k === 1 ? gone(...two) : flat(...two))]];
+        return fixed(`${S.c}. The table gives the share that ${S.out}: overall, and split by two other variables. Which of the two splits makes the link go away?`, [one[0], two[0], 'Each of them', 'Neither of them'], [0, 2, 3, 0][k], [
+          'If a third variable explains a link, the link vanishes among cases that agree on that variable.',
+          k === 2 ? `Inside every part of the table the gap is still about ${A - B} points. So neither split accounts for it.` : k === 1 ? 'Inside every part of the table the two columns agree to within a point or two, whichever split you take.' : `Within each level of “${S.z}” the two columns agree to within a point or two. Within each level of “${S.w}” the gap of about ${A - B} points is still there.`,
+          k === 2 ? `A likely candidate that is not in the table: ${S.z.toLowerCase()}. In the end, ${S.how}.` : k === 1 ? `The two splits must go together, and the table can’t say which one is behind the link. The story can: ${S.how}.` : `The story fits as well: ${S.how}.`,
+        ], table(['', S.yes, S.no], [['Overall', `${A}%`, `${B}%`], ...parts[0], ...parts[1]]));
       }],
       [1450, 55, (r) => {
-        const S = pick(r, CONF.filter((s) => s.x && s.by !== 'day' && s.by !== 'fire')), n = int(r, 4, 99) * 100, a = int(r, 20, 60), b = a - int(r, 4, 15);
-        const start = `${S.c}: in ${gb(n)} records, ${a}% of those with ${S.x} ${S.out}, against ${b}% of the rest.`, is = /patrols/.test(S.x) ? 'are' : 'is', W = [`Collect ${gb(n * 10)} more records of the same kind, to be surer of the gap`, `Compare only records that are alike in this: ${S.w.toLowerCase()}`, `Match the two groups in size, with ${gb(n / 2)} records in each`];
-        if (r() < 0.45) return pickOf(r, `${start} Nobody may be given ${S.x} or refused it, so only the records are left. Which use of them would best show whether ${S.x} ${is} the cause?`, `Compare only records that are alike in this: ${S.z[0].toLowerCase() + S.z.slice(1)}`, [...W, 'Toss a coin for each record, and compare the heads with the tails'], [
-          `The likely confounder is ${S.z.toLowerCase()}: ${S.how}. Among records that agree on it, it can no longer make a difference.`,
-          'More records sharpen the same misleading gap. Equal sizes do not make the groups alike. A coin tossed after the event assigns nothing: it only splits the records into two piles that mean nothing.',
-          `This removes one confounder, the one that was named. A coin toss before the event would have dealt with them all.`,
-        ]);
-        return pickOf(r, `${start} Setting cost and ethics aside, which study would best show whether ${S.x} ${is} the cause?`, `Decide by coin toss who gets ${S.x}, then compare`, W, [
-          `The likely confounder is ${S.z.toLowerCase()}: ${S.how}. A coin takes no notice of it, so both groups get the same mix.`,
-          'More records sharpen the same misleading comparison, and equal group sizes do not make the groups alike. Only assignment by chance breaks the link with everything else, including what nobody thought of.',
-          'When a coin toss is impossible, compare cases that agree on the confounder, and see whether the link remains.',
+        const S = pick(r, CONF.filter((s) => s.x && s.by !== 'day' && s.by !== 'fire')), kind = int(r, 0, 2), is = /patrols/.test(S.x) ? 'are' : 'is';
+        const n = kind === 2 ? int(r, 3, 9) * 10 : int(r, 4, 99) * 100, a = 10 * int(r, 3, 6), b = a - 10 * int(r, 1, 2), more = kind === 2 ? 40 : 10;
+        const o = [`Decide by coin toss who gets ${S.x}, and compare`, `Compare only records that are alike in this: ${S.z[0].toLowerCase() + S.z.slice(1)}`, `Do the same again with ${gb(more * n)} instead of ${gb(n)}`, `Compare only records that are alike in this: ${S.w.toLowerCase()}`];
+        const start = kind === 2 ? `A coin was tossed for each of ${n} cases to decide who gets ${S.x}. With it, ${a}% ${S.out}, without it ${b}%.` : `${S.c}: in ${gb(n)} records, ${a}% of those with ${S.x} ${S.out}, against ${b}% of the rest.`;
+        return pickOf(r, `${start} ${kind === 1 ? `Nobody may be given ${S.x} or refused it, so only records can be used. What` : 'Cost and ethics aside, what'} would best show whether ${S.x} ${is} the cause?`, o[kind], o.filter((_, i) => i !== kind && !(kind === 2 && i === 0)), [
+          [`The likely confounder is ${S.z.toLowerCase()}: ${S.how}. A coin takes no notice of it, so both groups get the same mix.`, `The likely confounder is ${S.z.toLowerCase()}: ${S.how}. Among records that agree on it, it can no longer make a difference.`, `The coin has already dealt with every confounder. What is left is luck: with ${n / 2} or so in each group, a gap of ${a - b} points can come about by chance.`][kind],
+          kind === 2 ? 'Records that agree on some trait add nothing, since the coin has balanced it already. More cases shrink the luck.' : 'More records of the same kind only sharpen the same misleading gap.',
+          'First ask what else could explain the gap: a confounder or luck. The two have different cures.',
         ]);
       }],
       [1600, 80, (r) => {
@@ -75,13 +73,14 @@ export const extra = {
       }],
     ] },
     { id: 'blocking', name: 'Blocking', lesson: '5.7', rungs: [
-      [1400, 60, (r) => {
-        const a = int(r, 12, 30), b = int(r, 2, 8), n = int(r, 5, 60) * 20, [x, y, z] = pick(r, [['phone type', 'the weekday they signed up', 'their user number'], ['age group', 'the first letter of their name', 'their screen brightness'], ['country', 'whether their birthday is even', 'their user number'], ['past spending', 'the weekday they signed up', 'the length of their email address']]);
-        return pickOf(r, `${gb(n)} users join an experiment on conversion. Rates differ between levels of ${x} from ${b}% to ${a}%; they are the same whatever ${y} or ${z}. What is the best design?`, `Split users by ${x}, then toss coins inside each part`, [`Split users by ${y}, then toss coins inside each part`, `Give A to one level of ${x} and B to the others`, `Toss coins for everyone, then swap users until A looks right`], [
-          `Block on a trait that is known beforehand and matters for the outcome. Here that is ${x}. A part with ${a}% and a part with ${b}% then contribute equally to both arms.`,
-          `Blocking on ${y} would be harmless and useless. Giving one level all of A would make the level and the treatment impossible to tell apart.`,
-          'Block what you can, randomise what you cannot: the coin inside each block still takes care of everything unknown.',
-        ]);
+      [1450, 70, (r) => {
+        const n = int(r, 5, 60) * 20, three = sample(r, ['Phone type', 'Age group', 'Country', 'Weekday of sign-up', 'Past spending', 'Browser', 'Language'], 3), late = pick(r, ['Pages seen during the test', 'Time spent in the test', 'Clicks during the test']), gaps = shuffle(r, [int(r, 9, 20), int(r, 2, 5), int(r, 0, 1)]), low = three.map(() => int(r, 2, 9));
+        const rows = shuffle(r, [...three.map((t, i) => [t, `${low[i]}%`, `${low[i] + gaps[i]}%`]), [late, '1%', `${int(r, 24, 40)}%`]]), best = three[gaps.indexOf(Math.max(...gaps))].toLowerCase(), say = (t) => `Split by ${t}, then toss coins inside each part`;
+        return pickOf(r, `${n} users will join an experiment on conversion. The table shows how much conversion differs between levels of four traits. What is the best design?`, say(best), [...three.map((t) => t.toLowerCase()).filter((t) => t !== best), late.toLowerCase()].slice(-3).map(say), [
+          `Block on a trait that matters for the outcome and is known beforehand. Among those, ${best} makes the largest difference.`,
+          `${late} make${/^Time/.test(late) ? 's' : ''} an even larger one, but ${/^Time/.test(late) ? 'it is' : 'they are'} known only once the test is running, and the treatment may change ${/^Time/.test(late) ? 'it' : 'them'}.`,
+          'Each block then has users alike in this trait on both sides. The coin inside each block takes care of everything unknown.',
+        ], table(['Trait', 'Lowest', 'Highest'], rows));
       }],
       [1700, 110, (r) => {
         const w = pick(r, [20, 25, 30, 40, 50]), n = pick(r, [200, 400, 800, 1000, 2000, 4000]), p1 = int(r, 10, 40), p2 = int(r, 2, 8), k = int(r, 2, 9), a1 = (n * w) / 200, tot = n / 2, d1 = Math.round((a1 * (4 + k)) / 100), lop = (100 * d1 * (p1 - p2)) / 100 / tot;
@@ -94,16 +93,16 @@ export const extra = {
       }],
     ] },
     { id: 'hidden-selection', name: 'Selection hiding in product data', lesson: '5.6', rungs: [
-      [1450, 60, (r) => {
-        const k = int(r, 0, 4), n = int(r, 2, 90), g = int(r, 5, 30);
-        const [text, right, why] = [
-          [`After a redesign, average session length among daily users rises by ${g}%. ${n} thousand casual users have stopped coming`, 'The light users left the average; nobody need have stayed longer', 'The filter "daily users" changed who is counted. Follow the same people before and after, or count everyone who was there at the start.'],
-          [`Diagnostics from ${n} thousand users who switched on reporting show that ${g + 40}% use keyboard shortcuts`, 'People who opt in to reporting are keener than the rest', 'Opt-in data describe those who opt in: power users and developers. Shortcuts are probably rarer among everyone else.'],
-          [`A recommender is retrained on ${n} million clicks, all on items the last version chose to show. It now shows those items ${g}% more often`, 'It learns what was shown, not what people like', 'An item that was never shown had no chance to be clicked. The loop feeds on its own choices unless some items are shown at random.'],
-          [`A fraud model is trained on the ${n} thousand payments an old rule had flagged, since only those were checked. It catches ${69 + g}% of the fraud among them`, 'Fraud the old rule missed is absent, and will look safe', 'The labels exist only where the old rule looked. The model inherits its blind spots. Check a random sample of unflagged payments too.'],
-          [`Server logs of ${n} million finished requests show that ${100 - g / 10}% took under a second. Requests that time out write no log line`, 'The slowest requests never reach the log', 'Only finished requests are counted, so the figure is a share of survivors. Log each attempt as well as its outcome.'],
-        ][k], gen = [["The redesign made each daily user stay longer","Daily users are the right group, since they know the product best","A median would show whether people now stay longer"],["Most users know the shortcuts","Switching on reporting makes people use shortcuts more","The share is right, give or take a small sampling error"],["People have come to like those items more","More clicks of the same kind would correct the ranking","There are too few clicks to rank by"],["It will catch about the same share of all fraud","Checking more flagged payments would show what is missing","The old rule can now be switched off safely"],["Nearly all requests were fast","A log kept for longer would show the slow ones","The figure is right, give or take a small sampling error"]][k];
-        return pickOf(r, `${text}. What is the main thing to say about it?`, right, gen, [why, 'Ask of every table of data: what had to happen for a row to be here?']);
+      [1500, 65, (r) => {
+        const k = int(r, 0, 4), full = r() < 0.5, n = int(r, 2, 90), g = int(r, 5, 30);
+        const [hid, open, a, b, others, why, clear] = [
+          [`After a redesign, average session length among daily users rises by ${g}%. ${n} thousand casual users have stopped coming`, `After a redesign, average session length rises by ${g}% over all ${n} thousand accounts that existed before it. Accounts that went quiet count as 0`, 'The light users may only have left the average', 'Time spent per account did rise', ['Daily users know the product best, so they are the right ones to ask', 'A median would settle whether people stay longer'], 'The filter “daily users” changed who is counted. Follow the same people before and after.', 'The same accounts are counted before and after, gone or not. Nobody can leave this average.'],
+          [`Diagnostics from ${n} thousand users who switched on reporting show that ${g + 40}% use keyboard shortcuts`, `Diagnostics come from ${n} thousand installs drawn by lot, with reporting always on. They show that ${g + 40}% use keyboard shortcuts`, 'Those counted are probably keener than most users', `About ${g + 40}% of all users use shortcuts`, ['Reporting makes people use shortcuts more', `With ${n} thousand users, luck may still shift the share by 10 points`], 'Opt-in data describe those who opt in. Shortcuts are probably rarer among everyone else.', 'The lot decided who is in the data, and nobody could stay out. So the share carries over, give or take a very small error.'],
+          [`A recommender is retrained on ${n} million clicks, all on items the last version chose to show. Some items now appear ${g}% more often`, `A recommender is retrained on ${n} million clicks from a trial that showed items at random. Some items now appear ${g}% more often`, 'It has learned in part what used to be shown', 'It has learned which items people click when shown', ['There are too few clicks to rank items by', 'More clicks of the same kind would change the ranking'], 'An item that was never shown had no chance to be clicked. The loop feeds on its own choices.', 'Every item had the same chance to be seen, so more clicks do mean that people picked it more.'],
+          [`A fraud model is trained and tested on the ${n} thousand payments an old rule had flagged, since only those were checked. It catches ${69 + g}% of the fraud among them`, `A fraud model is trained and tested on ${n} thousand payments drawn at random, every one of them checked. It catches ${69 + g}% of the fraud among them`, 'It may catch much less of the fraud nobody looked at', `It should catch about ${69 + g}% of fraud in general`, ['Checking more payments of the same kind would raise the figure', 'The old rule can be switched off without a test'], 'Labels exist only where the old rule looked. The model inherits its blind spots. Check a random sample of unflagged payments too.', 'Payments were drawn without regard to the old rule, and all were checked. Nothing was hidden from the model.'],
+          [`Server logs of ${n} million finished requests show that ${P(100 - g / 10)}% took under a second. Requests that time out write no log line`, `Server logs write a line when each of ${n} million requests starts, and count a request that times out as slow. They show that ${P(100 - g / 10)}% took under a second`, 'The slowest requests are missing from the figure', `Slow requests make up about ${P(g / 10)}% of all`, ['A log kept for longer would show another picture', 'An average would be the better proof of speed'], 'Only finished requests are counted, so the figure is a share of survivors. Log each attempt as well.', 'Each request is in the log from its start, so none can drop out by being slow.'],
+        ][k];
+        return pickOf(r, `${full ? open : hid}. What is the main thing to say about it?`, full ? b : a, [full ? a : b, ...others], [full ? clear : why, 'Ask of every table of data: what had to happen for a row to be here?']);
       }],
     ] },
   ],

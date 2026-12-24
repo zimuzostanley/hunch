@@ -88,7 +88,7 @@ export default {
       { say: 'The rows are now one line. Every point of it is a solution, and the arrows reach the target in infinitely many ways. Never exactly two.' },
       { say: 'Set the coefficient and the right-hand side. Find all three cases, and check that the two pictures always agree.' },
     ],
-    controls: [slider('c', 'coefficient', -1, 1.5, 0.1, -1, n1), slider('h', 'right side', -1, 3, 0.1, 2, n1)],
+    controls: [slider('c', 'coefficient', -1, 1.5, 0.1, -1, n1), slider('h', 'right side', -1, 2.6, 0.1, 2, n1)],
     draw(g, at, v) {
       const end = at(6), c = mix(mix(mix(-1, 0.4, at(2)), 0.5, at(3)), v.c, end), h = mix(mix(2, 1, at(4)), v.h, end), dt = 0.5 - c, sing = Math.abs(dt) < 0.004, on = sing && Math.abs(h - 1) < 0.004, x = sing ? 0 : (1 - h) / dt, y = 1 - 0.5 * x, W = [-3.2, 3.2, -3.2, 3.2], a1 = [0.5, c], a2 = [1, 1], b = [1, h], show = at(1);
       g.panel([8, 32, 188, 196], W, (p) => { p.grid(undefined, { c: 'faint', o: 0.6, n: 4 }); p.axes({ o: 0.6 }); p.line([[-4, 3], [4, -1]], { c: 'blue', w: on ? 7 : 3, upto: at(0) }); p.line([[-4, h + 4 * c], [4, h - 4 * c]], { c: 'red', w: 3, upto: at(0) }); if (!sing) p.dot([x, y], { c: 'yellow', r: 6, o: show }); if (on) for (let i = -3; i <= 3; i++) p.dot([i, 1 - 0.5 * i], { c: 'yellow', r: 4, o: Math.max(during(at(5), (i + 3) / 8, (i + 4) / 8), end) }); });
@@ -108,15 +108,15 @@ export default {
       { say: 'And every solution set is the zero-right-hand-side line, shifted by one solution. Change the 4 and the line moves without turning.', move: 4 },
       { say: 'Set the right-hand side and $t$. The readout is the left side at the moving point: it never leaves the value you chose.' },
     ],
-    controls: [slider('b', 'right side', -4, 6, 0.5, 4, n1), slider('t', '$t$', -2, 3, 0.1, 1.5, n1)],
+    controls: [slider('b', 'right side', -4, 4.5, 0.5, 4, n1), slider('t', '$t$', -2, 3, 0.1, 1.5, n1)],
     draw(g, at, v) {
       const end = at(5), b = mix(mix(4, 4 - 6 * Math.sin(Math.PI * at(4)), 1), v.b, end), n = [1, 2], d = [2, -1], p = add(by(b / 5, n), by(-0.9, d)), q = add(p, d), t = mix(2 * Math.sin(2 * Math.PI * at(2)) * (1 - at(3)) + 0.5 * at(3), v.t, end), m = add(p, by(t, d));
       g.grid(undefined, { c: 'faint', o: 0.6 }); g.axes({ o: 0.6 });
       through(g, p, d, { c: 'blue', w: 3, o: at(0) }); through(g, O, d, { c: 'soft', w: 2, dash: true, o: at(1) });
       g.arrow(O, d, { c: 'pink', w: 3, o: at(1), upto: at(1) }); g.arrow(p, q, { c: 'pink', w: 4, upto: at(1) });
-      g.dot(p, { c: 'green', r: 6, o: at(0) }); g.dot(q, { c: 'green', r: 6, o: at(0) }); g.tex('p', p, { c: 'green', dx: -4, dy: -16, o: at(0) }); g.tex('q', q, { c: 'green', dx: 8, dy: -14, o: at(0) }); g.tex('d', by(0.5, d), { c: 'pink', dx: -6, dy: 16, o: at(1) });
+      g.dot(p, { c: 'green', r: 6, o: at(0) }); g.dot(q, { c: 'green', r: 6, o: at(0) }); g.tex('p', p, { c: 'green', dx: -14, dy: 14, o: at(0) }); g.tex('q', q, { c: 'green', dx: 8, dy: -14, o: at(0) }); g.tex('d', by(0.5, d), { c: 'pink', dx: -6, dy: 16, o: at(1) });
       g.dot(m, { c: 'yellow', r: 7, o: at(2) });
-      note(g, `x + 2y = ${n1(b)}`, 14, 24, 120, { c: 'blue', o: at(0) }); note(g, `\\text{at } p + ${n1(t)}d:\\quad x + 2y = ${n1(m[0] + 2 * m[1])}`, 14, 276, 236, { c: 'yellow', o: at(2) });
+      note(g, `x + 2y = ${n1(b)}`, 14, 24, 120, { c: 'blue', o: at(0) }); note(g, `\\text{at } p ${t < -0.04 ? '-' : '+'} ${n1(Math.abs(t))}d:\\quad x + 2y = ${n1(m[0] + 2 * m[1])}`, 14, 276, 236, { c: 'yellow', o: at(2) });
     },
   },
   9.1: {

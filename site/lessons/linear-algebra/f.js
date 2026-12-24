@@ -40,7 +40,7 @@ export default {
       { say: 'A plane that misses the origin isn’t on the list. Add two of its vectors and the sum lands twice as high.', move: 4 },
       { say: 'Move the plane up and down. Where is the sum back in the plane?' },
     ],
-    controls: [slider('h', 'height', -1, 1, 0.05, 0.6, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('h', 'height', -1, 0.9, 0.05, 0.6, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
     draw(g, at, v) {
       const end = at(6), T = mix(25 + 15 * at(2) + 25 * at(4), v.t, end), G = space(g, T, 0.42), a = [1.3, 0.1, 0], b = [0.1, 1.3, 0], c = [0.3, 0.3, 1.2], miss = Math.max(at(5), end), full = at(3) * (1 - miss), h = mix(0.75 * at(5), v.h, end);
       G.dot(Z, { r: 5 + 5 * (1 - at(1)), c: at(1) < 1 ? 'yellow' : 'ink', o: at(0) });
@@ -145,7 +145,7 @@ export default {
       { say: 'The curve didn’t change, only its description. And one of the new coordinates is 0: a good basis fits the question.' },
       { say: 'Set the three amounts of $1$, $x$ and $x^2$. Can you make a curve that meets the axis three times?' },
     ],
-    controls: [slider('a', 'of 1', -1.5, 3, 0.1, 1, n1), slider('b', 'of x', -2, 2, 0.1, 0.8, n1), slider('c', 'of x²', -1, 1, 0.1, -0.4, n1)],
+    controls: [slider('a', 'of 1', -1, 3, 0.1, 1, n1), slider('b', 'of x', -2, 2, 0.1, 0.8, n1), slider('c', 'of x²', -1, 1, 0.1, -0.4, n1)],
     draw(g, at, v) {
       const end = at(6), A = mix(1.5, v.a, end), B = mix(-1, v.b, end), C = mix(0.5, v.c, end), p = (x) => A + B * x + C * x * x, s = at(4) * (1 - end), t = at(1), f = [(x) => A * during(t, 0, 0.3), (x) => A * during(t, 0, 0.3) + B * x * during(t, 0.3, 0.6), (x) => A * during(t, 0, 0.3) + B * x * during(t, 0.3, 0.6) + C * x * x * during(t, 0.6, 1)], h = 1;
       g.axes({ step: 1, o: 0.7, x: [-2.5, 4.1], y: [-1.5, 3.4] }); const cut = (F) => (x) => { const y = F(x); return y > 3.45 || y < -1.55 ? NaN : y; };
@@ -232,7 +232,7 @@ export default {
     draw(g, at, v) {
       const end = at(7), bad = at(6) * (1 - end), G = space(g, mix(25, v.t, end), 0.4), a1 = [1.25, 0, 0], full = [0.3, 1.2, 0], a2 = mix(full, [0.8, 0, 0], bad), b = [1.05, 0.9, 1.45], best = [1.05, mix(0.9, 0, bad), 0], x2 = bad > 0 ? 0.75 * (1 - bad) : 0.75, w0 = [(1.05 - 0.3 * 0.75) / 1.25, 0.75], w = mix(w0, [v.x, v.y], end), p = end > 0 ? add3(by3(w[0], a1), by3(w[1], full)) : best, e = add3(b, by3(-1, p)), far = [-0.7, -0.4, 0];
       if (bad < 0.98) G.sheet([1.7, 0, 0], [0, 1.55 * (1 - bad), 0], { c: 'yellow', o: at(0), p: [0.15, 0.15 * (1 - bad), 0], fill: 0.14, n: 3 }); else G.line([[-1.6, 0, 0], [1.9, 0, 0]], { c: 'yellow', w: 3 });
-      G.arrow(Z, a1, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, a2, { c: 'pink', w: 5, upto: at(0) }); G.arrow(Z, b, { c: 'blue', w: 4, upto: at(0) }); G.tex('\\vec b', b, { c: 'blue', dy: -14, o: at(0) });
+      G.arrow(Z, a1, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, a2, { c: 'pink', w: 5, upto: at(0) }); G.arrow(Z, b, { c: 'blue', w: 4, upto: at(0) }); G.tex('\\vec b', b, { c: 'blue', dx: -16, dy: -4, o: at(0) });
       const s = at(1); G.line([b, p], { c: 'red', w: 3.5, upto: s, o: s }); G.dot(p, { c: 'yellow', r: 7, o: during(s, 0.7, 1) }); if (end < 0.5 && bad === 0) { const q = 0.18; G.line([add3(p, [-q, 0, 0]), add3(p, [-q, 0, q]), add3(p, [0, 0, q])], { c: 'ink', w: 1.5, o: s }); G.line([add3(p, [0, -q, 0]), add3(p, [0, -q, q]), add3(p, [0, 0, q])], { c: 'ink', w: 1.5, o: s }); }
       const m = at(2), mid = by3(w[0], a1); if (m > 0 && bad < 0.05) { G.arrow(Z, mid, { c: 'green', w: 2.5, upto: during(m, 0, 0.5), o: 0.9 }); if (m > 0.5) G.arrow(mid, add3(mid, by3(w[1] * during(m, 0.5, 1), full)), { c: 'pink', w: 2.5, o: 0.9 }); }
       const f = during2(at, 4, 5); G.dot(far, { c: 'ink', r: 5, o: f }); G.line([far, b], { c: 'ink', w: 2, upto: at(4), o: f }); G.line([far, p], { c: 'soft', w: 2, dash: true, o: f }); G.tex('\\vec q', far, { dx: -12, dy: 8, o: f });

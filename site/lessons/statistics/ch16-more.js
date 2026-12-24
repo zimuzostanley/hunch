@@ -2,7 +2,7 @@
 import { PIX, range, bell, Phi, invPhi, fix, to, ruler, during, mix, tReach, through } from './kit.js';
 import { tag, turn, curve, wash } from './draw.js';
 
-const tPdf = (x, df) => { const c = range(1, 400).reduce((s, i) => s + (1 + ((i - 200.5) * 0.1) ** 2 / df) ** (-(df + 1) / 2) * 0.1, 0); return (1 + (x * x) / df) ** (-(df + 1) / 2) / c; };
+const tArea = new Map(), tPdf = (x, df) => { if (!tArea.has(df)) tArea.set(df, range(1, 400).reduce((s, i) => s + (1 + ((i - 200.5) * 0.1) ** 2 / df) ** (-(df + 1) / 2) * 0.1, 0)); return (1 + (x * x) / df) ** (-(df + 1) / 2) / tArea.get(df); };
 const DFS = [5, 10, 20, 1000], LEV = [0.9, 0.95, 0.99], CRIT = DFS.map((d) => LEV.map((l) => tReach(l, d)));
 const MODEL = [['successes out of n', 'Binomial', 'yes or no, a fixed number of tries', 'variance below the mean', 'blue'], ['events in a stretch of time', 'Poisson', 'events that come independently', 'variance equals the mean', 'yellow'], ['waiting for the next event', 'exponential', 'a time, many short and few long', 'SD equals the mean', 'pink'], ['many small parts added', 'Normal', 'heights, errors, sample means', 'mean and SD chosen freely', 'green']];
 const mass = (kind, mu, x) => { const n = 20, p = Math.min(0.95, mu / n); if (kind === 0) { let c = 1; for (let i = 0; i < x; i++) c *= (n - i) / (i + 1); return x > n ? 0 : c * p ** x * (1 - p) ** (n - x); } if (kind === 1) { let c = Math.exp(-mu); for (let i = 1; i <= x; i++) c *= mu / i; return c; } return kind === 2 ? Math.exp(-x / mu) / mu : bell(x, mu, Math.sqrt(mu)); };

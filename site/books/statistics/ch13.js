@@ -1,5 +1,5 @@
 // Chapter 13, second pass: the design matrix, least squares as a projection, what holding fixed means, dummies, interactions, overfitting, collinearity, the output table, and logistic regression from odds to decisions.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, range, num, nums, table, pickOf, fixed, order, verdict, plot, tCdf, tc } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, range, num, nums, table, pickOf, fixed, order, verdict, plot, tCdf, tc, either } from './kit.js';
 
 export const film = { 'normal-equations': '13.1', 'extra-predictors': '13.3' };
 
@@ -56,7 +56,7 @@ export default [
       ], table(['x', 'y'], x.map((w, i) => [w, y[i]])));
     }],
   ] },
-  { id: 'least-squares-slopes', name: 'Normal equations by calculus', lesson: '13.1', rungs: [
+  { id: 'least-squares-slopes', name: 'Normal equations by calculus', lesson: '13.12', rungs: [
     [1650, 90, (r) => {
       const n = int(r, 3, 12), a = int(r, 2, 30), c = Math.ceil((a * a) / n) + int(r, 2, 30), u = int(r, 5, 60), v = int(r, 5, 90), t0 = int(r, -3, 5), t1 = int(r, -2, 4), p = n * t0 + a * t1, q = a * t0 + c * t1, G = (s, w) => `$\\begin{pmatrix}${s} \\\\ ${w}\\end{pmatrix}$`; if ((!t0 && !t1) || p === u || q === v) return null;
       return pickOf(r, `A line is fitted by making $S(\\beta) = \\|y - X\\beta\\|^2$ small. Here $X^\\top X = ${mat(n, a, a, c)}$ and $X^\\top y = \\begin{pmatrix}${u} \\\\ ${v}\\end{pmatrix}$. What is the gradient of $S$ at $\\beta = \\begin{pmatrix}${t0} \\\\ ${t1}\\end{pmatrix}$?`, G(2 * (p - u), 2 * (q - v)), [G(2 * (u - p), 2 * (v - q)), G(p - u, q - v), G(2 * p, 2 * q), G(2 * p - u, 2 * q - v)], [
@@ -79,7 +79,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'projection', name: 'Least squares as a projection', lesson: '13.1', rungs: [
+  { id: 'projection', name: 'Least squares as a projection', lesson: '13.13', rungs: [
     [1500, 80, (r) => {
       const s = int(r, 0, 9), [y, , xn, xu, , , things] = pick(r, M), x = [s + int(r, 0, 3), s + int(r, 4, 7), s + 8, s + 9], e1 = int(r, -3, 3), e2 = int(r, -3, 3), A = -(e1 + e2), B = -(x[0] * e1 + x[1] * e2), e4 = B - x[2] * A, e3 = A - e4, e = [e1, e2, e3, e4];
       if (e.some((v) => Math.abs(v) > 12) || e.filter((v) => v === 0).length > 1) return null;
@@ -135,29 +135,30 @@ export default [
         'An angle of 0° is a perfect fit. At 90° the predictors explain nothing.',
       ]);
     }],
-    [1750, 70, (r) => {
+    [1750, 75, (r) => {
       const n = int(r, 12, 200), p = int(r, 1, 7), [y, , , , , , things] = pick(r, M); if (n === 2 * p + 2) return null;
-      return verdict(r, `${Cap(y)} of ${n} ${things} is fitted on an intercept and ${p} predictor${p > 1 ? 's' : ''}, with hat matrix $H$. The residuals are $e = (I - H)y$. Which statement is true?`, [
-        ['Applying $I - H$ to $e$ gives $e$ again', true, 'The residual is already at right angles to the columns, so removing its shadow on their plane removes nothing.'],
-        ['$(I - H)X$ is a matrix of zeros', true, 'Each column of $X$ lies in the plane, so it is its own shadow and nothing is left over.'],
-        [`The diagonal entries of $I - H$ add up to ${n - p - 1}`, true, `The leverages add up to ${p + 1}, one for each column. The rest, ${n} less ${p + 1}, are the degrees of freedom of the residuals.`],
-        [`The diagonal entries of $I - H$ add up to ${p + 1}`, false, `That is the sum of the leverages, the diagonal of $H$. The two sums make ${n} together.`],
-        ['Applying $H$ to $e$ gives $\\hat y$', false, '$H$ takes the shadow of $e$ on the plane. The residual stands straight up, so its shadow is 0.'],
-        ['$y$ can be worked out from $e$ alone', false, 'Everything in the plane has been thrown away. Many different $y$ leave the same residuals.'],
-        ['$e$ is 0, because projecting twice changes nothing', false, 'Projecting twice gives $HH = H$. The part of $y$ outside the plane is still there.'],
+      return either(r, `${Cap(y)} of ${n} ${things} is fitted on an intercept and ${p} predictor${p > 1 ? 's' : ''}, with hat matrix $H$. The residuals are $e = (I - H)y$. Which statement is true?`, [
+        ['Applying $I - H$ to $e$ gives $e$ again', 'Applying $I - H$ to $e$ gives zeros', 'The residual is already at right angles to the columns. So removing its shadow on their plane removes nothing.'],
+        ['$(I - H)X$ is a matrix of zeros', '$(I - H)X$ is $X$ itself', 'Each column of $X$ lies in the plane, so it is its own shadow and nothing is left over.'],
+        [`The diagonal entries of $I - H$ add up to ${n - p - 1}`, `The diagonal entries of $I - H$ add up to ${p + 1}`, `The leverages, on the diagonal of $H$, add up to ${p + 1}, one for each column. The rest, ${n} less ${p + 1}, are the degrees of freedom of the residuals.`],
+        ['Applying $H$ to $e$ gives zeros', 'Applying $H$ to $e$ gives $\\hat y$', '$H$ takes the shadow of $e$ on the plane. The residual stands straight up from it, so its shadow is 0.'],
+        ['Two different $y$ can leave the same $e$', 'Two different $y$ always leave different $e$', 'Everything in the plane is thrown away. Add any combination of the columns to $y$, and $e$ stays as it was.'],
+        ['Applying $H$ to $\\hat y$ gives $\\hat y$ again', 'Applying $H$ to $\\hat y$ gives $y$', '$\\hat y$ lies in the plane already. Projecting twice changes nothing: $HH = H$.'],
+        ['$e$ is at right angles to $\\hat y$', '$e$ is at right angles to $y$', '$e$ is at right angles to the whole plane, and $\\hat y$ lies in it. $y$ leans out of the plane by just $e$.'],
       ]);
     }],
   ] },
-  { id: 'holding-fixed', name: 'Holding the others fixed', lesson: '13.2', rungs: [
-    [1300, 60, (r) => {
-      const [y, yu, a, au, b, bu, things] = pick(r, M), b0 = int(r, 10, 90), b1 = int(r, 5, 40) / 10, b2 = -int(r, 5, 40) / 10, n = int(r, 4, 60) * 10, k = int(r, 2, 6), x1 = int(r, 4, 20), x2 = int(r, 2, 9);
-      return verdict(r, `For ${n} ${things}, $\\hat y = ${b0} + ${X(b1)}x_1 ${pm(b2, 'x_2')}$, where $y$ is ${y} (${yu}), $x_1$ is ${a} (${au}) and $x_2$ is ${b} (${bu}). Which statement is right?`, [
-        [`Between ${things} with equal ${a}, ${k} more ${bu} of ${b} goes with a prediction ${P(-k * b2)} lower`, true, `With $x_1$ the same, only the $x_2$ term changes: $${k} \\times (${X(b2)}) = ${X(k * b2)}$.`],
-        [`At $x_1 = ${x1}$ and $x_2 = ${x2}$ the prediction is ${P(b0 + b1 * x1 + b2 * x2)}`, true, `$${b0} + ${X(b1)} \\times ${x1} ${pm(b2)} \\times ${x2} = ${X(b0 + b1 * x1 + b2 * x2)}$.`],
-        [`Fitted on ${b} alone, the slope would also be ${P(b2)}`, false, `Alone, $x_2$ also gets credit or blame for whatever goes along with it, such as ${a}. The two slopes agree only if the predictors are uncorrelated.`],
-        [`${Cap(b)} matters less than ${a}, since ${P(b2)} is less than ${P(b1)}`, false, 'Coefficients are per unit, and the units differ. Measured in other units the comparison could reverse.'],
-        [`Everything that affects ${y} has been held fixed`, false, 'Only the predictors in the model are adjusted for. Anything left out still casts its shadow on the coefficients.'],
-        [`Raising ${b} on one case by 1 would lower its ${y} by ${P(-b2)}`, false, 'That is a claim about cause. The model compares different cases; it does not change one.'],
+  { id: 'holding-fixed', name: 'Holding the others fixed', lesson: '13.14', rungs: [
+    [1350, 65, (r) => {
+      const [y, yu, a, au, b, bu, things] = pick(r, M), b0 = int(r, 10, 90), b1 = int(r, 5, 40) / 10, b2 = -int(r, 5, 40) / 10, n = int(r, 4, 60) * 10, k = int(r, 2, 6), x1 = int(r, 4, 20), x2 = int(r, 2, 9); if (b1 === -b2) return null;
+      const big = b1 > -b2 ? a : b, small = b1 > -b2 ? b : a, fit = round(b0 + b1 * x1 + b2 * x2, 1);
+      return either(r, `For ${n} ${things}, $\\hat y = ${b0} + ${X(b1)}x_1 ${pm(b2, 'x_2')}$, where $y$ is ${y} (${yu}), $x_1$ is ${a} (${au}) and $x_2$ is ${b} (${bu}). Which statement is right?`, [
+        [`Between ${things} with equal ${a}, ${k} more ${bu} of ${b} goes with a prediction ${P(-k * b2)} lower`, `Between any two ${things}, ${k} more ${bu} of ${b} goes with a prediction ${P(-k * b2)} lower`, `Only with $x_1$ the same does the $x_2$ term alone change: $${k} \\times (${X(b2)}) = ${X(k * b2)}$.`],
+        [`At $x_1 = ${x1}$ and $x_2 = ${x2}$ the prediction is ${P(fit)}`, `At $x_1 = ${x1}$ and $x_2 = ${x2}$ the prediction is ${P(round(b0 + b1 * x1 - b2 * x2, 1))}`, `$${b0} + ${X(b1)} \\times ${x1} ${pm(b2)} \\times ${x2} = ${X(fit)}$.`],
+        [`Fitted on ${b} alone, the slope could be quite different from ${P(b2)}`, `Fitted on ${b} alone, the slope would be ${P(b2)} as well`, `Alone, $x_2$ also gets credit or blame for whatever goes along with it, such as ${a}. The two slopes agree only if the predictors are uncorrelated.`],
+        [`The coefficients don’t show which of ${a} and ${b} matters more`, `The coefficients show that ${big} matters more than ${small}`, 'Coefficients are per unit, and the units differ. Measured in other units the comparison could reverse.'],
+        [`Things that affect ${y} but are not in the model may still tilt both coefficients`, `Everything else that affects ${y} has been held fixed by the model`, 'Only the predictors in the model are adjusted for. Anything left out still casts its shadow.'],
+        [`The model compares ${things} that differ in ${b}. It didn’t change any`, `Raising ${b} on one case by 1 would lower its ${y} by ${P(-b2)}`, 'A change made to one case is a matter of cause. The model compares different cases.'],
       ]);
     }],
     [1600, 80, (r) => {
@@ -244,7 +245,7 @@ export default [
       ], { flip: true });
     }],
   ] },
-  { id: 'interaction-reading', name: 'Reading an interaction', lesson: '13.5', rungs: [
+  { id: 'interaction-reading', name: 'Reading an interaction', lesson: '13.17', rungs: [
     [1450, 60, (r) => {
       const [y, yu, x, xu, , , things] = pick(r, M), one = oneOf(things), a = int(r, 5, 60), b = int(r, 2, 20) / 2, c = pick(r, [-1, 1]) * int(r, 2, 20), e = pick(r, [-1, 1]) * int(r, 1, 12) / 2, F = (u, v, t) => `$${X(u)} ${pm(v, 'x')}$: ${t}`;
       if (Math.abs(b + e) < 0.1) return null;
@@ -295,7 +296,7 @@ export default [
       ], { flip: true });
     }],
   ] },
-  { id: 'collinearity', name: 'When predictors copy each other', lesson: '13.3', rungs: [
+  { id: 'collinearity', name: 'When predictors copy each other', lesson: '13.15', rungs: [
     [1500, 70, (r) => {
       const [y, , x, , x2, , things] = pick(r, M), rho = pick(r, [0.95, 0.96, 0.97, 0.98, 0.99]), plus = r() < 0.5, se = int(r, 5, 40) / 100, big = se / Math.sqrt(1 - rho * rho), n = int(r, 4, 50) * 10, R = int(r, 85, 95) / 100, good = big * Math.sqrt(2 * (1 - rho)), bad = big * Math.sqrt(2 * (1 + rho));
       const well = (what) => `The data say little about each alone, but the errors of the two estimates ${plus ? 'pull in opposite directions' : 'go up and down together'} and cancel in the ${what}: its standard error is about ${P(good, 2)}.`, ill = (what) => `The errors of the two estimates ${plus ? 'pull in opposite directions' : 'go up and down together'}, so they add up in the ${what}: its standard error is about ${P(bad, 2)}.`;
@@ -361,8 +362,9 @@ export default [
   ] },
   { id: 'adjusted-r2', name: 'Paying for extra predictors', lesson: '13.6', rungs: [
     [1500, 60, (r) => {
-      const n = pick(r, [21, 26, 31, 41, 51, 61, 81, 101]), p = int(r, 1, 6), R = int(r, 20, 95) / 100, A = 1 - ((1 - R) * (n - 1)) / (n - p - 1), [y, , , , , , things] = pick(r, M), f = (v) => P(v, 3);
-      return pickOf(r, `A model of ${y} for ${n} ${things}, with an intercept and ${p} predictor${p > 1 ? 's' : ''}, has $R^2 = ${R}$. What is its adjusted $R^2$?`, f(A), [f(1 - ((1 - R) * n) / (n - p - 1)), f(1 - ((1 - R) * (n - p - 1)) / (n - 1)), f((R * (n - p - 1)) / (n - 1)), f(1 - ((1 - R) * (n - 1)) / (n - p - 3))], [
+      const n = pick(r, [21, 26, 31, 41, 51, 61, 81, 101]), p = int(r, 1, 6), R = int(r, 20, 95) / 100, A = 1 - ((1 - R) * (n - 1)) / (n - p - 1), [y, , , , , , things] = pick(r, M), f = (v) => P(v, 3), off = [1 - ((1 - R) * n) / (n - p - 1), 1 - ((1 - R) * (n - p - 1)) / (n - 1), (R * (n - p - 1)) / (n - 1), 1 - ((1 - R) * (n - 1)) / (n - p - 3), R - p / n, R].filter((v) => Math.abs(v - A) > 0.012 && v < 1);
+      if (new Set(off.map(f)).size < 3) return null;
+      return pickOf(r, `A model of ${y} for ${n} ${things}, with an intercept and ${p} predictor${p > 1 ? 's' : ''}, has $R^2 = ${R}$. What is its adjusted $R^2$?`, f(A), [...new Set(off.map(f))], [
         'Adjusted $R^2$ compares two variances: the residuals over $n - p - 1$, and the total over $n - 1$.',
         `$1 - ${X(1 - R)} \\times ${n - 1}/${n - p - 1} = ${X(A, 3)}$.`,
         'It is below $R^2$, since each coefficient bends the fit towards these particular data: slightly when $n$ is large, far below when $n$ is small. It can even be negative.',
@@ -422,7 +424,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'coefficient-errors', name: 'How coefficients err together', lesson: '13.3', rungs: [
+  { id: 'coefficient-errors', name: 'How coefficients err together', lesson: '13.16', rungs: [
     [1600, 60, (r) => {
       const [y, , x, xu, , , things] = pick(r, M), k = int(r, 0, 2), [xn, m] = [[`${x} (${xu})`, int(r, 10, 60)], ['outdoor temperature in a cold winter (°C)', -int(r, 4, 25)], [`${x}, measured from its own mean`, 0]][k], n = int(r, 3, 60) * 5, b = int(r, 5, 60) / 10;
       return fixed(`A line for ${y} is fitted to ${n} ${things}, with $x$ the ${xn}. The mean of $x$ is ${P(m)}. Suppose the fitted slope, ${P(b)}, happens to be higher than the true one. Is the fitted intercept then likely to be too high or too low?`, ['Too low', 'Too high', 'Neither is more likely'], k, [
@@ -455,12 +457,12 @@ export default [
     }],
   ] },
   { id: 'line-for-yes-no', name: 'Why a straight line fails for yes or no', lesson: '13', rungs: [
-    [1300, 45, (r) => {
-      const [ev, x] = pick(r, YES), w = pick(r, [4, 5, 8, 10, 12.5, 20, 25]), lo = int(r, 1, 12), hi = lo + w, n = int(r, 3, 60) * 10;
-      return pickOf(r, `For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${X(-lo / w, 3)} + ${X(1 / w, 3)}x$, where $x$ is ${x}. For which $x$ is its answer impossible as a chance?`, `Below ${lo} and above ${P(hi)}`, [`Between ${lo} and ${P(hi)}`, `Above ${P(hi)} only`, `Below ${lo} only`, 'None, since it was fitted to 0s and 1s'], [
-        `The line reaches 0 at $x = ${lo}$ and 1 at $x = ${X(hi)}$, a run of $1/${X(1 / w, 3)} = ${X(w)}$.`,
-        'Below the first it gives negative chances, and beyond the second it gives chances over 100%.',
-        'Any line that is not flat must leave the space between 0 and 1 somewhere. So bend it: model the log-odds by a line, not the chance.',
+    [1350, 55, (r) => {
+      const [ev, x] = pick(r, YES), w = pick(r, [4, 5, 8, 10, 12.5, 20, 25]), up = r() < 0.6, lo = int(r, 3, 12), hi = lo + w, n = int(r, 3, 60) * 10, low = r() < 0.5, high = r() < 0.5, a = low ? int(r, 0, lo - 2) : Math.ceil(lo + 0.05 * w), b = high ? Math.ceil(hi) + int(r, 1, 9) : Math.floor(hi - 0.05 * w), b1 = (up ? 1 : -1) / w, b0 = up ? -lo / w : hi / w, at = (v) => b0 + b1 * v; if (b - a < 2) return null;
+      return fixed(`For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${X(b0, 3)} ${up ? '+' : '-'} ${X(1 / w, 3)}x$, where $x$ is ${x}, between ${a} and ${b}. For which cases is its answer impossible as a chance?`, ['For none of them', `Only for some near $x = ${a}$`, `Only for some near $x = ${b}$`, 'For some at both ends'], (low ? 1 : 0) + (high ? 2 : 0), [
+        `At $x = ${a}$ the line gives ${P(at(a), 2)}, at $x = ${b}$ it gives ${P(at(b), 2)}. A chance lies between 0 and 1.`,
+        `It runs from ${up ? '0 to 1' : '1 to 0'} between $x = ${lo}$ and $x = ${X(hi)}$, and leaves the allowed strip outside.`,
+        'Any line that is not flat must leave the strip somewhere. So bend it: model the log-odds by a line, not the chance.',
       ]);
     }],
     [1500, 65, (r) => {
@@ -485,15 +487,15 @@ export default [
         `The log-odds are ${z > 0 ? 'positive, so the chance is above' : 'negative, so the chance is below'} one half. That is a quick check on the sign.`,
       ]);
     }],
-    [1550, 70, (r) => {
+    [1550, 75, (r) => {
       const [ev, x] = pick(r, YES), b = pick(r, [0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.6, 2]), c = int(r, 8, 60), k = int(r, 1, 6);
-      return verdict(r, `A logistic model gives the log-odds that ${ev} as $${b === 1 ? '' : b}(x - ${c})$, where $x$ is ${x}. Which statement about the chance $p$ is true?`, [
-        [`The chances at ${c - k} and at ${c + k} add up to 1`, true, `Their log-odds are equal with opposite signs, and changing the sign swaps yes and no.`],
-        [`Near $x = ${c}$, $p$ rises by about ${P(b / 4, 3)} per unit`, true, `The slope of the curve is $b\\,p(1 - p)$, which at $p = 1/2$ is $${b}/4 = ${X(b / 4, 3)}$. It is less steep everywhere else.`],
-        [`Near $x = ${c}$, $p$ rises by about ${P(b, 3)} per unit`, false, `That is the rise of the log-odds. The chance rises by at most a quarter of it.`],
-        [`$p$ at ${c + 2 * k} is twice $p$ at ${c + k}`, false, `Both are over one half already, so doubling would pass 1.`],
-        ['$p$ reaches exactly 1 once $x$ is large enough', false, `$1/(1 + e^{-z})$ comes as close to 1 as you like but never gets there.`],
-        [`With ${P(2 * b)} in place of ${b}, one half would be reached at a smaller $x$`, false, `The log-odds would still be 0 at ${c}. Only the steepness changes.`],
+      return either(r, `A logistic model gives the log-odds that ${ev} as $${b === 1 ? '' : b}(x - ${c})$, where $x$ is ${x}. Which statement about the chance $p$ is true?`, [
+        [`The chances at ${c - k} and at ${c + k} add up to 1`, `The chances at ${c - k} and at ${c + k} are equal`, 'Their log-odds are equal with opposite signs, and changing the sign swaps yes and no.'],
+        [`Near $x = ${c}$, $p$ rises by about ${P(b / 4, 3)} per unit`, `Near $x = ${c}$, $p$ rises by about ${P(b, 3)} per unit`, `The slope of the curve is $b\\,p(1 - p)$, which at $p = 1/2$ is $${b}/4 = ${X(b / 4, 3)}$. ${P(b)} is the rise of the log-odds.`],
+        [`$p$ at ${c + 2 * k} is less than twice $p$ at ${c + k}`, `$p$ at ${c + 2 * k} is twice $p$ at ${c + k}`, 'Both are over one half already, so doubling would pass 1.'],
+        ['$p$ stays below 1 however large $x$ is', '$p$ is exactly 1 once $x$ is large enough', '$1/(1 + e^{-z})$ comes as close to 1 as you like but never gets there.'],
+        [`With ${P(2 * b)} in place of ${b}, one half would be reached at the same $x$`, `With ${P(2 * b)} in place of ${b}, one half would be reached at a smaller $x$`, `The log-odds would still be 0 at ${c}. Only the steepness changes.`],
+        [`One more unit of $x$ multiplies the odds by ${P(Math.exp(b), 2)}, wherever it is added`, `One more unit of $x$ adds the same to $p$, wherever it is added`, `The log-odds rise by ${P(b)} per unit everywhere, so the odds are multiplied by $e^{${b}} = ${X(Math.exp(b), 2)}$. The chance itself rises most in the middle.`],
       ]);
     }],
   ] },
@@ -627,7 +629,7 @@ export default [
     [1650, 60, (r) => {
       const [ev] = pick(r, YES), b1 = int(r, 4, 20) / 10, b2 = pick(r, [-1, 1]) * int(r, 4, 20) / 10, m = [5 + (r() - 0.5) * 2, 5 + (r() - 0.5) * 2], a = round(-(b1 * m[0] + b2 * m[1]), 1), z = ([u, v]) => a + b1 * u + b2 * v, L = Math.hypot(b1, b2), dirs = shuffle(r, [2.8, 1, -1, -2.6]), slide = shuffle(r, [-3, -1, 1.2, 3]);
       const pts = dirs.map((d, i) => [round(m[0] + (b1 / L) * d - (b2 / L) * slide[i], 1), round(m[1] + (b2 / L) * d + (b1 / L) * slide[i], 1)]);
-      if (pts.some((p) => p[0] < 0.3 || p[0] > 9.7 || p[1] < 0.3 || p[1] > 9.7)) return null;
+      if (pts.some((p) => p[0] < 0.3 || p[0] > 9.3 || p[1] < 0.3 || p[1] > 9.3 || Math.abs(z([p[0] + 0.55, p[1] + 0.65])) < 0.5 * L)) return null; // room for the letters, off the line
       const zs = pts.map(z), so = [...zs].sort((u, v) => v - u); if (so[0] - so[1] < 0.6) return null; const at = zs.indexOf(so[0]), y = (u) => -(a + b1 * u) / b2, ends = [[0, y(0)], [10, y(10)], [-a / b1, 0], [-(a + 10 * b2) / b1, 10]].filter(([u, v]) => u >= -1e-9 && u <= 10 + 1e-9 && v >= -1e-9 && v <= 10 + 1e-9).sort((p, q) => p[0] - q[0]);
       return fixed(`The log-odds that ${ev} are $${X(a)} + ${X(b1)}x_1 ${pm(b2, 'x_2')}$. The plot has $x_1$ across and $x_2$ up, with the line where the chance is one half. Which of the four cases has the highest predicted chance?`, ['A', 'B', 'C', 'D'], at, [
         `On the line the log-odds are 0. They grow in the direction in which $x_1$ rises${b2 > 0 ? ' and $x_2$ rises' : ' and $x_2$ falls'}.`,

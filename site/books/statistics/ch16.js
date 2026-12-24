@@ -12,7 +12,7 @@ const scene = (r, key) => {
 const NEAR = { one: ['pair', 'prop', 'welch'], welch: ['pair', 'mann', 'anova', 'one'], pair: ['welch', 'sign', 'slope', 'one'], anova: ['krus', 'welch', 'chi'], sign: ['mann', 'pair', 'krus'], mann: ['welch', 'sign', 'krus'], krus: ['anova', 'mann', 'chi'], two: ['welch', 'fish', 'pair', 'prop'], fish: ['two', 'mann', 'prop'], prop: ['one', 'two', 'chi'], chi: ['anova', 'two', 'slope'], slope: ['pair', 'welch', 'chi'] };
 
 export default [
-  { id: 'which-tool', name: 'From question to test', lesson: '16.1', rungs: [
+  { id: 'which-tool', name: 'From question to test', lesson: '10.18', rungs: [
     [1250, 50, (r) => { const k = pick(r, Object.keys(T)); return pickOf(r, `${scene(r, k)}. Which test fits best?`, T[k], NEAR[k].map((v) => T[v]), [WHY[k], 'Ask in this order: numbers or categories, how many groups, are values linked, and is there enough well-behaved data for means?']); }],
     [1550, 70, (r) => {
       const [a, b, q] = pick(r, [['welch', 'pair', 'the same units had been measured under both conditions, instead of separate ones'], ['pair', 'welch', 'different units had been used under the two conditions, instead of the same ones'], ['welch', 'mann', 'there were only 8 values per group, two of them fifty times the rest'], ['pair', 'sign', 'only 9 units had been used, and two of the differences were fifty times the rest'], ['welch', 'anova', 'there were four sites instead of two'], ['mann', 'krus', 'there were four sites instead of two'], ['anova', 'krus', 'there were only 7 values per region, some fifty times the rest'], ['two', 'fish', 'only 9 had got each design, and three in all had said yes'], ['anova', 'welch', 'only two regions were compared']]);
@@ -87,7 +87,7 @@ export default [
       ], table(['Level', '0.10', '0.05', '0.01'], [['Critical', ...cr.map((c) => c.toFixed(3))]]));
     }],
   ] },
-  { id: 'statistics-code', name: 'What the code really does', lesson: '16.5', rungs: [
+  { id: 'statistics-code', name: 'What the code really does', lesson: '16.9', rungs: [
     [1350, 80, (r) => {
       const n = int(r, 4, 5), x = range(n, () => int(r, 2, 40)), v = ss(x), k = int(r, 0, 2), call = ['np.std(x)', 'x.std(ddof=1)', 'stats.sem(x)'][k], V = [Math.sqrt(v / n), Math.sqrt(v / (n - 1)), Math.sqrt(v / (n - 1) / n)];
       if (new Set(x).size < 3) return null;

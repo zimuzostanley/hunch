@@ -19,7 +19,7 @@ export default {
       { say: 'What if a few values are huge? They drag the mean about. Swap values for their ranks: the Wilcoxon test for pairs.', move: 3 },
       { say: 'With a third group, one test for all the means comes first: analysis of variance. For ranks, it is Kruskal-Wallis.', move: 3 },
       { say: 'If the outcome is only yes or no, there are no heights left. Count, and compare shares: a two-proportion or chi-square test.', move: 3 },
-      { say: 'Set the design. With two groups of numbers, how many different tests can your other answers lead to?' },
+      { say: 'Set the design. With two groups of numbers, how many different tests can your other answers lead to? Lesson 10.18 says what each compares.' },
     ],
     controls: [{ id: 'k', label: 'groups', min: 1, max: 3, step: 1, value: 2 }, { id: 'l', label: 'same units twice', min: 0, max: 1, step: 1, value: 0 }, { id: 't', label: 'huge values', min: 0, max: 1, step: 1, value: 1 }],
     draw(g, at, v) {

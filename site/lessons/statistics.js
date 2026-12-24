@@ -32,6 +32,7 @@ import l15 from './statistics/ch15.js';
 import m15 from './statistics/ch15-more.js';
 import l16 from './statistics/ch16.js';
 import m16 from './statistics/ch16-more.js';
+import ideas from './statistics/ideas.js';
 
 // ---------- Shared by the lessons
 const PIX = [0, 400, 300, 0], range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i), total = (xs) => xs.reduce((a, b) => a + b, 0), mean = (xs) => total(xs) / xs.length;
@@ -160,7 +161,7 @@ const FIRST = {
       { say: 'Colour the dots by age: thirties, fifties and seventies.' },
       { say: 'Inside every age group the line goes down. The people haven’t changed, only the comparison.' },
       { say: 'Slide the three groups on top of each other, so that age no longer counts. Now everyone agrees.', move: 3.8 },
-      { say: 'Slide them back. Older people here exercise more and have higher cholesterol. That alone tilts the whole cloud up.', move: 3.4 },
+      { say: 'Slide them back. Older people here exercise more and have higher cholesterol. That alone tilts the whole cloud up. A trend that turns round like this is called Simpson’s paradox.', move: 3.4 },
       { say: 'Change how much cholesterol rises with age. When does the white line agree with the coloured ones?' },
     ],
     controls: [{ id: 'k', label: 'rise with age', min: -0.5, max: 2, step: 0.1, value: 1.5, format: (x) => x.toFixed(1).replace('-', '−') }],
@@ -223,7 +224,7 @@ const FIRST = {
     title: 'What the 95% in a 95% interval means',
     beats: [
       { say: 'The green line is the true mean, which nobody gets to see. Below is one sample of 10, with its average.' },
-      { say: 'Build an interval round the average: 2.26 standard errors each way. This one catches the line.' },
+      { say: 'Go 2.26 standard errors each way from the average. With 10 values, 95% of averages land no farther than that from the truth, and lesson 7.9 shows why that is enough. This one catches the line.' },
       { say: 'Take another sample. The truth stays where it is. It’s the interval that jumps about.' },
       { say: 'Do the whole thing 20 times. Every sample gives its own centre and its own width.', move: 4.2 },
       { say: 'Most of them catch the line. The red one missed, through nothing but an unlucky sample.' },
@@ -246,10 +247,10 @@ const FIRST = {
     title: 'Learning the error from the sample itself',
     beats: [
       { say: 'Eight delivery times, in days. Their mean is 5.25. How different might it have been with another eight?' },
-      { say: 'There are no more deliveries. So let these eight stand in for the world, and draw one of them at random.' },
+      { say: 'There are no more deliveries. So let these eight stand in for the world (the plug-in principle), and draw one of them at random.' },
       { say: 'Put it back and draw again, eight times in all. Some come up twice, some not at all.', move: 4 },
       { say: 'The mean of that pretend sample goes on the line below. Draw another eight, and get another mean.' },
-      { say: 'Do it 500 times. The pile shows how much a mean of eight moves about from luck alone.', move: 4.5 },
+      { say: 'Do it 500 times. This pile, the bootstrap distribution, shows how much a mean of eight moves about from luck alone.', move: 4.5 },
       { say: 'Cut 2.5% off each end. What’s left is a 95% bootstrap interval, found without any formula.' },
       { say: 'Make the slowest delivery slower. Does the interval stretch by the same amount on both sides?' },
     ],
@@ -272,7 +273,7 @@ const FIRST = {
       { say: 'Eight plants. The four blue ones got plant food, and grew 4 cm taller on average. Was it the food, or luck?' },
       { say: 'Suppose the food does nothing. Then each plant would have grown the same anyway, and the labels are only luck.' },
       { say: 'So deal the four labels again. Another split of the same heights, and another difference.', move: 3.4 },
-      { say: 'There are only 70 ways to deal them. Do them all, and pile up the differences.', move: 5 },
+      { say: 'There are only 70 ways to deal them. Do them all, and pile up the differences. This is a permutation test.', move: 5 },
       { say: 'Now find the real one: 4 cm. Only 2 of the 70 deals do as well or better.' },
       { say: 'That share, $\\frac{2}{70} = 0.029$, is the p-value: how often luck alone would look this good.' },
       { say: 'Change how much the fed plants grew. How small can the p-value get with only eight plants?' },
@@ -313,11 +314,11 @@ const FIRST = {
     title: 'Twenty tests, and one lucky winner',
     beats: [
       { say: 'Twenty tests of changes that do nothing at all. Each p-value is as likely to land in one place as another.' },
-      { say: 'Below 0.05 counts as a finding, and one got in by luck. With 20 tests, at least one does 64% of the time.' },
+      { say: 'Below 0.05 counts as a finding, and one got in by luck. With 20 tests, at least one does 64% of the time: the family-wise error rate.' },
       { say: 'Sort them from smallest to largest. With nothing real going on, they climb in a straight line.', move: 3.6 },
       { say: 'Now let 6 of the 20 changes really work. Their p-values drop to the floor.', move: 3.4 },
-      { say: 'Zoom in. Bonferroni’s flat bar at $\\frac{0.05}{20}$ lets little luck through, but finds only 2 of the 6. Holm’s dashed bar divides by 20, 19, 18 and so on: still 2.', move: 3.4 },
-      { say: 'Benjamini and Hochberg’s sloping bar asks less of each next one. Keep everything up to the last dot under it: now it’s 5.' },
+      { say: 'Zoom in. Bonferroni’s flat bar at $\\frac{0.05}{20}$ lets little luck through, but finds only 2 of the 6. Holm’s dashed bar divides by 20, 19, 18 and so on, and stops at the first that fails: still 2.', move: 3.4 },
+      { say: 'Benjamini and Hochberg’s sloping bar holds down the share of false findings, the false discovery rate. Keep everything up to the last dot under it: now it’s 5.' },
       { say: 'Set how many changes work, and the share of false findings you’ll accept. When do the two bars agree?' },
     ],
     controls: [{ id: 'r', label: 'changes that work', min: 0, max: 12, step: 1, value: 6 }, { id: 'q', label: 'accepted share', min: 0.01, max: 0.2, step: 0.01, value: 0.05, format: (x) => x.toFixed(2) }],
@@ -357,10 +358,10 @@ const FIRST = {
     beats: [
       { say: 'Hours of study across. Each student either passed, at the top, or failed, at the bottom.' },
       { say: 'Fit a straight line for the chance of passing and it runs out of room: over 100% on the right, below 0 on the left.' },
-      { say: 'So bend it into an S that never leaves the space between 0 and 1.', move: 3.4 },
+      { say: 'So bend it into an S that never leaves the space between 0 and 1. This S is called the sigmoid.', move: 3.4 },
       { say: 'One more hour doesn’t always add the same: from 1 to 2 hours it adds 3 points, from 5 to 6 it adds 23.' },
       { say: 'Look at the odds instead, passes for each fail. Every extra hour multiplies them by 2.7.' },
-      { say: 'Equal multiples become equal steps on a log scale. Stretch the axis that way, and the S is a straight line.', move: 5 },
+      { say: 'Equal multiples become equal steps on a log scale. Stretch the axis that way, and the S is a straight line. The log of the odds is called the logit.', move: 5 },
       { say: 'So $\\ln\\frac{p}{1-p} = a + bx$. Change the slope $b$ and the halfway point. What does $b = 0$ mean?' },
     ],
     controls: [{ id: 'b', label: '$b$', min: 0, max: 2, step: 0.1, value: 1, format: (x) => x.toFixed(1) }, { id: 'm', label: 'halfway at, hours', min: 2, max: 8, step: 0.5, value: 5 }],
@@ -401,7 +402,7 @@ const FIRST = {
     beats: [
       { say: 'A filter gives every email a score. Good mail is blue, spam is red, and the two overlap.' },
       { say: 'Pick a cut. Everything to its right goes in the bin: most of the spam, but some good mail too.' },
-      { say: 'Two shares matter: spam caught, and good mail lost. Plot them as one point.' },
+      { say: 'Two shares matter: spam caught (the true positive rate), and good mail lost (the false positive rate). Plot them as one point.' },
       { say: 'Move the cut from right to left. The point starts by catching nothing, ends by binning everything, and draws a curve.', move: 5 },
       { say: 'The area under it is the chance that a random spam scores higher than a random good email.' },
       { say: 'Push the two humps together. The curve sags to the diagonal and the area to 0.5: no better than a coin.', move: 4 },
@@ -421,4 +422,4 @@ const FIRST = {
 };
 
 // The second pass adds lessons chapter by chapter, kept in ./statistics/.
-export default { ...FIRST, ...l1, ...m1, ...l2, ...m2, ...l3, ...m3, ...l4, ...m4, ...l5, ...m5, ...l6, ...m6, ...l7, ...m7, ...l8, ...m8, ...l9, ...m9, ...l10, ...m10, ...l11, ...m11, ...l12, ...m12, ...l13, ...m13, ...l14, ...m14, ...l15, ...m15, ...l16, ...m16 };
+export default { ...FIRST, ...l1, ...m1, ...l2, ...m2, ...l3, ...m3, ...l4, ...m4, ...l5, ...m5, ...l6, ...m6, ...l7, ...m7, ...l8, ...m8, ...l9, ...m9, ...l10, ...m10, ...l11, ...m11, ...l12, ...m12, ...l13, ...m13, ...l14, ...m14, ...l15, ...m15, ...l16, ...m16, ...ideas };

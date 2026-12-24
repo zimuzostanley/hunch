@@ -151,7 +151,8 @@
     "bin-width"
    ],
    "lessons": [
-    "1"
+    "1",
+    "1.10"
    ]
   },
   "01-data-and-distributions.tex > Bin width changes the picture": {
@@ -160,7 +161,8 @@
     "chart-flaws"
    ],
    "lessons": [
-    "1"
+    "1",
+    "1.10"
    ]
   },
   "01-data-and-distributions.tex > Density histograms: area is proportion": {
@@ -295,10 +297,12 @@
   "02-center-and-spread.tex > Deviations, variance, and standard deviation": {
    "skills": [
     "sample-variance",
-    "which-divisor"
+    "which-divisor",
+    "variance-shortcut"
    ],
    "lessons": [
-    "2.6"
+    "2.6",
+    "2.10"
    ]
   },
   "02-center-and-spread.tex > A worked table": {
@@ -315,7 +319,8 @@
     "which-divisor"
    ],
    "lessons": [
-    "2.1"
+    "2.1",
+    "2.11"
    ]
   },
   "02-center-and-spread.tex > The sample mean hugs its own data": {
@@ -350,17 +355,20 @@
    ],
    "lessons": [
     "2.9",
-    "2.1"
+    "2.1",
+    "2.11"
    ]
   },
   "02-center-and-spread.tex > The key link: which center minimises which error?": {
    "skills": [
     "loss-and-centre",
     "flat-bottom",
-    "spread-proofs"
+    "spread-proofs",
+    "huber-loss"
    ],
    "lessons": [
-    "2"
+    "2",
+    "2.12"
    ]
   },
   "02-center-and-spread.tex > Other measures of spread: range, IQR, MAD": {
@@ -492,7 +500,8 @@
     "quantile-function"
    ],
    "lessons": [
-    "3.5"
+    "3.5",
+    "3.11"
    ]
   },
   "03-quantiles-boxplots-and-shape.tex > Latency dashboards: p50, p90, p99": {
@@ -542,10 +551,12 @@
   },
   "03-quantiles-boxplots-and-shape.tex > Taming right skew with a log transform": {
    "skills": [
-    "log-transform"
+    "log-transform",
+    "logs-and-zeros"
    ],
    "lessons": [
-    "3.9"
+    "3.9",
+    "3.12"
    ]
   },
   "03-quantiles-boxplots-and-shape.tex > QQ plots: comparing a sample with a model": {
@@ -569,7 +580,8 @@
     "qq-plots"
    ],
    "lessons": [
-    "3.1"
+    "3.1",
+    "3.13"
    ]
   },
   "03-quantiles-boxplots-and-shape.tex > Smooth density estimates": {
@@ -594,7 +606,8 @@
     "bandwidth-rule"
    ],
    "lessons": [
-    "3.2"
+    "3.2",
+    "3.14"
    ]
   },
   "03-quantiles-boxplots-and-shape.tex > Violin plots": {
@@ -701,7 +714,9 @@
     "causal-stories"
    ],
    "lessons": [
-    "4.6"
+    "4.6",
+    "5.2",
+    "4.10"
    ]
   },
   "04-two-variables-correlation.tex > Simpson's paradox": {
@@ -710,7 +725,8 @@
     "which-table"
    ],
    "lessons": [
-    "4"
+    "4",
+    "4.10"
    ]
   },
   "04-two-variables-correlation.tex > Ecological fallacy": {
@@ -893,7 +909,8 @@
    ],
    "lessons": [
     "5.2",
-    "5.8"
+    "5.8",
+    "5.11"
    ]
   },
   "05-sampling-and-study-design.tex > Blocking": {
@@ -936,17 +953,20 @@
     "what-design-licenses"
    ],
    "lessons": [
-    "5.9"
+    "5.9",
+    "5.11"
    ]
   },
   "05-sampling-and-study-design.tex > Selection in tech logs and data leakage": {
    "skills": [
     "hidden-selection",
     "silent-failures",
-    "leakage"
+    "leakage",
+    "feedback-loops"
    ],
    "lessons": [
-    "5.6"
+    "5.6",
+    "5.12"
    ]
   },
   "05-sampling-and-study-design.tex > Survivorship in latency logs": {
@@ -960,10 +980,12 @@
   },
   "05-sampling-and-study-design.tex > Other selection traps in product data": {
    "skills": [
-    "hidden-selection"
+    "hidden-selection",
+    "feedback-loops"
    ],
    "lessons": [
-    "5.6"
+    "5.6",
+    "5.12"
    ]
   },
   "05-sampling-and-study-design.tex > Data leakage": {
@@ -984,7 +1006,8 @@
    ],
    "lessons": [
     "6",
-    "16.2"
+    "16.2",
+    "6.8"
    ]
   },
   "06-sampling-distributions-standard-error.tex > A statistic is a random variable": {
@@ -1019,7 +1042,8 @@
     "root-n-law"
    ],
    "lessons": [
-    "6"
+    "6",
+    "6.8"
    ]
   },
   "06-sampling-distributions-standard-error.tex > Why $\\sqrt n$, and what it costs you": {
@@ -1127,7 +1151,8 @@
     "interval-moves"
    ],
    "lessons": [
-    "7"
+    "7",
+    "7.9"
    ]
   },
   "07-confidence-intervals.tex > The z-interval from a pivot": {
@@ -1136,7 +1161,8 @@
     "basic-intervals"
    ],
    "lessons": [
-    "7"
+    "7",
+    "7.9"
    ]
   },
   "07-confidence-intervals.tex > What ``95\\% confidence'' means": {
@@ -1315,10 +1341,12 @@
    "skills": [
     "what-is-a-resample",
     "resample-odds",
-    "bootstrap-se"
+    "bootstrap-se",
+    "out-of-bag"
    ],
    "lessons": [
-    "8"
+    "8",
+    "8.12"
    ]
   },
   "08-the-bootstrap.tex > The bootstrap distribution": {
@@ -1344,7 +1372,8 @@
     "bootstrap-intervals"
    ],
    "lessons": [
-    "8.3"
+    "8.3",
+    "8.9"
    ]
   },
   "08-the-bootstrap.tex > The basic interval": {
@@ -1376,10 +1405,12 @@
   },
   "08-the-bootstrap.tex > BCa: bias-corrected and accelerated": {
    "skills": [
-    "better-intervals"
+    "better-intervals",
+    "acceleration"
    ],
    "lessons": [
-    "8.4"
+    "8.4",
+    "8.10"
    ]
   },
   "08-the-bootstrap.tex > Worked examples: median and p90 latency": {
@@ -1426,10 +1457,12 @@
   },
   "08-the-bootstrap.tex > How well do the intervals cover?": {
    "skills": [
-    "interval-coverage"
+    "interval-coverage",
+    "heavy-tails"
    ],
    "lessons": [
-    "8.6"
+    "8.6",
+    "8.11"
    ]
   },
   "08-the-bootstrap.tex > When the bootstrap fails": {
@@ -1460,10 +1493,12 @@
   },
   "08-the-bootstrap.tex > Heavy tails": {
    "skills": [
-    "bootstrap-fails"
+    "bootstrap-fails",
+    "heavy-tails"
    ],
    "lessons": [
-    "8.2"
+    "8.2",
+    "8.11"
    ]
   },
   "08-the-bootstrap.tex > Dependent data and the block bootstrap": {
@@ -1536,10 +1571,12 @@
    "skills": [
     "which-null",
     "p-value-means",
-    "test-argument"
+    "test-argument",
+    "error-types"
    ],
    "lessons": [
-    "9.3"
+    "9.3",
+    "9.8"
    ]
   },
   "09-hypothesis-testing.tex > One-sided and two-sided": {
@@ -1595,10 +1632,12 @@
    "skills": [
     "line-in-advance",
     "power-moves",
-    "power"
+    "power",
+    "error-types"
    ],
    "lessons": [
-    "9.1"
+    "9.1",
+    "9.8"
    ]
   },
   "09-hypothesis-testing.tex > The general picture": {
@@ -1706,11 +1745,13 @@
   "10-comparing-groups-and-categories.tex > Chi-square test of independence": {
    "skills": [
     "chi-square",
-    "expected-counts"
+    "expected-counts",
+    "thin-cells"
    ],
    "lessons": [
     "10.5",
-    "10"
+    "10",
+    "10.13"
    ]
   },
   "10-comparing-groups-and-categories.tex > Does conversion depend on device?": {
@@ -1734,10 +1775,12 @@
    "skills": [
     "anova",
     "splitting-variation",
-    "anova-table"
+    "anova-table",
+    "unequal-spreads"
    ],
    "lessons": [
-    "10.1"
+    "10.1",
+    "10.14"
    ]
   },
   "10-comparing-groups-and-categories.tex > Three server configurations": {
@@ -1772,10 +1815,12 @@
   "10-comparing-groups-and-categories.tex > The F distribution": {
    "skills": [
     "judging-f",
-    "anova-table"
+    "anova-table",
+    "unequal-spreads"
    ],
    "lessons": [
-    "10.7"
+    "10.7",
+    "10.14"
    ]
   },
   "10-comparing-groups-and-categories.tex > ANOVA with two groups is the t-test": {
@@ -1802,7 +1847,9 @@
     "group-test-choice"
    ],
    "lessons": [
-    "10.2"
+    "10.2",
+    "10.15",
+    "10.16"
    ]
   },
   "10-comparing-groups-and-categories.tex > Mann--Whitney / Wilcoxon rank-sum test": {
@@ -1812,7 +1859,8 @@
     "what-ranks-keep"
    ],
    "lessons": [
-    "10.2"
+    "10.2",
+    "10.16"
    ]
   },
   "10-comparing-groups-and-categories.tex > Wilcoxon signed-rank test": {
@@ -1855,10 +1903,12 @@
   },
   "10-comparing-groups-and-categories.tex > Ratio metrics and the delta method": {
    "skills": [
-    "unit-of-assignment"
+    "unit-of-assignment",
+    "ratio-metric"
    ],
    "lessons": [
-    "10.10"
+    "10.10",
+    "10.17"
    ]
   },
   "10-comparing-groups-and-categories.tex > Novelty and primacy effects": {
@@ -1892,7 +1942,8 @@
     "group-test-choice"
    ],
    "lessons": [
-    "16.1"
+    "16.1",
+    "10.18"
    ]
   },
   "10-comparing-groups-and-categories.tex > Summary": {
@@ -1940,10 +1991,13 @@
    "skills": [
     "size-in-words",
     "risk-and-odds",
-    "two-rates"
+    "two-rates",
+    "case-control"
    ],
    "lessons": [
-    "11.5"
+    "11.5",
+    "11.9",
+    "11.10"
    ]
   },
   "11-effect-sizes-multiple-testing-pitfalls.tex > Report intervals, not just p-values": {
@@ -1979,7 +2033,8 @@
     "multiple-testing"
    ],
    "lessons": [
-    "11"
+    "11",
+    "11.11"
    ]
   },
   "11-effect-sizes-multiple-testing-pitfalls.tex > Holm: a free upgrade": {
@@ -1988,7 +2043,8 @@
     "multiple-testing"
    ],
    "lessons": [
-    "11"
+    "11",
+    "11.11"
    ]
   },
   "11-effect-sizes-multiple-testing-pitfalls.tex > Benjamini--Hochberg: controlling the false discovery rate": {
@@ -1997,7 +2053,8 @@
     "multiple-testing"
    ],
    "lessons": [
-    "11"
+    "11",
+    "11.12"
    ]
   },
   "11-effect-sizes-multiple-testing-pitfalls.tex > p-hacking and the garden of forking paths": {
@@ -2023,7 +2080,8 @@
     "peeking"
    ],
    "lessons": [
-    "11.1"
+    "11.1",
+    "11.13"
    ]
   },
   "11-effect-sizes-multiple-testing-pitfalls.tex > Publication bias and the winner's curse": {
@@ -2105,7 +2163,8 @@
     "least-squares-line"
    ],
    "lessons": [
-    "12"
+    "12",
+    "12.10"
    ]
   },
   "12-simple-linear-regression.tex > A worked example by hand": {
@@ -2147,11 +2206,14 @@
    "skills": [
     "residual-plots",
     "leverage",
-    "cooks-distance"
+    "cooks-distance",
+    "kinds-of-odd-points"
    ],
    "lessons": [
     "12.5",
-    "12.2"
+    "12.2",
+    "12.11",
+    "12.12"
    ]
   },
   "12-simple-linear-regression.tex > Inference for the slope": {
@@ -2179,16 +2241,19 @@
     "prediction-intervals"
    ],
    "lessons": [
-    "12.3"
+    "12.3",
+    "12.13"
    ]
   },
   "12-simple-linear-regression.tex > The assumptions: LINE": {
    "skills": [
     "line-assumptions",
-    "residual-plots"
+    "residual-plots",
+    "kinds-of-odd-points"
    ],
    "lessons": [
-    "12.5"
+    "12.5",
+    "12.12"
    ]
   },
   "12-simple-linear-regression.tex > Transformations and extrapolation": {
@@ -2246,7 +2311,8 @@
     "design-matrix"
    ],
    "lessons": [
-    "13.1"
+    "13.1",
+    "13.12"
    ]
   },
   "13-multiple-and-logistic-regression.tex > The geometric picture: least squares is a projection": {
@@ -2255,7 +2321,8 @@
     "angles-and-leftovers"
    ],
    "lessons": [
-    "13.1"
+    "13.1",
+    "13.13"
    ]
   },
   "13-multiple-and-logistic-regression.tex > The hat matrix": {
@@ -2264,7 +2331,8 @@
     "angles-and-leftovers"
    ],
    "lessons": [
-    "13.1"
+    "13.1",
+    "13.13"
    ]
   },
   "13-multiple-and-logistic-regression.tex > What a coefficient means: ``holding the others fixed''": {
@@ -2272,7 +2340,8 @@
     "holding-fixed"
    ],
    "lessons": [
-    "13.2"
+    "13.2",
+    "13.14"
    ]
   },
   "13-multiple-and-logistic-regression.tex > Building richer models with the same machinery": {
@@ -2303,7 +2372,8 @@
     "dummies-interactions"
    ],
    "lessons": [
-    "13.5"
+    "13.5",
+    "13.17"
    ]
   },
   "13-multiple-and-logistic-regression.tex > Polynomial features and overfitting": {
@@ -2320,7 +2390,8 @@
     "extra-predictors"
    ],
    "lessons": [
-    "13.3"
+    "13.3",
+    "13.15"
    ]
   },
   "13-multiple-and-logistic-regression.tex > Adjusted \\texorpdfstring{$R^2$}{R squared}": {
@@ -2337,7 +2408,8 @@
     "coefficient-errors"
    ],
    "lessons": [
-    "13.3"
+    "13.3",
+    "13.16"
    ]
   },
   "13-multiple-and-logistic-regression.tex > Reading a regression output table": {
@@ -2347,7 +2419,8 @@
    ],
    "lessons": [
     "13.7",
-    "13.6"
+    "13.6",
+    "13.16"
    ]
   },
   "13-multiple-and-logistic-regression.tex > Logistic regression: predicting yes or no": {
@@ -2392,7 +2465,9 @@
     "fitting-logistic"
    ],
    "lessons": [
-    "13.8"
+    "13.8",
+    "13.12",
+    "13.18"
    ]
   },
   "13-multiple-and-logistic-regression.tex > From probabilities to decisions": {
@@ -2448,7 +2523,8 @@
     "bias-variance"
    ],
    "lessons": [
-    "14.1"
+    "14.1",
+    "14.10"
    ]
   },
   "14-likelihood-estimation-bayes.tex > Consistency": {
@@ -2481,7 +2557,8 @@
     "read-likelihood"
    ],
    "lessons": [
-    "14"
+    "14",
+    "14.11"
    ]
   },
   "14-likelihood-estimation-bayes.tex > Logs make it easy": {
@@ -2589,7 +2666,8 @@
     "likelihood-ratio"
    ],
    "lessons": [
-    "14.3"
+    "14.3",
+    "14.12"
    ]
   },
   "14-likelihood-estimation-bayes.tex > The Bayesian view": {
@@ -2598,7 +2676,8 @@
     "beta-binomial"
    ],
    "lessons": [
-    "14.2"
+    "14.2",
+    "14.13"
    ]
   },
   "14-likelihood-estimation-bayes.tex > From likelihood to a distribution over $\\theta$": {
@@ -2617,7 +2696,8 @@
     "posterior-probability"
    ],
    "lessons": [
-    "14.2"
+    "14.2",
+    "14.13"
    ]
   },
   "14-likelihood-estimation-bayes.tex > How much does the prior matter?": {
@@ -2626,7 +2706,8 @@
     "beta-binomial"
    ],
    "lessons": [
-    "14.2"
+    "14.2",
+    "14.13"
    ]
   },
   "14-likelihood-estimation-bayes.tex > Credible intervals versus confidence intervals": {
@@ -2635,7 +2716,8 @@
     "posterior-probability"
    ],
    "lessons": [
-    "14.2"
+    "14.2",
+    "14.14"
    ]
   },
   "14-likelihood-estimation-bayes.tex > MAP estimation is regularisation": {
@@ -2684,7 +2766,8 @@
     "read-ml-notation"
    ],
    "lessons": [
-    "15.9"
+    "15.9",
+    "15.16"
    ]
   },
   "15-statistics-for-machine-learning.tex > True distribution versus empirical distribution": {
@@ -2692,7 +2775,8 @@
     "read-ml-notation"
    ],
    "lessons": [
-    "15.9"
+    "15.9",
+    "15.16"
    ]
   },
   "15-statistics-for-machine-learning.tex > Expected risk, empirical risk, and the generalisation gap": {
@@ -2723,11 +2807,13 @@
   },
   "15-statistics-for-machine-learning.tex > Honest error estimates: splits and cross-validation": {
    "skills": [
-    "honest-splits"
+    "honest-splits",
+    "out-of-bag"
    ],
    "lessons": [
     "15.7",
-    "15.5"
+    "15.5",
+    "8.12"
    ]
   },
   "15-statistics-for-machine-learning.tex > Train, validation, test": {
@@ -2762,7 +2848,8 @@
     "repeated-fits"
    ],
    "lessons": [
-    "15.1"
+    "15.1",
+    "15.17"
    ]
   },
   "15-statistics-for-machine-learning.tex > Many fits, one picture": {
@@ -2823,7 +2910,8 @@
     "precision-recall"
    ],
    "lessons": [
-    "15.10"
+    "15.10",
+    "15.18"
    ]
   },
   "15-statistics-for-machine-learning.tex > Scores, thresholds, and the ROC curve": {
@@ -2843,7 +2931,8 @@
     "precision-recall"
    ],
    "lessons": [
-    "15.10"
+    "15.10",
+    "15.18"
    ]
   },
   "15-statistics-for-machine-learning.tex > Calibration": {
@@ -2860,7 +2949,8 @@
     "same-test-set"
    ],
    "lessons": [
-    "15.11"
+    "15.11",
+    "8.12"
    ]
   },
   "15-statistics-for-machine-learning.tex > A confidence interval for accuracy": {
@@ -2913,7 +3003,8 @@
     "points-to-components"
    ],
    "lessons": [
-    "15.3"
+    "15.3",
+    "15.19"
    ]
   },
   "15-statistics-for-machine-learning.tex > The covariance matrix": {
@@ -2941,7 +3032,8 @@
     "points-to-components"
    ],
    "lessons": [
-    "15.3"
+    "15.3",
+    "15.19"
    ]
   },
   "15-statistics-for-machine-learning.tex > What you can now read": {
@@ -2956,7 +3048,8 @@
     "parameter-or-statistic"
    ],
    "lessons": [
-    "5.3"
+    "5.3",
+    "1.2"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Descriptive statistics": {
@@ -2989,7 +3082,9 @@
     "variance-rules"
    ],
    "lessons": [
-    "16.2"
+    "16.2",
+    "6.8",
+    "16.7"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Common distributions": {
@@ -2997,7 +3092,8 @@
     "which-model"
    ],
    "lessons": [
-    "16.3"
+    "16.3",
+    "16.8"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Standard errors": {
@@ -3036,7 +3132,8 @@
     "choose-a-test"
    ],
    "lessons": [
-    "16.1"
+    "16.1",
+    "10.18"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Test statistics at a glance": {
@@ -3090,10 +3187,12 @@
    "skills": [
     "plan-a-study",
     "sample-size",
-    "users-needed"
+    "users-needed",
+    "error-types"
    ],
    "lessons": [
-    "9.6"
+    "9.6",
+    "9.8"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Python one-liners": {
@@ -3101,18 +3200,24 @@
     "statistics-code"
    ],
    "lessons": [
-    "16.5"
+    "16.5",
+    "16.9"
    ]
   },
   "16-appendix-formulas-and-decision-guide.tex > Glossary": {
    "skills": [
     "name-that-number",
     "p-value-means",
-    "parameter-or-statistic"
+    "parameter-or-statistic",
+    "error-types",
+    "kinds-of-odd-points"
    ],
    "lessons": [
     "5.3",
-    "9.5"
+    "9.5",
+    "9.8",
+    "12.11",
+    "14.14"
    ]
   }
  }

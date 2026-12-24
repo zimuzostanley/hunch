@@ -12,7 +12,7 @@ export default {
     title: 'State the claim, then count one side or two',
     beats: [
       { say: 'For years, latency has averaged 67 ms with SD 6. After a change, 36 requests average 68.8. Did the change do something?' },
-      { say: 'Write down the dull claim first. $H_0$: the mean is still 67. Then its rival. $H_1$: it is not 67. Both speak about $\\mu$, never about the 68.8.' },
+      { say: 'Write down the dull claim first, the null hypothesis. $H_0$: the mean is still 67. Then its rival. $H_1$: it is not 67. Both speak about $\\mu$, never about the 68.8.' },
       { say: 'If $H_0$ holds, means of 36 pile up around 67 with standard error $6/\\sqrt{36} = 1$. Ours is $z = \\frac{68.8 - 67}{1} = 1.8$ away.' },
       { say: 'How often would luck go that far? Either way counts, up or down, so shade both tails: $2 \\times 3.6\\% = 7.2\\%$. That is the two-sided p-value.' },
       { say: 'If beforehand only a rise was of interest, shade the right tail alone: 3.6%. But a fall, however large, then counts for nothing.' },
@@ -92,7 +92,7 @@ export default {
       { say: 'Must the values be Normal? These are not: many small ones and a long tail. The t-test asks something else.' },
       { say: 'It looks at the mean. So what must be near a bell is the pile of means. With 5 values each, the pile still leans.' },
       { say: 'With 40 values each it is close to a bell. The larger the sample, the less the shape of the single values matters.', move: 3 },
-      { say: 'Run the test on many samples in which nothing is wrong. It should shout 5% of the time. With 5 values it does so 11 or 12% of the time, with 40 about 6%.' },
+      { say: 'Run the test on many samples in which nothing is wrong. It should shout 5% of the time. With 5 values it does so 11 or 12% of the time, with 40 about 7%.' },
       { say: 'What size does not cure is dependence. Ten readings from one person are not ten people. Counted as ten, the error comes out far too small.' },
       { say: 'If all ten are the same, the test shouts over half the time. Average them to one number per person first, then test those.' },
       { say: 'Try the sizes, and how many copies of each value are counted. Which of the two does the damage?' },

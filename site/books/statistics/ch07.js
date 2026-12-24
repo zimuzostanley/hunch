@@ -1,5 +1,5 @@
 // Chapter 7, second pass: the pivot argument, what moves a width, coverage, t against z, Wald against Wilson, planning, overlap, one-sided bounds, error bars, and choosing the interval.
-import { int, pick, sample, round, P, X, gb, mean, sd, range, list, num, nums, table, pickOf, fixed, order, flawed, verdict, plot, intervals, Phi, zc, tc, tCdf, WHAT } from './kit.js';
+import { int, pick, sample, round, P, X, gb, mean, sd, range, list, num, nums, table, pickOf, fixed, order, flawed, verdict, plot, intervals, Phi, zc, tc, tCdf, WHAT, either } from './kit.js';
 
 export const film = { 't-interval': '7.1', 'proportion-interval': '7.2', 'reading-intervals': '7' };
 
@@ -8,7 +8,7 @@ const wilson = (x, n, z = 1.96) => { const p = x / n, k = 1 + (z * z) / n, c = (
 const RATES = [['runs of a test', 'failed'], ['emails', 'bounced'], ['parcels', 'arrived damaged'], ['patients', 'had the side effect'], ['uploads', 'timed out'], ['loans', 'defaulted'], ['chips', 'were faulty'], ['visitors', 'signed up']];
 
 export default [
-  { id: 'pivot-argument', name: 'From a probability to an interval', lesson: '7', rungs: [
+  { id: 'pivot-argument', name: 'From a probability to an interval', lesson: '7.9', rungs: [
     [1450, 80, (r) => {
       const n = pick(r, SQ), s = int(r, 2, 40), lv = pick(r, [90, 95, 99]), z = zc(lv), e = s / Math.sqrt(n), [what, unit] = pick(r, WHAT);
       return order('Put the argument in order.', `For ${what} with known SD ${s} ${unit} and $n = ${n}$, the range $\\bar X \\pm ${X(z * e, 2)}$ catches the true mean $\\mu$ in ${lv}% of samples.`, [
@@ -25,12 +25,13 @@ export default [
     }],
     [1700, 90, (r) => {
       const n = pick(r, SQ), s = int(r, 4, 50), e = s / Math.sqrt(n), [what, unit, things] = pick(r, WHAT), m = 5 * int(r, 20, 80), w = round(1.96 * e, 2), a = P(m - w, 2), b = P(m + w, 2);
+      if (s * s === n) return null; // then the variance of the mean and its standard error are the same number
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `${n} random ${things} have mean ${what} ${m} ${unit}. The population SD is known to be ${s} ${unit}.`, [
-        [`The standard error of the mean is $${s}/\\sqrt{${n}} = ${X(e, 3)}$ ${unit}.`, `The standard error of the mean is $${s}/${n} = ${X(s / n, 3)}$ ${unit}.`, 'The SD must be divided by the square root of the sample size.'],
-        [`In 95% of samples the sample mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of the true mean.`, `In 95% of samples the true mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of ${m}.`, 'The true mean is fixed; it is the sample mean that varies from sample to sample.'],
-        [`So a 95% interval for the true mean is ${a} to ${b}.`],
-        [`The method that produced ${a} to ${b} catches the true mean in 95% of samples.`, `There is a 95% chance that the true mean lies between ${a} and ${b}.`, 'Once computed, the interval either holds the fixed true mean or does not; 95% describes the method.'],
-        [`Single ${things} spread far wider than this: about 95% lie within ${P(1.96 * s, 1)} ${unit} of the true mean if they are Normal.`, `About 95% of single ${things} lie between ${a} and ${b} ${unit}.`, 'The interval is about the mean, not about individuals.'],
+        [`The standard error of the mean is $${s}/\\sqrt{${n}} = ${X(e, 3)}$ ${unit}.`, [`The standard error of the mean is $${s}/${n} = ${X(s / n, 3)}$ ${unit}.`, `The standard error of the mean is $${s}^2/${n} = ${X((s * s) / n, 3)}$ ${unit}.`], ['The SD must be divided by the square root of the sample size.', 'That is the variance of the mean. The standard error is its square root.']],
+        [`In 95% of samples the sample mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of the true mean.`, [`In 95% of samples the true mean lands within $1.96 \\times ${X(e, 3)} = ${X(w, 2)}$ ${unit} of ${m}.`, `In 95% of samples the sample mean lands within $1.96 \\times ${s} = ${X(1.96 * s, 2)}$ ${unit} of the true mean.`], ['The true mean is fixed; it is the sample mean that varies from sample to sample.', 'That uses the spread of single values. Means vary much less, by one standard error.']],
+        [`So a 95% interval for the true mean is ${a} to ${b}.`, `So a 95% interval for the true mean is ${P(m - e, 2)} to ${P(m + e, 2)}.`, 'One standard error each way covers only about 68%.'],
+        [`The method that produced ${a} to ${b} catches the true mean in 95% of samples.`, [`There is a 95% chance that the true mean lies between ${a} and ${b}.`, `If the study were repeated, 95% of the new sample means would fall between ${a} and ${b}.`], ['Once computed, the interval either holds the fixed true mean or does not; 95% describes the method.', `That would need ${m} to be the true mean itself. New means scatter around the true one.`]],
+        [`Single ${things} spread far wider than this: about 95% lie within ${P(1.96 * s, 1)} ${unit} of the true mean if they are Normal.`, [`About 95% of single ${things} lie between ${a} and ${b} ${unit}.`, `With four times as many ${things} the interval would be a quarter as wide.`], ['The interval is about the mean, not about individuals.', 'The width falls with the square root of the sample size.']],
       ], ['A 95% interval needs the sample SD, not the population SD.', 'An interval can only be built when the data are Normal.']);
     }],
   ] },
@@ -103,17 +104,15 @@ export default [
         `Taking the Normal value ${zc(lv)} instead gives a narrower interval that promises more than it delivers.`,
       ], table(['df', '90%', '95%', '99%'], [...[n - 2, n - 1, n].map((d) => [String(d), ...[90, 95, 99].map((l) => String(tc(l, d)))]), ['Normal', '1.645', '1.96', '2.576']]));
     }],
-    [1550, 70, (r) => {
-      const n = pick(r, [3, 4, 5, 6, 8, 10, 15, 20, 30, 60]), lv = pick(r, [90, 95, 99]), c = 2 * tCdf(zc(lv), n - 1) - 1, [what, unit, things] = pick(r, WHAT), s = int(r, 3, 40), m = int(r, 50, 200), say = (v) => `${P(100 * v, 0)}%`;
-      const nMore = n * 4, c4 = 2 * tCdf(zc(lv), nMore - 1) - 1;
-      return verdict(r, `From ${n} Normal ${things} with mean ${what} ${m} and sample SD ${s} ${unit}, an analyst reports $${m} \\pm ${zc(lv)} \\times ${s}/\\sqrt{${n}}$ and calls it a ${lv}% interval. Which statement is true?`, [
-        [`Its real coverage is below ${lv}%, because the SD is itself a noisy estimate`, true, `When $s$ happens to come out small the interval is too short, and those cases miss. With ${n - 1} degrees of freedom the real coverage is about ${say(c)}.`],
-        [`An honest ${lv}% interval would be ${P(tc(lv, n - 1) / zc(lv), 2)} times as wide`, true, `The $t$ value for ${n - 1} degrees of freedom is ${tc(lv, n - 1)}, against ${zc(lv)}: a ratio of ${P(tc(lv, n - 1) / zc(lv), 2)}.`],
-        [`With ${nMore} ${things} the same recipe would come closer to its promise`, true, `A larger sample pins down $s$. With ${nMore} the recipe covers about ${P(100 * c4, 1)}%, against ${P(100 * c, 1)}% now.`],
-        [`It is centred in the wrong place, because the SD was estimated`, false, `The centre is the sample mean ${m}, which is unbiased. Estimating the SD spoils the width, not the centre.`],
-        [`Its real coverage is above ${lv}%, because the sample SD is usually too big`, false, 'The sample SD errs both ways. The misses it causes when small outweigh the extra catches when large.'],
-        ['The fix is to divide by $n$ in the SD instead of $n - 1$', false, 'That would make the SD smaller and the interval shorter still.'],
-        [`The $t$ value is needed because the data are not Normal`, false, 'The $t$ distribution is derived for Normal data. It repairs the noise in $s$, not a skewed population.'],
+    [1550, 75, (r) => {
+      const n = pick(r, [3, 4, 5, 6, 8, 10, 15, 20, 30]), lv = pick(r, [90, 95, 99]), c = 2 * tCdf(zc(lv), n - 1) - 1, [what, unit, things] = pick(r, WHAT), s = int(r, 3, 40), m = int(r, 50, 200), k = tc(lv, n - 1) / zc(lv), n4 = n * 4, c4 = 2 * tCdf(zc(lv), n4 - 1) - 1;
+      return either(r, `From ${n} Normal ${things} with mean ${what} ${m} and sample SD ${s} ${unit}, an analyst reports $${m} \\pm ${zc(lv)} \\times ${s}/\\sqrt{${n}}$ and calls it a ${lv}% interval. Which statement is true?`, [
+        [`Its real coverage is below ${lv}%`, `Its real coverage is above ${lv}%`, `When $s$ happens to come out small, the interval is too short, and those cases miss. With ${n - 1} degrees of freedom the real coverage is about ${P(100 * c, 1)}%.`],
+        [`An honest ${lv}% interval would be ${P(k, 2)} times as wide`, `An honest ${lv}% interval would be ${P(1 / k, 2)} times as wide`, `The $t$ value for ${n - 1} degrees of freedom is ${tc(lv, n - 1)}, against ${zc(lv)}: a ratio of ${P(k, 2)}.`],
+        [`With ${n4} ${things} the same recipe would come closer to its promise`, `With ${n4} ${things} the same recipe would miss as often as now`, `A larger sample pins down $s$. With ${n4} the recipe covers about ${P(100 * c4, 1)}%, against ${P(100 * c, 1)}% now.`],
+        ['Its centre is right on average, though the SD was estimated', 'Its centre is off on average, since the SD was estimated', `The centre is the sample mean ${m}, which is unbiased. Estimating the SD spoils the width, not the centre.`],
+        ['Dividing by $n$ instead of $n - 1$ in the SD would make it worse', 'Dividing by $n$ instead of $n - 1$ in the SD would put it right', 'That makes the SD smaller and the interval shorter still.'],
+        ['It needs a $t$ value even though the data are Normal', 'It would need a $t$ value only if the data were not Normal', 'The $t$ distribution is derived for Normal data. It makes up for the noise in $s$, not for a skewed population.'],
       ]);
     }],
     [1750, 80, (r) => {

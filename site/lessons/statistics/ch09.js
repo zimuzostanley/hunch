@@ -10,10 +10,10 @@ export default {
   9.1: {
     title: 'False alarms, misses and one line',
     beats: [
-      { say: 'Suppose nothing is going on. The result of a study, counted in standard errors, still lands somewhere under this bell.' },
-      { say: 'Before looking, draw lines at 1.96 each way. Beyond them we shout "found something". Luck alone gets there 5% of the time.' },
+      { say: 'Suppose nothing is going on: the null hypothesis. The result of a study, counted in standard errors, still lands somewhere under this bell.' },
+      { say: 'Before looking, draw lines at 1.96 each way. Beyond them we shout "found something". Luck alone gets there 5% of the time: a Type I error. That 5% is the significance level.' },
       { say: 'Now suppose a real effect of 2 standard errors. The results land under the same bell, moved over.', move: 3 },
-      { say: 'Only the part past the line gets found: 52%. That share is the power. The rest are real effects that we miss.' },
+      { say: 'Only the part past the line gets found: 52%. That share is the power. The rest are real effects that we miss: Type II errors.' },
       { say: 'Draw a stricter line, at 2.58, and false alarms fall to 1%. But power falls too, to 28%. A line alone can only trade one for the other.', move: 3 },
       { say: 'Four times the data halves the standard error. The same effect is now 4 of them away, and power is 92%.', move: 3 },
       { say: 'Set a true effect, the size of each group and the line. How many does an effect of 0.3 SDs need for 80% power at 1.96?' },
@@ -35,7 +35,7 @@ export default {
     title: 'The interval is what the test leaves',
     beats: [
       { say: 'A change was measured as a gain of 5 ms, with standard error 2. The yellow line marks what we saw. What could the truth be?' },
-      { say: 'Try the claim "no gain". Results would then pile up around 0, and 5 is out in the red 5%. The claim is rejected.' },
+      { say: 'Try the claim "no gain". Results would then pile up around 0, and 5 is out in the red 5%. The claim is rejected. To show that a change is tiny, reject all large ones: an equivalence test.' },
       { say: 'Try a true gain of 3. Then seeing 5 is nothing special, so this claim is left standing. That does not prove it.' },
       { say: 'Now try them all. Slide the claim along and mark each one: red if our result lands in its tail, green if not.', move: 5 },
       { say: 'The claims left standing run from 1.1 to 8.9. That is $5 \\pm 1.96 \\times 2$, the 95% interval. One test for each value.' },

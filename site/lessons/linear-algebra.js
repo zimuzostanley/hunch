@@ -1,6 +1,6 @@
 // Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js, the third in e.js onwards.
 import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js'; import l from './linear-algebra/l.js'; import m from './linear-algebra/m.js'; import n from './linear-algebra/n.js';
 
 
 export default {
@@ -156,7 +156,7 @@ export default {
       row(g, 3, 1, 7, { c: 'red', w: 1.5, dash: true, o: 0.5 * at(1) }); row(g, ...B, { c: 'blue', w: 3.5, o: at(0) }); row(g, ...R, { c: 'red', w: 3.5, o: at(0) });
       g.dot([2, 1], { c: 'yellow', r: 4 + 4 * at(2), o: during(at(1), 0, 0.3) }); g.dot([2, 1], { c: 'yellow', r: 12 + 10 * at(2), ring: true, o: at(2) * (1 - at(3)) + at(5) * (1 - end) });
       const eq = (a, b, c) => `${Math.abs(a) < 0.05 ? '' : `${n1(a) === '1' ? '' : n1(a) === '-1' ? '-' : n1(a)}x`} ${Math.abs(b) < 0.05 ? '' : `${b < 0 ? '-' : Math.abs(a) < 0.05 ? '' : '+'} ${n1(Math.abs(b)) === '1' ? '' : n1(Math.abs(b))}y`} = ${n1(c)}`;
-      note(g, eq(...B), 388, 22, 146, { align: 'right', c: 'blue', o: at(0) }); note(g, eq(...R), 388, 48, 146, { align: 'right', c: 'red', o: at(0) }); note(g, `\\text{red} - ${n1(t)}\\,\\text{blue}`, 388, 74, 146, { align: 'right', c: 'soft', o: during(at(1), 0, 0.3) * (1 - at(4)) + end });
+      note(g, eq(...B), 388, 22, 146, { align: 'right', c: 'blue', o: at(0) }); note(g, eq(...R), 388, 48, 146, { align: 'right', c: 'red', o: at(0) }); note(g, `\\text{red} ${t < -0.04 ? '+' : '-'} ${n1(Math.abs(t))}\\,\\text{blue}`, 388, 74, 146, { align: 'right', c: 'soft', o: during(at(1), 0, 0.3) * (1 - at(4)) + end });
     },
   },
   8: {
@@ -309,7 +309,7 @@ export default {
       g.arrow(a, c, { c: 'pink', w: 4, upto: at(2), o: loop }); g.arrow(c, O, { c: 'blue', w: 5, upto: during(at(3), 0.2, 1), o: loop * during(at(3), 0, 0.3) });
       const p = by(1.5 - t, a), q = add(p, by(1.4 - t, b)); g.arrow(O, p, { c: 'green', w: 4, o: use }); g.arrow(p, q, { c: 'pink', w: 4, o: use }); g.arrow(q, T, { c: 'blue', w: 4, o: use }); g.dot(T, { c: 'yellow', r: 7, o: at(4) });
       const one = at(5) * (1 - end); g.arrow(O, by(1.5, a), { c: 'green', w: 2.5, o: 0.7 * one }); g.arrow(by(1.5, a), T, { c: 'pink', w: 2.5, o: 0.7 * one });
-      note(g, '1\\,\\text{green} + 1\\,\\text{pink} - 1\\,\\text{blue} = 0', 388, 278, 232, { align: 'right', o: at(3) * (1 - at(4)) }); note(g, `${n2(1.5 - t)}\\,\\text{green} + ${n2(1.4 - t)}\\,\\text{pink} + ${n2(t)}\\,\\text{blue}`, 388, 278, 262, { align: 'right', o: use, c: 'yellow' }); note(g, '1.5\\,\\text{green} + 1.4\\,\\text{pink}', 388, 278, 184, { align: 'right', o: one, c: 'yellow' });
+      note(g, '1\\,\\text{green} + 1\\,\\text{pink} - 1\\,\\text{blue} = 0', 388, 278, 232, { align: 'right', o: at(3) * (1 - at(4)) }); note(g, `${n2(1.5 - t)}\\,\\text{green} ${t > 1.4 ? '-' : '+'} ${n2(Math.abs(1.4 - t))}\\,\\text{pink} ${t < 0 ? '-' : '+'} ${n2(Math.abs(t))}\\,\\text{blue}`, 388, 278, 262, { align: 'right', o: use, c: 'yellow' }); note(g, '1.5\\,\\text{green} + 1.4\\,\\text{pink}', 388, 278, 184, { align: 'right', o: one, c: 'yellow' });
     },
   },
   15: {
@@ -804,7 +804,7 @@ export default {
       const f = (x) => Math.PI - x, W = 2 * Math.PI, end = at(6), count = end ? mix(12, v.n, end) : at(4) > 0 ? 2 + 10 * at(4) : at(2) + at(3), part = (x) => { let s = 0; for (let k = 1; k <= Math.ceil(count); k++) s += clamp(count - k + 1) * (2 / k) * Math.sin(k * x); return s; }, prod = at(1) * (1 - at(2));
       g.panel([10, 10, 380, 170], [-0.25, W + 0.25, -3.9, 3.9], () => { g.axes({ o: 0.7 }); g.plot(f, 0, W, { c: 'blue', w: 3.5, upto: at(0) }); g.plot(Math.sin, 0, W, { c: 'green', w: 2.5, o: prod, upto: at(1) }); g.area((x) => f(x) * Math.sin(x), 0, W, { c: 'green', fill: 0.45, o: prod }); if (count > 0) g.plot(part, 0, W, { c: 'yellow', w: 3, n: 260 }); });
       g.panel([10, 190, 380, 74], [-0.25, W + 0.25, -3.4, 3.4], () => { const o = at(3); g.axes({ o: 0.7 * o }); g.area((x) => f(x) - part(x), 0, W, { c: 'red', fill: 0.5, o }); g.plot((x) => f(x) - part(x), 0, W, { c: 'red', w: 2, o, n: 260 }); });
-      let miss = Math.PI ** 2 / 6; for (let k = 1; k <= Math.floor(count + 1e-6); k++) miss -= 1 / (k * k); hud(g); g.text('f', [130, 36], { c: 'blue', o: at(0), size: 15 }); const full = Math.max(at(5), end); g.text('left over', [386, 200], { align: 'right', c: 'red', o: at(3) * (1 - full), size: 13 }); g.text(`${Math.round(count)} waves, ${Math.round((600 * miss) / Math.PI ** 2)}% of length² left over`, [386, 200], { align: 'right', c: 'red', size: 13, o: full }); g.tex(`f \\approx 2\\sin x + \\tfrac22\\sin 2x + \\tfrac23\\sin 3x + \\cdots`, [16, 282], { align: 'left', size: 15, c: 'yellow', o: at(4) });
+      let miss = Math.PI ** 2 / 6; for (let k = 1; k <= Math.floor(count + 1e-6); k++) miss -= 1 / (k * k); hud(g); g.text('f', [130, 36], { c: 'blue', o: at(0), size: 15 }); const full = Math.max(at(5), end); g.text('left over', [386, 200], { align: 'right', c: 'red', o: at(3) * (1 - full), size: 13 }); g.text(`${Math.round(count)} wave${Math.round(count) === 1 ? '' : 's'}, ${Math.round((600 * miss) / Math.PI ** 2)}% of length² left over`, [386, 200], { align: 'right', c: 'red', size: 13, o: full }); g.tex(`f \\approx 2\\sin x + \\tfrac22\\sin 2x + \\tfrac23\\sin 3x + \\cdots`, [16, 282], { align: 'left', size: 15, c: 'yellow', o: at(4) });
     },
   },
   38: {
@@ -849,5 +849,5 @@ export default {
       note(g, 'S = 1 + zS', 388, 24, 100, { align: 'right', c: 'yellow', o: at(4) * (1 - end) }); note(g, `S = \\frac{1}{1 - z} = ${n2(S[0])} ${S[1] < 0 ? '-' : '+'} ${n2(Math.abs(S[1]))}i`, 388, end || at(4) ? 272 : 272, 206, { t: 40, align: 'right', o: Math.max(at(4) * (1 - at(5)), end) }); note(g, 'I + A + A^2 + \\cdots = (I - A)^{-1}', 388, 272, 232, { t: 30, align: 'right', o: at(5) * (1 - end) });
     },
   },
-  ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k,
+  ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k, ...l, ...m, ...n,
 };

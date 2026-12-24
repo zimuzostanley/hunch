@@ -1,5 +1,5 @@
 // Chapter 10, second pass: pooled and separate errors, expected counts, what chi-squared measures, Fisher, splitting variation, F and t, pairs after ANOVA, ranks and signs, and running an A/B test honestly.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, choose, fCdf, Phi, MOVES, WHAT, EVENTS } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, choose, fCdf, Phi, MOVES, WHAT, EVENTS, either, tCdf } from './kit.js';
 
 export const film = { 'chi-square': '10', anova: '10.1', 'rank-tests': '10.2' };
 
@@ -36,16 +36,16 @@ export default [
         'The same lift can be strong evidence or none. A p-value mixes the size of the effect with the size of the study.',
       ]);
     }],
-    [1700, 80, (r) => {
-      const n = int(r, 10, 80) * 250, a = int(r, 4, 30), d = int(r, 4, 40) / 10, b = round(a + d, 1), se = 100 * Math.sqrt((a * (100 - a) + b * (100 - b)) / 1e4 / n), lo = round(d - 1.96 * se, 2), hi = round(d + 1.96 * se, 2), [u, v] = pick(r, ARMS), sig = lo > 0, own = (p) => 196 * Math.sqrt((p * (100 - p)) / 1e4 / n), gap = d - own(a) - own(b), meet = gap < 0;
-      if (Math.abs(lo) < 0.1 || Math.abs(gap) < 0.05) return null;
-      return verdict(r, `In a randomised test the ${u} converts ${a}% and the ${v} ${P(b)}%, with ${gb(n)} people each. The 95% interval for the difference is ${P(lo)} to ${P(hi)} points. Which statement is right?`, [
-        [sig ? 'At the 5% level the difference is significant, though it may be as small as ' + P(lo) + ' points' : 'The data fit no difference at all, and also a gain of ' + P(hi) + ' points', true, sig ? 'Zero is outside the interval, and its lower end is the smallest lift the data support.' : 'Zero is inside, so no difference cannot be ruled out. Neither can anything else up to the upper end.'],
-        [`Relative to the ${u}, the estimated lift is ${P((100 * d) / a, 0)}%`, true, `${P(d)} points on a base of ${a}% is ${P((100 * d) / a, 1)}% of it. Points and percent are different units.`],
-        [`The ${v} raises conversion by ${P(d)}% of what it was`, false, `The rise is ${P(d)} points. As a share of ${a}% it is much more.`],
-        ...(sig && !meet ? [] : [[sig ? 'The two arms’ separate 95% intervals do not overlap' : 'The interval shows that the two pages convert equally', false, sig ? 'They do overlap here. The error of a difference is smaller than the two separate errors laid end to end, so overlap does not rule out a significant difference.' : 'It shows only that equality has not been ruled out. The interval holds many other values.']]),
-        [`95% of visitors convert ${P(lo)} to ${P(hi)} points more often`, false, 'The interval is about the difference between two rates, not about single visitors.'],
-        [`Ten times the visitors would move the interval up by about three times`, false, 'More visitors make it narrower, not higher.'],
+    [1700, 85, (r) => {
+      const n = int(r, 10, 80) * 250, a = int(r, 4, 30), d = int(r, 4, 40) / 10, b = round(a + d, 1), se = 100 * Math.sqrt((a * (100 - a) + b * (100 - b)) / 1e4 / n), lo = round(d - 1.96 * se, 2), hi = round(d + 1.96 * se, 2), [u, v] = pick(r, ARMS), sig = lo > 0, own = (p) => 196 * Math.sqrt((p * (100 - p)) / 1e4 / n), gap = d - own(a) - own(b), meet = gap < 0, fits = round(lo + (hi - lo) * (0.1 + 0.8 * r()), 1), off = round(hi + 0.3 + se, 1);
+      if (Math.abs(lo) < 0.1 || Math.abs(gap) < 0.05 || fits <= lo || fits >= hi) return null;
+      const S = ['The difference is significant at the 5% level', 'The difference is not significant at the 5% level'], M = ['The two arms’ separate 95% intervals overlap', 'The two arms’ separate 95% intervals don’t overlap'];
+      return either(r, `In a randomised test the ${u} converts ${a}% and the ${v} ${P(b)}%, with ${gb(n)} people each. The 95% interval for the difference is ${P(lo)} to ${P(hi)} points. Which statement is right?`, [
+        [sig ? S[0] : S[1], sig ? S[1] : S[0], sig ? 'Zero is outside the interval, so no difference at all is ruled out at 5%.' : 'Zero is inside the interval, so it can’t be ruled out.'],
+        [meet ? M[0] : M[1], meet ? M[1] : M[0], `Each arm’s own interval reaches ${P(own(a), 2)} and ${P(own(b), 2)} points from its rate, together ${P(own(a) + own(b), 2)}. The rates are ${P(d)} apart.${meet && sig ? ' Overlap doesn’t rule out a significant difference.' : ''}`],
+        [`Relative to the ${u}, the estimated lift is ${P((100 * d) / a, 1)}%`, `Relative to the ${u}, the estimated lift is ${P(d)}%`, `${P(d)} points on a base of ${a}% is ${P((100 * d) / a, 1)}% of it. Points and percent are different units.`],
+        [`With four times the visitors the interval would be about half as wide`, `With four times the visitors the interval would be about a quarter as wide`, 'The width falls with the square root of the number of visitors.'],
+        [`A true difference of ${P(fits)} points would fit these data`, `A true difference of ${P(off)} points would fit these data`, 'The interval lists the differences that fit the data.'],
       ]);
     }],
   ] },
@@ -211,27 +211,29 @@ export default [
     [1700, 110, (r) => {
       const k = int(r, 3, 5), n = int(r, 5, 9), N = k * n, w = int(r, 2, 12), f = int(r, 40, 90) / 10, B = Math.round(f * w * (k - 1)), F = B / (k - 1) / w, W = w * (N - k), [gs, one, what] = pick(r, GROUPS);
       return flawed(r, 'Which step is the first that is wrong? If every step is sound, say so.', `A report on mean ${what} under ${k} ${gs}, ${n} independent values each, with similar spreads. The 5% cut-off for $F$ is below 3.9.`, [
-        [`The hypothesis under test is that all ${k} population means are equal.`, `The hypothesis under test is that the ${k} sample means are equal.`, 'The sample means are known and differ. The hypothesis is about the populations.'],
+        [`The hypothesis under test is that all ${k} population means are equal.`, [`The hypothesis under test is that the ${k} sample means are equal.`, `The hypothesis under test is that the ${k} groups have equal spreads.`], ['The sample means are known and differ. The hypothesis is about the populations.', 'Equal spread is something the test takes for granted. It asks about the means.']],
         [`Between groups: ${B} on ${k - 1} degrees of freedom, a mean square of ${P(B / (k - 1), 2)}.`, `Between groups: ${B} on ${k} degrees of freedom, a mean square of ${P(B / k, 2)}.`, 'The group means are measured from the grand mean, which uses up one degree of freedom.'],
         [`Within groups: ${W} on ${N - k} degrees of freedom, a mean square of ${w}.`, `Within groups: ${W} on ${N - 1} degrees of freedom, a mean square of ${P(W / (N - 1), 2)}.`, `Every group has its own mean to be estimated, so ${k} degrees of freedom go, not one.`],
-        [`$F = ${X(F, 2)}$, which is past the cut-off, so the means are not all equal.`, `$F = ${X(F, 2)}$, which is past the cut-off, so all ${k} means differ from each other.`, 'Rejecting "all equal" says that at least one mean stands apart. The rest may be equal.'],
-        [`To find which ${gs} differ, compare pairs with a correction for the number of pairs.`, `To find which ${gs} differ, test each pair at 5% with an ordinary $t$-test.`, 'Several tests at 5% bring back the inflated false-alarm rate that the single $F$ test avoided.'],
+        [`$F = ${X(F, 2)}$, which is past the cut-off, so the means are not all equal.`, [`$F = ${X(F, 2)}$, which is past the cut-off, so all ${k} means differ from each other.`, `$F = ${X(F, 2)}$, so the means differ ${P(F, 1)} times as much as the values within a group.`], ['Rejecting “all equal” says that at least one mean stands apart. The rest may be equal.', '$F$ compares mean squares, and the one between carries the group size. It is no direct measure of how far apart the means are.']],
+        [`To find which ${gs} differ, compare pairs with a correction for the number of pairs.`, [`To find which ${gs} differ, test each pair at 5% with an ordinary $t$-test.`, `The one whose mean lies furthest from the others is the one that differs.`], ['Several tests at 5% bring back the inflated false-alarm rate that the single $F$ test avoided.', 'The means are estimates. Which of them differ takes a test of its own, not a look at the largest gap.']],
       ], ['$F$ must be less than 1 for the test to be valid.', `The groups may not be compared, because ${one} is not a number.`]);
     }],
-    [1800, 70, (r) => {
-      const n = int(r, 4, 40), k = int(r, 3, 8), s = int(r, 2, 15), [gs, , what, unit] = pick(r, GROUPS);
-      return pickOf(r, `${k} ${gs} have ${n} values of ${what} each. The population means are in truth all equal, and every population has SD ${s} ${unit}. On average, what do the two mean squares, between and within, come to?`, `Both ${s * s}`, [`Between 0, within ${s * s}`, `Between ${P((s * s) / n, 2)}, within ${s * s}`, `Between ${s * s * (k - 1)}, within ${s * s * n}`], [
-        `Within groups, squares over degrees of freedom is an ordinary variance estimate: ${s * s}.`,
-        `The group means wobble with variance $${s * s}/${n}$. The mean square between multiplies their variance by ${n}, which gives ${s * s} again.`,
-        'So $F$ is around 1 when nothing is going on, and it can fall below 1. Only when the true means differ does the top grow.',
+    [1800, 80, (r) => {
+      const n = int(r, 4, 30), k = int(r, 3, 4), s = int(r, 2, 12), [gs, , what, unit] = pick(r, GROUPS), base = int(r, 20, 90), mu = r() < 0.3 ? range(k, () => base) : range(k, () => base + 2 * int(r, 0, 5)), m = mean(mu), V = sum(mu.map((x) => (x - m) ** 2)) / (k - 1);
+      if (round(V, 2) !== round(V, 6)) return null;
+      return nums(`${k} ${gs} have ${n} values of ${what} each. The true means are ${list(mu)} ${unit}, and single values scatter around them with SD ${s}. What do the mean square between and the mean square within come to on average?`, [['Between', s * s + n * V, 0.011], ['Within', s * s]], [
+        `Within groups, squares over degrees of freedom is an ordinary variance estimate: $${s}^2 = ${s * s}$, whatever the means are.`,
+        `Group means wobble with variance $${s * s}/${n}$. The mean square between multiplies the variance of the means by ${n}. So luck alone gives $${n} \\times ${s * s}/${n} = ${s * s}$ again.`,
+        V ? `The true means add their own variance, ${P(V, 2)}, times ${n}: $${s * s} + ${n} \\times ${X(V, 2)} = ${X(s * s + n * V, 2)}$.` : 'The true means are all equal here, so nothing is added.',
+        'So $F$ is around 1 when nothing is going on. Only when the true means differ does its top grow.',
       ]);
     }],
   ] },
   { id: 'f-is-t-squared', name: 'Two groups: F and t', lesson: '10.7', rungs: [
-    [1400, 45, (r) => {
-      const t = pick(r, range(55, (i) => (i + 6) / 10).filter((x) => x !== 1)), F = round(t * t, 2), n = int(r, 5, 40), [what] = pick(r, WHAT), rev = r() < 0.4;
-      if (rev) return pickOf(r, `A pooled $t$-test on the ${what} of two groups of ${n} gives $t = ${X(-t)}$. What would an analysis of variance on the same data give?`, `$F = ${X(F)}$, same p-value`, [`$F = ${X(-F)}$, same p-value`, `$F = ${X(t)}$, half the p-value`, `$F = ${X(F)}$, a smaller p-value`], [`With two groups $F = t^2 = ${X(F)}$, always positive.`, 'Squaring folds the two tails of $t$ into the one upper tail of $F$, so the two-sided p-value is the same.', 'What $F$ loses is the direction. That is one reason to prefer $t$ when there are only two groups.']);
-      return pickOf(r, `An analysis of variance on the ${what} of two groups of ${n} gives $F = ${X(F)}$. What would the pooled $t$-test on the same data give?`, `$t = ${X(t)}$ or $-${X(t)}$, same p-value`, [`$t = ${X(F)}$, same p-value`, `$t = ${X(t)}$ for certain, half the p-value`, `$t = ${X(round(F * F, 2))}$ or its negative`], ['With two groups $F = t^2$.', `So $|t| = \\sqrt{${X(F)}} = ${X(t)}$. Squaring has lost the sign, and only the means can give it back.`, 'The two-sided p-value agrees, because one upper tail of $F$ is both tails of $t$.']);
+    [1400, 55, (r) => {
+      const t = pick(r, range(28, (i) => (i + 6) / 10).filter((x) => x !== 1)), F = round(t * t, 2), n = int(r, 5, 40), [what] = pick(r, WHAT), rev = r() < 0.5, one = r() < 0.5, p1 = round(1 - tCdf(t, 2 * n - 2), 4), up = r() < 0.5, p = round(2 * p1, 4); if (p1 < 0.0008) return null;
+      if (rev) return nums(`A pooled $t$-test on the ${what} of two groups of ${n} gives $t = ${X(up ? t : -t)}$ with a ${one ? `one-sided p-value of ${p1}, taken in the direction of the gap` : `two-sided p-value of ${p}`}. What would an analysis of variance on the same data give?`, [['F', F], ['p-value', p, 0.00006]], [`With two groups $F = t^2 = ${X(F)}$, always positive.`, `Squaring folds the two tails of $t$ into the one upper tail of $F$. So its p-value is the two-sided one: ${one ? `$2 \\times ${p1} = ${p}$` : p}.`, 'What $F$ loses is the direction. That is one reason to prefer $t$ when there are only two groups.']);
+      return nums(`An analysis of variance on the ${what} of two groups of ${n} gives $F = ${X(F)}$, $p = ${p}$. How large is $t$ in the pooled $t$-test on the same data, sign aside, and what is its ${one ? 'one-sided p-value in the direction of the gap' : 'two-sided p-value'}?`, [['Size of t', t, 0.0051], ['p-value', one ? p1 : p, 0.00006]], [`With two groups $F = t^2$, so $|t| = \\sqrt{${X(F)}} = ${X(t)}$. Squaring has lost the sign, and only the means can give it back.`, `The one upper tail of $F$ is both tails of $t$. So the two-sided p-value is ${p}${one ? `, and one side has half of it: ${p1}` : ''}.`]);
     }],
     [1750, 120, (r) => {
       const n = int(r, 4, 16), a = int(r, 20, 90), d = 2 * int(r, 1, 6), s1 = int(r, 2, 9), s2 = int(r, 2, 9), w = (s1 * s1 + s2 * s2) / 2, B = (n * d * d) / 2, F = B / w, [what, unit] = pick(r, WHAT);
@@ -478,7 +480,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'group-test-choice', name: 'Which test for which groups', lesson: '16.1', rungs: [
+  { id: 'group-test-choice', name: 'Which test for which groups', lesson: '10.18', rungs: [
     [1450, 45, (r) => {
       const [gs, , what] = pick(r, GROUPS), n = int(r, 20, 90), s = int(r, 5, 12), k = int(r, 3, 6), [who, w2] = pick(r, WHO), OP = ['Two-proportion z-test', 'Chi-squared test of independence', 'Fisher’s exact test', 'One-way ANOVA', 'Mann-Whitney test', 'Kruskal-Wallis test', 'Wilcoxon signed-rank test', 'Chi-squared goodness of fit'];
       const S = [
@@ -560,7 +562,7 @@ export default [
       ], table(['Group', 'Mean', 'SD'], m.map((x, i) => [L3[i], x, sd[i]])));
     }],
   ] },
-  { id: 'judging-u', name: 'Judging a count of wins', lesson: '10.2', rungs: [
+  { id: 'judging-u', name: 'Judging a count of wins', lesson: '10.16', rungs: [
     [1600, 100, (r) => {
       const a = int(r, 5, 25), b = int(r, 5, 25), M = (a * b) / 2, S = Math.sqrt((a * b * (a + b + 1)) / 12), u = Math.round(M + (6 * r() - 3) * S), z = (u - M) / S, [what] = pick(r, WHAT);
       if (Math.abs(z) < 0.3 || u < 0 || u > a * b) return null;
@@ -589,7 +591,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'kruskal-wallis', name: 'The Kruskal-Wallis test', lesson: '10.2', rungs: [
+  { id: 'kruskal-wallis', name: 'The Kruskal-Wallis test', lesson: '10.15', rungs: [
     [1700, 120, (r) => {
       const k = int(r, 3, 4), n = range(k, () => int(r, 4, 8)), N = sum(n), mid = (N + 1) / 2, ord = shuffle(r, n.flatMap((c, i) => Array(c).fill(i))).map((g, i) => [g, i + (r() < 0.6 ? g * 3 : 0)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]), R = range(k, (i) => sum(ord.map((g, j) => (g === i ? j + 1 : 0)))), q = sum(R.map((v, i) => n[i] * (v / n[i] - mid) ** 2)), H = (12 * q) / (N * (N + 1)), [gs, , what] = pick(r, GROUPS);
       if (H < 0.5) return null;
@@ -603,7 +605,7 @@ export default [
       const n = [4, 4, 4], sh = pick(r, [0, 6, 12, 20]), g = n.map((c, i) => range(c, () => int(r, 10, 50) + i * sh)), all = g.flat(); if (!distinct(all)) return null;
       const s = asc(all), R = shuffle(r, g).map((v) => ({ v, t: sum(v.map((x) => s.indexOf(x) + 1)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), c = 5.99, [gs, , what, unit] = pick(r, GROUPS), o = (h, y = h > c) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
       if (Math.abs(H - c) < 0.35 || H < 0.3) return null;
-      return pickOf(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. Rank all 12 together and compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$. Judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o(H), [o(H, !(H > c)), o(H / 4), o(H * 1.5), o(H / 2)], [
+      return pickOf(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. The rank sums are ${R.map((x) => x.t).join(', ')}. Compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$ and judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o(H), [o(H, !(H > c)), o(H / 4), o(H * 1.5), o(H / 2)], [
         `Rank sums: ${R.map((x, i) => `${L3[i]}: ${x.t}`).join(', ')}. They add to 78, as the ranks 1 to 12 must.`,
         `Average ranks ${R.map((x) => P(x.t / 4, 2)).join(', ')} against 6.5. $H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$.`,
         `That is ${H > c ? 'past' : 'short of'} 5.99. With groups as small as this the chi-squared cut-off is only a rough guide.`,

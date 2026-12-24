@@ -23,7 +23,7 @@ export default {
       { say: 'Half on each side: so each value lands left or right of the line like a fair coin. Here six fell left and four fell right.' },
       { say: 'Take the whole range as the interval. It misses the median only if all ten coins agree: ten lefts, or ten rights.' },
       { say: 'Now drop the two end values. The narrower interval misses if a side has none or one. The red bars add up to 2.1%.' },
-      { say: 'Bend the population into another shape. The values move, and the median too, but the coins do not care. Still 97.9%.', move: 4 },
+      { say: 'Bend the population into another shape. The values move, and the median too, but the coins do not care. Still 97.9%. For p90 the count is the same, only each coin falls left with chance 0.9.', move: 4 },
       { say: 'Choose how many values to take and how many to drop. With 25 values, how narrow can it be and still be right 95% of the time?' },
     ],
     controls: [{ id: 'n', label: 'values', min: 5, max: 25, step: 1, value: 20 }, { id: 'j', label: 'dropped at each end', min: 0, max: 9, step: 1, value: 3 }],

@@ -192,7 +192,7 @@ export default {
       { say: 'Rank against rows decides whether solutions exist. Rank against columns decides whether they are unique.' },
       { say: 'Move the target around the output plane. When does a solution exist, and how many are there then?' },
     ],
-    controls: [slider('x', 'target across', -3, 3, 0.1, 1, n1), slider('y', 'target up', -3, 3, 0.1, 2, n1)],
+    controls: [slider('x', 'target across', -2.5, 2.5, 0.1, 1, n1), slider('y', 'target up', -2.5, 2.5, 0.1, 2, n1)],
     draw(g, at, v) {
       const end = at(6), tall = at(2) > 0, th = 360 * at(0), p0 = [1.2 * Math.cos(th * RAD), 0.9 * Math.sin(th * RAD) + 0.4], b = 2 - 2.6 * Math.sin(Math.PI * at(1)), wide = 1, a = [2, 1], T = mix(mix([1, 2], [2.4, 1.2], at(4)), [v.x, v.y], end), on = Math.abs(area(T, a)) < 0.08, x = mix(mix(-1, 1.2, at(2)), dot(T, a) / 5, Math.max(at(4), end));
       if (!tall) {

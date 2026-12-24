@@ -40,7 +40,7 @@ export default {
       { say: 'So $\\det A^{-1}$ must undo the scaling: $\\frac{1}{\\det A}$. And if $\\det B = 0$, nothing done afterwards can bring the area back.' },
       { say: 'Set the two determinants. When does the flag face the right way, and when is it lost for good?' },
     ],
-    controls: [slider('a', 'determinant of A', -1.5, 1.5, 0.1, 1, n1), slider('b', 'determinant of B', -1.5, 1.5, 0.1, -0.5, n1)],
+    controls: [slider('a', 'determinant of A', -1.5, 1.5, 0.1, 1, n1), slider('b', 'determinant of B', -1.5, 1.3, 0.1, -0.5, n1)],
     draw(g, at, v) {
       const end = at(6), b = mix(mix(1.5, 0.02, during(at(5), 0.4, 1)), v.b, end), da = mix(mix(-1, 1, at(4)), v.a, end), B = [1, 0.5, 0, b], A0 = [0.8, -0.6 * da, 0.6, 0.8 * da], A = mix([1, 0, 0, 1], A0, at(2)), Bt = mix([1, 0, 0, 1], B, at(1)), m = mm(A, Bt), D = m[0] * m[3] - m[1] * m[2], c = D < 0 ? 'red' : 'yellow';
       g.grid(m, { c: 'blue', o: 0.22, n: 7 }); g.poly(FLAG.map((p) => ap(m, p)), { c, fill: 0.5, o: at(0), w: 2.5 });

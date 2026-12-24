@@ -74,7 +74,7 @@ export default {
     title: 'The staircase that shows every value',
     beats: [
       { say: 'Ten response times. Walk along from the left, and go up one step of $\\frac{1}{10}$ at each value.', move: 4.4 },
-      { say: 'This staircase is the empirical CDF. Its height at $x$ is the share of the values that are $x$ or less. There were no bins to choose.' },
+      { say: 'This staircase is the empirical CDF, the cumulative distribution of the data. Its height at $x$ is the share of the values that are $x$ or less. There were no bins to choose.' },
       { say: 'Read it upwards: 40 ms meets the stairs at height 0.7. So 70% of the requests took 40 ms or less.' },
       { say: 'Read it sideways, starting at height 0.9: the stairs are reached at 58 ms. That is p90. Read this way round it is the quantile function.' },
       { say: 'Steep parts are where many values lie, and flat parts are gaps. Two equal values, at 22, make one step of double height.' },
@@ -131,7 +131,7 @@ export default {
       const p = (x, y0, y1, c, s, o, al = 'left') => { g.line([[X(x), y0], [X(x), y1]], { c, w: 2, dash: true, o }); g.text(s, [X(x) + (al === 'left' ? 5 : -5), y1 + 4], { size: 13, bold: true, c, align: al, o }); };
       p(pa, ya, 40, 'blue', 'A: p99 = 53', at(0) * (1 - merged)); p(pb, base[1], 128, 'pink', 'B: 220', at(1) * (1 - merged * 0.4)); g.text(`A: ${many(10000 * (1 - w))}`, [384, 22], { size: 12, c: 'blue', align: 'right', o: at(0) }); g.text(`B: ${many(10000 * w)}`, [384, 40], { size: 12, c: 'pink', align: 'right', o: at(1) });
       const av = (pa + pb) / 2; g.line([[X(av), base[1] + 24], [X(av), 122]], { c: 'red', w: 2, dash: true, o: at(2) }); g.text(`average ${fix(av, 0)}`, [X(av), 262], { size: 13, bold: true, c: 'red', o: at(2) }); g.line([[X(F), base[1] + 24], [X(F), 76]], { c: 'green', w: 2.5, o: at(4) }); g.text(`true p99: ${fix(F, 0)}`, [X(F) + (F > 100 ? 0 : 20), 280], { size: 14, bold: true, c: 'green', o: at(4) });
-      tag(g, 'slowest 100', 386, 180, { c: 'red', align: 'right', o: at(3) * (1 - at(5)) });
+      tag(g, 'slowest 100', 393, 180, { c: 'red', align: 'right', o: at(3) * (1 - at(5)) });
     },
   },
   3.8: {

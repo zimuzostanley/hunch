@@ -1,10 +1,10 @@
 // Linear algebra from the ground up, chapters 1 to 39. Matrices are built backwards from clean answers.
 // The helpers are in linear-algebra/lib.js; the second, deeper pass is in linear-algebra/a.js to d.js, the third in e.js to g.js.
 import { An, C, D, F, J, L, M, MOVES, N, P, T, TRIPLES, V, X, XYZ, adj, big, cross, d2, det, dot, exact, eye, frame, full, grid, inverse, minor, mix, mul, mv, nth, power, rankOf, sq, sum, system, tidy, turned, uni, vec, wholeRoot, xs, choose, fact, frac, gcd, int, lcm, mod, nonzero, pick, poly, round, sample, shuffle, K, tick, which, Fl, Or, S, staircase, co, plus, minus, by, par } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e, { widen } from './linear-algebra/e.js'; import f, { more } from './linear-algebra/f.js'; import g3 from './linear-algebra/g.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e, { widen } from './linear-algebra/e.js'; import f, { more } from './linear-algebra/f.js'; import g3 from './linear-algebra/g.js'; import h4 from './linear-algebra/h.js';
 // Skills of the second and third pass, by chapter. Some proof levels get more theorems to choose from.
 const wider = { ...widen, ...more }, open = (s) => { if (!wider[s.id]) return s; const [at, list] = wider[s.id]; return { ...s, rungs: s.rungs.map(([a, b, make], i) => [a, b, i === at ? (r) => pick(r, [make, ...list])(r) : make]) }; };
-const deep = {}; for (const part of [a, b, c, d, e, f, g3]) for (const [n, list] of Object.entries(part)) deep[n] = [...(deep[n] ?? []), ...list.map(open)];
+const deep = {}; for (const part of [a, b, c, d, e, f, g3, h4]) for (const [n, list] of Object.entries(part)) deep[n] = [...(deep[n] ?? []), ...list.map(open)];
 
 
 const linearity = [
@@ -924,7 +924,7 @@ const FILM = {
   linearity: '1.1', verbs: '8', points: '2.1', lengths: '2.2', span: '3.1', schwarz: '4.1', 'turns-flips': '5.2', planes: '6.2', elimination: '7.1', slip: '7.1', products: '8.1', inverses: '8.2', lu: '9.1', transpose: '10.1', permutations: '10',
   'space-size': '11.2', nullspace: '12.2', complete: '13.2', trimming: '14.1', 'four-spaces': '15', splitting: '17.2', 'rank-one': '8.1', complement: '17.2', projecting: '18.2', residuals: '19.2', 'gram-schmidt': '20.2', areas: '21.3', cofactors: '22.2', cramer: '22',
   eigenpairs: '23', 'spectral-map': '23.4', spirals: '23.2', powers: '24.1', defective: '24.2', flows: '25', stability: '25.3', spectral: '26.1', 'functions-of-a': '26', cholesky: '27.3', 'jordan-blocks': '28.2', 'jordan-powers': '28.2', 'low-rank': '29.3', covariance: '30.1', components: '30.3',
-  translate: '31', operators: '31.2', hermitian: '32.1', iterating: '33.4', network: '34.4', attention: '34.3', 'graph-matrices': '35.1', extrema: '36.2', rotations: '37.1', 'function-space': '37', mappings: '38.1', sums: '39.2', toolkit: '39.5',
+  translate: '31', operators: '31.2', hermitian: '32.1', iterating: '33.4', network: '34.4', attention: '34.3', 'graph-matrices': '35.8', extrema: '36.2', rotations: '37.1', 'function-space': '37', mappings: '38.1', sums: '39.6', 'de-moivre': '39.7', toolkit: '39.5',
 };
 const chapter = (n, title, ...skills) => ({ n, title, skills: [...skills, ...(deep[n] ?? [])].map((s) => ({ ...s, lesson: s.lesson ?? FILM[s.id] ?? String(n) })) });
 

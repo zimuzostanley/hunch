@@ -1,5 +1,5 @@
 // Chapter 11, second pass: does it matter, how big in which units, many tests, forking paths, peeking, the winner's curse, falling back, how many findings are true, mixed groups and missing cases.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, Phi, bell, MOVES, WHAT } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, asc, range, distinct, list, num, nums, table, pickOf, fixed, plot, intervals, order, flawed, verdict, Phi, bell, MOVES, WHAT, either } from './kit.js';
 
 export const film = { 'multiple-testing': '11', 'false-findings': '11.3' };
 
@@ -76,17 +76,16 @@ export default [
       ], table(['Study', 'n per group', 't'], ns.map((n, i) => ['ABC'[i], n, ts[i].toFixed(2)])));
     }],
   ] },
-  { id: 'size-in-words', name: 'Points, percent, risks and odds', lesson: '11.5', rungs: [
-    [1300, 60, (r) => {
-      const a = int(r, 2, 30), b = a + int(r, 1, 12), [c, e] = pick(r, RISK), rr = b / a, o = (b / (100 - b)) / (a / (100 - a));
-      return verdict(r, `With ${c}, the rate of ${e} goes from ${a}% to ${b}%. Which description is right?`, [
-        [`It goes up by ${b - a} percentage points`, true, 'A plain subtraction of two percentages gives points.'],
-        [`There ${b - a === 1 ? 'is' : 'are'} ${10 * (b - a)} more per 1,000`, true, `${10 * a} per 1,000 become ${10 * b}. Counts like this are the hardest to misread.`],
-        [`It becomes ${P(rr, 2)} times as likely`, true, `The risk ratio is $${b}/${a} = ${X(rr, 2)}$.`],
-        [`It goes up by ${b - a}% of what it was`, false, `As a share of ${a}% the rise is ${P(100 * (rr - 1), 0)}%. ${b - a} is the rise in points.`],
-        [`It becomes ${P(o, 2)} times as likely`, false, `That is the odds ratio. "As likely" compares the rates themselves, ${P(rr, 2)} times.`],
-        [`It goes up by ${P(100 * rr, 0)}%`, false, `It becomes ${P(100 * rr, 0)}% of what it was, a rise of ${P(100 * (rr - 1), 0)}%.`],
-      ].filter((v) => Math.abs(o - rr) > 0.02 || !v[0].includes(P(o, 2)) || v[1]));
+  { id: 'size-in-words', name: 'Points, percent, risks and odds', lesson: '11.9', rungs: [
+    [1300, 65, (r) => {
+      const a = int(r, 2, 30), b = a + int(r, 1, 12), [c, e] = pick(r, RISK), rr = b / a, o = (b / (100 - b)) / (a / (100 - a)), rise = P(100 * (rr - 1), 0), d = b - a; if (+rise === d || P(rr, 2) === P(o, 2)) return null;
+      return either(r, `With ${c}, the rate of ${e} goes from ${a}% to ${b}%. Which description is right?`, [
+        [`It goes up by ${d} percentage point${d > 1 ? 's' : ''}`, `It goes up by ${rise} percentage points`, 'A plain subtraction of two percentages gives points.'],
+        [`There ${d === 1 ? 'is' : 'are'} ${10 * d} more per 1,000`, `There ${d === 1 ? 'is' : 'are'} ${d} more per 1,000`, `${10 * a} per 1,000 become ${10 * b}. Counts like this are the hardest to misread.`],
+        [`It becomes ${P(rr, 2)} times as likely`, `It becomes ${P(o, 2)} times as likely`, `The risk ratio is $${b}/${a} = ${X(rr, 2)}$. The odds ratio is ${P(o, 2)}, and “as likely” compares risks, not odds.`],
+        [`It goes up by ${rise}% of what it was`, `It goes up by ${d}% of what it was`, `As a share of ${a}% the rise is ${rise}%. ${d} is the rise in points.`],
+        [`Its odds become ${P(o, 2)} times as large`, `Its odds become ${P(rr, 2)} times as large`, `The odds go from ${P(a / (100 - a), 3)} to ${P(b / (100 - b), 3)}, by a factor of ${P(o, 2)}.`],
+      ]);
     }],
     [1450, 70, (r) => {
       const base = sample(r, [2, 5, 10, 20, 40, 80, 120, 200, 300, 400, 600], 4), rr = sample(r, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9], 4), av = base.map((b, i) => b * (1 - rr[i])), w = av.indexOf(Math.max(...av)), best = rr.indexOf(Math.min(...rr)), s = asc(av);
@@ -98,12 +97,13 @@ export default [
       ], table(['Treatment', 'Cases without', 'Risk ratio'], base.map((b, i) => ['ABCD'[i], b, rr[i]])));
     }],
     [1650, 90, (r) => {
-      const a = int(r, 2, 12) * 10, c = int(r, 1, 9) * 10, b = int(r, 4, 30) * 100, d = int(r, 6, 40) * 100, k = pick(r, [10, 20, 50]), or = (a * d) / (b * c), rr = (a / (a + b)) / (c / (c + d)), rrs = (a / (a + b / k)) / (c / (c + d / k)), [cause, ill] = pick(r, [['smokers', 'a lung disease'], ['welders', 'an eye disease'], ['pilots', 'a skin disease'], ['swimmers', 'an ear infection'], ['farmers', 'a fever'], ['miners', 'a cough']]);
-      if (or < 1.4 || Math.abs(rrs - rr) < 0.15 || Math.abs(or - rrs) < 0.1) return null;
-      return pickOf(r, `The table is a whole town. A study takes everybody with ${ill}, but only 1 in ${k} of the healthy, and compares ${cause} with the rest. Which measure comes out the same in the study as in the town?`, `The odds ratio, ${P(or, 2)}`, [`The risk ratio, ${P(rr, 2)}`, `The difference in rates, ${P(100 * (a / (a + b) - c / (c + d)), 1)} points`, 'All three, since the sampling was fair'], [
-        `The study has ${b / k} and ${P(d / k)} healthy people in place of ${gb(b)} and ${gb(d)}. In the odds ratio $\\frac{${a} \\times ${d}}{${b} \\times ${c}}$ both lose the same factor ${k}, which cancels.`,
-        `Rates do not survive: the share of ${cause} who are ill jumps from ${pct(a / (a + b))} to ${pct(a / (a + b / k))}, because healthy people were left out on purpose.`,
-        'That is why studies that start from the ill report odds ratios.',
+      const a = int(r, 2, 12) * 10, c = int(r, 1, 9) * 10, b = int(r, 4, 30) * 100, d = int(r, 6, 40) * 100, k = pick(r, [5, 10, 20]), [cause, ill] = pick(r, [['smokers', 'a lung disease'], ['welders', 'an eye disease'], ['pilots', 'a skin disease'], ['swimmers', 'an ear infection'], ['farmers', 'a fever'], ['miners', 'a cough']]), how = int(r, 0, 3), or = (a * d) / (b * c), rr = (a / (a + b)) / (c / (c + d));
+      if (or < 1.4) return null;
+      const f = [[1, k, 1, k], [1, 1, k, k], [k, k, k, k], [1, k, 1, 1]][how], [a2, b2, c2, d2] = [a, b, c, d].map((v, i) => v / f[i]), or2 = (a2 * d2) / (b2 * c2), rr2 = (a2 / (a2 + b2)) / (c2 / (c2 + d2)); if (Math.abs(rr2 / rr - 1) < 0.06 && how % 3 === 0) return null;
+      return fixed(`The table is a whole town. ${[`A study takes everybody with ${ill}, but only 1 in ${k} of the healthy, drawn by lot.`, `A study takes all ${cause}, but only 1 in ${k} of the others, drawn by lot.`, `A study takes 1 in ${k} of the whole town, drawn by lot.`, `Everyone is asked to join a study. All do, except that only 1 in ${k} of the healthy ${cause} come.`][how]} Luck aside, which measures of ${cause} against the rest come out the same in the study as in the town?`, ['Risk ratio and odds ratio', 'The odds ratio only', 'Neither of the two'], [1, 0, 0, 2][how], [
+        `In the town the risk ratio is ${P(rr, 2)} and the odds ratio ${P(or, 2)}. In the study they are ${P(rr2, 2)} and ${P(or2, 2)}.`,
+        ['Thinning the healthy divides two cells by the same number. In the odds ratio one stands above and one below, so it cancels. The risks don’t survive, because the healthy are too few.', 'Thinning one whole row leaves the share of ill people in that row as it was. So everything built on the two shares survives.', 'All four cells shrink alike, so every share stays as it was.', 'One cell alone shrinks, so nothing cancels it. No measure can repair that.'][how],
+        'So ask how each cell of the table was thinned. A study that starts from the ill can report an odds ratio, but no risk ratio.',
       ], table(['', 'Ill', 'Healthy'], [[cap(cause), a, b], ['Others', c, d]]));
     }],
     [1700, 70, (r) => {
@@ -164,7 +164,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'family-of-tests', name: 'One false alarm among many', lesson: '11', rungs: [
+  { id: 'family-of-tests', name: 'One false alarm among many', lesson: '11.11', rungs: [
     [1300, 60, (r) => {
       const m = int(r, 3, 60), a = pick(r, [1, 2, 5, 10]), [t] = pick(r, TESTED), f = 1 - (1 - a / 100) ** m;
       return nums(`A dashboard tracks ${m} independent measures. In truth ${t} changes none of them. Each is tested at ${a}%. Find the expected number of false alarms, and the chance of at least one, in percent (1 decimal place).`, [['Expected number', (m * a) / 100, 0.0011], ['At least one, %', 100 * f, 0.06]], [
@@ -205,7 +205,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'holm-and-bh', name: 'Holm and Benjamini-Hochberg at work', lesson: '11', rungs: [
+  { id: 'holm-and-bh', name: 'Holm and Benjamini-Hochberg at work', lesson: '11.12', rungs: [
     [1450, 70, (r) => {
       const m = int(r, 6, 8), q = pick(r, [0.05, 0.1]), K = int(r, 3, m - 2), j = int(r, 2, K - 1), line = range(m, (i) => (q * (i + 1)) / m), p = line.map((l, i) => (i >= K ? Math.min(0.95, l * (1.2 + 0.5 * r()) + 0.05 * (i - K)) : i === j - 1 ? l * 1.06 : l * (0.35 + 0.6 * r()))), s = asc(p).map((x) => round(x, 3)), under = range(m).filter((i) => s[i] <= line[i]);
       if (bhCount(s, q) !== K || !distinct(s) || s[0] < 0.001 || s.some((x, i) => Math.abs(x - line[i]) < 0.0006) || under.length === K) return null;
@@ -231,9 +231,9 @@ export default [
       return flawed(r, 'Which step is the first that is wrong? If every step is sound, say so.', `Holm's method divides 5% by the number of tests still in play, and stops at the first failure. Here it is used on the ${m} p-values from a trial of ${t}: ${list(s)}.`, [
         [`Put them in order and compare the smallest, ${s[0]}, with $0.05/${m} = ${X(th[0], 4)}$. It passes.`, `Put them in order and compare the largest, ${s[m - 1]}, with $0.05/${m} = ${X(th[0], 4)}$ first.`, 'Holm starts at the smallest p-value and works upwards.'],
         [`Compare the second, ${s[1]}, with $0.05/${m - 1} = ${X(th[1], 4)}$. It passes too.`, `Compare the second, ${s[1]}, with $0.05/${m} = ${X(th[0], 4)}$ as well.`, 'Once one is rejected, only the rest can still be false alarms, so the divisor drops by one.'],
-        [`Go on in the same way until a value fails: number ${H + 1}, since ${s[H]} is over ${P(th[H], 4)}.`, `Go through all ${m}, noting which values are under their own limits.`, 'Holm stops at the first failure. Later values are not looked at.'],
-        [`So ${H} are rejected.`, `So ${H + 1} are rejected, counting the one where it stopped.`, 'The value that fails is not rejected. It ends the list.'],
-        ['The chance of even one false alarm is at most 5%.', 'At most 5% of the rejected ones are false alarms.', 'A limit on the share of false alarms is what Benjamini-Hochberg gives. Holm limits the chance of any.'],
+        [`Go on in the same way until a value fails: number ${H + 1}, since ${s[H]} is over ${P(th[H], 4)}.`, [`Go through all ${m}, noting which values are under their own limits.`, `Go on until a second value fails. A single one, here ${s[H]}, may be bad luck.`], ['Holm stops at the first failure. Later values are not looked at.', 'One failure ends the walk. Going past it would let in more false alarms than 5%.']],
+        [`So ${H} are rejected.`, [`So ${H + 1} are rejected, counting the one where it stopped.`, `So ${c} ${c === 1 ? 'is' : 'are'} rejected, those under $0.05/${m}$.`], ['The value that fails is not rejected. It ends the list.', 'That is Bonferroni. Holm rejects every value that passed its own, more generous limit.']],
+        ['The chance of even one false alarm is at most 5%.', ['At most 5% of the rejected ones are false alarms.', 'Each rejected $H_0$ has at most a 5% chance of being true.'], ['A limit on the share of false alarms is what Benjamini-Hochberg gives. Holm limits the chance of any.', 'The 5% is worked out as if $H_0$ were true. It is not the probability that it is.']],
       ], ['The method may be used only if the tests are independent.', 'Bonferroni would have rejected more.']);
     }],
     [1800, 90, (r) => {
@@ -462,18 +462,20 @@ export default [
   { id: 'who-is-missing', name: 'Survivors only', lesson: '5.6', rungs: [
     [1300, 50, (r) => {
       const n = int(r, 20, 95), y = int(r, 3, 15), S = [
-        [`A database lists funds trading today. Over ${y} years they returned ${P(n / 10)}% a year on average. As an estimate for all funds that existed then, this is probably`, 'too high', 'Funds that did badly were closed and dropped out'],
-        [`${n} founders of successful firms are asked about their first ${y} years, and most took large risks. As a guide to whether risk pays, this makes it look`, 'too good', 'Founders whose risks failed are not in the list'],
-        [`Of the houses built ${y * 10} years ago, those still standing need few repairs, on average ${P(n / 100)} a year. As a measure of how well houses were built then, this is probably`, 'too good', 'Badly built houses have been pulled down'],
-        [`A bank studies ${n * 10} loans it approved in ${y} years. Few failed. As a guide to all who applied, the failure rate is probably`, 'too low', 'Applicants who looked risky were turned away'],
-        [`Customers who stayed ${y} years spend £${n} a month, more than new ones. As a guide to how spending grows with time, this makes growth look`, 'too large', 'Low spenders are more likely to have left already'],
-        [`${n} patients who finished a ${y}-week course improved by 40%. As a guide for all who start the course, this is probably`, 'too high', 'People it did not help are more likely to give up'],
-        [`Of ${n * 3} marathon entrants, those who finished took ${y * 10 + 200} minutes on average. As a guide to how fast entrants in general run, this looks`, 'too fast', 'The slowest were more likely to drop out'],
-      ], k = int(r, 0, S.length - 1), [text, way, why] = S[k], rev = { 'too high': 'too low', 'too low': 'too high', 'too good': 'too bad', 'too large': 'too small', 'too fast': 'too slow' }[way];
-      return pickOf(r, `${text} ...`, `${cap(way)}: ${why[0].toLowerCase() + why.slice(1)}`, [`${cap(rev)}: ${why[0].toLowerCase() + why.slice(1)}`, 'About right: with this many cases, whatever is missing averages out', 'Wrong, but there is no telling in which direction'], [
-        `${why}, and that is linked to the very thing being measured.`,
-        'Ask what filter decided which cases you get to see, and whether it has anything to do with the outcome. More data through the same filter do not help.',
-      ]);
+        [`A database lists funds trading today. Over ${y} years they returned ${P(n / 10)}% a year on average. As an estimate for all funds that existed then, this is probably`, 'too high', 'Funds that did badly were closed and dropped out.'],
+        [`Of the houses built ${y * 10} years ago, those still standing need ${P(n / 100)} repairs a year on average. As a measure of how many repairs houses built then needed, this is probably`, 'too low', 'Badly built houses have been pulled down.'],
+        [`A bank studies the ${n * 10} loans it approved in ${y} years. As a guide to all who applied, the failure rate is probably`, 'too low', 'Applicants who looked risky were turned away.'],
+        [`Customers who stayed ${y} years spend £${n} a month. As a guide to all who joined ${y} years ago, this is probably`, 'too high', 'Low spenders are more likely to have left already.'],
+        [`${n} patients who finished a ${y}-week course improved by 40% on average. As a guide for all who start the course, this is probably`, 'too high', 'People it did not help are more likely to give up.'],
+        [`Of ${n * 3} marathon entrants, those who finished took ${y * 10 + 200} minutes on average. As a guide to the time all entrants would need, this is probably`, 'too low', 'The slowest were more likely to drop out.'],
+        [`Water damage destroyed the files of ${n} of a hospital’s patients, those who happened to be on the lowest shelf by date of birth. The rest stayed ${y} days on average. As a guide to all patients, this is probably`, 'about right', 'Birth dates in a year have next to nothing to do with the length of a stay.'],
+        [`A sensor sends every reading, but a radio fault at random times loses ${n / 5 | 0}% of them. The rest average ${y} units. As a guide to all readings, this is probably`, 'about right', 'The fault takes no notice of the value, so high and low readings are lost alike.'],
+        [`A sensor sends its reading every minute, but switches off when it gets hot. Over ${n} days it reports ${y + 15} °C on average. As a guide to the true average, this is probably`, 'too low', 'The missing minutes are the hot ones.'],
+        [`A shop loses the receipts of ${n} sales when a till roll is thrown away, on an ordinary day. The other receipts average £${y}. As a guide to all sales, this is probably`, 'about right', 'What was sold that day was no different from any other day, so losing it changes little.'],
+        [`A help desk lists the ${n * 10} calls that were answered, after ${y} minutes of waiting on average. As a guide to how long callers would have to wait, this is probably`, 'too low', 'Those who faced the longest waits hung up first.'],
+        [`A survey of ${n} fishermen counts only fish that were landed. The net lets small fish through, and the catch averages ${y + 20} cm. As a guide to all fish in the lake, this is probably`, 'too high', 'The mesh lets the small ones out.'],
+      ], want = pick(r, ['too high', 'too low', 'about right']), [text, way, why] = pick(r, S.filter((s) => s[1] === want));
+      return fixed(`${text} ...`, ['Too high', 'Too low', 'About right'], ['too high', 'too low', 'about right'].indexOf(way), [why, way === 'about right' ? 'What is missing has nothing to do with what is measured. Then a gap in the data costs precision, but it doesn’t lean to one side.' : 'What is missing is tied to the very thing being measured. More data through the same filter don’t help.', 'Ask what filter decided which cases you get to see, and whether it has anything to do with the outcome.']);
     }],
     [1550, 80, (r) => {
       const N = int(r, 4, 40) * 10, c = Math.round(N * (0.2 + 0.5 * r()) / 2) * 2, s = int(r, 20, 90) / 10, l = -int(r, 10, 120) / 10, m = ((N - c) * s + c * l) / N, y = int(r, 3, 12), [things, gone] = pick(r, [['funds', 'were closed'], ['shops', 'went out of business'], ['schemes', 'were dropped'], ['products', 'were withdrawn'], ['teams', 'were broken up']]);
@@ -502,17 +504,17 @@ export default [
     }],
     [1800, 110, (r) => {
       const [t, m] = pick(r, DO), a = int(r, 8, 30), d = int(r, 10, 30) / 10, n = int(r, 6, 30) * 500, se = 100 * Math.sqrt((a * (100 - a) + (a + d) * (100 - a - d)) / 1e4 / n), lo = round(d - 1.96 * se, 2), hi = round(d + 1.96 * se, 2), k = int(r, 3, 12);
-      if (lo < 0.15) return null;
+      if (lo < 0.15 || (100 * d) / a - Math.round((100 * d) / (a + d)) < 1) return null; // the wrong base must give a clearly different figure
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `A report on ${t}, with ${gb(n)} people per arm assigned at random. The share who ${m} is ${a}% without it and ${P(a + d)}% with it.`, [
-        [`One main measure and the sample size were fixed before the start.`, `After seeing the results we chose, of ${k} measures, the one that showed the effect best.`, 'Choosing the measure by its result makes its p-value meaningless.'],
-        [`The rise is ${P(d)} percentage points, or ${P((100 * d) / a, 0)}% of the old rate.`, `The rise is ${P(d)}% of the old rate.`, 'The difference of two percentages is in points, not in percent of the old rate.'],
-        [`The 95% interval for the rise is ${P(lo)} to ${P(hi)} points, so zero is not among the values that fit.`, `The 95% interval is ${P(lo)} to ${P(hi)} points, so 95% of people gain that much.`, 'The interval is about the difference between two rates, not about single people.'],
-        [`If nothing under ${P(round(lo - 0.05, 2))} points mattered, this would be enough to act on.`, 'Since the result is significant, the rise is large enough to act on.', 'Significance says nothing about size. That needs a threshold set by what matters.'],
-        [`Because people were assigned at random, the rise can be put down to ${t}.`, `Because the sample is large, the rise can be put down to ${t}.`, 'Assignment at random allows a claim about cause. Size alone never does.'],
+        [`One main measure and the sample size were fixed before the start.`, [`After seeing the results we chose, of ${k} measures, the one that showed the effect best.`, `We looked at the result each day for ${k} weeks and stopped when it was significant.`], ['Choosing the measure by its result makes its p-value meaningless.', 'Each look is one more chance of a false alarm. Stopping at a lucky one gives far more than 5%.']],
+        [`The rise is ${P(d)} percentage points, or ${P((100 * d) / a, 0)}% of the old rate.`, [`The rise is ${P(d)}% of the old rate.`, `The rise is ${P(d)} percentage points, or ${P((100 * d) / (a + d), 0)}% of the old rate.`], ['The difference of two percentages is in points, not in percent of the old rate.', 'The rise was divided by the new rate. The old one is the base.']],
+        [`The 95% interval for the rise is ${P(lo)} to ${P(hi)} points, so zero is not among the values that fit.`, [`The 95% interval is ${P(lo)} to ${P(hi)} points, so 95% of people gain that much.`, `The 95% interval is ${P(lo)} to ${P(hi)} points, so the chance that ${t} does nothing is under 5%.`], ['The interval is about the difference between two rates, not about single people.', 'The 95% belongs to the method. It gives no probability that a hypothesis is true.']],
+        [`If nothing under ${P(round(lo - 0.05, 2))} points mattered, this would be enough to act on.`, ['Since the result is significant, the rise is large enough to act on.', `If only a rise of ${P(round(d + 0.1, 1))} points or more mattered, this would be enough to act on.`], ['Significance says nothing about size. That needs a threshold set by what matters.', `Rises well below that fit the data as well, down to ${P(lo)}.`]],
+        [`Because people were assigned at random, the rise can be put down to ${t}.`, [`Because the sample is large, the rise can be put down to ${t}.`, `Because zero is outside the interval, the rise can be put down to ${t}.`], ['Assignment at random allows a claim about cause. Size alone never does.', 'That rules out luck. Only assignment at random rules out other causes.']],
       ], [`An interval needs at least ${gb(n * 4)} people to be valid.`, 'A p-value must be given before any interval may be shown.']);
     }],
   ] },
-  { id: 'alpha-budget', name: 'Spending the 5%', lesson: '11.1', rungs: [
+  { id: 'alpha-budget', name: 'Spending the 5%', lesson: '11.13', rungs: [
     [1400, 60, (r) => {
       const at = int(r, 0, 3), looks = int(r, 3, 5), plan = (ok) => { const T = ok ? int(r, 42, 50) : int(r, 56, 95), w = range(looks, () => 0.25 + r()), v = w.map((x) => Math.max(1, Math.round((T * x) / sum(w)))); if (r() < 0.5) v.sort((x, y) => x - y); return v.map((x) => x / 10); }, V = range(4, (i) => plan(i === at)), tot = V.map((v) => round(sum(v), 1)), [t] = pick(r, TESTED);
       if (tot.some((x, i) => (i === at ? x > 5 : x < 5.4)) || V.flat().some((x) => x >= 5)) return null;

@@ -20,7 +20,7 @@ export default {
       { say: 'Take four requests and average them. That average is one dot below.' },
       { say: 'Do it 400 times. The averages centre on 50 too, spread half as far, and still lean to the right.', move: 3.6 },
       { say: 'Average 16 at a time instead. The spread halves again, and the lean is nearly gone.', move: 3.6 },
-      { say: 'Draw a Normal curve with centre 50 and SD $30/\\sqrt{16} = 7.5$. Nothing was fitted to the bars, yet it lies on them.' },
+      { say: 'Draw a Normal curve with centre 50 and SD $30/\\sqrt{16} = 7.5$. Nothing was fitted, yet it lies on the bars. This is the Central Limit Theorem: whatever the values look like, a mean of many is nearly Normal.' },
       { say: 'Look up: the requests themselves never changed. 30 ms says how far one request strays. 7.5 ms says how far an average of 16 strays.' },
       { say: 'Set how many you average, and draw new batches. From what $n$ would you trust the Normal curve? The skewness is $2/\\sqrt{n}$.' },
     ],

@@ -47,7 +47,7 @@ export default {
     title: 'Logs turn products into sums',
     beats: [
       { say: 'Five days with 2, 4, 1, 3 and 5 visits. If the rate is $\\lambda$, each day has a Poisson chance. The likelihood is all five multiplied.' },
-      { say: 'Products of many small numbers vanish. Five days give less than 0.0001. A thousand give a number that no computer can tell from 0.' },
+      { say: 'Products of many small numbers vanish. Five days give 0.00013 at best. A thousand give a number that no computer can tell from 0.' },
       { say: 'So take logs. The log of a product is a sum of logs. And log keeps the order: whichever $\\lambda$ is best stays best.' },
       { say: 'For the Poisson each day gives $x\\ln\\lambda - \\lambda$, plus something without $\\lambda$. Five days add up to $15\\ln\\lambda - 5\\lambda$.' },
       { say: 'At the top the slope is 0: $\\frac{15}{\\lambda} - 5 = 0$, so $\\lambda = \\frac{15}{5} = 3$. The best rate is the mean count.', move: 3.4 },

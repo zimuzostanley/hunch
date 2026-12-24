@@ -1,6 +1,7 @@
 // What each kind of problem looks like. A view gives back
 // {field, panel, value(), reveal(given), hint?()} and calls changed(ready).
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
+import { inBase } from './core.js';
 import { exact, fmt } from './easy.js';
 import { icon } from './icons.js';
 
@@ -42,11 +43,15 @@ function spoken(ask, how) {
   });
   return [...blocks.map((x) => h('span', { class: x.voice }, x.kids)), how ? h('span', { class: 'note' }, how) : null];
 }
+/** A hyphen before a number is a minus sign, unless it's an option of a command, as in kill -9. */
+export const minus = (t) => t.replace(/(?<!\b(?:kill|head|tail|nice|gzip|zip|ls|diff|git \w+)\s)(?<=[\s(\[{,=:+×÷·→≤≥<>|])-(?=\.?\d)/g, '−');
+/** Numbers such as 0x7f3a stand in even-width digits. */
+const digits = (t) => t.split(/(\b0[xb][0-9a-fA-F_]+\b)/).map((x, i) => (i % 2 ? h('span', { class: 'hexa' }, x) : x)).filter((x) => x !== '');
 /** Text with $TeX$ in it, as nodes. */
 export function tex(text) {
   const parts = String(text).split('$');
-  return parts.map((part, i) => {
-    if (!(i % 2)) return (i ? part.replace(TAIL, '') : part).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b');
+  return parts.flatMap((part, i) => {
+    if (!(i % 2)) return digits(minus(i ? part.replace(TAIL, '') : ` ${part}`).slice(i ? 0 : 1).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b'));
     // A full stop or comma stays with the maths before it.
     const el = h('span', { class: 'tex' }), end = parts[i + 1]?.match(TAIL)?.[0]; try { globalThis.katex.render(airy(part), el, { throwOnError: false }); } catch { el.textContent = part; } if (end) el.append(end); return el;
   });
@@ -120,14 +125,19 @@ function question(q, how) {
   const plain = q.ask.replace(/\\[a-z]+|[${}\\^_]/gi, ''), size = q.wordy || q.show || plain.length > 26 || (q.ask.includes('$') && !q.big) ? (plain.length > 170 ? 'long more' : 'long') : q.ask.length > 11 ? 'mid' : '';
   return h('h1', { class: `ask ${size}` }, size.startsWith('long') ? spoken(q.ask, how) : tex(q.ask), q.say ? h('p', null, tex(`${q.say} …`)) : null, q.show && !how ? picture(q.show) : null);
 }
+// Keys for each way of writing a number. The last of a row that is left over spreads out.
+const PADS = { 10: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', 'go', '0', '.', '/'], 16: ['7', '8', '9', 'A', 'B', '⌫', '4', '5', '6', 'C', 'D', 'go', '1', '2', '3', 'E', 'F', '0'], 8: ['5', '6', '7', '⌫', '2', '3', '4', 'go', '1', '0'], 2: ['0', '1', '⌫', 'go'] };
+/** Bits in fours from the right, bytes in pairs from the left, so they can be read. */
+const grouped = (t, f) => { const s = t.replace(/\s/g, ''); return /^0[xbo]/i.test(s) ? t : f.bytes ? s.replace(/(..)(?=.)/g, '$1 ') : f.base === 2 ? s.replace(/\B(?=(.{4})+$)/g, ' ') : t; };
 function typed(q, { changed, check }, fields) {
-  let at = 0; const value = () => { const v = inputs.map((x) => parse(x.value)); return v.includes(null) ? null : v; };
-  const inputs = fields.map((f, i) => h('input', { id: i ? `answer-${i}` : 'answer', inputMode: coarse() ? 'none' : 'decimal', autocomplete: 'off', 'aria-label': f.label ? f.label.replace(/[$\\{}]/g, '') : 'Your answer', onfocus: () => { at = i; }, oninput: () => changed(value() !== null) }));
-  const put = (k) => { const x = inputs[at]; x.value = k === '⌫' ? x.value.slice(0, -1) : k === '−' ? (x.value.startsWith('−') ? x.value.slice(1) : `−${x.value}`) : x.value.length < 14 ? x.value + k : x.value; changed(value() !== null); };
-  const go = h('button', { type: 'button', class: 'go', onclick: () => { const empty = inputs.findIndex((x) => parse(x.value) === null); if (empty >= 0) inputs[empty].focus(); else check(); } }, 'Check');
-  const keys = h('div', { class: 'keys' }, ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', go, '0', '.', '/'].map((k) => (typeof k === 'string' ? h('button', { type: 'button', 'aria-label': { '⌫': 'Delete', '−': 'Minus', '/': 'Over' }[k], onpointerdown: (e) => e.preventDefault(), onclick: () => put(k) }, k) : k)));
+  const read = (t, f) => { if (!f.base) return parse(t); const n = inBase(t, f.base); return n === null ? null : f.words ? t.trim() : Number(n); };
+  let at = 0; const value = () => { const v = inputs.map((x, i) => read(x.value, fields[i])); return v.includes(null) ? null : v; };
+  const inputs = fields.map((f, i) => h('input', { id: i ? `answer-${i}` : 'answer', inputMode: coarse() ? 'none' : f.base ? 'text' : 'decimal', spellcheck: false, autocapitalize: 'off', autocomplete: 'off', 'aria-label': f.label ? f.label.replace(/[$\\{}]/g, '') : 'Your answer', onfocus: () => { at = i; lay(); }, oninput: ({ target: x }) => { if (f.base && x.selectionEnd === x.value.length) x.value = grouped(x.value, f); changed(value() !== null); } }));
+  const put = (k) => { const x = inputs[at], f = fields[at]; if (f.base) { const s = x.value.replace(/\s/g, ''); x.value = grouped(k === '⌫' ? s.slice(0, -1) : s.length < (f.base === 2 ? 64 : f.bytes ? 32 : 22) ? s + k : s, f); x.scrollLeft = x.scrollWidth; changed(value() !== null); return; } x.value = k === '⌫' ? x.value.slice(0, -1) : k === '−' ? (x.value.startsWith('−') ? x.value.slice(1) : `−${x.value}`) : x.value.length < 14 ? x.value + k : x.value; changed(value() !== null); };
+  const go = h('button', { type: 'button', class: 'go', onclick: () => { const empty = inputs.findIndex((x, i) => read(x.value, fields[i]) === null); if (empty >= 0) inputs[empty].focus(); else check(); } }, 'Check');
+  const keys = h('div'), lay = () => { const pad = fields[at].base ?? 10; if (keys.className === `keys base-${pad}`) return; keys.className = `keys base-${pad}`; keys.replaceChildren(...PADS[pad].map((k) => (k !== 'go' ? h('button', { type: 'button', 'aria-label': { '⌫': 'Delete', '−': 'Minus', '/': 'Over' }[k], onpointerdown: (e) => e.preventDefault(), onclick: () => put(k) }, k) : go))); }; lay();
   if (coarse()) setTimeout(() => inputs[0].focus({ preventScroll: true }));
-  return { keyed: true, value, focus: () => inputs[0].focus({ preventScroll: true }), inner: [go], field: question(q), panel: [h('div', { class: fields.length > 1 ? 'many' : '' }, fields.map((f, i) => h('label', { class: 'typed' }, f.label ? h('span', null, tex(f.label)) : null, inputs[i], f.unit ? h('span', null, f.unit) : null))), keys], reveal: (given, right) => (fields.length > 1 && !right ? h('p', { class: 'asked' }, fields.flatMap((f, i) => [i ? ',  ' : '', tex(f.label), /=\$?\s*$/.test(f.label) ? ' ' : ': ', exact(f.answer, f.near ?? 1e-6)])) : null) };
+  return { keyed: true, value, focus: () => inputs[0].focus({ preventScroll: true }), inner: [go], field: question(q), panel: [h('div', { class: fields.length > 1 ? 'many' : '' }, fields.map((f, i) => h('label', { class: 'typed' }, f.label ? h('span', null, tex(f.label)) : null, inputs[i], f.unit ? h('span', null, f.unit) : null))), keys], reveal: (given, right) => (fields.length > 1 && !right ? h('p', { class: 'asked' }, fields.flatMap((f, i) => [i ? ',  ' : '', tex(f.label), /=\$?\s*$/.test(f.label) ? ' ' : ': ', f.base ? f.answer.toString(f.base).toUpperCase() : exact(f.answer, f.near ?? 1e-6)])) : null) };
 }
 const num = (q, on) => { const v = typed(q, on, [{ unit: q.unit }]), get = v.value; return { ...v, value: () => get()?.[0] ?? null }; };
 const nums = (q, on) => typed(q, on, q.fields);
@@ -158,6 +168,7 @@ function rows(q, { changed }, { mode, own, all, none, gap }) {
 }
 function text(q, on) {
   const taps = tapped(q); if (taps) return rows(q, on, taps);
+  if (q.base) { const v = typed(q, on, [{ base: q.base, bytes: q.bytes, words: true }]), get = v.value; v.panel[0].firstChild.classList.add('digits'); v.panel[0].append(h('p', { class: 'soft how' }, tex(q.hint ?? { 2: 'in binary', 8: 'in octal', 16: 'in hex' }[q.base]))); return { ...v, value: () => get()?.[0] ?? null }; }
   const { changed } = on;
   const input = h('input', { id: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, 'aria-label': 'Your answer', maxLength: 60, oninput: () => changed(Boolean(input.value.trim())) });
   const field = question(q);

@@ -44,7 +44,7 @@ export default {
       { say: 'Do that for every possible true rate. The bars make a band, pinched at 0 because a test that never fails shows no failures.', move: 3.6 },
       { say: 'Now lay the 8% we saw across it. Where the line is inside the band, that true rate could easily have produced our data.' },
       { say: 'So keep every rate from 2.2% to 25%. That is the Wilson interval. It reaches further up than down, and cannot leave 0 to 100%.' },
-      { say: 'Suppose there had been no failures at all. The usual interval shrinks to a point at 0. The band still allows rates up to 13.3%.', move: 3.2 },
+      { say: 'Suppose there had been no failures at all. The usual interval shrinks to a point at 0. The band still allows rates up to 13.3%. A rule of thumb is 3 over the number of runs, as $(1 - \\frac3n)^n$ is about 5%.', move: 3.2 },
       { say: 'Set the failures and the runs. With none failed, how many runs does it take to rule out a rate of 5%?' },
     ],
     controls: [{ id: 'x', label: 'failures', min: 0, max: 10, step: 1, value: 1 }, { id: 'n', label: 'runs', min: 10, max: 120, step: 1, value: 40 }],

@@ -28,10 +28,10 @@ export default {
   4.3: {
     title: 'Compare rows by their shares',
     beats: [
-      { say: 'Six hundred support tickets. Each row is a way of getting in touch, each column how long the answer took.' },
-      { say: 'Raw counts mislead, because three times as many people wrote an email as phoned. So divide each row by its own total.', move: 3 },
+      { say: 'Six hundred support tickets. Each row is a way of getting in touch, each column how long the answer took. This is a contingency table.' },
+      { say: 'Raw counts mislead, because three times as many people wrote an email as phoned. So divide each row by its own total. That gives its conditional shares.', move: 3 },
       { say: 'Now give each row a bar of the same length, cut in proportion. This is a segmented bar chart: 70% of chats end on the same day, but 30% of emails.' },
-      { say: 'The last bar is everyone together. If the way of getting in touch made no difference, all the bars would be cut where this one is.' },
+      { say: 'The last bar is everyone together: the marginal shares. If the way of getting in touch made no difference, all the bars would be cut where this one is.' },
       { say: 'Then 45% of the 200 chats, 90 of them, would end on the same day. In fact 140 did. That surplus is what the association means.' },
       { say: 'Mind which way round. Of the chats, 70% end on the same day. Of the same-day tickets, $\\frac{140}{270} = 52\\%$ were chats.' },
       { say: 'Fade the association out and back in. At nothing, what do all the bars have in common?' },
@@ -88,8 +88,8 @@ export default {
     beats: [
       { say: 'Two things, X and Y, rise together. The cloud says so, but not why. Here are five reasons that would all give this same cloud.' },
       { say: 'X causes Y. More payload makes a request slower. If this is the reason, pushing X up moves Y.' },
-      { say: 'Y causes X. More police are sent where there is more crime. Pushing X does nothing for Y, at least not in this way.' },
-      { say: 'A third thing causes both. On hot days people buy ice cream and people swim, and some drown. Banning ice cream saves nobody.' },
+      { say: 'Y causes X: reverse causation. More police are sent where there is more crime. Pushing X does nothing for Y, at least not in this way.' },
+      { say: 'A third thing causes both. On hot days people buy ice cream and people swim, and some drown. This is confounding, and the heat is the confounder. Banning ice cream saves nobody.' },
       { say: 'The way cases were picked. A list of films keeps only those everyone loved and those everyone hated. On it, critics and audiences seem to agree far more than they do.' },
       { say: 'Chance. Compare a thousand pairs of things, and a few will move together for no reason at all.' },
       { say: 'An experiment settles it: you set X yourself, by a coin. That cuts every arrow into X. If Y still follows, X is the cause.' },

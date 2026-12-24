@@ -1,5 +1,5 @@
 // Chapter 5, second pass: every possible sample, sampling designs, what size cannot cure, confounding, what a design licenses, pairing, and logs that drop their failures.
-import { int, pick, sample, round, P, X, big, sum, mean, sd, asc, clean, range, distinct, list, num, nums, table, pickOf, fixed, Phi, SERVICES } from './kit.js';
+import { int, pick, sample, round, P, X, big, sum, mean, sd, asc, clean, range, list, num, nums, table, pickOf, fixed, Phi, SERVICES } from './kit.js';
 
 const fmt = (n) => n.toLocaleString('en-GB');
 const some = (r, n, lo, hi) => sample(r, range(hi - lo + 1, (i) => lo + i), n);
@@ -161,7 +161,7 @@ export default [
   ] },
   { id: 'leakage', name: 'Data leakage', lesson: '15.8', rungs: [
     [1550, 50, (r) => {
-      const D = int(r, 25, 300), h = pick(r, [7, 14, 30, 60, 90]), w = [int(r, 7, 30), int(r, 7, 30), int(r, 7, 30)], late = int(r, 2, 9), names = sample(r, ['Support tickets', 'Logins', 'Refund requests', 'Failed payments', 'Pages viewed', 'Complaints filed'], 3), bad = int(r, 0, 2);
+      const D = int(r, 35, 300), h = pick(r, [7, 14, 30, 60, 90]), w = [int(r, 7, 30), int(r, 7, 30), int(r, 7, 30)], late = int(r, 2, 9), names = sample(r, ['Support tickets', 'Logins', 'Refund requests', 'Failed payments', 'Pages viewed', 'Complaints filed'], 3), bad = int(r, 0, 2);
       const opts = names.map((nm, i) => `${nm} from day ${D - w[i]} to day ${i === bad ? D + late : D}`), tier = `Plan tier recorded on day ${D - int(r, 1, 20)}`;
       return pickOf(r, `A churn model is run on day ${D} of each subscription to predict whether the customer cancels during the following ${h} days. In the training table, which feature would make offline accuracy look better than the model will do in production?`, opts[bad], [...opts.filter((_, i) => i !== bad), tier],
         [`On day ${D} the model can only know what has happened up to day ${D}.`, `"${opts[bad]}" reaches ${late} days past the moment of prediction, into the period being predicted. Customers about to cancel behave differently then, so the feature partly records the outcome.`, 'This is target leakage: superb accuracy offline, and a collapse in production, where those days have not happened yet.'], { data: { D } });

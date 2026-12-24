@@ -373,13 +373,13 @@ export default {
       { say: 'So $\\vec x \\cdot A\\vec x = \\vec x \\cdot S\\vec x$. The stretching lives in the symmetric part, and the other part only turns.' },
       { say: 'Turn $\\vec x$, and change the two corners of $A$. When does the pink arrow disappear?' },
     ],
-    controls: [slider('t', 'angle of x', 0, 360, 1, 30, deg), slider('b', 'top right', -2, 2, 0.1, 1.4, n1), slider('c', 'bottom left', -2, 2, 0.1, -0.6, n1)],
+    controls: [slider('t', 'angle of x', 0, 360, 1, 30, deg), slider('b', 'top right', -2, 2, 0.2, 1.4, n1), slider('c', 'bottom left', -2, 2, 0.2, -0.6, n1)],
     draw(g, at, v) {
       const end = at(5), b = mix(1.4, v.b, end), c = mix(-0.6, v.c, end), A = [1.5, b, c, 1.1], s = (b + c) / 2, k = (b - c) / 2, S = [1.5, s, s, 1.1], K = [0, k, -k, 0], th = mix(30 + 360 * at(3), v.t, end), x = ray(th), Sx = ap(S, x), Kx = ap(K, x), Ax = ap(A, x);
       g.grid(undefined, { c: 'faint', o: 0.5 }); g.circle(O, 1, { c: 'soft', w: 1.2 }); g.line(Array.from({ length: 73 }, (_, i) => ap(A, ray(i * 5))), { c: 'yellow', w: 1.2, o: 0.35 * at(0) });
       const sp = at(2); g.arrow(O, Sx, { c: 'blue', w: 4, upto: during(sp, 0, 0.5), o: sp > 0 ? 1 : 0 }); if (sp > 0.5) g.arrow(Sx, mix(Sx, Ax, during(sp, 0.5, 1)), { c: 'pink', w: 4 }); g.arrow(O, by(1, Kx), { c: 'pink', w: 2, o: 0.5 * Math.max(at(3), 0) }); g.arrow(O, Ax, { c: 'yellow', w: 4, upto: during(at(0), 0.4, 1) }); g.arrow(O, x, { c: 'green', w: 5, upto: during(at(0), 0, 0.4) });
       if (at(3) > 0 && Math.abs(k) > 0.05) { const e = by(0.16, x), f = by(0.16 / (len(Kx) || 1), Kx); g.line([e, add(e, f), f], { c: 'ink', w: 1.5, o: at(3) }); }
-      note(g, `A = ${mat(A)}`, 14, 28, 120, { t: 44, size: 13, o: at(0) }); note(g, `S = ${mat(S)}`, 150, 28, 116, { t: 44, size: 13, c: 'blue', o: at(1) }); note(g, `K = ${mat(K)}`, 386, 28, 116, { align: 'right', t: 44, size: 13, c: 'pink', o: at(1) }); note(g, `\\vec x \\cdot A\\vec x = {${n2(dot(x, Ax))}}`, 14, 280, 130, { c: 'yellow', o: at(4) }); note(g, `\\vec x \\cdot S\\vec x = {${n2(dot(x, Sx))}}`, 386, 280, 130, { align: 'right', c: 'blue', o: at(4) });
+      note(g, `A = ${mat(A)}`, 12, 28, 118, { t: 44, size: 11.5, o: at(0) }); note(g, `S = ${mat(S)}`, 142, 28, 116, { t: 44, size: 11.5, c: 'blue', o: at(1) }); note(g, `K = ${mat(K)}`, 388, 28, 116, { align: 'right', t: 44, size: 11.5, c: 'pink', o: at(1) }); note(g, `\\vec x \\cdot A\\vec x = {${n2(dot(x, Ax))}}`, 14, 280, 130, { c: 'yellow', o: at(4) }); note(g, `\\vec x \\cdot S\\vec x = {${n2(dot(x, Sx))}}`, 386, 280, 130, { align: 'right', c: 'blue', o: at(4) });
     },
   },
   10.4: {

@@ -39,7 +39,7 @@ export default {
   10.5: {
     title: 'Is the die fair? Chi-square',
     beats: [
-      { say: 'A die is rolled 60 times. Each face should come about 10 times. The counts are 16, 7, 10, 12, 5 and 10. Too uneven for a fair die?' },
+      { say: 'A die is rolled 60 times. Each face should come about 10 times: that is the expected count. The counts are 16, 7, 10, 12, 5 and 10. Too uneven for a fair die?' },
       { say: 'For each face take the surplus over 10, square it, and divide by the 10. The square makes misses in both directions count.' },
       { say: 'Why divide? Counts wobble by about the square root of their size. To be 6 out means much when 10 were expected, and little when 1,000 were.' },
       { say: 'Add up: $\\chi^2 = 3.6 + 0.9 + 0 + 0.4 + 2.5 + 0 = 7.4$. Zero would be a perfect fit, and the larger, the worse.' },
@@ -47,7 +47,7 @@ export default {
       { say: 'The curve has 5 degrees of freedom, not 6. The counts must add up to 60, so once five are known, the sixth is forced.' },
       { say: 'For a table of two traits, ask what each cell would hold if they had nothing to do with each other: $\\frac{\\text{row total} \\times \\text{column total}}{\\text{all}}$, here $\\frac{50 \\times 40}{100} = 20$.' },
       { say: 'Then the same sum over all cells. Totals are fixed, so only (rows − 1)(columns − 1) cells are free: 1 here. With one degree of freedom, $\\chi^2$ is $z^2$.' },
-      { say: 'Change the number of ones, and the freedom of the curve. What happens to the line at 5% as the freedom grows?' },
+      { say: 'Change the number of ones, and the freedom of the curve. What happens to the line at 5% as the freedom grows? For small counts see lesson 10.13.' },
     ],
     controls: [{ id: 'k', label: 'number of ones', min: 6, max: 26, step: 1, value: 22 }, { id: 'f', label: 'degrees of freedom of the curve', min: 1, max: 12, step: 1, value: 5 }],
     draw(g, at, v) {
@@ -99,7 +99,7 @@ export default {
     title: 'F says yes. Which groups differ?',
     beats: [
       { say: 'Four server settings, and $F$ is significant. That says only that the four means are not all equal. It does not say which.' },
-      { say: 'So compare pairs. With 4 groups there are $\\frac{4 \\times 3}{2} = 6$ pairs. Draw a line for each.' },
+      { say: 'So compare pairs, which is called a post-hoc test. With 4 groups there are $\\frac{4 \\times 3}{2} = 6$ pairs. Draw a line for each.' },
       { say: 'But six tests at 5% are six chances for a false alarm. If they were independent: $1 - 0.95^6 = 26\\%$ that at least one goes off.' },
       { say: 'Tukey’s method widens every interval just enough for all six to be right together, 95% of the time.', move: 3 },
       { say: 'A pair differs when its interval keeps clear of 0. Here four do. The rest are not shown to be equal, only not told apart.' },
@@ -142,7 +142,7 @@ export default {
       { say: 'The coin was tossed 12 times. So the experiment has 12 independent pieces: take one mean for each school, and compare 6 with 6.', move: 3 },
       { say: 'Counted as 72 pupils, the error looks far smaller than it is. That is how a mere accident of schools becomes a “finding”.' },
       { say: 'On a website, people come back. So the version must stick to the person, not to the visit. Scramble the user’s number: even gives A, odd gives B.', move: 3 },
-      { say: 'The same number always gives the same version, on any server, with nothing stored. Clicks per visit still count per user: $Y$ clicks in $X$ visits.' },
+      { say: 'The same number always gives the same version, on any server, with nothing stored. Clicks per visit are trickier, a ratio of two sums: see lesson 10.17.' },
       { say: 'Set how alike the pupils of one school are. At what setting would it be fair to count all 72?' },
     ],
     controls: [{ id: 'r', label: 'likeness inside a school', min: 0, max: 0.9, step: 0.05, value: 0.2 }],

@@ -45,8 +45,8 @@ export default {
     title: 'A sample is a rough copy of the population',
     beats: [
       { say: 'The latencies a service could produce: one fixed curve, with a hard floor at zero and a long tail to the right. We never get to see it.' },
-      { say: 'Fifty requests drawn from it, as a density histogram. The outline is lumpy.' },
-      { say: 'A different fifty from the same curve. The lumps have moved, so they were luck, not structure.', move: 3.2 },
+      { say: 'Fifty requests drawn from it, as a density histogram. The whole curve has a true mean: a parameter. These fifty have a mean of their own, a statistic, which estimates it.' },
+      { say: 'A different fifty from the same curve. The lumps have moved, so they were luck, not structure. The statistic has moved too. The parameter hasn’t.', move: 3.2 },
       { say: 'Five hundred requests. Each bar holds more values, and its height settles.', move: 3.2 },
       { say: 'Five thousand. The bars hug the curve: each bar\'s area is a share of the sample, and shares settle on probabilities.', move: 3.2 },
       { say: 'The average miss between bar and curve fell by about $\\sqrt{10}$ each time the sample grew tenfold. Precision is bought with the square root of $n$.' },

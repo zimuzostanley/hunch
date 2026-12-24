@@ -31,9 +31,9 @@ export default {
     title: 'Rows are units, columns are variables',
     beats: [
       { say: 'Each row is one flight. That is the unit. Each column asks the same thing of every flight. That is a variable.' },
-      { say: 'Airline is only a name. You can count how often each one comes up, but the names have no order. Such a variable is nominal.' },
+      { say: 'Airline is only a name. You can count how often each one comes up, but the names have no order. It is a categorical variable, of the nominal kind.' },
       { say: 'Service has an order, from poor to good, but nobody can say how large the step between them is. It is ordinal.' },
-      { say: 'Bags are counted, so the values are 0, 1, 2 and nothing between. It is discrete.' },
+      { say: 'Bags are counted, so this is a numerical variable. Its values are 0, 1, 2 and nothing between: it is discrete.' },
       { say: 'A delay is measured. Between any two values another is possible. It is continuous.' },
       { say: 'Take care with the last one. Gate 12 is not twice gate 6. It is a name that happens to be written in digits.' },
       { say: 'Choose a column. An average needs equal steps between the values. For which columns would it mean something?' },
@@ -71,7 +71,7 @@ export default {
     beats: [
       { say: 'Twenty people said how they get to work. As a list, it tells you very little.' },
       { say: 'Count each answer. This is a frequency table, and the counts add up to 20.' },
-      { say: 'Divide each count by 20 to get its share. Shares add up to 1, so a small office can be compared with a large one.' },
+      { say: 'Divide each count by 20 to get its share, the relative frequency. Shares add up to 1, so a small office can be compared with a large one.' },
       { say: 'Draw each count as a bar, from zero up. Twice as many people makes a bar twice as tall: bus 8, train 4.' },
       { say: 'Names have no order of their own, so you may sort the bars by height. With bins along a number line you may not.', move: 3 },
       { say: 'Now start the axis at 2. No count has changed, but bus is drawn three times as tall as train, not twice.', move: 3 },
@@ -118,8 +118,8 @@ export default {
       { say: 'Centre: where is the middle? Half of the values lie on each side of this line.' },
       { say: 'Spread: how far apart are they? The middle half of the values fills this band.' },
       { say: 'Anything unusual? One wait lies far from all the others. Find out why before you go on.' },
-      { say: 'The name of a skew says where the tail is, not the peak. Turn it round and it is skewed left, like marks in an easy exam.', move: 3.4 },
-      { say: 'Move the tail, and split the peak in two. With two peaks, does the centre still describe a typical value?' },
+      { say: 'The name of a skew says where the tail is, not the peak. Turn it round and it is skewed left, like marks in an easy exam. No tail: symmetric. All bars level: uniform.', move: 3.4 },
+      { say: 'Move the tail, and split the peak in two. With two peaks (bimodal), does the centre still describe a typical value?' },
     ],
     controls: [{ id: 't', label: 'tail', min: -1, max: 1, step: 0.05, value: 0, format: (t) => (Math.abs(t) < 0.03 ? 'none' : t > 0 ? 'right' : 'left') }, { id: 'two', label: 'second peak', min: 0, max: 1, step: 0.05, value: 0.8 }],
     draw(g, at, v) {

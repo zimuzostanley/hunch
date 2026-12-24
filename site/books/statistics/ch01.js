@@ -120,7 +120,7 @@ export default [
         ['Merging bins moves no data, so the share of the data over the merged stretch is unchanged, and on a density scale share is area.', `Areas: $${X(h1)} \\times ${w1} + ${X(h2)} \\times ${w2} = ${X(h1 * w1 + h2 * w2)}$.`, `Spread over width $${w1 + w2}$: $${X(h1 * w1 + h2 * w2)} / ${w1 + w2} = ${X(h)}$. It is the average of the two heights weighted by width, not their sum and not their plain average.`], { near: 0.00006 });
     }],
   ] },
-  { id: 'bin-width', name: 'Choosing and testing a bin width', lesson: '1', rungs: [
+  { id: 'bin-width', name: 'Choosing and testing a bin width', lesson: '1.10', rungs: [
     [1250, 70, (r) => {
       const k = int(r, 5, 10), n = 2 ** k, R = (k + 1) * pick(r, [2, 3, 4, 5, 6, 8, 10]), c = pick(r, [3, 4, 5, 6, 10]), iqr = c * pick(r, [2, 3, 4, 5, 6, 8]), [thing, unit] = pick(r, THINGS);
       return nums(`${thing}: one data set has $n = ${n}$ values with range ${R} ${unit}. Sturges' rule uses $1 + \\log_2 n$ bins: what bin width is that? Another has $n = ${c ** 3}$ and interquartile range ${iqr} ${unit}. The Freedman-Diaconis width is $2 \\cdot \\text{IQR} \\cdot n^{-1/3}$: what is it?`, [['Sturges width', R / (k + 1)], ['Freedman-Diaconis width', (2 * iqr) / c]],

@@ -1,5 +1,5 @@
 // Chapter 12, second pass: what the model claims, residuals, the proofs, reading slopes and R squared, two regression lines, diagnostics, leverage, inference for the slope, bands, logs, and least squares as maximum likelihood.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, ss, range, list, num, nums, table, pickOf, fixed, order, verdict, plot, gauss, Phi, tc } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, ss, range, list, num, nums, table, pickOf, fixed, order, verdict, plot, gauss, Phi, tc, either } from './kit.js';
 
 export const film = { 'regression-to-the-mean': '12.1', 'prediction-intervals': '12.3' };
 
@@ -18,15 +18,15 @@ const cloud = (r, n, rho) => { const x = range(n, (i) => (i + 0.15 + 0.7 * r()) 
 
 export default [
   { id: 'regression-model', name: 'What the straight-line model says', lesson: '12.4', rungs: [
-    [1250, 55, (r) => {
-      const [xn, xu, yn, yu, things] = pick(r, XY), b0 = int(r, 5, 60), b1 = int(r, 3, 60) / 10, s = int(r, 2, 12), x = int(r, 5, 30), m = round(b0 + b1 * x, 1), x2 = x * 2;
-      return verdict(r, `In truth ${yn} in ${yu} follows $y = ${b0} + ${X(b1)}x + \\varepsilon$, where $x$ is ${xn} in ${xu} and $\\varepsilon$ is Normal with mean 0 and SD ${s}. Which statement is true?`, [
-        [`Among ${things} with $x = ${x}$, ${yn} averages ${P(m)}, with SD ${s}`, true, `At one value of $x$ the response has a whole distribution: centre $${b0} + ${X(b1)} \\times ${x} = ${X(m)}$ on the line, spread ${s}.`],
-        [`${yn[0].toUpperCase() + yn.slice(1)} is as spread out at $x = ${x}$ as at $x = ${x2}$`, true, 'The model has one $\\varepsilon$ for all $x$. The line moves the centre, never the spread.'],
-        [`Two ${things} that both have $x = ${x}$ must have the same ${yn}`, false, 'They share the same average, not the same value. Each gets its own $\\varepsilon$.'],
-        [`Over all ${things}, whatever their $x$, ${yn} has SD ${s}`, false, `${s} is the spread at a fixed $x$. Across different $x$ the line itself adds more spread.`],
-        [`Almost every one of the ${things} lies within ${s} of the line`, false, `One SD either way holds only about 68% of them. Within ${2 * s} would be about 95%.`],
-        [`A fitted line from a sample would have slope exactly ${P(b1)}`, false, `${P(b1)} is the true slope. A sample gives an estimate $b_1$ that differs from it by luck.`],
+    [1300, 60, (r) => {
+      const [xn, xu, yn, yu, things] = pick(r, XY), b0 = int(r, 5, 60), b1 = int(r, 3, 60) / 10, s = int(r, 2, 12), x = int(r, 5, 30), m = round(b0 + b1 * x, 1), x2 = x * 2, Yn = yn[0].toUpperCase() + yn.slice(1);
+      return either(r, `In truth ${yn} in ${yu} follows $y = ${b0} + ${X(b1)}x + \\varepsilon$, where $x$ is ${xn} in ${xu} and $\\varepsilon$ is Normal with mean 0 and SD ${s}. Which statement is true?`, [
+        [`Among ${things} with $x = ${x}$, ${yn} averages ${P(m)}`, `Among ${things} with $x = ${x}$, ${yn} averages ${P(round(b1 * x, 1))}`, `At one value of $x$ the response has a whole distribution, with its centre on the line: $${b0} + ${X(b1)} \\times ${x} = ${X(m)}$.`],
+        [`${Yn} is as spread out at $x = ${x}$ as at $x = ${x2}$`, `${Yn} is twice as spread out at $x = ${x2}$ as at $x = ${x}$`, 'The model has one $\\varepsilon$ for all $x$. The line moves the centre, never the spread.'],
+        [`Two ${things} that both have $x = ${x}$ may differ in ${yn}`, `Two ${things} that both have $x = ${x}$ have the same ${yn}`, 'They share the same average, not the same value. Each gets its own $\\varepsilon$.'],
+        [`Over all ${things}, whatever their $x$, the SD of ${yn} is more than ${s}`, `Over all ${things}, whatever their $x$, the SD of ${yn} is ${s}`, `${s} is the spread at a fixed $x$. Across different $x$ the line itself adds more spread.`],
+        [`About two thirds of the ${things} lie within ${s} of the line`, `About 95% of the ${things} lie within ${s} of the line`, `${s} is one SD of a Normal distribution, and one SD either way holds about 68%.`],
+        [`A line fitted to a sample would have a slope near ${P(b1)}, but not equal to it`, `A line fitted to a sample would have slope ${P(b1)} exactly`, `${P(b1)} is the true slope. A sample gives an estimate that differs from it by luck.`],
       ]);
     }],
     [1500, 80, (r) => {
@@ -69,7 +69,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'line-proofs', name: 'Proving the least squares facts', lesson: '12', rungs: [
+  { id: 'line-proofs', name: 'Proving the least squares facts', lesson: '12.10', rungs: [
     [1700, 110, (r) => {
       const [xn, , yn, , things] = pick(r, XY), n = int(r, 6, 60), a = int(r, 4, 60) / 2, b = int(r, 20, 160) / 2, A = X(a), B = X(b);
       return order('Put the derivation in order.', `For ${n} ${things} with mean ${xn} ${P(a)} and mean ${yn} ${P(b)}, the least squares slope is $b_1 = S_{xy}/S_{xx}$.`, [
@@ -114,14 +114,14 @@ export default [
   ] },
   { id: 'slope-in-words', name: 'Saying what a line means', lesson: '12.7', rungs: [
     [1300, 60, (r) => {
-      const [xn, xu, yn, yu, things] = pick(r, SEEN), b0 = int(r, 5, 60), b1 = int(r, 4, 60) / 10, lo = int(r, 5, 15), hi = lo + int(r, 10, 40), k = int(r, 2, 6), n = int(r, 3, 30) * 10;
-      return verdict(r, `From ${n} ${things} picked as they came, with ${xn} from ${lo} to ${hi} ${xu}, the fitted line for ${yn} (${yu}) is $${line(b0, b1)}$. Which statement is justified?`, [
-        [`${things[0].toUpperCase() + things.slice(1)} that differ by ${k} ${xu} in ${xn} differ by about ${P(k * b1)} ${yu} on average`, true, `That is what a slope is: ${P(b1)} ${yu} per ${per(xu)}, on average, so ${P(k * b1)} for ${k}.`],
-        [`The slope is ${P(b1)} ${yu} per ${per(xu)}`, true, 'A slope always has the units of $y$ divided by the units of $x$.'],
-        [`Adding ${k} ${xu} to one of them would change its ${yn} by ${P(k * b1)} ${yu}`, false, 'That is a claim about cause, and about a single case. The data only show how averages differ between cases that were already different.'],
-        [`${things[0].toUpperCase() + things.slice(1)} with ${xn} 0 have been seen to average ${b0} ${yu}`, false, `Nothing below ${lo} ${xu} was observed. The intercept places the line; it is not a finding about $x = 0$.`],
-        [`The correlation is ${P(b1)}`, false, 'A slope has units and can be any size. A correlation has none and stays between −1 and 1.'],
-        [`Every one of the ${things} lies on the line`, false, 'The line gives averages. Single cases scatter around it.'],
+      const [xn, xu, yn, yu, things] = pick(r, SEEN), b0 = int(r, 5, 60), b1 = int(r, 4, 60) / 10, lo = int(r, 5, 15), hi = lo + int(r, 10, 40), k = int(r, 2, 6), n = int(r, 3, 30) * 10, xm = int(r, lo + 1, hi - 1), T = things[0].toUpperCase() + things.slice(1);
+      return either(r, `From ${n} ${things} picked as they came, with ${xn} from ${lo} to ${hi} ${xu}, the fitted line for ${yn} (${yu}) is $${line(b0, b1)}$. Which statement is justified?`, [
+        [`${T} ${k} ${xu} apart in ${xn} differ by about ${P(k * b1)} ${yu} on average`, `${T} ${k} ${xu} apart in ${xn} differ by about ${P(b1)} ${yu} on average`, `The slope is ${P(b1)} ${yu} per ${per(xu)}, on average. So it is ${P(k * b1)} for ${k}.`],
+        [`Whether adding ${k} ${xu} to one of them would change its ${yn} is not shown`, `Adding ${k} ${xu} to one of them would change its ${yn} by ${P(k * b1)} ${yu}`, 'A change made to one case is a matter of cause. The data only show how averages differ between cases that were already different.'],
+        [`${T} with ${xn} ${xm} average about ${P(b0 + b1 * xm)} ${yu}`, `${T} with ${xn} 0 have been seen to average ${b0} ${yu}`, `Observations run from ${lo} to ${hi} ${xu}. The intercept places the line. It is no finding about $x = 0$.`],
+        [`The slope is in ${yu} per ${per(xu)}, and could be any size`, `The slope of ${P(b1)} is also the correlation of ${xn} and ${yn}`, 'A slope has units and can be any size. A correlation has none and stays between −1 and 1.'],
+        [`Single ${things} may lie well above or below the line`, `Each of the ${n} ${things} lies on the line, give or take rounding`, 'The line gives averages. Single cases scatter around it.'],
+        [`Measured in units ten times as large, ${xn} would have a slope of ${P(10 * b1)}`, `Measured in units ten times as large, ${xn} would still have a slope of ${P(b1)}`, 'A slope is a rise per unit. Make the unit of $x$ ten times as large, and the rise per unit is ten times as large.'],
       ]);
     }],
     [1500, 70, (r) => {
@@ -211,7 +211,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'residual-plots', name: 'Reading a residual plot', lesson: '12.5', rungs: [
+  { id: 'residual-plots', name: 'Reading a residual plot', lesson: '12.12', rungs: [
     [1350, 45, (r) => {
       const kind = int(r, 0, 3), n = 26, u = range(n, (i) => (i + 0.2 + 0.6 * r()) / n), s = int(r, 4, 30) / 10, sg = r() < 0.5 ? 1 : -1, at = int(r, 9, 16), noise = range(n, (i) => (i % 2 ? 1 : -1) * (0.15 + 0.85 * r())), wide = sum(noise.slice(-9).map(Math.abs)) / sum(noise.slice(0, 9).map(Math.abs));
       if (kind === 0 && (wide > 1.3 || wide < 0.75)) return null;
@@ -261,7 +261,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'cooks-distance', name: 'Cook’s distance', lesson: '12.2', rungs: [
+  { id: 'cooks-distance', name: 'Cook’s distance', lesson: '12.11', rungs: [
     [1500, 60, (r) => {
       const [xn, , yn, , things] = pick(r, XY), n = int(r, 12, 60), big = r() < 0.5, D = big ? int(r, 105, 240) / 100 : int(r, 1, 9) / 1000;
       return verdict(r, `In a line for ${yn} on ${xn}, fitted to ${n} ${things}, one case has Cook's distance ${P(D, 3)}. Which conclusion is right?`, big ? [
@@ -295,12 +295,15 @@ export default [
     }],
   ] },
   { id: 'slope-precision', name: 'How well the slope is known', lesson: '12.9', rungs: [
-    [1500, 55, (r) => {
-      const [xn, xu, yn] = pick(r, XY), lo = int(r, 1, 10), w = int(r, 5, 20) * 4, hi = lo + w, n = pick(r, [12, 16, 20, 24, 28, 32]), mid = lo + w / 2;
-      return pickOf(r, `You may choose ${n} values of ${xn} between ${lo} and ${hi} ${xu}, then measure ${yn} at each. You are sure the relation is a straight line with even noise. Which choice pins down the slope best?`, `${n / 2} at ${lo} and ${n / 2} at ${hi}`, [`${n} spread evenly from ${lo} to ${hi}`, `All ${n} close to ${mid}`, `${n / 2} at ${lo} and ${n / 2} at ${mid}`], [
-        'The SD of the slope is $\\sigma/\\sqrt{S_{xx}}$, so make $S_{xx} = \\sum(x_i - \\bar x)^2$ as large as possible.',
-        `Half at each end puts every value ${w / 2} from the mean: $S_{xx} = ${n} \\times ${w / 2}^2$. An even spread gives about a third of that.`,
-        'The price: with only two values of $x$ you could never see a bend. If you were not sure of the straight line, you would put some in between.',
+    [1500, 65, (r) => {
+      const [xn, xu, yn] = pick(r, XY), lo = int(r, 1, 10), w = int(r, 5, 20) * 4, hi = lo + w, n = pick(r, [12, 16, 20, 24, 28, 32]), mid = lo + w / 2, q = lo + w / 4, v = hi - w / 4, S = (pts) => { const N = sum(pts.map((p) => p[0])), m = sum(pts.map(([c, x]) => c * x)) / N; return sum(pts.map(([c, x]) => c * (x - m) ** 2)); };
+      const two = (a, x, z) => [`${a} at ${x} and ${n - a} at ${z}`, S([[a, x], [n - a, z]])], few = n / 4, all = [two(n / 2, lo, hi), two(few, lo, hi), two(n / 2, lo, mid), two(n / 2, q, v), two(n / 2, q, hi), two(2, lo, hi), two(few, lo, v), [`${n} spread evenly from ${lo} to ${hi}`, S(range(n, (i) => [1, lo + (w * i) / (n - 1)]))], [`${few} at ${lo}, ${n - 2 * few} at ${mid} and ${few} at ${hi}`, S([[few, lo], [n - 2 * few, mid], [few, hi]])]];
+      const o = sample(r, r() < 0.35 ? all : all.slice(1), 4), s = o.map((x) => x[1]), top = Math.max(...s); if (s.filter((x) => x > 0.88 * top).length > 1) return null;
+      return fixed(`You may choose ${n} values of ${xn} between ${lo} and ${hi} ${xu}, then measure ${yn} at each. You are sure the relation is a straight line with even noise. Which of these choices pins down the slope best?`, o.map((x) => x[0]), s.indexOf(top), [
+        'The SD of the slope is $\\sigma/\\sqrt{S_{xx}}$, so look for the largest $S_{xx} = \\sum(x_i - \\bar x)^2$.',
+        `In the order given, $S_{xx}$ is about ${list(s, 0)}.`,
+        'Values far apart help, and so does an even split between the two ends: with few on one side, $\\bar x$ moves over to the many.',
+        'The price of using two values only: you could never see a bend. If you weren’t sure of the straight line, you would put some in between.',
       ]);
     }],
     [1700, 90, (r) => {
@@ -334,7 +337,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'mean-or-new', name: 'The average case or the next one', lesson: '12.3', rungs: [
+  { id: 'mean-or-new', name: 'The average case or the next one', lesson: '12.13', rungs: [
     [1400, 45, (r) => {
       const [xn, xu, yn, , things] = pick(r, XY), lo = int(r, 2, 10), hi = lo + int(r, 10, 40), at = int(r, 0, 3), x0 = at === 3 ? hi + int(r, 20, 90) : int(r, lo + 1, hi - 1), n = int(r, 12, 90), one = things.replace(/s$/, '').replace(/^bu$/, 'bus');
       const text = [`the average ${yn} of all ${things} with ${xn} ${x0} ${xu}`, `the ${yn} of the next single ${one} with ${xn} ${x0} ${xu}`, `how much ${yn} differs, on average, per extra ${xu.replace(/s$/, '')}`, `the average ${yn} at ${xn} ${x0} ${xu}`][at];
@@ -405,32 +408,31 @@ export default [
         'A straight line on log-log axes is a power law. An exponential would be straight with a log on $y$ only.',
       ], plot([lo, lo + 3], [Math.floor(Math.min(a + b * lo, 0)), Math.ceil(top + 0.2)], [], pts));
     }],
-    [1850, 90, (r) => {
-      const [xn, xu, yn, yu] = pick(r, XY), m = int(r, 10, 30) / 10, x0 = int(r, 5, 80), s = int(r, 1, 4) / 10, v = 10 ** m;
-      return verdict(r, `A line was fitted to $\\log_{10}$ of ${yn} against ${xn}, with symmetric noise of SD ${s} on the log scale. At ${xn} ${x0} ${xu} it predicts ${P(m)}. Which statement is true?`, [
-        [`About half of such cases have ${yn} above ${P(v, 0)} ${yu}`, true, `$10^{${X(m)}} \\approx ${X(v, 0)}$. Half the logs lie above ${P(m)}, and taking powers of 10 keeps the order, so this is the median.`],
-        [`The average ${yn} of such cases is above ${P(v, 0)} ${yu}`, true, 'Back on the raw scale the noise multiplies. Ups are larger than downs, so the mean is above the median.'],
-        [`The average ${yn} of such cases is ${P(v, 0)} ${yu}`, false, `$10^{${X(m)}}$ is the median. The mean of the logs is not the log of the mean.`],
-        [`The average ${yn} of such cases is below ${P(v, 0)} ${yu}`, false, 'The long tail is on the right, so it pulls the mean up, not down.'],
-        [`About two thirds of such cases are within ${P(10 ** s, 1)} ${yu} of ${P(v, 0)}`, false, `The noise is a factor, not a distance: about two thirds lie between ${P(v / 10 ** s, 0)} and ${P(v * 10 ** s, 0)}.`],
-        [`The predicted ${yn} is ${P(m)} ${yu}`, false, `${P(m)} is the prediction of a logarithm.`],
+    [1800, 90, (r) => {
+      const [xn, xu, yn, yu] = pick(r, XY), m = int(r, 10, 30) / 10, x0 = int(r, 5, 80), s = int(r, 1, 4) / 10, v = 10 ** m, f = 10 ** s;
+      return either(r, `A line was fitted to $\\log_{10}$ of ${yn} against ${xn}, with Normal noise of SD ${s} on the log scale. At ${xn} ${x0} ${xu} it predicts ${P(m)}. Which statement about such cases is true?`, [
+        [`About half have ${yn} above ${P(v, 0)} ${yu}`, `About half have ${yn} above ${P(v * f, 0)} ${yu}`, `$10^{${X(m)}} \\approx ${X(v, 0)}$. Half the logs lie above ${P(m)}, and powers of 10 keep the order, so this is the median.`],
+        [`Their average ${yn} is above ${P(v, 0)} ${yu}`, `Their average ${yn} is ${pick(r, ['below', 'exactly'])} ${P(v, 0)} ${yu}`, `${P(v, 0)} is the median. On the raw scale ups are larger than downs, so the long right tail pulls the mean above it.`],
+        [`About two thirds lie between ${P(v / f, 0)} and ${P(v * f, 0)} ${yu}`, `About two thirds lie between ${P(v - f, 0)} and ${P(v + f, 0)} ${yu}`, `One SD of ${s} on the log scale is a factor of $10^{${s}} = ${X(f, 2)}$, not a distance.`],
+        [`About 1 in 6 exceed ${P(v * f, 0)} ${yu}`, `About 1 in 6 exceed ${P(v * f * f, 0)} ${yu}`, `One SD up is a log of ${P(m + s)}, which is ${P(v * f, 0)}. About 16% of a Normal distribution lie beyond one SD.`],
+        [`Going one SD up or down is a matter of multiplying or dividing by ${P(f, 2)}`, `Going one SD up or down is a matter of adding or taking away ${P(f, 2)}`, 'Adding on the log scale is multiplying on the raw one.'],
       ]);
     }],
   ] },
   { id: 'extrapolation', name: 'Beyond the data', lesson: '12.7', rungs: [
-    [1450, 60, (r) => {
-      const [xn, xu, yn, yu, things] = pick(r, XY), lo = int(r, 1, 10), hi = lo + int(r, 8, 40), k = int(r, 3, 6), x0 = hi * k, n = int(r, 10, 90), b0 = int(r, 5, 40), b1 = int(r, 5, 50) / 10, q = int(r, 88, 98) / 100, w = int(r, 4, 20);
-      return verdict(r, `A line fitted to ${n} ${things} with ${xn} between ${lo} and ${hi} ${xu} has $R^2 = ${q}$. At ${xn} ${x0} it predicts ${P(b0 + b1 * x0)} ${yu}, with a 95% prediction interval of ± ${w}. Which statement is right?`, [
-        [`The interval is right only if the line carries on as far as ${x0} ${xu}`, true, 'The formula measures doubt about the slope and the noise. It takes the straight line itself for granted.'],
-        [`Nothing in these data shows whether the relation is still straight at ${x0} ${xu}`, true, `All the evidence lies between ${lo} and ${hi}. A curve that levels off later could look just as straight there.`],
-        [`Since $R^2$ is ${q}, the line can be trusted at ${x0} ${xu}`, false, '$R^2$ describes the fit where there are data. It says nothing about elsewhere.'],
-        [`The ± ${w} already allows for being far outside the data`, false, 'It does widen with distance from $\\bar x$, but only for doubt about the slope, never for the line being the wrong shape.'],
-        [`Collecting more ${things} between ${lo} and ${hi} ${xu} would make the prediction at ${x0} safe`, false, 'More data in the same range make the slope surer. They still show nothing about what happens beyond it.'],
-        [`About 95% of ${things} at ${x0} ${xu} have been seen within ${w} of the prediction`, false, `None have been seen there: the largest ${xn} in the data is ${hi}.`],
+    [1450, 65, (r) => {
+      const [xn, xu, yn, yu, things] = pick(r, XY), lo = int(r, 1, 10), hi = lo + int(r, 8, 40), k = int(r, 3, 6), x0 = hi * k, n = int(r, 10, 90), b0 = int(r, 5, 40), b1 = int(r, 5, 50) / 10, q = int(r, 88, 98) / 100, w = int(r, 4, 20), xin = Math.round((lo + hi) / 2);
+      return either(r, `A line fitted to ${n} ${things} with ${xn} between ${lo} and ${hi} ${xu} has $R^2 = ${q}$. At ${xn} ${x0} it predicts ${P(b0 + b1 * x0)} ${yu}, with a 95% prediction interval of ± ${w}. Which statement is right?`, [
+        [`The interval holds only if the line carries on as far as ${x0} ${xu}`, `The interval holds whether or not the line carries on as far as ${x0} ${xu}`, 'The formula measures doubt about the slope and the noise. It takes the straight line itself for granted.'],
+        [`These data can’t show whether the relation is still straight at ${x0} ${xu}`, `$R^2 = ${q}$ shows that the relation is still straight at ${x0} ${xu}`, `All the evidence lies between ${lo} and ${hi}. $R^2$ describes the fit there and says nothing about elsewhere.`],
+        [`The ± ${w} allows for doubt about the slope`, `The ± ${w} allows for a bend beyond ${hi} ${xu}`, 'It does widen with distance from $\\bar x$, but only for doubt about the slope, never for the line having the wrong shape.'],
+        [`More ${things} between ${lo} and ${hi} ${xu} would leave open what happens at ${x0}`, `More ${things} between ${lo} and ${hi} ${xu} would settle what happens at ${x0}`, 'More data in the same range make the slope surer. They still show nothing about what lies beyond it.'],
+        [`A prediction at ${xin} ${xu} would stand on firmer ground`, `A prediction at ${xin} ${xu} would stand on the same ground`, `${xin} lies in the middle of the data, where the line has been checked.`],
+        [`A curve that levels off after ${hi} ${xu} could fit these data as well`, `A curve that levels off after ${hi} ${xu} is ruled out by these data`, 'Two curves that agree where there are data can part anywhere else.'],
       ]);
     }],
   ] },
-  { id: 'fitted-mean-error', name: 'How well the average is known', lesson: '12.3', rungs: [
+  { id: 'fitted-mean-error', name: 'How well the average is known', lesson: '12.13', rungs: [
     [1600, 80, (r) => {
       const [xn, xu, yn, yu, things] = pick(r, XY), n = pick(r, [4, 5, 8, 10, 16, 20, 25, 40]), m = int(r, 10, 40), d = pick(r, [-1, 1]) * int(r, 2, 9), S = int(r, 4, 40) * 10, s = int(r, 2, 12), V = s * s * (1 / n + (d * d) / S), f = (v) => P(Math.sqrt(v), 2);
       return pickOf(r, `A line for ${yn} (${yu}) is fitted to ${n} ${things} with mean ${xn} ${m} ${xu}, $S_{xx} = ${S}$ and noise SD ${s}. What is the SD of the fitted average at ${xn} ${m + d} ${xu}?`, f(V), [f((s * s) / n), f(s * s * (1 + 1 / n + (d * d) / S)), f((s * s * d * d) / S), P(s / Math.sqrt(n) + (s * Math.abs(d)) / Math.sqrt(S), 2)], [

@@ -47,7 +47,7 @@ export const gaps = {
         ]);
       }],
     ] },
-    { id: 's-runs-low', name: 'Why s itself still runs low', lesson: '2.9', rungs: [
+    { id: 's-runs-low', name: 'Why s itself still runs low', lesson: '2.11', rungs: [
       [1750, 150, (r) => {
         const x = asc(sample(r, range(40, (i) => i + 1), 3)), d = [x[1] - x[0], x[2] - x[1], x[2] - x[0]], v = (2 * sum(d.map((u) => (u * u) / 2))) / 9, e = (2 * sum(d.map((u) => u / Math.sqrt(2)))) / 9, sg = Math.sqrt(v); if (Math.min(...d) < 3) return null;
         return nums(`A population holds just ${list(x)}, equally common. Two values are drawn independently, so the same one can come twice. For a pair, $s = |x_1 - x_2|/\\sqrt2$. Over all 9 equally likely pairs, find the average of $s^2$ and the average of $s$ (2 decimal places).`, [['Average of $s^2$', v, 0.011], ['Average of $s$', e, 0.011]], [
@@ -112,8 +112,8 @@ export const gaps = {
     { id: 'bandwidth-rule', name: 'A first guess at the bandwidth', lesson: '3.2', rungs: [
       [1400, 60, (r) => {
         const s = int(r, 21, 400) / 10, n = int(r, 20, 900), h = 1.06 * s * n ** -0.2, [what, unit] = pick(r, WHAT);
-        return num(`A density curve is to be drawn from ${n} values of ${what} with SD ${P(s)} ${unit}. What bandwidth does Silverman's rule $h = 1.06\\,s\\,n^{-1/5}$ suggest, in ${unit}? Give 2 decimal places.`, h, [
-          `$${n}^{-1/5} = 1/${n}^{0.2} = ${X(n ** -0.2)}$.`, `$1.06 \\times ${X(s)} \\times ${X(n ** -0.2)} = ${X(h, 2)}$.`, 'The rule is tuned for bell-shaped data. If there are two humps, the SD is large because of the gap between them, and this $h$ smooths them together. Try half of it too.',
+        return num(`A density curve is to be drawn from ${n} values of ${what} with SD ${P(s)} ${unit}. What bandwidth does Silverman's rule $h = 1.06\\,s\\,n^{-1/5}$ suggest, in ${unit}? The fifth root of ${n} is ${P(n ** 0.2, 3)}. Give 2 decimal places.`, h, [
+          `$${n}^{-1/5}$ is one over the fifth root: $1/${X(n ** 0.2, 3)} = ${X(n ** -0.2)}$.`, `$1.06 \\times ${X(s)} \\times ${X(n ** -0.2)} = ${X(h, 2)}$.`, 'The rule is tuned for bell-shaped data. If there are two humps, the SD is large because of the gap between them, and this $h$ smooths them together. Try half of it too.',
         ], { near: Math.max(0.011, h * 0.002) });
       }],
       [1600, 60, (r) => {

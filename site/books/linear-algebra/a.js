@@ -83,7 +83,7 @@ const PYTH = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25]];
 const vectorRules = [
   [1200, 45, (r) => {
     const [a, b, n] = pick(r, PYTH), v = shuffle(r, [a, b]).map((x) => (r() < 0.5 ? -x : x)), u = full(r, 2, 5), w = full(r, 2, 5), s = full(r, 2, 4), k = pick(r, [-4, -3, -2, 2, 3]), t = pick(r, [2, 3]), yes = r() < 0.5, P1 = vec(r, 2, 6), Q1 = add(P1, by(2, full(r, 2, 3)));
-    if (par(u, w) || (u[0] === 2 && u[1] === 2)) return null;
+    if (par(u, w) || (u[0] === 2 && u[1] === 2) || !P1.some(Boolean)) return null;
     return which(r, `Let $u = ${V(u)}$, $v = ${V(v)}$ and $w = ${V(w)}$.`, [
       S(`Exactly ${yes ? 'two scalars' : 'one scalar'} $c$ make${yes ? '' : 's'} $cv$ a unit vector.`, yes, `$\\|cv\\| = |c| \\cdot ${n}$, so $c = \\pm\\frac{1}{${n}}$: one unit vector each way along the line.`, 'unitc', { v, n: yes ? 2 : 1 }),
       S(`$2u = ${V(yes ? add(u, [2, 2]) : by(2, u))}$.`, !yes, yes ? 'Scaling multiplies each entry. Adding 2 to each entry is a shift, and it changes the direction.' : 'Scaling multiplies each entry.', 'veq', { a: by(2, u), b: yes ? add(u, [2, 2]) : by(2, u) }),

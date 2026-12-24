@@ -55,11 +55,15 @@ const plain = (x) => tidy(x).replace(/[\s,]+/g, '');
 const listed = (x) => tidy(x).replace(/(\d)[\s,]+(?=\d)/g, '$1|').replace(/[\s,]+/g, '');
 /** Spacing is free, except where it separates numbers: 11 2 isn't 1 12. Run together is fine if they're all the same length. */
 const sameText = (want, given) => { if (plain(want) !== plain(given)) return false; const w = listed(want), g = listed(given); return w === g || !w.includes('|') || (!g.includes('|') && new Set(w.split('|').map((x) => x.length)).size === 1); };
+/** A number written in base 2, 8 or 16, as a BigInt; null if it isn't one. Case, spaces, underscores and a prefix such as 0x don't matter. */
+export function inBase(text, base) { const s = String(text ?? '').toLowerCase().replace(/[\s_]/g, '').replace({ 2: /^0b(?=.)/, 8: /^0o(?=.)/, 16: /^0x(?=.)/ }[base], ''); return { 2: /^[01]+$/, 8: /^[0-7]+$/, 16: /^[0-9a-f]+$/ }[base].test(s) ? BigInt(`${{ 2: '0b', 8: '0o', 16: '0x' }[base]}${s}`) : null; }
+const run2 = (x) => String(x).toLowerCase().replace(/0x|[\s_,]/g, '');
 /** Was that right? Given is a number, an order, a matrix, {angle, range}, a stake, or {line, because}. */
 export function judge(q, given) {
   if (given === null || given === undefined) return false;
   if (q.kind === 'num') return Math.abs(given - q.answer) <= (q.near ?? 1e-9);
   if (q.kind === 'nums') return q.fields.every((f, i) => Math.abs(given[i] - f.answer) <= (f.near ?? 1e-6));
+  if (q.kind === 'text' && q.base) return [q.answer, ...(q.accept ?? [])].some((x) => (q.bytes ? run2(x) === run2(given) : inBase(given, q.base) !== null && inBase(x, q.base) === inBase(given, q.base)));
   if (q.kind === 'text') return [q.answer, ...(q.accept ?? [])].some((x) => sameText(x, given));
   if (q.kind === 'pick') return given === q.right;
   if (q.kind === 'cards') return given.length === q.k && run(q.cards, given, q.starts).every((p, i) => same(p, q.goals[i]));

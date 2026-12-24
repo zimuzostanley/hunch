@@ -16,7 +16,7 @@ const signs = (y) => y.map((v) => (v ? '+' : '−')).join(' ');
 const labels = (r, p, n) => shuffle(r, [...Array(p).fill(1), ...Array(n).fill(0)]);
 
 export default [
-  { id: 'read-ml-notation', name: 'Reading machine learning notation', lesson: '15.9', rungs: [
+  { id: 'read-ml-notation', name: 'Reading machine learning notation', lesson: '15.16', rungs: [
     [1200, 45, (r) => {
       const a = int(r, -9, 9), b = int(r, -20, 40), k = int(r, 1, 9), w = r() < 0.5, g = `${k === 1 ? '' : k}(\\theta ${a < 0 ? '+' : '-'} ${Math.abs(a)})^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}`;
       if (!a || !b || a === b) return null;
@@ -26,12 +26,12 @@ export default [
         'Training is an argmin: what you keep is the parameter, not the loss it reached.',
       ]);
     }],
-    [1300, 50, (r) => {
-      const n = int(r, 2, 40) * 50, k = int(r, 5, Math.floor(n / 4)), v = P(k / n, 3), pct = pc(k / n), t = int(r, 0, 2), task = pick(r, CLS), [ask, right, wrongs, why] = [
-        [`$\\frac{1}{${n}}\\sum_{i=1}^{${n}} \\mathbf{1}[\\hat y_i \\ne y_i] = ${v}$`, `${gb(k)} of the ${gb(n)} predictions were wrong`, [`${gb(k)} of the ${gb(n)} predictions were right`, `A new case will be predicted wrongly with probability exactly ${v}`, `On average the predictions were off by ${v}`], ['The symbol $\\mathbf{1}[\\cdot]$ is 1 when the statement in brackets is true and 0 when it is not. Adding it up counts, and dividing gives a share.', 'The sum runs over the data in hand. It is an estimate of the chance for a new case, not that chance itself.']],
-        [`$E_{(x, y) \\sim p}\\,[L(f(x), y)] = ${v}$`, `Over all the cases the world could send, the average loss is ${v}`, [`Over the ${gb(n)} training cases, the average loss is ${v}`, `The loss is ${v} on the most typical case`, `No case can have a loss above ${v}`], ['The small print under $E$ says which distribution to average over. Here it is $p$, the true one, with no hat.', `An average over the ${gb(n)} training cases would be written with $\\hat p$, or as a sum divided by ${gb(n)}.`]],
-        [`$P(y = 1 \\mid x) = ${v}$`, `Of cases that look like $x$, ${pct} are positive`, [`Of positive cases, ${pct} look like $x$`, `Of all cases, ${pct} look like $x$ and are positive`, `Of all cases, ${pct} are positive`], ['Read the bar as "among". What stands to the right of it is given, so the share is taken among cases like $x$.', 'This is what a classifier estimates. Turned round, it answers a different question.']]][t];
-      return pickOf(r, `In notes on a model for ${task}, with ${gb(n)} training cases, you read ${ask}. What does it say?`, right, wrongs, why);
+    [1350, 55, (r) => {
+      const n = int(r, 2, 40) * 50, k = int(r, 5, Math.floor(n / 4)), v = P(k / n, 3), pct = pc(k / n), task = pick(r, CLS), [forms, why] = pick(r, [
+        [[[`$\\frac{1}{${n}}\\sum_{i=1}^{${n}} \\mathbf{1}[\\hat y_i \\ne y_i] = ${v}$`, `${gb(k)} of the ${gb(n)} predictions were wrong`], [`$\\frac{1}{${n}}\\sum_{i=1}^{${n}} \\mathbf{1}[\\hat y_i = y_i] = ${v}$`, `${gb(k)} of the ${gb(n)} predictions were right`], [`$P(\\hat y \\ne y) = ${v}$`, `A new case is predicted wrongly with probability ${v}`], [`$P(\\hat y = y) = ${v}$`, `A new case is predicted rightly with probability ${v}`]], 'The symbol $\\mathbf{1}[\\cdot]$ is 1 when the statement in brackets is true, and 0 when it is not. Its sum counts cases in hand. $P$ speaks of a new case, and the sum only estimates it.'],
+        [[[`$E_{(x, y) \\sim p}\\,[L(f(x), y)] = ${v}$`, `Over all the cases the world could send, the average loss is ${v}`], [`$E_{(x, y) \\sim \\hat p}\\,[L(f(x), y)] = ${v}$`, `Over the training cases, the average loss is ${v}`], [`$\\max_i L(f(x_i), y_i) = ${v}$`, `No training case has a loss above ${v}`], [`$\\min_i L(f(x_i), y_i) = ${v}$`, `No training case has a loss below ${v}`]], 'The small print under $E$ says which distribution to average over: $p$ is the true one, and $\\hat p$, with a hat, is the training data. An index $i$ runs over training cases.'],
+        [[[`$P(y = 1 \\mid x) = ${v}$`, `Of cases that look like $x$, ${pct} are positive`], [`$P(y = 1) = ${v}$`, `Of all cases, ${pct} are positive`], [`$P(\\hat y = 1 \\mid y = 1) = ${v}$`, `Of positive cases, ${pct} are called positive`], [`$P(y = 1 \\mid \\hat y = 1) = ${v}$`, `Of cases called positive, ${pct} are positive`]], 'Read the bar as “among”. What stands to the right of it is given, so the share is taken among those cases. A hat marks what the model says.']]), i = int(r, 0, 3);
+      return pickOf(r, `In notes on a model for ${task}, with ${gb(n)} training cases, you read ${forms[i][0]}. What does it say?`, forms[i][1], forms.filter((_, j) => j !== i).map((f) => f[1]), [why, `So ${forms[i][0]} says: ${forms[i][1][0].toLowerCase() + forms[i][1].slice(1)}.`]);
     }],
     [1450, 90, (r) => {
       const v = asc(sample(r, range(9), 3)), w = pick(r, [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.6, 0.3, 0.1], [0.25, 0.5, 0.25], [0.1, 0.3, 0.6], [0.4, 0.4, 0.2]]), n = pick(r, [4, 5, 8, 10]), x = range(n, () => pick(r, v)), sq = r() < 0.5, f = (u) => (sq ? u * u : u), A = sum(v.map((u, i) => f(u) * w[i])), B = mean(x.map(f)), nm = sq ? 'x^2' : 'x';
@@ -173,7 +173,7 @@ export default [
       ], { flip: true });
     }],
   ] },
-  { id: 'bias-variance-models', name: 'Bias and variance of a model', lesson: '15.1', rungs: [
+  { id: 'bias-variance-models', name: 'Bias and variance of a model', lesson: '15.17', rungs: [
     [1450, 60, (r) => {
       const s = int(r, 2, 12), rowsOf = [[int(r, 9, 30), int(r, 1, 4)], [int(r, 4, 9), int(r, 3, 7)], [int(r, 1, 4), int(r, 5, 11)], [int(r, 0, 1), int(r, 11, 30)]], e = rowsOf.map(([b, v]) => b + v + s), at = e.indexOf(Math.min(...e)), d = asc(e), task = pick(r, TASK), q = r() < 0.5, nm = [1, 3, 5, 9];
       if (d[1] === d[0]) return null;
@@ -316,12 +316,12 @@ export default [
         [`If ${pos} became ten times rarer, the AUC would fall`, false, 'It compares one of each kind, so how many there are of each does not matter. Precision would fall.'],
       ], { flip: true });
     }],
-    [1700, 60, (r) => {
-      const [d, cases] = pick(r, DET), F = int(r, 8, 80), tp = int(r, 4, F - 2), Pn = tp + int(r, 5, 60), add = r() < 0.5, one = tp / F, two = (tp + (add ? 1 : 0)) / (F + 1);
-      return fixed(`A ${d} flags its ${F} highest-scoring ${cases}, and ${tp} of them are right. There are ${Pn} positives in all. The threshold is lowered to flag one more, and that one is ${add ? 'right' : 'wrong'}. What happens?`, ['Precision and recall both rise', 'Precision falls, recall stays', 'Precision falls, recall rises', 'Precision rises, recall stays'], add ? 0 : 1, [
-        `Recall is a share of the ${Pn} positives: ${add ? `${tp + 1} instead of ${tp} are caught, so it rises` : `still ${tp}, so it stays`}.`,
-        `Precision is a share of the flags: from $${tp}/${F} = ${X(one, 4)}$ to $${tp + (add ? 1 : 0)}/${F + 1} = ${X(two, 4)}$.`,
-        'That is why a precision-recall curve zigzags: up and to the right for a hit, straight down for a false alarm. Recall never falls as the threshold is lowered.',
+    [1700, 70, (r) => {
+      const [d, cases] = pick(r, DET), F = int(r, 8, 80), tp = int(r, 4, F - 3), Pn = tp + int(r, 5, 60), add = r() < 0.5, hit = r() < 0.5, e = add ? 1 : -1, tp2 = tp + (hit ? e : 0), F2 = F + e, one = tp / F, two = tp2 / F2;
+      return fixed(`A ${d} flags its ${F} highest-scoring ${cases}, and ${tp} of them are right. There are ${Pn} positives in all. The threshold is ${add ? `lowered to flag one more, and that one is ${hit ? 'right' : 'wrong'}` : `raised so that the last one is no longer flagged. That one was ${hit ? 'right' : 'wrong'}`}. What happens?`, ['Precision and recall both rise', 'Precision and recall both fall', 'Precision falls, recall stays', 'Precision rises, recall stays'], add ? (hit ? 0 : 2) : hit ? 1 : 3, [
+        `Recall is a share of the ${Pn} positives: ${hit ? `${tp2} instead of ${tp} are caught, so it ${add ? 'rises' : 'falls'}` : `still ${tp}, so it stays`}.`,
+        `Precision is a share of the flags: from $${tp}/${F} = ${X(one, 4)}$ to $${tp2}/${F2} = ${X(two, 4)}$.`,
+        'That is why a precision-recall curve zigzags as the threshold is lowered: up and to the right for a hit, straight down for a false alarm.',
       ]);
     }],
   ] },
@@ -372,10 +372,14 @@ export default [
         'Halving the width takes four times the cases. A test set of a few hundred cannot settle a one-point gap.',
       ], { near: Math.max(1, need * 0.0101) });
     }],
-    [1700, 80, (r) => {
-      const p = int(r, 20, 90), n = int(r, 20, 300), a = int(r, 70, 90) / 100, d = int(r, 1, 4) / 100, [, cases] = pick(r, DET), B = pick(r, [1000, 2000, 5000]), k = int(r, 0, 1);
-      if (!k) return pickOf(r, `Model A has AUC ${P(a + d)} and model B has ${a}, on the same ${p + n} ${cases}: ${p} positive, ${n} negative. You want a 95% bootstrap interval for the difference. What should each of the ${gb(B)} resamples do?`, 'Draw cases, and score both models on those same cases', ['Draw cases for A, and separately draw another set of cases for B', 'Draw one of the two models by a coin for each case', `Draw ${p + n} values from the two models' pooled scores`], ['Both models were judged on the same cases. A hard case hurts both, and that shared luck cancels in the difference only if both see it.', `Positives and negatives are best drawn separately, ${p} and ${n}, to keep the balance.`, 'Then read off the middle 95% of the differences. If it leaves out zero, the gap is more than resampling noise.']);
-      return pickOf(r, `AUC ${a} was measured on ${p} positive and ${n} negative ${cases}. To find its standard error by the bootstrap, what should be resampled, ${gb(B)} times?`, `${p} positives and ${n} negatives, each with replacement from its own group`, [`The ${p * n} pairs of a positive and a negative, each pair drawn as one unit, with replacement`, `${p + n} scores, dealt at random between the two groups`, `${p + n} scores, without replacement`], [`The cases were sampled, not the pairs. One case takes part in many pairs, so the ${gb(p * n)} pairs are far from independent, and resampling them gives much too small an error.`, 'Shuffling scores between groups would build a world with no skill at all, which answers another question.', 'AUC has no short formula for its error, which is why the bootstrap is used.']);
+    [1650, 80, (r) => {
+      const p = int(r, 20, 90), n = int(r, 20, 300), a = int(r, 70, 90) / 100, d = int(r, 1, 4) / 100, [, cases] = pick(r, DET), B = pick(r, [1000, 2000, 5000]), k = int(r, 0, 2);
+      const o = ['Draw cases with replacement, and score both models on them', 'Draw cases with replacement for A, and separately for B', 'Keep the cases, and swap A’s and B’s scores on each by a coin toss', `Draw from the ${gb(p * n)} pairs of a positive and a negative, with replacement`];
+      return pickOf(r, `Model A has AUC ${P(a + d)} and model B has ${a}, ${k === 1 ? `each on its own ${p + n} ${cases}, no case shared` : `on the same ${p + n} ${cases}`}: ${p} positive, ${n} negative${k === 1 ? ' for each' : ''}. ${k === 2 ? 'You want to know how large a difference turns up by luck when the two models are equally good.' : 'You want a 95% interval for the difference.'} What should each of ${gb(B)} rounds do?`, o[[0, 1, 2][k]], o.filter((_, i) => i !== k), [
+        ['Both models were judged on the same cases. A hard case hurts both, and that shared luck cancels in the difference only if both see it.', 'The two sets of cases were drawn separately, so each has its own luck. The rounds must copy that.', 'If the models are equally good, it doesn’t matter which score came from which. Swapping by coin builds that world, on the same cases.'][k],
+        `The ${gb(p * n)} pairs are no independent cases, since each case is in many of them. Resampling pairs gives much too small an error.`,
+        k === 2 ? 'Then see what share of the rounds has a difference as large as the real one: a p-value.' : 'Draw positives and negatives separately, to keep the balance. Then read off the middle 95% of the differences.',
+      ]);
     }],
     [1800, 100, (r) => {
       const [d, cases] = pick(r, DET), A = int(r, 66, 92) / 100, p = int(r, 25, 120), n = int(r, 25, 120), s = Math.sqrt((A * (1 - A)) * (1 / p + 1 / n) / 2.2), lean = s * 0.12, zs = [-2.326, -1.96, -1.645, 1.645, 1.96, 2.326], q = zs.map((z) => round(Math.min(0.999, A + z * s - lean), 3)), claim = round(A + pick(r, [-1, 1]) * s * pick(r, [1.2, 1.4, 2.6, 3]), 2), lo = q[1], hi = q[4], out = claim < lo || claim > hi, S = (a, b, o) => `${P(a)} to ${P(b)}, which ${o ? 'rules out' : 'does not rule out'} ${claim}`, B = pick(r, [1000, 2000, 5000, 10000]);
@@ -591,7 +595,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'which-yardstick', name: 'Choosing the yardstick for a classifier', lesson: '15.10', rungs: [
+  { id: 'which-yardstick', name: 'Choosing the yardstick for a classifier', lesson: '15.18', rungs: [
     [1400, 60, (r) => {
       const [d, cases, pos] = pick(r, DET), a = pick(r, [0.1, 0.2, 0.3, 0.5]), b = pick(r, [20, 30, 40, 60]), c = int(r, 2, 90), k = int(r, 0, 3), n = int(r, 5, 90) * 100;
       const [text, why] = [
@@ -631,7 +635,7 @@ export default [
       ]);
     }],
   ] },
-  { id: 'points-to-components', name: 'From points to principal components', lesson: '15.3', rungs: [
+  { id: 'points-to-components', name: 'From points to principal components', lesson: '15.19', rungs: [
     [1500, 120, (r) => {
       const n = pick(r, [4, 5]), dev = () => { const e = range(n - 1, () => int(r, -3, 3)); return [...e, -sum(e)]; }, a = dev(), b = shuffle(r, dev()), mx = int(r, 4, 12), my = int(r, 4, 12), S = (u, v) => sum(u.map((x, i) => x * v[i])), s = [S(a, a), S(b, b), S(a, b)];
       if (Math.abs(a.at(-1)) > 4 || Math.max(...b.map(Math.abs)) > 4 || s.some((v) => !v)) return null;

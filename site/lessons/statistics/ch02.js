@@ -19,7 +19,7 @@ export default {
       { say: 'Three values are drawn. Measured from $\\mu$, their average squared distance is a fair estimate of $\\sigma^2$.' },
       { say: 'But $\\mu$ is unknown, so we measure from the sample\'s own mean. It sits in the middle of these three points, wherever they fell.', move: 3.4 },
       { say: 'The distances shrink. The sum of squares falls by exactly $n(\\bar x - \\mu)^2$, which is never negative: the sample mean hugs its own data.' },
-      { say: 'Repeat for 2000 samples and keep a running average. Dividing by $n$ settles at two thirds of the truth; dividing by $n - 1$ settles on it.', move: 4 },
+      { say: 'Repeat for 2000 samples and keep a running average. Dividing by $n$ settles at two thirds of the truth; dividing by $n - 1$, Bessel’s correction, settles on it.', move: 4 },
       { say: 'One $\\sigma^2$ goes missing because $\\bar x$ misses $\\mu$ by $\\sigma^2/n$ on average, and all $n$ points are measured from it.' },
       { say: 'Change the sample size. Where does the divide-by-$n$ average settle, and how large must $n$ be before the two lines are hard to tell apart?' },
     ],

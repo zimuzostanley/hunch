@@ -1,5 +1,5 @@
 // Chapter 3, second pass: quantile rules, box plots and ECDFs read from pictures, tails, shape, QQ plots and KDEs.
-import { int, pick, shuffle, sample, round, P, X, sum, mean, sd, asc, median, quant, clean, range, distinct, list, num, nums, table, pickOf, fixed, ord, plot, boxCurves, gauss, bell, Phi, invPhi, THINGS, SERVICES } from './kit.js';
+import { int, pick, sample, round, P, X, sum, mean, sd, asc, median, quant, clean, range, distinct, list, num, nums, table, pickOf, fixed, ord, plot, boxCurves, gauss, bell, Phi, invPhi, THINGS, SERVICES, either } from './kit.js';
 
 const some = (r, n, lo, hi) => sample(r, range(hi - lo + 1, (i) => lo + i), n);
 /** A quantile by fractional rank h, counted from 1. */
@@ -80,7 +80,7 @@ export default [
         [['Go across at height 0.5: the curve met further right has the larger median.', 'The IQR is the horizontal distance between heights 0.25 and 0.75: the flatter curve has the wider spread.', 'Go across at height 0.9: the curve met further right has the larger p90. A flatter curve can overtake at the top even from a lower median.', `Go up from ${T}: the curve that is higher there has more of its requests at or below ${T}.`][kind], `A: ${['median', 'IQR', 'p90', 'share'][kind]} about ${P(a, kind === 3 ? 2 : 0)}. B: about ${P(b, kind === 3 ? 2 : 0)}.`], { data: { mA, sA, mB, sB, kind, T }, ...plot([10, 110], [0, 1], [curve(mA, sA), curve(mB, sB)], [[mA + 0.8416 * sA, 0.8, 'A'], [mB - 0.8416 * sB, 0.2, 'B']]) });
     }],
   ] },
-  { id: 'quantile-function', name: 'The CDF read backwards', lesson: '3.5', rungs: [
+  { id: 'quantile-function', name: 'The CDF read backwards', lesson: '3.11', rungs: [
     [1350, 60, (r) => {
       const m = 5 * int(r, 2, 40), [p, name, tex, val] = pick(r, [[0.5, 'median', '\\ln 2', Math.log(2)], [0.9, 'p90', '\\ln 10', Math.log(10)], [0.99, 'p99', '2\\ln 10', 2 * Math.log(10)], [0.999, 'p99.9', '3\\ln 10', 3 * Math.log(10)], [0.75, 'upper quartile', '2\\ln 2', 2 * Math.log(2)]]), svc = pick(r, SERVICES);
       return num(`Latency on the ${svc} service is exponential with mean ${m} ms, so $F(x) = 1 - e^{-x/${m}}$. Find its ${name}, to the nearest ms. Use $\\ln 2 = 0.693$ and $\\ln 10 = 2.303$.`, m * val,
@@ -142,8 +142,8 @@ export default [
     }],
     [2000, 150, (r) => {
       const root = int(r, 2, 10), n = root * root + 1, t = int(r, 10, 60), far = t + 10 * int(r, 5, 90), svc = pick(r, SERVICES);
-      return num(`Of ${n} requests to the ${svc} service, ${n - 1} took exactly ${t} ms and one took ${far} ms. What is the sample skewness $g_1 = m_3/m_2^{3/2}$, with $m_k$ the average of $(x_i - \\bar x)^k$? Give 2 decimal places.`, (n - 2) / root,
-        [`Skewness ignores shift and scale, so use ${n - 1} values at 0 and one at 1. The mean is $1/${n}$.`, `Deviations: one of $${n - 1}/${n}$ and ${n - 1} of $-1/${n}$. So $m_2 = \\frac{${n - 1}}{${n}^2}$ and $m_3 = \\frac{${n - 1}(${n} - 2)}{${n}^3}$.`, `$g_1 = \\frac{n - 2}{\\sqrt{n - 1}} = ${n - 2}/${root} = ${X((n - 2) / root, 3)}$.`, `How far out the slow request is does not matter: ${far} ms and a million ms give the same $g_1$. One point decides it, which is why skewness of a small sample describes the data in hand and little more.`], { near: 0.011 });
+      return num(`Of ${n} requests to the ${svc} service, ${n - 1} took exactly ${t} ms and one took ${far} ms. What is the sample skewness $g_1 = m_3/m_2^{3/2}$, with $m_k$ the average of $(x_i - \\bar x)^k$? It ignores shift and scale, so you may take the values as 0 and 1. Give 2 decimal places.`, (n - 2) / root,
+        [`Use ${n - 1} values at 0 and one at 1. The mean is $1/${n}$.`, `Deviations: one of $${n - 1}/${n}$ and ${n - 1} of $-1/${n}$. So $m_2 = \\frac{${n - 1}}{${n}^2}$ and $m_3 = \\frac{${n - 1}(${n} - 2)}{${n}^3}$.`, `$g_1 = \\frac{n - 2}{\\sqrt{n - 1}} = ${n - 2}/${root} = ${X((n - 2) / root, 3)}$.`, `How far out the slow request is does not matter: ${far} ms and a million ms give the same $g_1$. One point decides it, which is why skewness of a small sample describes the data in hand and little more.`], { near: 0.011 });
     }],
   ] },
   { id: 'log-transform', name: 'Logs, ratios and the geometric mean', lesson: '3.9', rungs: [
@@ -157,12 +157,15 @@ export default [
       return nums(`After a release, the median of $\\log_{10}$ latency on the ${svc} service rose by ${P(k / 10)}. Before it, the median latency was ${b} ms. By what percentage did the median latency rise, and what is it now? Use $10^{0.1} = 1.259$.`, [['Rise (%)', 100 * (f - 1), 0.6], ['New median (ms)', b * f, Math.max(0.6, b * 0.006)]],
         [`A step of ${P(k / 10)} in $\\log_{10}$ is a factor of $10^{${k / 10}} = 1.259^{${k}} = ${X(f, 3)}$: a rise of ${P(100 * (f - 1), 1)}%, whatever the baseline.`, `Quantiles pass straight through an increasing transform, so the median itself is multiplied: $${b} \\times ${X(f, 3)} = ${X(b * f, 1)}$ ms.`]);
     }],
-    [1700, 60, (r) => {
-      const md = round(1 + r(), 2), mu = round(md + 0.02 + 0.1 * r(), 2), which = int(r, 0, 1), svc = pick(r, SERVICES), T = (v) => `${P(10 ** v, 1)} ms`;
-      const right = [`The median latency is ${T(md)}`, `The mean latency is at least ${T(mu)}`][which];
-      return pickOf(r, `Only the logs of the ${svc} latencies were kept. The median of $\\log_{10}$ latency is ${md} and the mean of $\\log_{10}$ latency is ${mu}. Which statement about the latencies in ms is certain?`, right,
-        [`The mean latency is ${T(mu)}`, `The mean latency is at most ${T(mu)}`, `The median latency is at least ${T(mu)}`, which ? `The median latency is ${T(mu)}` : `The mean latency is ${T(md)}`, which ? `The mean latency is ${T((md + mu) / 2)}` : `The median latency is ${T((md + mu) / 2)}`],
-        ['Quantiles commute with any increasing function, so 10 to the median of the logs is exactly the median.', `10 to the mean of the logs is the geometric mean, ${T(mu)}. It is not the mean, and the mean cannot be recovered from it. But the ordinary mean is never below the geometric mean.`, `${right}.`], { data: { md, mu, which } });
+    [1700, 70, (r) => {
+      const md = round(1 + r(), 2), mu = round(md + 0.03 + 0.1 * r(), 2), svc = pick(r, SERVICES), T = (v) => `${P(10 ** v, 1)} ms`;
+      return either(r, `Only the logs of the ${svc} latencies were kept, no two of them equal. The median of $\\log_{10}$ latency is ${md} and the mean of $\\log_{10}$ latency is ${mu}. Which statement about the latencies in ms is certain?`, [
+        [`The median latency is ${T(md)}`, `The median latency is ${T(mu)}`, 'A log keeps the order, so the middle value stays in the middle: 10 to the median of the logs is the median.'],
+        [`The mean latency is more than ${T(mu)}`, `The mean latency is less than ${T(mu)}`, `10 to the mean of the logs is the geometric mean, ${T(mu)}. The ordinary mean is always above it, unless all values are equal.`],
+        [`The geometric mean of the latencies is ${T(mu)}`, `The geometric mean of the latencies is ${T(md)}`, `Averaging logs and going back with $10^x$ is what a geometric mean is: ${T(mu)}.`],
+        ['The mean latency can’t be found from these two numbers', `The mean latency is ${T(mu)}`, 'The mean of the raw values depends on how the logs are spread, not only on where they lie.'],
+        [`About as many latencies lie above ${T(md)} as below it`, `About as many latencies lie above ${T(mu)} as below it`, `The point with as many above as below is the median, ${T(md)}.`],
+      ]);
     }],
   ] },
   { id: 'qq-plots', name: 'QQ plots', lesson: '3.1', rungs: [

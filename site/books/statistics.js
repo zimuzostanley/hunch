@@ -18,7 +18,8 @@ import * as c16 from './statistics/ch16.js';
 import { extra } from './statistics/more.js';
 import { gaps } from './statistics/gaps.js';
 import { seen } from './statistics/seen.js';
-import { ending } from './statistics/kit.js';
+import { ideas } from './statistics/ideas.js';
+import { ending, either } from './statistics/kit.js';
 
 // ---------- Local helpers
 const P = (x, d = 4) => String(round(x, d)).replace('-', '−'); // plain text
@@ -280,11 +281,11 @@ const ch5 = { n: 5, title: 'Sampling and study design', skills: [
       const n = 100 * pick(r, [4, 9, 16, 25, 36]), a = pick(r, [10, 20]), d = int(r, 4, 9), b = a + d, k = pick(r, [40, 50, 60, 70]), s = Math.sqrt((a * (100 - a) + b * (100 - b)) / n), wrongS = Math.sqrt(a * (100 - a) / n), page = pick(r, ['checkout', 'sign-up form', 'home page', 'search page', 'help page']), land = pick(r, ['French', 'Irish', 'Kenyan', 'Spanish', 'Danish']); if (d < 2.2 * s) return null;
       const iv = (x) => `${P(d - 1.96 * x, 1)} to ${P(d + 1.96 * x, 1)}`;
       return flawed(r, 'Which line is the first that does not hold up? If every line is sound, say so.', `A new ${page} was tested on ${land} visitors. A had the old one, B the new one.`, [
-        [`Each visitor was assigned by a coin flip, which gave ${fmt(n)} in each group.`, `Visitors could choose the old or the new ${page}, and ${fmt(n)} chose each.`, 'Without random assignment the two groups may differ before the test starts.'],
-        [`Only ${k}% of group B opened the new ${page}. Everyone assigned to B still counts as B.`, `Only ${k}% of group B opened the new ${page}, so the other ${100 - k}% of B are left out.`, 'Leaving out assigned visitors breaks the random comparison.'],
-        [`${a}% of A and ${b}% of B bought. The gap is ${d} points, a relative rise of ${P((100 * d) / a, 1)}%.`, `${a}% of A and ${b}% of B bought. The gap is ${d} points, a relative rise of ${P((100 * d) / b, 1)}%.`, 'A relative change must be measured against the old rate.'],
+        [`Each visitor was assigned by a coin flip, which gave ${fmt(n)} in each group.`, [`Visitors could choose the old or the new ${page}, and ${fmt(n)} chose each.`, `The first ${fmt(n)} visitors of the week got the old one, the next ${fmt(n)} the new one.`], ['Without random assignment the two groups may differ before the test starts.', 'People who come early in the week may differ from those who come late. Only a random draw rules that out.']],
+        [`Only ${k}% of group B opened the new ${page}. Everyone assigned to B still counts as B.`, [`Only ${k}% of group B opened the new ${page}, so the other ${100 - k}% of B are left out.`, `Only ${k}% of group B opened the new ${page}, so the other ${100 - k}% of B are counted with A.`], ['Leaving out assigned visitors breaks the random comparison.', 'Moving visitors to the other group undoes the draw: those who open a page differ from those who don’t.']],
+        [`${a}% of A and ${b}% of B bought. The gap is ${d} points, a relative rise of ${P((100 * d) / a, 1)}%.`, [`${a}% of A and ${b}% of B bought. The gap is ${d} points, a relative rise of ${P((100 * d) / b, 1)}%.`, `${a}% of A and ${b}% of B bought. The gap is ${d} points, a relative rise of ${d}%.`], ['A relative change must be measured against the old rate.', 'Points were read as percent. A relative rise is a share of the old rate.']],
         [`The standard error of the gap is ${P(s, 2)} points, so a 95% interval is ${iv(s)}.`, `The standard error of A's rate is ${P(wrongS, 2)} points, so a 95% interval for the gap is ${iv(wrongS)}.`, "The error of a gap must include the noise in both groups."],
-        [`So for ${land} visitors like these, offering the new ${page} probably raises sales.`, `So the new ${page} will raise sales by a similar amount in every country.`, 'The sample says nothing direct about visitors from other places.'],
+        [`So for ${land} visitors like these, offering the new ${page} probably raises sales.`, [`So the new ${page} will raise sales by a similar amount in every country.`, `So each ${land} visitor becomes ${d} points more likely to buy with the new ${page}.`], ['The sample says nothing direct about visitors from other places.', 'The gap is an average over the group. It may be large for some visitors and nil for others.']],
       ], ['The sample is too small for any conclusion at all.']);
     }],
   ] },
@@ -327,7 +328,7 @@ const ch6 = { n: 6, title: 'Sampling distributions and standard error', skills: 
         [`For $n$ items the total has mean $${mu}n$ and SD $${sd}\\sqrt n$.`, `Need $${mu}n + ${2 * sd}\\sqrt n \\le ${C}$. Put $m = \\sqrt n$: $${mu}m^2 + ${2 * sd}m - ${C} \\le 0$.`, `The positive root is $m \\approx ${X((-sd + Math.sqrt(sd * sd + mu * C)) / mu, 3)}$, so $n \\le ${X(((-sd + Math.sqrt(sd * sd + mu * C)) / mu) ** 2, 2)}$.`, `The largest whole number is ${n}.`]);
     }],
   ] },
-  { id: 'variance-rules', name: 'Spread of sums and differences', lesson: '16.2', rungs: [
+  { id: 'variance-rules', name: 'Spread of sums and differences', lesson: '6.8', rungs: [
     [1400, 50, (r) => {
       const [p, q, h] = pick(r, [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [20, 21, 29]]), a = pick(r, [1, 2, 3, 4, 5].filter((v) => p % v === 0)), b = pick(r, [1, 2, 3, 4, 6].filter((v) => q % v === 0)), k = pick(r, [0.5, 1, 1, 2]), minus = r() < 0.65, sx = (p / a) * k, sy = (q / b) * k, mx = int(r, 20, 90), my = int(r, 20, 90), t = (c, v) => `${c === 1 ? '' : c}${v}`;
       return num(`$X$ and $Y$ are independent. $X$ has mean ${mx} and SD ${P(sx)}, and $Y$ has mean ${my} and SD ${P(sy)}. What is the SD of $${t(a, 'X')} ${minus ? '-' : '+'} ${t(b, 'Y')}$?`, h * k,
@@ -372,12 +373,17 @@ const ch7 = { n: 7, title: 'Confidence intervals', skills: [
     }],
   ] },
   { id: 'reading-intervals', name: 'What an interval does and does not say', rungs: [
-    [1500, 60, (r) => {
-      const se = int(r, 2, 9), m = int(r, 40, 150), h = 2 * se, a = m - h, b = m + h, n = 4 * int(r, 10, 60), inn = m + pick(r, [-1, 1]) * int(r, 1, h - 1), out = r() < 0.5 ? a - int(r, 1, 6) : b + int(r, 1, 6), [thing, unit] = pick(r, THINGS);
-      const yes = [`A two-sided 5% test of the claim that the mean is ${out} would reject it`, `A two-sided 5% test of the claim that the mean is ${inn} would not reject it`, `About ${4 * n} observations should give an interval roughly ${h} wide`, `The standard error of the mean is about ${se}`, `The sample mean was ${m}`, `A 99% interval from the same data would extend above ${b}`];
-      const no = [`About 95% of all values lie between ${a} and ${b}`, `A two-sided 5% test of the claim that the mean is ${inn} would reject it`, `A two-sided 5% test of the claim that the mean is ${out} would not reject it`, `About ${2 * n} observations should give an interval roughly ${h} wide`, `The sample SD is about ${se}`, `A 99% interval from the same data would lie inside ${a} to ${b}`, `About 95% of new samples of ${n} would have a mean between ${a} and ${b}`, `There is only a 5% chance that a new value falls outside ${a} to ${b}`];
-      const right = pick(r, yes);
-      return { kind: 'pick', ask: `${thing}: from a random sample of ${n}, a 95% confidence interval for the mean is ${a} to ${b} ${unit}. Which statement is correct?`, ...choices(r, right, no), steps: [`The interval is the sample mean ${m} plus or minus about 2 standard errors, so the standard error is about ${se}, and the SD is about $${se}\\sqrt{${n}}$, far larger.`, 'It is about the mean, not about single values. Means tested at 5% are rejected exactly when they fall outside it. Its width falls like $1/\\sqrt n$.', `So the correct statement is: ${right}.`] };
+    [1500, 65, (r) => {
+      const se = int(r, 2, 9), m = int(r, 40, 150), h = 2 * se, a = m - h, b = m + h, n = 4 * int(r, 10, 60), inn = m + pick(r, [-1, 1]) * int(r, 1, h - 1), out = r() < 0.5 ? a - int(r, 1, 6) : b + int(r, 1, 6), [thing, unit] = pick(r, THINGS), T = (v, no) => `A two-sided 5% test of a mean of ${v} would ${no ? 'not ' : ''}reject it`;
+      return either(r, `${thing}: from a random sample of ${n}, a 95% confidence interval for the mean is ${a} to ${b} ${unit}. Which statement is correct?`, [
+        [T(out), T(out, 1), `Means outside the interval are rejected at 5%. ${out} lies outside.`],
+        [T(inn, 1), T(inn), `Means inside the interval are not rejected at 5%. ${inn} lies inside.`],
+        [`About ${4 * n} values should give an interval roughly ${h} wide`, `About ${2 * n} values should give an interval roughly ${h} wide`, `The interval is ${2 * h} wide now. Half the width takes four times the data.`],
+        [`The standard error of the mean is about ${se}`, `The SD of single values is about ${se}`, `Half the width, ${h}, is about 2 standard errors. The SD is about $${se}\\sqrt{${n}}$, far larger.`],
+        [`A 99% interval from the same data would extend above ${b}`, `A 99% interval from the same data would end below ${b}`, 'More confidence takes a wider interval around the same centre.'],
+        [`Fewer than 95% of single values lie between ${a} and ${b}`, `About 95% of single values lie between ${a} and ${b}`, 'The interval is about the mean. Single values spread far wider.'],
+        [`The mean of the sample was ${m}`, `The mean of the population is ${m}`, 'The interval is centred on the sample mean. Where the population mean lies is what is not known.'],
+      ]);
     }],
     [1750, 90, (r) => {
       const [p, q, h] = pick(r, [[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [4, 3, 5], [12, 5, 13], [15, 8, 17]]), k = pick(r, [0.1, 0.2, 0.5, 1]), e1 = p * k, e2 = q * k, e = h * k, a = int(r, 50, 150), d = Math.round((2.05 + r() * 0.65) * e * 10) / 10, b = round(a + d, 1); if (d >= 1.96 * (e1 + e2) || d <= 1.99 * e) return null;
@@ -622,7 +628,7 @@ const ch12 = { n: 12, title: 'Simple linear regression', skills: [
 
 // ---------- 13. Multiple and logistic regression
 const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
-  { id: 'normal-equations', name: 'Solving the normal equations', rungs: [
+  { id: 'normal-equations', name: 'Solving the normal equations', lesson: '13.12', rungs: [
     [1550, 90, (r) => {
       const n = int(r, 4, 9), x = range(n, () => int(r, 0, 6)), A = n, B = sum(x), C = sum(x.map((v) => v * v)), D = A * C - B * B, b0 = int(r, -8, 12), b1 = pick(r, [-3, -2, -1.5, -0.5, 0.5, 1, 1.5, 2, 3, 4]), u = A * b0 + B * b1, v = B * b0 + C * b1; if (!D || !clean(u, 0) || !clean(v, 0) || !b0) return null;
       return nums(`For a line fitted to ${n} points, $X^\\top X = ${texMatrix([[A, B], [B, C]])}$ and $X^\\top y = ${texMatrix([[u], [v]])}$, with the column of ones first. Find the intercept and the slope.`, [['Intercept', b0], ['Slope', b1]],
@@ -659,7 +665,7 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
         [`Odds: $${P(p1)}/${P(100 - p1)} = ${X(o1)}$ and $${P(p2)}/${P(100 - p2)} = ${X(o2)}$.`, `The log-odds are linear in $x$, so every ${step === 1 ? 'step' : `${step} units`} multiplies the odds by $${X(o2)} / ${X(o1)} = ${X(f)}$.`, `${m} more such steps: $${X(o2)} \\times ${X(f)}^{${m}} = ${X(o3)}$.`, `Probability: $${X(o3)} / ${X(1 + o3)}$, about ${P(p3, 1)}%.`], { near: 0.25, unit: '%' });
     }],
   ] },
-  { id: 'extra-predictors', name: 'The price of extra predictors', lesson: '13.6', rungs: [
+  { id: 'extra-predictors', name: 'The price of extra predictors', lesson: '13.15', rungs: [
     [1500, 60, (r) => {
       const [R2, q] = pick(r, [[0.36, 0.8], [0.64, 0.6], [0.75, 0.5], [0.84, 0.4], [0.91, 0.3], [0.96, 0.2], [0.99, 0.1], [0.51, 0.7], [0.19, 0.9]]), b = pick(r, [0.8, 1.2, 1.5, 2, 2.4, 3, 4, 5]), se = pick(r, [0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3]), v = pick(r, ['size', 'income', 'age', 'rainfall', 'speed', 'price', 'distance']); if (b / se > 4) return null;
       return nums(`In a multiple regression the coefficient of ${v} is ${b} with standard error ${se}. Regressing ${v} on the other predictors gives $R^2 = ${R2}$. Find the variance inflation factor, and the t statistic ${v} would have if it were uncorrelated with the others and all else stayed the same. Give 2 decimal places.`, [['Inflation factor', round(1 / (1 - R2), 2), 0.015], ['t statistic', round(b / (se * q), 2), 0.03]],
@@ -692,7 +698,7 @@ const ch14 = { n: 14, title: 'Likelihood, estimation and Bayes', skills: [
       return num(`Two instruments measure the same quantity $\\mu$ with independent normal errors. The first, with error SD ${s1}, gives an average of ${m1} over ${n1} reading${n1 > 1 ? 's' : ''}. The second, with error SD ${s2}, gives ${m2} over ${n2} reading${n2 > 1 ? 's' : ''}. Find the maximum likelihood estimate of $\\mu$ to 2 decimal places.`, m, [`The log-likelihood is $-\\tfrac12\\sum (x_i - \\mu)^2/\\sigma_i^2$, so each reading has weight $1/\\sigma^2$.`, `Total weights: $${n1}/${s1 * s1}$ and $${n2}/${s2 * s2}$, in the ratio $${X(w1 * s1 * s1 * s2 * s2)} : ${X(w2 * s1 * s1 * s2 * s2)}$.`, `$\\hat\\mu = \\dfrac{${X(w1 * s1 * s1 * s2 * s2)} \\times ${m1} + ${X(w2 * s1 * s1 * s2 * s2)} \\times ${m2}}{${X((w1 + w2) * s1 * s1 * s2 * s2)}} = ${X(m)}$.`], { near: 0.02 });
     }],
   ] },
-  { id: 'beta-binomial', name: 'Updating a Beta prior', rungs: [
+  { id: 'beta-binomial', name: 'Updating a Beta prior', lesson: '14.13', rungs: [
     [1350, 50, (r) => {
       const a = int(r, 1, 9), b = int(r, 1, 9), n = int(r, 5, 40), k = int(r, 0, n), [who, did] = pick(r, EVENTS), A = a + k, B = b + n - k; if (A < 2 || B < 2 || (a === b && k * 2 === n)) return null;
       return nums(`The prior for a rate is $\\text{Beta}(${a}, ${b})$. Then ${k} of ${n} ${who} ${did}. Find the mean and the mode of the posterior, to 3 decimal places. The mode of $\\text{Beta}(a, b)$ is $(a-1)/(a+b-2)$.`, [['Mean', round(A / (A + B), 3), 0.0015], ['Mode', round((A - 1) / (A + B - 2), 3), 0.0015]],
@@ -808,4 +814,4 @@ const PARTS = [c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16], MORE = { 1: m
 const REDONE = Object.assign({ 'design-flaws': { 0: [1500, 70, audit] } }, ...PARTS.map((c) => c.redone ?? {}));
 const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
 const deeper = (k) => ({ ...k, ...(FILM[k.id] ? { lesson: FILM[k.id] } : {}), rungs: k.rungs.map((g, i) => REDONE[k.id]?.[i] ?? g).map(([rating, secs, make]) => [rating, secs, ending(make, `${k.id} at ${rating}`)]) });
-export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? [])].map(deeper) })) };
+export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? []), ...(ideas[c.n] ?? [])].map(deeper) })) };

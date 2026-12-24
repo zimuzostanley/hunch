@@ -341,10 +341,12 @@
   "03-linear-combinations-span.tex > Reaching a Target $\\vec{b}$": {
    "skills": [
     "span-shape",
-    "span"
+    "span",
+    "limited-weights"
    ],
    "lessons": [
-    "3"
+    "3",
+    "3.2"
    ]
   },
   "03-linear-combinations-span.tex > When a New Vector Adds Nothing: Dependence, Previewed": {
@@ -448,7 +450,8 @@
     "angles"
    ],
    "lessons": [
-    "4"
+    "4",
+    "2.2"
    ]
   },
   "04-dot-products-length-angle.tex > A first look at projection": {
@@ -491,10 +494,12 @@
   },
   "04-dot-products-length-angle.tex > Modern application: cosine similarity": {
    "skills": [
-    "angles"
+    "angles",
+    "search-scores"
    ],
    "lessons": [
-    "4.2"
+    "4.2",
+    "4.3"
    ]
   },
   "04-dot-products-length-angle.tex > Worked summary example": {
@@ -619,10 +624,12 @@
   "05-matrices-as-machines.tex > Shears": {
    "skills": [
     "turns-flips",
-    "verbs"
+    "verbs",
+    "three-shears"
    ],
    "lessons": [
-    "5.2"
+    "5.2",
+    "5.3"
    ]
   },
   "05-matrices-as-machines.tex > The identity and the zero map": {
@@ -972,7 +979,7 @@
     "permutations"
    ],
    "lessons": [
-    "9"
+    "9.2"
    ]
   },
   "07-gaussian-elimination.tex > The full algorithm, in one place": {
@@ -1236,16 +1243,19 @@
     "lu-cost"
    ],
    "lessons": [
-    "9"
+    "7.1",
+    "9.4"
    ]
   },
   "09-lu-factorization.tex > Many right-hand sides: the real reason to factor": {
    "skills": [
     "lu",
-    "lu-cost"
+    "lu-cost",
+    "never-invert"
    ],
    "lessons": [
-    "9"
+    "9",
+    "9.4"
    ]
   },
   "09-lu-factorization.tex > Row exchanges: when a pivot is missing": {
@@ -1302,7 +1312,7 @@
     "transpose-rules"
    ],
    "lessons": [
-    "10"
+    "10.2"
    ]
   },
   "10-transposes-permutations.tex > The definition, with a picture": {
@@ -1311,7 +1321,7 @@
     "transpose-rules"
    ],
    "lessons": [
-    "10"
+    "10.2"
    ]
   },
   "10-transposes-permutations.tex > The transpose turns a column into a dot-product machine": {
@@ -1320,7 +1330,8 @@
     "transpose-rules"
    ],
    "lessons": [
-    "10"
+    "10.1",
+    "10.2"
    ]
   },
   "10-transposes-permutations.tex > The algebra of transposes": {
@@ -1754,10 +1765,12 @@
   "13-complete-solution-axb.tex > Why particular plus nullspace is everything": {
    "skills": [
     "complete",
-    "solution-sets"
+    "solution-sets",
+    "plus-c"
    ],
    "lessons": [
-    "13"
+    "13",
+    "13.3"
    ]
   },
   "13-complete-solution-axb.tex > Existence: is \\texorpdfstring{$\\vec b$}{b} in the column space?": {
@@ -1937,10 +1950,12 @@
   "14-independence-basis-dimension.tex > Dimension is well-defined": {
    "skills": [
     "independence",
-    "space-size"
+    "space-size",
+    "extend-basis"
    ],
    "lessons": [
-    "14.2"
+    "14.2",
+    "14.4"
    ]
   },
   "14-independence-basis-dimension.tex > Counting consequences": {
@@ -2443,21 +2458,25 @@
   "19-least-squares-regression.tex > Reading the normal equations for a line": {
    "skills": [
     "fitting",
-    "least-arguments"
+    "least-arguments",
+    "outliers"
    ],
    "lessons": [
     "19.4",
-    "19.1"
+    "19.1",
+    "19.7"
    ]
   },
   "19-least-squares-regression.tex > When the columns are dependent": {
    "skills": [
     "parabola-fit",
-    "projection-arguments"
+    "projection-arguments",
+    "redundant-weights"
    ],
    "lessons": [
     "18.2",
-    "19.3"
+    "19.3",
+    "19.5"
    ]
   },
   "19-least-squares-regression.tex > Worked example: fitting a line": {
@@ -2481,10 +2500,14 @@
   "19-least-squares-regression.tex > Measuring the fit: residuals and \\texorpdfstring{$R^2$}{R-squared}": {
    "skills": [
     "residuals",
-    "least-arguments"
+    "least-arguments",
+    "held-out",
+    "correlation"
    ],
    "lessons": [
-    "19.2"
+    "19.2",
+    "19.6",
+    "19.8"
    ]
   },
   "19-least-squares-regression.tex > Least squares as the engine of statistics and machine learning": {
@@ -2549,7 +2572,8 @@
     "qr-arguments"
    ],
    "lessons": [
-    "20"
+    "20",
+    "20.2"
    ]
   },
   "20-gram-schmidt-qr.tex > QR for our three-vector example": {
@@ -2573,10 +2597,12 @@
   "20-gram-schmidt-qr.tex > Why orthonormal columns make least squares easy": {
    "skills": [
     "qr-solve",
-    "qr-arguments"
+    "qr-arguments",
+    "legendre"
    ],
    "lessons": [
-    "20.3"
+    "20.3",
+    "20.4"
    ]
   },
   "20-gram-schmidt-qr.tex > Classical versus modified Gram-Schmidt": {
@@ -2656,10 +2682,12 @@
   "21-determinants-volume-sign.tex > The Product Rule: \\texorpdfstring{$\\det(\\mat{A}\\mat{B}) = \\det\\mat{A}\\,\\det\\mat{B}$}{det(AB)=detA detB}": {
    "skills": [
     "det-arguments",
-    "row-ops"
+    "row-ops",
+    "area-scale"
    ],
    "lessons": [
-    "21.2"
+    "21.2",
+    "21.4"
    ]
   },
   "21-determinants-volume-sign.tex > Putting It Together": {
@@ -2689,8 +2717,7 @@
     "cofactor-arguments"
    ],
    "lessons": [
-    "22",
-    "22.1"
+    "22.2"
    ]
   },
   "22-cofactors-cramer.tex > Cofactors and the cost of computing": {
@@ -2822,11 +2849,15 @@
   "22-cofactors-cramer.tex > When These Formulas Help, and When Elimination Wins": {
    "skills": [
     "cofactor-cost",
-    "cramer"
+    "cramer",
+    "normals",
+    "area-scale"
    ],
    "lessons": [
     "22.3",
-    "22"
+    "22",
+    "22.4",
+    "21.4"
    ]
   },
   "22-cofactors-cramer.tex > Looking Back": {
@@ -3023,11 +3054,13 @@
   "24-diagonalization.tex > The Recipe and the Cautions": {
    "skills": [
     "powers",
-    "defective"
+    "defective",
+    "resonance"
    ],
    "lessons": [
     "24.1",
-    "24.2"
+    "24.2",
+    "25.8"
    ]
   },
   "24-diagonalization.tex > Cost and intuition recap": {
@@ -3089,10 +3122,14 @@
   "25-differential-equations-matrix-exponential.tex > Stability: Reading the Future from the Eigenvalues": {
    "skills": [
     "stability",
-    "portraits"
+    "portraits",
+    "normal-modes",
+    "resting-points"
    ],
    "lessons": [
-    "25.2"
+    "25.2",
+    "25.5",
+    "25.6"
    ]
   },
   "25-differential-equations-matrix-exponential.tex > The Matrix Exponential: One Object for the Whole Flow": {
@@ -3134,19 +3171,25 @@
   },
   "25-differential-equations-matrix-exponential.tex > A Modern Application": {
    "skills": [
-    "flow-arguments"
+    "flow-arguments",
+    "rate-matrices"
    ],
    "lessons": [
-    "25"
+    "25",
+    "25.7"
    ]
   },
   "25-differential-equations-matrix-exponential.tex > The Geometry of the Flow": {
    "skills": [
     "portraits",
-    "stability"
+    "stability",
+    "resting-points",
+    "resonance"
    ],
    "lessons": [
-    "25.2"
+    "25.2",
+    "25.6",
+    "25.8"
    ]
   },
   "25-differential-equations-matrix-exponential.tex > Summary": {
@@ -3345,10 +3388,12 @@
   },
   "27-positive-definite-matrices.tex > Cholesky: the square root of a matrix": {
    "skills": [
-    "cholesky"
+    "cholesky",
+    "correlated"
    ],
    "lessons": [
-    "27.3"
+    "27.3",
+    "27.4"
    ]
   },
   "27-positive-definite-matrices.tex > Positive definiteness in optimization": {
@@ -3372,10 +3417,14 @@
   },
   "27-positive-definite-matrices.tex > A gallery of consequences": {
    "skills": [
-    "definite-arguments"
+    "definite-arguments",
+    "inertia",
+    "correlated"
    ],
    "lessons": [
-    "27.1"
+    "27.1",
+    "27.5",
+    "27.4"
    ]
   },
   "28-similarity-jordan-form.tex > Similarity: The Same Operator in a New Basis": {
@@ -3530,14 +3579,22 @@
   "28-similarity-jordan-form.tex > A Modern Application: Stability of Iterations": {
    "skills": [
     "similar-arguments",
-    "jordan-powers"
+    "jordan-powers",
+    "hump"
    ],
    "lessons": [
-    "28"
+    "28",
+    "28.3"
    ]
   },
   "28-similarity-jordan-form.tex > Putting It All Together": {
-   "skip": "a summary of the chapter, with nothing new to practise"
+   "lessons": [
+    "28.2",
+    "28.4"
+   ],
+   "skills": [
+    "schur-form"
+   ]
   },
   "28-similarity-jordan-form.tex > Looking forward: from similarity to the SVD": {
    "skip": "a pointer to the chapter on the SVD"
@@ -3643,10 +3700,12 @@
   },
   "29-singular-value-decomposition.tex > Symmetry, Eigenvalues, and the SVD": {
    "skills": [
-    "stretch-arguments"
+    "stretch-arguments",
+    "polar-form"
    ],
    "lessons": [
-    "29.1"
+    "29.1",
+    "29.6"
    ]
   },
   "29-singular-value-decomposition.tex > How It Is Computed (and Why Not the Obvious Way)": {
@@ -3853,10 +3912,14 @@
   "30-pca-and-data.tex > Eigenfaces": {
    "skills": [
     "components",
-    "pca-arguments"
+    "pca-arguments",
+    "whitening",
+    "pca-limits"
    ],
    "lessons": [
-    "30.4"
+    "30.4",
+    "30.6",
+    "30.7"
    ]
   },
   "30-pca-and-data.tex > The recipe, start to finish": {
@@ -4019,7 +4082,7 @@
     "hermitian"
    ],
    "lessons": [
-    "32.1"
+    "39.7"
    ]
   },
   "32-complex-hermitian-fourier.tex > Complex vectors and the right inner product": {
@@ -4082,6 +4145,7 @@
     "complex-arguments"
    ],
    "lessons": [
+    "26.2",
     "32.1"
    ]
   },
@@ -4124,6 +4188,7 @@
     "complex-arguments"
    ],
    "lessons": [
+    "39.7",
     "32"
    ]
   },
@@ -4197,11 +4262,13 @@
   },
   "32-complex-hermitian-fourier.tex > A unified picture": {
    "skills": [
-    "complex-arguments"
+    "complex-arguments",
+    "convolution"
    ],
    "lessons": [
     "32.1",
-    "26.2"
+    "26.2",
+    "32.5"
    ]
   },
   "32-complex-hermitian-fourier.tex > Unitary and Hermitian Matrices as the Language of Quantum Mechanics": {
@@ -4349,28 +4416,36 @@
   },
   "33-numerical-linear-algebra.tex > Conjugate gradient": {
    "skills": [
-    "conjugate"
+    "conjugate",
+    "preconditioning"
    ],
    "lessons": [
-    "33.5"
+    "33.5",
+    "33.11"
    ]
   },
   "33-numerical-linear-algebra.tex > The power method: finding the top eigenvalue": {
    "skills": [
-    "power-method"
+    "power-method",
+    "inverse-iteration",
+    "qr-algorithm"
    ],
    "lessons": [
-    "33.7"
+    "33.7",
+    "33.9",
+    "33.10"
    ]
   },
   "33-numerical-linear-algebra.tex > Practical warnings to carry with you": {
    "skills": [
     "backward-error",
-    "cancel-digits"
+    "cancel-digits",
+    "near-zero"
    ],
    "lessons": [
     "33.1",
-    "33.2"
+    "33.2",
+    "33.12"
    ]
   },
   "33-numerical-linear-algebra.tex > The computational horizon: where numerical precision meets learning": {
@@ -4576,8 +4651,7 @@
     "fitting"
    ],
    "lessons": [
-    "34",
-    "34.1"
+    "34"
    ]
   },
   "34-linear-algebra-of-machine-learning.tex > Backpropagation: the multivariable chain rule as matrix multiplication": {
@@ -4660,16 +4734,19 @@
     "learning-arguments"
    ],
    "lessons": [
-    "29"
+    "16",
+    "29.4"
    ]
   },
   "34-linear-algebra-of-machine-learning.tex > Low-rank approximation: keep the loud directions": {
    "skills": [
     "low-rank",
-    "learning-arguments"
+    "learning-arguments",
+    "thin-tables"
    ],
    "lessons": [
-    "29.4"
+    "29.4",
+    "34.9"
    ]
   },
   "34-linear-algebra-of-machine-learning.tex > Principal component analysis": {
@@ -4699,6 +4776,7 @@
     "network-arguments"
    ],
    "lessons": [
+    "35.8",
     "35.1"
    ]
   },
@@ -4708,7 +4786,7 @@
     "network-arguments"
    ],
    "lessons": [
-    "35.1"
+    "35.8"
    ]
   },
   "35-graphs-networks-markov.tex > Directed graphs and the adjacency matrix that is not symmetric": {
@@ -4717,15 +4795,18 @@
     "network-arguments"
    ],
    "lessons": [
-    "35.1"
+    "35.8",
+    "35.3"
    ]
   },
   "35-graphs-networks-markov.tex > The incidence matrix: edges meet nodes": {
    "skills": [
-    "incidence"
+    "incidence",
+    "loop-currents"
    ],
    "lessons": [
-    "35.2"
+    "35.2",
+    "35.5"
    ]
   },
   "35-graphs-networks-markov.tex > The graph Laplacian": {
@@ -4769,10 +4850,12 @@
   "35-graphs-networks-markov.tex > The Fiedler value: how well connected?": {
    "skills": [
     "laplacian-flow",
-    "network-arguments"
+    "network-arguments",
+    "spectral-groups"
    ],
    "lessons": [
-    "35.4"
+    "35.4",
+    "35.6"
    ]
   },
   "35-graphs-networks-markov.tex > Weighted graphs": {
@@ -4831,10 +4914,12 @@
   "35-graphs-networks-markov.tex > Two snags and the ``teleport'' that fixes both": {
    "skills": [
     "markov",
-    "network-arguments"
+    "network-arguments",
+    "cheap-jump"
    ],
    "lessons": [
-    "35.3"
+    "35.3",
+    "35.7"
    ]
   },
   "35-graphs-networks-markov.tex > The power method: how it is computed": {
@@ -4859,7 +4944,8 @@
     "extrema"
    ],
    "lessons": [
-    "36.1"
+    "36.2",
+    "36.3"
    ]
   },
   "36-optimization-quadratic-forms.tex > Quadratic forms: \\texorpdfstring{$\\vec{x}\\T\\mat{A}\\vec{x}$}{x'Ax}": {
@@ -4944,7 +5030,8 @@
     "extrema"
    ],
    "lessons": [
-    "36.1"
+    "36.2",
+    "19.4"
    ]
   },
   "36-optimization-quadratic-forms.tex > Least squares is the gradient of a bowl": {
@@ -4962,6 +5049,7 @@
     "extrema"
    ],
    "lessons": [
+    "36",
     "36.1"
    ]
   },
@@ -5021,10 +5109,12 @@
   },
   "36-optimization-quadratic-forms.tex > A worked two-dimensional quadratic program": {
    "skills": [
-    "nearest-allowed"
+    "nearest-allowed",
+    "support-vectors"
    ],
    "lessons": [
-    "36.5"
+    "36.5",
+    "36.6"
    ]
   },
   "36-optimization-quadratic-forms.tex > Putting it together: a worked classification": {
@@ -5104,10 +5194,12 @@
   "37-connections-groups-tensors-functional.tex > The determinant is an alternating multilinear form": {
    "skills": [
     "symmetry-arguments",
-    "det-arguments"
+    "det-arguments",
+    "levi-civita"
    ],
    "lessons": [
-    "37.5"
+    "37.5",
+    "37.7"
    ]
   },
   "37-connections-groups-tensors-functional.tex > Functional analysis: linear algebra in infinitely many dimensions": {
@@ -5331,6 +5423,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
+    "39.6",
     "39.1"
    ]
   },
@@ -5340,7 +5433,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
-    "39.1"
+    "39.6"
    ]
   },
   "39-appendix-sums-complex-calculus.tex > Four closed-form sums worth memorizing": {
@@ -5358,8 +5451,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
-    "39.1",
-    "39.2"
+    "39.6"
    ]
   },
   "39-appendix-sums-complex-calculus.tex > Complex Numbers: Rotation Made into Arithmetic": {
@@ -5369,6 +5461,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
+    "39.7",
     "39"
    ]
   },
@@ -5379,7 +5472,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
-    "39"
+    "39.7"
    ]
   },
   "39-appendix-sums-complex-calculus.tex > Arithmetic: add like vectors, multiply by rotating": {
@@ -5389,7 +5482,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
-    "39"
+    "39.7"
    ]
   },
   "39-appendix-sums-complex-calculus.tex > Polar form and Euler's formula": {
@@ -5399,6 +5492,7 @@
     "toolkit-arguments"
    ],
    "lessons": [
+    "39.7",
     "39"
    ]
   },

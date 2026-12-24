@@ -17,7 +17,7 @@ export default {
   15.7: {
     title: 'Fit, choose, report: three sets of data',
     beats: [
-      { say: 'You have twenty settings of a model. Two questions: which is best, and how good is it? The cases used for fitting can answer neither.' },
+      { say: 'You have twenty settings of a model (its hyperparameters). Two questions: which is best, and how good is it? The cases used for fitting can answer neither.' },
       { say: 'So cut the data in three. The first part fits each setting. The second chooses among them. The third stays locked away for the report.' },
       { say: 'Suppose all twenty are equally good: 75% right in truth. Scored on 200 cases, they scatter around 75% by luck alone.' },
       { say: 'You choose the highest. Its score looks very good, well above 75%. That is not skill. It is the luckiest of twenty.' },
@@ -37,7 +37,7 @@ export default {
   15.8: {
     title: 'When the answer leaks in',
     beats: [
-      { say: 'The wall between training and test stands for the day you go live. What the model knows must come from its own side only. If something gets across, the score is too good.' },
+      { say: 'The wall between training and test stands for the day you go live. What the model knows must come from its own side only. If something gets across, that is data leakage, and the score is too good.' },
       { say: 'Leak one: a column that is only known later. You predict on day 40 who will cancel. “Refund paid” is filled in on day 60. In use it would be empty.' },
       { say: 'Leak two: the same person on both sides. Each colour is one patient with three scans. Shuffled, the model can recognise people instead of illness.' },
       { say: 'So split by person: all scans of one patient go to the same side. With dates, train on the past and test on what came later.', move: 3.4 },
@@ -57,7 +57,7 @@ export default {
     title: 'The loss you see and the loss you want',
     beats: [
       { say: 'A tiny model: $\\hat y = \\theta x$. The only thing to choose is the slope $\\theta$. Each case has a loss, here the squared miss $(y - \\theta x)^2$.' },
-      { say: 'Average the losses over your cases. Every $\\theta$ gives one number, the training risk $\\hat R(\\theta)$. Plotted, it is the yellow bowl.' },
+      { say: 'Average the losses over your cases. Every $\\theta$ gives one number, the training risk or empirical risk $\\hat R(\\theta)$. Plotted, it is the yellow bowl.' },
       { say: 'Its lowest place is $\\hat\\theta = \\operatorname{argmin}\\hat R(\\theta)$. Argmin answers “where”, not “how low”. Fitting means finding this place.' },
       { say: 'What you really want is the average over every case the world could send, $R(\\theta)$, in green. Its lowest place is $\\theta^\\star$. You never get to see it.' },
       { say: 'You choose on yellow and pay on green. At $\\hat\\theta$ yellow tends to be lower, since it was fitted to just these cases. The gap is the price.' },
@@ -97,7 +97,7 @@ export default {
     beats: [
       { say: 'Model A is right on 340 of 400 test cases: 85%. Another 400 cases would have given a slightly other share. So the score is an estimate.' },
       { say: 'It is a proportion, so $\\text{SE} = \\sqrt{\\frac{0.85 \\times 0.15}{400}} = 1.8$ points. The 95% interval is 85 ± 3.5, from 81.5% to 88.5%.' },
-      { say: 'A score like the AUC has no such short formula. Draw the test cases again with replacement, 200 times, and take the middle 95% of the results.' },
+      { say: 'A score like the AUC has no such short formula. Draw the test cases again with replacement, 200 times, and take the middle 95% of the results. To compare two models, redraw the same cases for both.' },
       { say: 'Model B gets 82% on the same cases. The two intervals overlap widely. So is there no telling them apart? Not so fast.' },
       { say: 'Here are all 400 cases. On most, both are right, or both wrong. These say nothing about which is better. Only the disagreements do: 22 for A, 10 for B.' },
       { say: 'If both were equally good, each disagreement would be a coin toss. $z = \\frac{22 - 10}{\\sqrt{22 + 10}} = 2.1$, beyond 1.96. This is McNemar’s test.' },
@@ -114,11 +114,11 @@ export default {
     title: 'The bell over two features',
     beats: [
       { say: 'Two features, each a bell of its own, and independent. Seen from above, the hill has round contours. Along one ring, all points are equally likely.' },
-      { say: 'Give the first a larger spread. The rings become ellipses, longer along that axis. The variances stand on the diagonal of $\\Sigma$.', move: 3 },
-      { say: 'Let them go together. The ellipses tilt. The covariance stands off the diagonal, twice: here $0.7 \\times 2 \\times 1 = 1.4$.', move: 3 },
+      { say: 'Give the first a larger spread. The rings become ellipses, longer along that axis. The variances stand on the diagonal of the covariance matrix $\\Sigma$.', move: 3 },
+      { say: 'Let them go together. The ellipses tilt, and their axes are the eigenvectors of lesson 15.19. The covariance stands off the diagonal, twice: here $0.7 \\times 2 \\times 1 = 1.4$.', move: 3 },
       { say: 'The rings lie at distance 1 and 2, measured in the spreads of this cloud. Within the first are 39% of the points, within the second 86%.' },
       { say: 'Look at the two crosses. Both are equally far from the middle on paper. But the red one goes against the tilt: it lies far outside, and is strange.' },
-      { say: 'Seen from one side, the cloud is an ordinary bell again. That holds from every direction: each weighted sum of the two features is Normal.' },
+      { say: 'Seen from one side, the cloud is an ordinary bell again. That holds from every direction: each weighted sum of the two is Normal. This is what makes it a multivariate Normal.' },
       { say: 'Set the correlation and the first spread. What happens to the red cross when the correlation turns negative?' },
     ],
     controls: [{ id: 'r', label: 'correlation', min: -0.95, max: 0.95, step: 0.05, value: -0.6 }, { id: 's', label: 'SD of the first', min: 0.5, max: 2.5, step: 0.1, value: 1.5 }],
@@ -134,7 +134,7 @@ export default {
     beats: [
       { say: 'Across: the coefficient that plain least squares gives. Up: what you report. Without a penalty nothing changes, and all lie on the diagonal.' },
       { say: 'Ridge minimises $(\\beta - b)^2 + \\lambda\\beta^2$. Set the slope to 0: $\\beta = \\frac{b}{1 + \\lambda}$. With $\\lambda = 1$ every coefficient is halved. None becomes 0.', move: 3 },
-      { say: 'Lasso minimises $(\\beta - b)^2 + \\lambda|\\beta|$. It pulls each one by the same amount, $\\lambda/2$. Those smaller than that become exactly 0.', move: 3 },
+      { say: 'Lasso minimises $(\\beta - b)^2 + \\lambda|\\beta|$. It pulls each one by the same amount, $\\lambda/2$. Those smaller than that become exactly 0. This is soft thresholding.', move: 3 },
       { say: 'So ridge takes most from the large ones. Lasso takes the same from each, and throws small ones out: it also chooses among predictors.' },
       { say: 'Units matter now. Per km the coefficient is −3, per metre −0.003, for the same model. Squared, the second costs almost nothing, so it is hardly shrunk.' },
       { say: 'So first bring every predictor to mean 0 and SD 1, with figures from the training part. And never penalise the intercept.' },

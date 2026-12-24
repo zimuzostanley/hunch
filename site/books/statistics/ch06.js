@@ -1,5 +1,5 @@
 // Chapter 6, second pass: variance rules at work, sampling distributions listed in full, SD against SE, the root-n law and where it stops, proportions, the shape of the mean, differences, the median, and finite populations.
-import { int, pick, sample, round, P, X, sum, mean, ss, asc, clean, range, list, num, nums, table, pickOf, fixed, order, flawed, verdict, plot, Phi } from './kit.js';
+import { int, pick, sample, round, P, X, sum, mean, ss, asc, clean, range, list, num, nums, table, pickOf, fixed, order, flawed, plot, Phi, either, gb } from './kit.js';
 
 const fmt = (n) => n.toLocaleString('en-GB');
 const WHAT = [['latency', 'ms', 'requests'], ['delivery time', 'minutes', 'orders'], ['basket value', 'pounds', 'baskets'], ['session length', 'minutes', 'sessions'], ['recovery time', 'days', 'patients'], ['build time', 'seconds', 'builds'], ['call length', 'minutes', 'calls']];
@@ -12,7 +12,7 @@ const meanOfExp = (n, t, x) => (x <= 0 ? 0 : Math.exp((n - 1) * Math.log(x) - (x
 export const film = { 'standard-error': '6', 'sample-mean-odds': '6.1', 'variance-rules': '6' };
 
 export default [
-  { id: 'combining-variables', name: 'Variance rules at work', lesson: '16.2', rungs: [
+  { id: 'combining-variables', name: 'Variance rules at work', lesson: '6.8', rungs: [
     [1200, 60, (r) => {
       const s = int(r, 2, 9), a = int(r, 2, 6), b = int(r, 1, 20), w = int(r, 2, 40);
       return nums(`$\\operatorname{Var}(X) = ${s * s}$. Find the variance and the standard deviation of $${a}X + ${b}$. Then, for $Y$ independent of $X$ with $\\operatorname{Var}(Y) = ${w}$, find $\\operatorname{Var}(X - Y)$.`, [[`Var(${a}X + ${b})`, a * a * s * s], [`SD(${a}X + ${b})`, a * s], ['Var(X − Y)', s * s + w]], [
@@ -96,15 +96,14 @@ export default [
         `Measured against the SE it would look ${P((x - m) / e, 1)} errors out, wildly unusual, and that reading is wrong. The ± describes the mean, not the individuals.`,
       ]);
     }],
-    [1700, 60, (r) => {
-      const n = pick(r, SQUARES.slice(2)), q = Math.sqrt(n), e = int(r, 2, 9) / 10, m = int(r, 100, 400) / 10, sdv = round(e * q, 2), [what, unit, things] = pick(r, WHAT), forMean = r() < 0.5;
-      const ask = `A paper reports "mean ${what} ${P(m)} ± ${P(e)} ${unit} (SE), $n = ${n}$" from a random sample of ${things}. Which statement does this support?`;
-      return forMean ? pickOf(r, ask, `The population mean is probably between ${P(m - 2 * e, 1)} and ${P(m + 2 * e, 1)} ${unit}`, [`About 95% of ${things} fall between ${P(m - 2 * e, 1)} and ${P(m + 2 * e, 1)} ${unit}`, `Individual ${things} typically differ from the mean by about ${P(e)} ${unit}`, `With ${4 * n} ${things}, individual values would vary half as much`], [
-        `The ± is a standard error: it says how far the sample mean of ${n} is likely to be from the population mean. Two SEs either side gives ${P(m - 2 * e, 1)} to ${P(m + 2 * e, 1)} for the mean.`,
-        `Individuals vary by the SD, $${X(e)} \\times \\sqrt{${n}} = ${X(sdv)}$ ${unit}, and no sample size changes that.`,
-      ]) : pickOf(r, ask, `Individual ${things} typically differ from the mean by about ${P(sdv)} ${unit}`, [`Individual ${things} typically differ from the mean by about ${P(e)} ${unit}`, `The sample mean is typically about ${P(sdv)} ${unit} from the population mean`, `With ${4 * n} ${things}, individual values would differ from the mean by about ${P(sdv / 2)} ${unit}`], [
-        `Undo the division: SD $= \\text{SE} \\times \\sqrt{n} = ${X(e)} \\times ${q} = ${X(sdv)}$ ${unit}. That is how much individuals vary.`,
-        `The sample mean itself is only about ${P(e)} ${unit} from the truth. More data narrows that, and leaves the spread of individuals where it is.`,
+    [1700, 70, (r) => {
+      const n = pick(r, SQUARES.slice(2)), q = Math.sqrt(n), e = int(r, 2, 9) / 10, m = int(r, 100, 400) / 10, s = round(e * q, 2), [what, unit, things] = pick(r, WHAT), a = P(m - 2 * e, 1), b = P(m + 2 * e, 1);
+      return either(r, `A paper reports “mean ${what} ${P(m)} ± ${P(e)} ${unit} (SE), $n = ${n}$” from a random sample of ${things}. Which statement does this support?`, [
+        [`The population mean is probably between ${a} and ${b} ${unit}`, `About 95% of all ${things} are between ${a} and ${b} ${unit}`, `Two standard errors either side of ${P(m)} give a range for the mean, not for single ${things}.`],
+        [`Single ${things} typically differ from the mean by about ${P(s)} ${unit}`, `Single ${things} typically differ from the mean by about ${P(e)} ${unit}`, `Undo the division: SD $= \\text{SE} \\times \\sqrt{n} = ${X(e)} \\times ${q} = ${X(s)}$. That is how much single ${things} vary.`],
+        [`The sample mean is typically about ${P(e)} ${unit} from the population mean`, `The sample mean is typically about ${P(s)} ${unit} from the population mean`, `How far a mean strays is what a standard error says: ${P(e)} ${unit}.`],
+        [`With ${4 * n} ${things} the SE would be about ${P(e / 2, 2)} ${unit}`, `With ${4 * n} ${things} the SE would be about ${P(e / 4, 3)} ${unit}`, 'Four times the data halve the standard error.'],
+        [`With ${4 * n} ${things} the SD would still be about ${P(s)} ${unit}`, `With ${4 * n} ${things} the SD would be about ${P(s / 2)} ${unit}`, `More data pin down the mean. They don’t make single ${things} more alike.`],
       ]);
     }],
   ] },
@@ -263,13 +262,14 @@ export default [
         'That 57% is the price of the median for Normal data. What it buys is indifference to wild values.',
       ]);
     }],
-    [1600, 60, (r) => {
-      const m = int(r, 20, 80), s = int(r, 3, 10), k = pick(r, [2, 3, 4]), steepA = r() < 0.5, sA = steepA ? s : k * s, sB = steepA ? k * s : s, lo = m - 2.6 * k * s, hi = m + 2.6 * k * s, cdf = (sg) => range(81, (i) => { const x = lo + ((hi - lo) * i) / 80; return [x, Phi((x - m) / sg)]; }), tag = m + 1.1 * k * s, n = pick(r, [50, 100, 200, 400]);
-      return fixed(`The curves are the cumulative distribution functions of two populations with the same median, ${m}. A sample of ${n} is drawn from each and its median reported. Which sample median is the more precise?`, [`A's: its standard error is about 1/${k} of B's`, `B's: its standard error is about 1/${k} of A's`, 'Neither: same median and same $n$ give the same standard error', 'It cannot be told from these curves'], steepA ? 0 : 1, [
-        `The fraction of a sample falling below the true median wobbles around 0.5 by about $0.5/\\sqrt{n}$, the same for both populations. That wobble is vertical.`,
-        `Read it across to each curve and down to the axis. Through the steep curve it covers a narrow range of values; through the flat one a wide range. Near ${m}, ${steepA ? 'A' : 'B'} climbs about ${k} times as fast.`,
-        `The slope of the CDF at the median is the density there, $f(m)$, and $\\text{SE(median)} \\approx \\frac{1}{2 f(m)\\sqrt{n}}$. Data crowded round the median pin it down.`,
-      ], plot([round(lo, 1), round(hi, 1)], [0, 1], [cdf(sA), cdf(sB)], [[tag, Phi((tag - m) / sA), 'A'], [tag, Phi((tag - m) / sB), 'B']]));
+    [1600, 75, (r) => {
+      const m = int(r, 20, 80), s = int(r, 3, 10), k = pick(r, [2, 3, 4]), steepA = r() < 0.5, sA = steepA ? s : k * s, sB = steepA ? k * s : s, lo = m - 2.6 * k * s, hi = m + 2.6 * k * s, cdf = (sg) => range(81, (i) => { const x = lo + ((hi - lo) * i) / 80; return [x, Phi((x - m) / sg)]; }), n = pick(r, [50, 100, 200, 400]), kind = pick(r, [0, 0, 1, 1, 2]);
+      const flat = kind === 0 ? n : kind === 1 ? k * k * n : 4 * k * k * n, nA = steepA ? n : flat, nB = steepA ? flat : n, right = kind === 1 ? 2 : (kind === 0) === steepA ? 0 : 1, [st, fl] = steepA ? ['A', 'B'] : ['B', 'A'];
+      return fixed(`The curves are the cumulative distribution functions of two populations with the same median, ${m}. The steeper curve is ${st}'s, and climbs ${k} times as fast there. The median of ${gb(nA)} random values from A is compared with the median of ${gb(nB)} from B. Which is the more precise?`, [`A's median`, `B's median`, 'Neither: their standard errors are about equal', 'It cannot be told without the SDs of the populations'], right, [
+        'The share of a sample that falls below the true median wobbles around 0.5 by about $0.5/\\sqrt{n}$. Read that wobble across to the curve and down to the axis: a steep curve turns it into a narrow range of values, a flat one into a wide range.',
+        `The slope of the curve at the median is the density $f(m)$, so $\\text{SE} \\approx \\frac{1}{2 f(m)\\sqrt{n}}$. At equal sizes, ${fl}'s standard error would be ${k} times ${st}'s.`,
+        kind === 0 ? `The sizes are equal, so ${st} is the more precise.` : `${fl} has ${flat / n} times as many values, which divides its standard error by $\\sqrt{${flat / n}} = ${Math.sqrt(flat / n)}$. ${kind === 1 ? `That makes up exactly for the factor ${k}.` : `That more than makes up for the factor ${k}: ${fl}'s is half of ${st}'s.`}`,
+      ], plot([round(lo, 1), round(hi, 1)], [0, 1], [cdf(sA), cdf(sB)]));
     }],
     [1800, 120, (r) => {
       const kind = int(r, 0, 2), n = pick(r, [64, 100, 144, 225, 400, 900]), q = Math.sqrt(n), w = int(r, 2, 15) * 4, b = int(r, 2, 20), a = int(r, 0, 50);
@@ -357,18 +357,17 @@ export default [
       ][at];
       return pickOf(r, `A sample of ${n} ${things} has mean ${what} with SD ${s} ${unit}. Suppose you ${change}. What happens to the SD of single values, and to the SE of the mean?`, right, [both(same, dn(k)), both(same, same), both(up2, up2), both(up2, same), both(dn(k), dn(k)), both(same, dn(k * k))].filter((x) => x !== right), [why, 'Ask of each quantity what it describes. The SD describes single values; the SE describes the mean of a whole sample, and only the SE knows how many there were.']);
     }],
-    [1600, 70, (r) => {
+    [1600, 75, (r) => {
       const n = pick(r, [16, 25, 36, 64, 100, 144, 400]), s = int(r, 5, 60), m = 5 * int(r, 20, 90), q = Math.sqrt(n), se = s / q, N = 4 * n, [what, unit, things] = pick(r, WHAT);
-      return verdict(r, `The population of ${what} has mean ${m} ${unit} and SD ${s} ${unit}, and a long right tail. You average ${n} independent ${things}. Which statement is true?`, [
-        [`Over many such samples, the mean of the sample means is ${m}`, true, `$E[\\bar X] = \\mu = ${m}$ for any shape and any $n$. No Normal curve is needed for that.`],
-        [`Over many such samples, the means have SD ${P(se, 2)}`, true, `$\\sigma/\\sqrt{n} = ${s}/${q} = ${X(se, 2)}$ holds for any shape, given independent draws.`],
-        [`Averaging ${N} instead would leave means half as spread out`, true, `$\\sqrt{${N}} = 2 \\times ${q}$, so the standard error halves.`],
-        [`Means of ${n} are less lopsided than single values`, true, `The skewness of the mean is the population skewness divided by $\\sqrt{${n}} = ${q}$.`],
-        [`A histogram of ${N} single values would look closer to Normal than one of ${n}`, false, 'More single values trace the population more faithfully, long tail included. It is the mean that becomes Normal, not the data.'],
-        [`Over many such samples, the means have SD ${P(s / n, 2)}`, false, `The SD is divided by $\\sqrt{n}$, not by $n$: ${P(se, 2)}, not ${P(s / n, 2)}.`],
-        [`The formula $${s}/${q}$ for the standard error fails, because the population is skewed`, false, 'The variance rules never mention shape. Skewness matters only for whether the Normal curve gives good probabilities.'],
-        [`If the first ${q} values run high, the rest will tend to run low to compensate`, false, 'Independent values have no memory. An early excess is diluted by later data, never repaid.'],
-        [`A single value is about as likely as the sample mean to land within ${P(se, 2)} of ${m}`, false, `Single values spread ${s}, which is ${q} times as far as the means do. The mean is far more likely to be that close.`],
+      return either(r, `The population of ${what} has mean ${m} ${unit} and SD ${s} ${unit}, and a long right tail. You average ${n} independent ${things}. Which statement is true?`, [
+        [`Over many such samples, the mean of the sample means is ${m}`, `Over many such samples, the mean of the sample means lies above ${m}`, `$E[\\bar X] = \\mu = ${m}$ for any shape and any $n$. No Normal curve is needed for that.`],
+        [`Over many such samples, the means have SD ${P(se, 2)}`, `Over many such samples, the means have SD ${P(s / n, 2)}`, `The SD is divided by $\\sqrt{n}$, not by $n$: $${s}/${q} = ${X(se, 2)}$.`],
+        [`Means of ${N} would be half as spread out as means of ${n}`, `Means of ${N} would be a quarter as spread out as means of ${n}`, `$\\sqrt{${N}} = 2 \\times ${q}$, so the standard error halves.`],
+        [`Means of ${n} are less lopsided than single values`, `Means of ${n} are as lopsided as single values`, `The skewness of the mean is the population’s skewness divided by $\\sqrt{${n}} = ${q}$.`],
+        [`A histogram of ${N} single values would show the long tail`, `A histogram of ${N} single values would look nearly Normal`, 'More single values trace the population more faithfully, long tail included. It is the mean that becomes Normal, not the data.'],
+        [`The standard error is $${s}/${q}$ in spite of the long tail`, `The long tail makes $${s}/${q}$ too small as a standard error`, 'The rules for variances never mention shape. Skewness matters only for whether the Normal curve gives good probabilities.'],
+        [`If the first ${q} values run high, the rest are no more likely than before to run low`, `If the first ${q} values run high, the rest will tend to run low to make up for it`, 'Independent values have no memory. An early excess is diluted by later data, never repaid.'],
+        [`The mean is more likely than a single value to land within ${P(se, 2)} of ${m}`, `The mean is no more likely than a single value to land within ${P(se, 2)} of ${m}`, `Single values spread ${s}, which is ${q} times as far as the means do.`],
       ]);
     }],
   ] },

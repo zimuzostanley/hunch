@@ -1,5 +1,5 @@
 // Chapter 4, second pass: two-way tables, scatter plots read by eye, covariance, what r responds to, ranks, causal stories, and whose correlation it is.
-import { int, pick, sample, round, P, X, sum, mean, clean, range, distinct, list, num, nums, table, pickOf, fixed, flawed, order, plot, gauss, SERVICES } from './kit.js';
+import { int, pick, sample, round, P, X, sum, mean, clean, range, distinct, list, num, nums, table, pickOf, fixed, flawed, order, plot, gauss, either } from './kit.js';
 
 const dev = (a) => { const m = mean(a); return a.map((v) => v - m); };
 const dot = (a, b) => sum(a.map((v, i) => v * b[i]));
@@ -86,22 +86,27 @@ export default [
       return nums(`Two variables have correlation $r = ${X(rr)}$. Find the correlation after each change, made separately to the original data. (a) ${a[0]}. (b) ${b[0]}.`, [['(a)', a[1] * rr], ['(b)', b[1] * rr]],
         ['A change $x\' = a + bx$ multiplies every deviation and the SD by $b$ and $|b|$, so each z-score is multiplied by $b/|b| = \\pm 1$.', `(a) ${a[1] > 0 ? 'keeps' : 'flips'} the sign: ${P(a[1] * rr)}. (b) ${b[1] > 0 ? 'keeps' : 'flips'} it: ${P(b[1] * rr)}.`, 'So $r$ ignores shifts and positive rescaling of either variable, is symmetric in the two, and changes sign when one axis is reversed.']);
     }],
-    [1500, 50, (r) => {
-      const rr = round(0.86 + 0.12 * r(), 2), [xn, yn, who] = pick(r, PAIRS), n = int(r, 30, 900);
-      const right = pick(r, [`On the whole, larger ${xn} goes with larger ${yn}`, `Converting ${xn} to different units would leave $r$ at ${rr}`, `The correlation of ${xn} with ${yn} equals that of ${yn} with ${xn}`]);
-      return pickOf(r, `Across ${n} ${who}, ${xn} and ${yn} have $r = ${rr}$. Which statement follows from that alone?`, right,
-        [`A one-unit rise in ${xn} goes with a large rise in ${yn}`, `About ${Math.round(rr * 100)}% of the ${who} lie on the line, and the rest are scattered about it`, `Changes in ${xn} cause most of the changes in ${yn}`, `The relationship cannot be curved`, `${cap0(yn)} rises by about ${rr} units per unit of ${xn}`],
-        ['$r$ is the average product of z-scores: it measures how tightly the points hug a line once both axes are in standard deviations.', 'It has no units, so it says nothing about the slope in real units: $r = 0.95$ fits a slope of 0.001 or of 1000. "Strong correlation" is not "big effect".', 'It is symmetric, says nothing about cause, and a smooth curve can still score 0.9.']);
+    [1500, 60, (r) => {
+      const rr = round(0.8 + 0.17 * r(), 2), [xn, yn, who] = pick(r, PAIRS), n = int(r, 30, 900), Xn = cap0(xn);
+      return either(r, `Across ${n} ${who}, ${xn} and ${yn} have $r = ${rr}$. Which statement follows from that alone?`, [
+        [`On the whole, larger ${xn} goes with larger ${yn}`, `On the whole, larger ${xn} goes with smaller ${yn}`, 'The sign of $r$ gives the direction. Here it is positive.'],
+        [`With ${xn} in units half as large, $r$ would still be ${rr}`, `With ${xn} in units half as large, $r$ would be ${P(rr / 2)}`, '$r$ is built from z-scores. They have no units, so a change of units leaves $r$ alone.'],
+        [`With the two axes swapped, $r$ would be the same`, `With the two axes swapped, $r$ would be smaller`, '$r$ averages products of z-scores, and a product doesn’t care which factor comes first.'],
+        ['The points may still follow a gentle curve', 'The points follow a straight line and not a curve', 'A smooth curve that keeps rising can score above 0.9. Only a picture shows the shape.'],
+        [`How many units ${yn} rises per unit of ${xn} is left open`, `${cap0(yn)} rises by about ${rr} units per unit of ${xn}`, 'A slope has units and $r$ has none. The same $r$ fits a slope of 0.001 or of 1,000.'],
+        [`A line on ${xn} accounts for about ${P(100 * rr * rr, 0)}% of the variance of ${yn}`, `A line on ${xn} accounts for about ${P(100 * rr, 0)}% of the variance of ${yn}`, `The share of variance is $r^2 = ${X(rr * rr, 2)}$, not $r$.`],
+        [`Something else may be driving both ${xn} and ${yn}`, `${Xn} is what drives most of the changes in ${yn}`, 'A correlation is the same whichever causes which, and also when a third thing causes both.'],
+      ]);
     }],
     [1800, 110, (r) => {
       const n = int(r, 5, 400);
       return flawed(r, 'Find the first line that does not follow, or accept the argument.', `For any ${n} pairs with $s_x > 0$ and $s_y > 0$, the correlation satisfies $-1 \\le r \\le 1$.`, [
-        [`Write $z_{x,i}$ and $z_{y,i}$ for the z-scores. Since $\\sum (x_i - \\bar x)^2 = ${n - 1}\\,s_x^2$, we have $\\sum z_{x,i}^2 = ${n - 1}$, and likewise $\\sum z_{y,i}^2 = ${n - 1}$.`, `Write $z_{x,i}$ and $z_{y,i}$ for the z-scores. Each has variance 1, so $\\sum z_{x,i}^2 = ${n}$ and $\\sum z_{y,i}^2 = ${n}$.`, `The sample variance divides by $n - 1$, so the squared z-scores sum to ${n - 1}, not ${n}.`],
-        ['A sum of squares is never negative: $0 \\le \\sum (z_{x,i} - z_{y,i})^2$.'],
+        [`Write $z_{x,i}$ and $z_{y,i}$ for the z-scores. Since $\\sum (x_i - \\bar x)^2 = ${n - 1}\\,s_x^2$, we have $\\sum z_{x,i}^2 = ${n - 1}$, and likewise $\\sum z_{y,i}^2 = ${n - 1}$.`, [`Write $z_{x,i}$ and $z_{y,i}$ for the z-scores. Each has variance 1, so $\\sum z_{x,i}^2 = ${n}$ and $\\sum z_{y,i}^2 = ${n}$.`, `Write $z_{x,i}$ and $z_{y,i}$ for the z-scores. They balance around 0, so $\\sum z_{x,i}^2 = 0$ and $\\sum z_{y,i}^2 = 0$.`], [`The sample variance divides by $n - 1$, so the squared z-scores sum to ${n - 1}, not ${n}.`, 'The z-scores add up to 0, but their squares do not.']],
+        ['A sum of squares is never negative: $0 \\le \\sum (z_{x,i} - z_{y,i})^2$.', 'A sum of squares is always positive: $0 < \\sum (z_{x,i} - z_{y,i})^2$.', 'All the differences may be 0. Then so is the sum of their squares.'],
         ['Expanding, $\\sum (z_{x,i} - z_{y,i})^2 = \\sum z_{x,i}^2 - 2\\sum z_{x,i}z_{y,i} + \\sum z_{y,i}^2$.', 'Expanding, $\\sum (z_{x,i} - z_{y,i})^2 = \\sum z_{x,i}^2 - \\sum z_{x,i}z_{y,i} + \\sum z_{y,i}^2$.', 'The cross term of a squared difference is twice the product.'],
         [`By definition $r = \\frac{1}{${n - 1}}\\sum z_{x,i}z_{y,i}$, so the right side is $${2 * (n - 1)} - ${2 * (n - 1)}\\,r$.`, `By definition $r = \\sum z_{x,i}z_{y,i}$, so the right side is $${2 * (n - 1)} - 2r$.`, `$r$ is the sum of products divided by ${n - 1}, so the sum itself is $${n - 1}\\,r$.`],
         [`So $0 \\le ${2 * (n - 1)}(1 - r)$, which gives $r \\le 1$, with equality only when every $z_{y,i} = z_{x,i}$.`, `So $0 \\le ${2 * (n - 1)}(1 - r)$, which gives $r < 1$: no data set reaches 1.`, 'Equality holds when every $z_{y,i} = z_{x,i}$, that is, when the points lie exactly on a rising line.'],
-        ['The same steps with $z_{x,i} + z_{y,i}$ give $r \\ge -1$.'],
+        ['The same steps with $z_{x,i} + z_{y,i}$ give $r \\ge -1$.', 'The same steps with $z_{x,i} + z_{y,i}$ give $r \\ge 0$.', `With a plus sign the last step reads $0 \\le ${2 * (n - 1)}(1 + r)$.`],
       ], ['A sum of squares can be negative when the z-scores are.', 'The argument needs the data to be normally distributed.']);
     }],
     [1900, 110, (r) => {
@@ -143,19 +148,19 @@ export default [
       return fixed(`${text} Which reading of the association is best supported?`, ['Reverse causation: the second variable drives the first', 'Confounding: a third variable drives both', 'Chance: the winner of a wide search', 'Causation: the first variable affects the second'], kind,
         [['The arrow plausibly runs backwards: the supposed effect came first and prompted the supposed cause.', 'A third variable pushes both up together, so they move together with no arrow between them.', `With that many comparisons, some will be large by luck alone, and the largest was picked after looking. Small samples make this easier.`, 'The first variable was set by a random device, so nothing about the units could have influenced who got it. What remains, beyond chance, flows from it.'][kind], 'A correlation between $X$ and $Y$ fits several causal diagrams. Data on $X$ and $Y$ alone cannot choose between them; how the data arose can.'], { data: { kind } });
     }],
-    [1650, 60, (r) => {
-      const n = int(r, 80, 5000), pc = int(r, 4, 30);
-      const [ask, conf, med, out] = pick(r, [[`Among ${n} adults, coffee drinkers have ${pc}% more heart disease than non-drinkers.`, 'Whether the person smokes', 'Blood pressure measured an hour after coffee', 'Whether the person was later prescribed heart medication'],
-        [`Among ${n} users, those who switched on dark mode were retained ${pc}% longer.`, 'How heavily each user used the app before the setting existed', 'Minutes spent in the app at night after switching it on', 'Whether the user renewed at the end of the period'],
-        [`Among ${n} kidney-stone patients, those given open surgery had a ${pc}% lower success rate than those given the lighter procedure.`, 'The size of the stone at diagnosis', 'Blood lost during the operation', 'Whether a repeat procedure was needed afterwards'],
-        [`Among ${n} students, those sent for tutoring scored ${pc}% lower on the final exam than the rest.`, 'Grades in the year before tutoring began', 'Hours of practice done during the tutoring', 'Whether the student had to resit the exam'],
-        [`Across ${n} servers, those given a memory upgrade crashed ${pc}% more often afterwards than the rest.`, 'The crash rate of each server before the upgrade', 'Free memory measured after the upgrade', 'The number of crash tickets filed afterwards'],
-        [`Among ${n} employees, those who took the training course had ${pc}% higher sales the next quarter.`, 'Sales in the quarter before the course', 'The number of new techniques each person used after the course', 'Whether the employee won the next quarter\'s sales award']]);
-      return pickOf(r, `${ask} Before reading this as cause and effect, which variable should the comparison be made within levels of?`, conf, [med, out, pick(r, ['The day of the week each record was entered', 'The last digit of each case number', 'The order in which the records were typed up'])],
-        [`A confounder is settled before the "treatment" and influences both who gets it and the outcome. Here that is: ${conf.toLowerCase()}. Comparing like with like on it removes its pull.`, `"${med}" is caused by the treatment and lies on the path to the outcome. Holding it fixed would block part of the very effect being measured.`, `"${out}" is a consequence of the outcome. Splitting on it selects on the result and can manufacture or hide an effect.`], { data: { conf } });
+    [1500, 60, (r) => {
+      const n = int(r, 80, 5000), pc = int(r, 4, 30), k = int(r, 0, 2);
+      const [ask, conf, med, out] = pick(r, [[`Among ${n} adults, coffee drinkers have ${pc}% more heart disease than non-drinkers.`, 'Whether the person smokes', 'Blood pressure an hour after each coffee', 'Whether the person was later prescribed heart medication'],
+        [`Among ${n} users, those who switched on dark mode were retained ${pc}% longer.`, 'How heavily each user used the app before the setting existed', 'Minutes spent in the app at night with dark mode on', 'Whether the user got the badge for a year’s stay'],
+        [`Among ${n} kidney-stone patients, those given open surgery had a ${pc}% lower success rate than those given the lighter procedure.`, 'The size of the stone at diagnosis', 'Blood lost during the operation', 'Whether a second operation was needed'],
+        [`Among ${n} students, those sent for tutoring scored ${pc}% lower in the final exam than the rest.`, 'Grades in the year before', 'Hours of practice done with the tutor', 'Whether the student had to resit the exam'],
+        [`Across ${n} servers, those given a memory upgrade crashed ${pc}% more often afterwards than the rest.`, 'The crash rate of each server in the previous year', 'Free memory during the day’s peak, with the new memory in place', 'The number of crash tickets that were filed'],
+        [`Among ${n} employees, those who took the training course had ${pc}% higher sales the next quarter.`, 'Sales in the quarter before the course', 'New techniques the employee used with customers', 'Whether the employee won that quarter’s sales award']]);
+      return pickOf(r, `${ask} ${['To read this as cause and effect, within levels of which variable should the groups be compared?', 'Which variable lies on the way from cause to effect, so that holding it fixed would hide part of the effect?', 'Which variable is a result of the outcome itself, so that comparing within its levels could make up a link?'][k]}`, [conf, med, out][k], [[med, out], [conf, out], [conf, med]][k].concat(pick(r, ['The day of the week each record was entered', 'The last digit of each case number', 'The order in which the records were typed up'])),
+        [`“${conf}” was settled before the treatment, and it bears on who got it and on the outcome. That is a confounder. Compare like with like on it.`, `“${med}” is changed by the treatment and carries its effect on. Holding it fixed blocks part of what is being measured.`, `“${out}” follows from the outcome. Splitting on it selects by the result, and can make up or hide an effect.`]);
     }],
   ] },
-  { id: 'which-table', name: 'Simpson: split or combine', lesson: '4', rungs: [
+  { id: 'which-table', name: 'Simpson: split or combine', lesson: '4.10', rungs: [
     [1700, 60, (r) => {
       const pre = r() < 0.5, a1 = int(r, 90, 96), b1 = a1 - int(r, 3, 7), a2 = int(r, 55, 70), b2 = a2 - int(r, 3, 7), all = int(r, 72, 77), n = 50 * int(r, 4, 20);
       const [what, split] = pick(r, pre ? [['the success rates of two kidney-stone treatments', 'stone size at diagnosis (small or large)'], ['the survival rates of two hospitals', 'how ill each patient was on arrival (mild or severe)'], ['the share of visitors who buy under two checkout designs', 'the device each user was already on (desktop or mobile)'], ['the pass rates of two tutors', 'each student\'s grade the year before (high or low)']] : [['the share free of heart trouble ten years later under two blood-pressure drugs', 'blood pressure a week after starting (normal or high)'], ['the share still customers a year later under two welcome offers', 'whether they came back within a month (yes or no)'], ['the pass rates of two tutors', 'how many practice papers each student went on to complete (many or few)'], ['the share still active after a year under two onboarding flows', 'whether the user finished onboarding (yes or no)']]);
@@ -169,12 +174,13 @@ export default [
     }],
   ] },
   { id: 'unit-of-analysis', name: 'Whose correlation is it?', lesson: '4.7', rungs: [
-    [1450, 50, (r) => {
-      const k = int(r, 12, 60), rr = round(0.5 + 0.45 * r(), 2);
-      const [grp, x, y, one] = pick(r, [['countries', 'chocolate eaten per head', 'Nobel prizes per head', 'a person who eats more chocolate is more likely to win a Nobel prize'], ['schools', 'average hours of homework', 'average exam score', 'a pupil who does more homework scores higher'], ['server racks', 'average CPU temperature', 'failures per machine', 'a machine that runs hotter fails more often'], ['cities', 'average income', 'cars per household', 'a household with a higher income owns more cars'], ['states', 'share of residents born abroad', 'literacy rate', 'a resident born abroad is more likely to be literate']]);
-      return pickOf(r, `Across ${k} ${grp}, ${x} and ${y} have $r = ${rr}$. Which statement does that support?`, `${cap0(grp)} with higher ${x} tend to have higher ${y}`,
-        [`It is likely that ${one}`, `Within each of the ${grp}, the correlation is also about ${rr}`, `For individuals the correlation is positive, though perhaps weaker than ${rr}`, `Raising ${x} in one of the ${grp} would raise its ${y}`],
-        [`One data point here is one of the ${k} ${grp}, so the correlation describes ${grp}.`, 'Averaging removes the scatter inside each group, so group-level correlations are usually much tighter than individual ones, and can even have the opposite sign (Robinson, 1950: $-0.53$ across states, $+0.12$ across people).', 'Reading a correlation of averages as a fact about individuals is the ecological fallacy. Before using any correlation, ask what one data point is.']);
+    [1450, 55, (r) => {
+      const big = r() < 0.5, k = big ? int(r, 12, 60) : int(r, 40, 900), rr = round(0.4 + 0.5 * r(), 2);
+      const [grp, x, y, one, u, v] = pick(r, [['schools', 'average hours of homework', 'average exam score', 'pupils', 'hours of homework', 'exam score'], ['server racks', 'average temperature', 'failures per machine', 'machines', 'temperature', 'number of failures'], ['cities', 'average income', 'cars per household', 'households', 'income', 'number of cars'], ['offices', 'average overtime', 'errors per head', 'clerks', 'overtime', 'number of errors'], ['villages', 'average use of fertiliser', 'average yield', 'fields', 'use of fertiliser', 'yield'], ['countries', 'chocolate eaten per head', 'average income', 'people', 'consumption of chocolate', 'income']]), sing = { schools: 'school', 'server racks': 'rack', cities: 'city', offices: 'office', villages: 'village', countries: 'country' }[grp];
+      const G = `${cap0(grp)} with higher ${x} tend to have higher ${y}`, I = `${cap0(one)} with higher ${u} tend to have higher ${v}`;
+      return pickOf(r, `Across ${k} ${big ? grp : `${one} in one ${sing}`}, ${big ? x : u} and ${big ? y : v} have $r = ${rr}$. Which statement does that support?`, big ? G : I,
+        [big ? I : G, `Across ${big ? `the ${one} of one ${sing}` : grp}, the correlation is also about ${rr}`, `Raising the ${big ? x : u} of one of the ${big ? grp : one} would raise its ${big ? y : v}`],
+        [`One data point here is one of the ${k} ${big ? grp : one}. So the correlation describes ${big ? grp : one}.`, big ? 'Averaging removes the scatter inside each group. So correlations between groups are often much tighter than between single cases, and may even have the opposite sign. Reading them as facts about single cases is the ecological fallacy.' : `Between ${grp} other things differ as well: wealth, size, place. The averages may go together in another way, or not at all.`, 'Before using any correlation, ask what one data point is.']);
     }],
     [1850, 200, (r) => {
       const c0 = int(r, 2, 9), c = [c0, c0 + 4, c0 + 8], d0 = int(r, 8, 14), m = int(r, 2, 4), d = [d0 + 2 * m + int(r, 0, 2), d0 + m, d0], k = int(r, 2, 5) + m, means = c.map((v, j) => [v, d[j]]), ind = means.flatMap(([a, b]) => [[a - 2, b - k], [a + 2, b + k]]), rm = corr(means), ri = corr(ind); if (rm > -0.5 || ri < 0.15 || d0 - k < 0) return null;

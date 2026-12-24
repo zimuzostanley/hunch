@@ -4,6 +4,8 @@ import { range, total, during } from './kit.js';
 export const pct = (p, d = 0) => `${(100 * p).toFixed(d)}%`.replace('-', '−');
 /** Small words beside a picture. */
 export const tag = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 12, c: 'soft', ...o });
+/** A bold word in the picture. */
+export const word = (g, s, x, y, c = 'ink', o = 1, e = {}) => { if (o > 0.01) g.text(String(s).replace(/-(?=\d)/g, '−'), [x, y], { size: 14, bold: true, c, o, ...e }); };
 /** The graph of f from a to b on the scales X and Y. */
 export const curve = (g, X, Y, f, a, b, o = {}) => { if (b > a) g.line(range(0, 140).map((i) => a + ((b - a) * i) / 140).map((x) => [X(x), Y(f(x))]), { w: 2.5, ...o }); };
 /** The area between f and the base line, from a to b. */

@@ -3,7 +3,7 @@ import { PIX, range, normals, bell, Phi, fix, to, ruler, during, mix, through, u
 import { tag, turn, pct, frame, curve, wash } from './draw.js';
 
 const PV = uniforms(11701, 24).map((u, i) => (i === 13 ? 0.031 : i === 20 ? 0.044 : 0.06 + 0.92 * u)), CASES = [['sig., large', 4.2, 1.3], ['sig., tiny', 0.5, 0.2], ['not sig., small', 0.2, 0.35], ['not sig., open', 2, 1.9]];
-const ASK = [['Compared with what?', 'no control group', '“Users of the app sleep better.” Than whom?'], ['How were they chosen?', 'who is missing', '“Those who kept it up for 25 weeks did better.”'], ['How large, how sure?', 'size and interval', '“A significant rise.” Of how much?'], ['How many were tried?', 'forking paths', '“In people over 60 it worked.” After 21 groups?'], ['Could it be the reverse?', 'cause or link', '“Firms with a gym earn more.”']];
+const ASK = [['Compared with what?', 'no control group', '“Users of the app sleep better.” Than whom?'], ['How were they chosen?', 'who is missing', '“Those who kept it up for 25 weeks did better.”'], ['How large, how sure?', 'size and interval', '“A significant rise.” Of how much?'], ['How many were tried?', 'forking paths', '“In people over 60 it worked.” After 21 groups?'], ['What else could cause it?', 'cause or link', '“Firms with a gym earn more.”']];
 
 export default {
   11.4: {
@@ -11,7 +11,7 @@ export default {
     beats: [
       { say: 'Two teaching methods. The new one adds 5 points on average. Is 5 points a lot? That depends on how much pupils differ anyway.' },
       { say: 'If single pupils vary with an SD of 10, the two bells largely overlap. If the SD were 2, they would hardly touch.', move: 3.4 },
-      { say: 'So divide the gap by the SD of single values: $d = \\frac{5}{10} = 0.5$. This is Cohen’s $d$. It has no unit, so studies on other scales can be compared.' },
+      { say: 'So divide the gap by the SD of single values: $d = \\frac{5}{10} = 0.5$. This effect size is Cohen’s $d$. It has no unit, so studies on other scales can be compared.' },
       { say: 'If the two SDs differ, pool them: $\\sqrt{\\frac{s_1^2 + s_2^2}{2}}$ for groups of equal size. Never use the standard error, or $d$ would grow with $n$.' },
       { say: 'What does 0.5 look like? Pick one pupil from each group. The one with the new method is better 64% of the time, and 50% would be nothing.' },
       { say: 'People call 0.2 small, 0.5 medium and 0.8 large. Take that with care: a small effect on heart attacks can matter more than a large one on typing.' },
@@ -33,7 +33,7 @@ export default {
       { say: 'Risk ratio: $\\frac{10\\%}{20\\%} = 0.5$. The risk is halved. This says how strong it is, but not out of how many.' },
       { say: 'Say “50% less”, and people may hear 50 points. Always say per cent of what, and give the two rates.' },
       { say: 'Odds are ill against well: 20 to 80 is 0.25, 10 to 90 is 0.11. The odds ratio is $\\frac{0.11}{0.25} = 0.44$. It is not the risk ratio.' },
-      { say: 'When the illness is rare the two are nearly equal: 2 to 98 is almost 2 in 100. When it is common they part widely.' },
+      { say: 'When the illness is rare the two are nearly equal: 2 to 98 is almost 2 in 100. When it is common they part widely. Why some studies need the odds is in lesson 11.10.' },
       { say: 'Set both rates. Find two places where the risk is halved but the difference is not alike.' },
     ],
     controls: [{ id: 'a', label: 'ill without treatment', min: 0.02, max: 0.9, step: 0.01, value: 0.6, format: (x) => pct(x) }, { id: 'b', label: 'ill with treatment', min: 0.01, max: 0.9, step: 0.01, value: 0.3, format: (x) => pct(x) }],
@@ -47,7 +47,7 @@ export default {
     beats: [
       { say: 'Four studies of a new page. For each: the estimate, and its 95% interval. The line at 0 means no change at all.' },
       { say: 'Significant only means that the interval keeps clear of 0. The first two are. So $p$ is small for both.' },
-      { say: 'Now add a second question: what change would be worth the trouble? Say 1.5%. Shade everything smaller, on both sides.' },
+      { say: 'Now add a second question, that of practical significance: what change would be worth the trouble? Say 1.5%. Shade everything smaller, on both sides.' },
       { say: 'The first lies beyond the grey zone: real, and worth having. The second is real too, but too small to bother with. A huge sample found it.' },
       { say: 'The third is inside the zone and touches 0: nothing important here, and that is an answer. The fourth reaches from nothing to a lot: we don’t know yet.' },
       { say: 'The p-values of the last two both say “not significant”. Only the intervals show that one is settled and the other is open.' },
@@ -67,8 +67,8 @@ export default {
       { say: 'Next: which measure, clicks, sales or time? Then: everyone, or only one of four groups? Every choice sounds sensible.', move: 3 },
       { say: '$2 \\times 3 \\times 4 = 24$ analyses, each with its own p-value. If one is below 0.05, that is the one that gets written up.' },
       { say: 'With 24 separate tries, the chance of at least one false alarm is $1 - 0.95^{24} = 71\\%$. Here the tries share data, so it is less, but far above 5%.' },
-      { say: 'No cheating is needed. Choosing the path after seeing the data is enough, even if only one path was ever walked.' },
-      { say: 'The cure: write the path down beforehand, and call all others exploring. A result found by exploring needs fresh data.' },
+      { say: 'No cheating is needed. Choosing the path after seeing the data is enough, even if only one path was ever walked. On purpose, it is p-hacking.' },
+      { say: 'The cure is to pre-register: write the path down beforehand, and call all others exploring. A result found by exploring needs fresh data.' },
       { say: 'Set the number of choices. How few are enough to make a false alarm more likely than not?' },
     ],
     controls: [{ id: 'k', label: 'analyses to choose from', min: 1, max: 100, step: 1, value: 14 }],

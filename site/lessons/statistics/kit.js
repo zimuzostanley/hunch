@@ -20,7 +20,16 @@ export const uniforms = (seed, n) => { const r = seeded(seed); return range(1, n
 export const bell = (x, m = 0, s = 1) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
 export const Phi = (z) => { if (z < 0) return 1 - Phi(-z); let s = 0; const n = 160, h = z / n; for (let i = 0; i < n; i++) s += bell((i + 0.5) * h); return 0.5 + s * h; };
 /** The z with area p to its left. */
-export const invPhi = (p) => { let lo = -8, hi = 8; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+/** Acklam's fraction, then two Newton steps against Phi. Lessons ask for hundreds of these in every frame. */
+export const invPhi = (p) => {
+  if (p <= 0 || p >= 1) return p <= 0 ? -8 : 8;
+  const A = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], B = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572, 1], C = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], D = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416, 1], poly = (c, x) => c.reduce((s, k) => s * x + k, 0);
+  const tail = (t) => { const q = Math.sqrt(-2 * Math.log(t)); return poly(C, q) / poly(D, q); }, q = p - 0.5;
+  let x = p < 0.02425 ? tail(p) : p > 0.97575 ? -tail(1 - p) : (q * poly(A, q * q)) / poly(B, q * q);
+  for (let i = 0; i < 2; i++) x -= (Phi(x) - p) / bell(x);
+  return clampZ(x);
+};
+const clampZ = (x) => Math.min(8, Math.max(-8, x));
 /** The share of a t distribution within c of zero, by adding up its density on a stretched axis. */
 export const tShare = (c, df) => { const f = (a) => Math.cos(a) ** (df - 1), H = Math.PI / 2, top = Math.atan(c / Math.sqrt(df)), area = (b) => { let s = 0; for (let i = 0; i < 200; i++) s += f(((i + 0.5) / 200) * b); return (s * b) / 200; }; return area(top) / area(H); };
 /** How far a t interval at this level (0 to 1) must reach. */
