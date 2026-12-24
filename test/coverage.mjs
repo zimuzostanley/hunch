@@ -15,7 +15,7 @@ const list = process.argv.includes('--list'), ids = process.argv.slice(2).filter
 function braces(s, i) { let depth = 0; for (let j = i; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') depth++; if (s[j] === '}' && --depth === 0) return s.slice(i + 1, j); } return s.slice(i + 1, i + 80); }
 function sections(file) {
   const name = path.basename(file), text = readFileSync(file, 'utf8'), out = [];
-  if (file.endsWith('.tex')) for (const m of text.matchAll(/^[ \t]*\\(?:section|subsection)(?:\[[^\]]*\])?(?=\{)/gm)) out.push(braces(text, m.index + m[0].length));
+  if (file.endsWith('.tex')) for (const m of text.matchAll(/^[ \t]*\\(?:section|subsection)\*?(?:\[[^\]]*\])?(?=\{)/gm)) out.push(braces(text, m.index + m[0].length));
   else { let code = false; for (const line of text.split('\n')) { if (/^\s*```/.test(line)) code = !code; const m = !code && line.match(/^#{1,3} (.+)/); if (m) out.push(m[1]); } }
   const seen = {};
   return out.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => !/^(exercises|further reading|references)$/i.test(t)).map((t) => { seen[t] = (seen[t] ?? 0) + 1; return `${name} > ${t}${seen[t] > 1 ? ` (${seen[t]})` : ''}`; });
