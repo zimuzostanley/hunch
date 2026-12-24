@@ -1,6 +1,6 @@
 // Every book, and the subject it belongs to. Loaded after the first problem is on screen.
 const HOME = { calculus: 'algebra', 'linear-algebra': 'linear', 'probability-book': 'chance', 'pure-maths': 'proof' };
-export const ids = ['bits', 'calculus', 'linear-algebra', 'probability-book', 'statistics', 'pure-maths', 'topology', 'algorithms', 'graphs', 'cryptography', 'signals', 'networking', 'databases', 'languages', 'systems', 'finance', 'music'];
+export const ids = ['bits', 'calculus', 'linear-algebra', 'probability-book', 'statistics', 'pure-maths', 'topology', 'abstract-algebra', 'algorithms', 'graphs', 'cryptography', 'signals', 'networking', 'databases', 'languages', 'systems', 'finance', 'music'];
 // Held back until its book's rebuild fixes a mistake a review found. Remove each one when that book lands.
 const HELD = new Set(['cryptography/which-goals', 'cryptography/27']);
 /** Lessons, by "book/chapter number". */
