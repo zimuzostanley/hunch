@@ -12,7 +12,7 @@ const PARTS = [
   `${BITOP} [0F](?!\\w)`,
   `\\[${REG}[^\\]\`$]*\\]`,
   `~\\(?[a-zA-Z0]\\w*\\)?`,
-  `(?:xxd|hexdump|od|objdump|gcc)(?: -\\w+(?: \\w*\\d+)?)+(?!\\w)`,
+  `(?:xxd|hexdump|od|objdump|gcc)(?: -\\w[\\w-]*(?:\\w*\\d+)?)+(?!\\w)`,
   `x/\\d*[bhwg][xds](?!\\w)`,
   `[pq] \\+ [\\dijkn]+(?!\\w)`,
   `(?:u?int(?:8|16|32|64)_t|size_t|(?:int|char|void|long) \\*+)(?!\\w)`,
