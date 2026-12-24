@@ -1,10 +1,11 @@
-import { addBook, again, exact, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects, endless } from './core.js';
+import { addBook, again, exact, fmt, fresh, inSubject, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects, endless } from './core.js';
 import { lessons, loadAll, landed, want } from './books/index.js';
 import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
 import { AFTER, GROUPS } from './map.js';
 import { COUNTS } from './counts.js';
+import { finder } from './finder.js';
 import { forAI, lessonForAI } from './share.js';
 import * as sketch from './sketch.js';
 import { board, h, matrix, picture, tex, views } from './views.js';
@@ -27,13 +28,13 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch
   doc.onSnapshot((snap) => {
     if (snap.metadata?.fromCache) return;
     const theirs = snap.exists ? snap.data().state : null; stored = JSON.stringify(theirs ?? 0);
-    s = merge(s, theirs); save(); if (location.hash === '#progress' || location.hash === '#skills') show();
+    s = merge(s, theirs); save(); if (location.hash === '#progress' || onSkills()) show();
   }, (e) => console.error(e));
 })().catch((e) => console.error(e));
 let sample = null;
 globalThis.claude?.use('sample').then((x) => { sample = x; dispatchEvent(new Event('can-ask')); }, () => {});
 
-const main = document.getElementById('main');
+const main = document.getElementById('main'), onSkills = () => /^#skills(\?|$)/.test(location.hash);
 let enter = null;
 addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter || e.target.closest?.('button, a, form, summary')) return; e.preventDefault(); enter(); });
 
@@ -147,22 +148,29 @@ function train(q, retry) {
 function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s, skills[id].subject)), Math.random, s.seen), { drill: true, then: () => drill(id) }); }
 
 // ---------- Skills and progress
-const inSub = (sub) => Object.values(skills).filter((k) => k.subject === sub);
-const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
-const dots = (sub) => { const all = inSub(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${landed(sub) ? all.length : COUNTS[sub] ?? all.length} skills${n ? `, ${n} mastered` : ''}`; };
-function skillsPage() {
-  enter = null;
-  main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Pick anything'), h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), (landed(sub) ? inMix(s).includes(sub) : !s.off?.list.includes(sub)) ? '' : '. Not in Train'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))))));
+const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id, k.rungs.at(-1)[0]); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
+const dots = (sub) => { const all = inSubject(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${landed(sub) ? all.length : COUNTS[sub] ?? all.length} skills${n ? `, ${n} mastered` : ''}`; };
+const subjectList = () => h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), (landed(sub) ? inMix(s).includes(sub) : !s.off?.list.includes(sub)) ? '' : '. Not in Train'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))));
+/** What stands at the right of a search result: progress on a skill, a lesson watched or not, a subject's rating. */
+function stateOf(kind, a) {
+  if (kind === 'skill') { const k = { id: a.id, rungs: a.rungs.map((r) => [r]) }; return s.skills[a.id] ? rungs(k) : null; }
+  if (kind === 'lesson') { const seen = s.films?.[a.key], el = icon(seen ? 'check' : 'watch'); if (seen) { el.removeAttribute('aria-hidden'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Watched'); } return el; }
+  if (kind === 'chapter') return icon('next');
+  return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
-function subjectPage(sub) {
-  enter = null; const all = inSub(sub), loose = all.filter((k) => !k.chapter), chapters = [...new Set(all.filter((k) => k.chapter).sort((a, b) => (sub === 'mental' ? a.n - b.n || a.rungs[0][0] - b.rungs[0][0] : 0)).map((k) => k.chapter))];
+const search = finder({ main, subjects: subjectList, state: stateOf });
+function skillsPage() { enter = null; search.show(); }
+addEventListener('keydown', (e) => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
+function subjectPage(sub, chapter) {
+  enter = null; const all = inSubject(sub), loose = all.filter((k) => !k.chapter), chapters = [...new Set(all.filter((k) => k.chapter).sort((a, b) => (sub === 'mental' ? a.n - b.n || a.rungs[0][0] - b.rungs[0][0] : 0)).map((k) => k.chapter))];
   const row = (k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, tex(k.name), endless(k.id) ? h('i', { class: 'ever', title: 'Never runs out', role: 'img', 'aria-label': ', never runs out' }, '∞') : null), rungs(k));
   const on = inMix(s).includes(sub), only = on && inMix(s).length === 1;
   main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
     h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', { class: 'own' }, h('small', null, 'Your rating'), Math.round(mine(s, sub)))),
       h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'), all.some((k) => endless(k.id)) ? h('p', { class: 'key' }, h('i', { class: 'ever' }, '∞'), ' never runs out') : null)),
     AFTER[sub] ? h('p', { class: 'after-this' }, 'Builds on ', AFTER[sub].flatMap((x, i, a) => [i ? (i === a.length - 1 ? ' and ' : ', ') : '', h('a', { href: `#subject-${x}` }, subjects[x])])) : null,
-    h('div', { class: 'chapters' }, chapters.map((c) => h('section', null, h('h2', null, tex(c)), ((k) => filmsOf(bookOf(k), k.n))(all.find((k) => k.chapter === c)).map((key) => h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key) }, h('span', null, tex(lessons[key].title)), h('small', { role: 'img', title: s.films?.[key] ? 'Watched' : 'Watch', 'aria-label': s.films?.[key] ? 'Watched' : 'Watch' }, icon(s.films?.[key] ? 'check' : 'watch')))), all.filter((k) => k.chapter === c).sort((a, b) => (sub === 'mental' ? a.rungs[0][0] - b.rungs[0][0] : 0)).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+    h('div', { class: 'chapters' }, chapters.map((c) => h('section', { 'data-n': parseInt(c, 10) }, h('h2', null, tex(c)), ((k) => filmsOf(bookOf(k), k.n))(all.find((k) => k.chapter === c)).map((key) => h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key) }, h('span', null, tex(lessons[key].title)), h('small', { role: 'img', title: s.films?.[key] ? 'Watched' : 'Watch', 'aria-label': s.films?.[key] ? 'Watched' : 'Watch' }, icon(s.films?.[key] ? 'check' : 'watch')))), all.filter((k) => k.chapter === c).sort((a, b) => (sub === 'mental' ? a.rungs[0][0] - b.rungs[0][0] : 0)).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
+  if (chapter) main.querySelector(`[data-n="${chapter}"]`)?.scrollIntoView();
 }
 function lessonPage(key) {
   const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div');
@@ -222,12 +230,12 @@ function progress() {
 }
 
 function show() {
-  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#train';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
   if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key] && landed(film[1])) return lessonPage(key); if (ready) return skillsPage(); want(film[1]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
   if ((id && !Object.hasOwn(skills, id)) || (sub && (!landed(sub[2]) || !open().includes(sub[2])))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
-  if (id) drill(id); else if (sub) (sub[1] === 'train' ? trainOne : subjectPage)(sub[2]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
+  if (id) drill(id); else if (sub?.[1] === 'train') trainOne(sub[2]); else if (sub) subjectPage(sub[2], sub[3]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
 
@@ -248,4 +256,4 @@ setInterval(awake, 60e3);
 let ready = false;
 show();
 // A page that waited is drawn as soon as its book is in. A lesson or a problem that is already open is left alone.
-loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (location.hash === '#skills') { const at = main.scrollTop; skillsPage(); main.scrollTop = at; } });
+loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (onSkills()) skillsPage(); });

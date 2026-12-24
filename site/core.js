@@ -22,12 +22,20 @@ for (const [pool, home] of [['speed', 'mental'], ['words', 'words']]) for (const
 for (const [home, set] of Object.entries({ trig, linear, chance, proof })) for (const [id, [name, rungs]] of Object.entries(set)) add(id, name, home, rungs);
 for (const s of Object.values(skills)) { s.rungs.sort((a, b) => a[0] - b[0]); if (s.subject === 'mental') Object.assign(s, placed[s.id]); }
 for (const k of mental) skills[k.id] = { ...k, subject: 'mental' };
+// The skills of each subject, listed once and again only after a book lands: pages ask for this many times over.
+let bySubject = null;
+/** The skills of one subject, in the order they were added. */
+export function inSubject(sub) {
+  if (!bySubject) { bySubject = new Map(Object.keys(subjects).map((x) => [x, []])); for (const k of Object.values(skills)) bySubject.get(k.subject)?.push(k); }
+  return bySubject.get(sub) ?? [];
+}
 /** Adds a book from site/books: its skills join a subject, chapter by chapter. */
 export function addBook(book, subject) {
+  bySubject = null;
   for (const ch of book.chapters) for (const k of ch.skills) { const id = `${book.id}/${k.id}`; skills[id] = { id, name: k.name, subject, chapter: `${ch.n}. ${ch.title}`, n: ch.n, film: k.lesson, rungs: k.rungs }; }
 }
 /** Subjects that have something in them, and those you've kept in the mix. */
-export const open = () => Object.keys(subjects).filter((x) => Object.values(skills).some((k) => k.subject === x));
+export const open = () => Object.keys(subjects).filter((x) => inSubject(x).length);
 export const inMix = (s) => { const on = open().filter((x) => !s.off?.list.includes(x)); return on.length ? on : open(); };
 /** Skills whose problems are made fresh and don't run out. */
 export const endless = (id) => deep.has(id);
@@ -107,7 +115,8 @@ export function record(s, q, score, now = Date.now()) {
   return Math.round(a.r) - was;
 }
 /** Mastered: the top rung answered cleanly, recently and more than once. */
-export const mastered = (s, id) => { const k = s.skills[id]; return Boolean(k && k.last.slice(-3).length === 3 && k.last.slice(-3).every((x) => x === 1) && k.r >= top(id) - 50); };
+/** high is the skill's top rating, for when its book isn't here yet. */
+export const mastered = (s, id, high = top(id)) => { const k = s.skills[id]; return Boolean(k && k.last.slice(-3).length === 3 && k.last.slice(-3).every((x) => x === 1) && k.r >= high - 50); };
 
 const OPENERS = [['forge', 1], ['birthday', 0], ['mul2', 0], ['bounce', 0], ['flaw', 1], ['bird', 0], ['quad', 0]];
 /** The next problem: a subject that's due, then a skill near your level that needs it. */
