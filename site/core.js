@@ -14,7 +14,7 @@ const NAMES = {
   clock: 'Clock hands', chase: 'Catching up', bird: 'The bird and the trains', zeros: 'Zeros on a factorial', paths: 'Counting routes', doors: 'The locked doors', squares: 'Squares in a grid', runs: 'Heads in a row', ruin: 'Reaching a target', wait: 'How long a game lasts', share: 'Sharing identical things', shift: 'Finishing a job', meet: 'Things that line up', fixed: 'Averages add up',
 };
 const HOME = { solve: 'algebra', quad: 'algebra', series: 'algebra', geo: 'algebra', slope: 'algebra', area: 'algebra', trig: 'trig', det: 'linear', det3: 'linear', eigen: 'linear', choose: 'chance', runs: 'chance', ruin: 'chance', wait: 'chance', fixed: 'chance' };
-export const subjects = { mental: 'Mental maths', words: 'Word problems', algebra: 'Calculus and algebra', trig: 'Trigonometry', linear: 'Linear algebra', chance: 'Probability', statistics: 'Statistics', proof: 'Proofs', algorithms: 'Algorithms', graphs: 'Graph algorithms', cryptography: 'Cryptography', signals: 'Signal processing', networking: 'Networking', databases: 'Databases', languages: 'Programming languages', systems: 'Systems and tracing', finance: 'Finance', music: 'Music theory' };
+export const subjects = { mental: 'Mental maths', bits: 'Binary, hex and memory', words: 'Word problems', algebra: 'Calculus and algebra', trig: 'Trigonometry', linear: 'Linear algebra', chance: 'Probability', statistics: 'Statistics', proof: 'Proofs', algorithms: 'Algorithms', graphs: 'Graph algorithms', cryptography: 'Cryptography', signals: 'Signal processing', networking: 'Networking', databases: 'Databases', languages: 'Programming languages', systems: 'Systems and tracing', finance: 'Finance', music: 'Music theory' };
 /** skills[id] = {id, name, subject, rungs: [[rating, seconds, make]]} */
 export const skills = {};
 const add = (id, name, subject, rungs) => { (skills[id] ??= { id, name, subject, rungs: [] }).rungs.push(...rungs); };
@@ -117,9 +117,9 @@ export function next(s, { subject, recent = [], r = Math.random, now = Date.now(
   if (!subject && first && inMix(s).includes(skills[first[0]].subject) && !recent.includes(first[0])) return make(...first, r, s.seen);
   const lately = recent.map((id) => skills[id].subject);
   const mix = inMix(s), subs = subject ? [subject] : mix.length > 1 ? mix.filter((x) => !lately.slice(-Math.min(8, Math.ceil(mix.length / 2))).includes(x)) : mix;
-  // Quick mental maths comes round every few problems, whatever else is in the mix.
-  const quick = !subject && mix.length > 5 && mix.includes('mental') && lately.length > 3 && !lately.slice(-5).includes('mental');
-  const sub = quick ? 'mental' : subs[Math.floor(r() * subs.length)], me = mine(s, sub);
+  // Quick mental maths, or its cousin in hex, comes round every few problems, whatever else is in the mix.
+  const short = ['mental', 'bits'].filter((x) => mix.includes(x)), quick = !subject && mix.length > 5 && short.length && lately.length > 3 && !lately.slice(-5).some((x) => short.includes(x));
+  const sub = quick ? short[Math.floor(r() * short.length)] : subs[Math.floor(r() * subs.length)], me = mine(s, sub);
   // Something you've met that's due again, most overdue first, takes turns with new things.
   const due = Object.keys(s.skills).filter((id) => skills[id] && (quick || subject ? skills[id].subject === sub : subs.includes(skills[id].subject)) && dueAt(s.skills[id]) <= now && !recent.slice(subject ? -2 : -7).includes(id)).map((id) => [id, (now - dueAt(s.skills[id])) / Math.max(36e5, s.skills[id].gap ?? 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (due.length && r() < 0.55) { const [id] = due[Math.floor(r() * due.length)]; return make(id, rung(id, (s.skills[id].r + mine(s, skills[id].subject)) / 2 + 40), r, s.seen); }

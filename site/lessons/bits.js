@@ -1,0 +1,6 @@
+// Lessons for "Binary, hex and memory". One file per chapter in bits/, with the drawing helpers in bits/lib.js.
+import c1 from './bits/c1.js';
+import c2 from './bits/c2.js';
+import c3 from './bits/c3.js';
+import c4 from './bits/c4.js';
+export default { ...c1, ...c2, ...c3, ...c4 };

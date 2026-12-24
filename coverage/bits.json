@@ -1,0 +1,239 @@
+{
+ "sources": [
+  "../hunch-work/syllabus/bits.md"
+ ],
+ "sections": {
+  "bits.md > 1. Counting in other bases": {
+   "skills": [
+    "place-value"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "bits.md > Place value in any base": {
+   "skills": [
+    "place-value"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "bits.md > The sixteen nibbles": {
+   "skills": [
+    "sixteen-nibbles"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "bits.md > Binary to hex and back": {
+   "skills": [
+    "binary-hex"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "bits.md > Octal, and hex to octal through binary": {
+   "skills": [
+    "octal",
+    "unix-permissions"
+   ],
+   "lessons": [
+    "1.3",
+    "1.4"
+   ]
+  },
+  "bits.md > Powers of two": {
+   "skills": [
+    "powers-of-two"
+   ],
+   "lessons": [
+    "1.5"
+   ]
+  },
+  "bits.md > Hex to decimal in your head": {
+   "skills": [
+    "hex-to-decimal"
+   ],
+   "lessons": [
+    "1.6"
+   ]
+  },
+  "bits.md > Decimal to hex and to binary in your head": {
+   "skills": [
+    "decimal-to-hex"
+   ],
+   "lessons": [
+    "1.7"
+   ]
+  },
+  "bits.md > Sizes and address ranges": {
+   "skills": [
+    "address-ranges"
+   ],
+   "lessons": [
+    "1.8"
+   ]
+  },
+  "bits.md > 2. Arithmetic in hex and binary": {
+   "skills": [
+    "add-hex"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "bits.md > Adding in hex": {
+   "skills": [
+    "add-hex"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "bits.md > Subtracting in hex": {
+   "skills": [
+    "subtract-hex"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "bits.md > Binary addition and carries": {
+   "skills": [
+    "binary-addition"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "bits.md > Multiplying and dividing by powers of two": {
+   "skills": [
+    "powers-scale"
+   ],
+   "lessons": [
+    "2.3"
+   ]
+  },
+  "bits.md > Remainders and alignment": {
+   "skills": [
+    "alignment"
+   ],
+   "lessons": [
+    "2.4"
+   ]
+  },
+  "bits.md > 3. Negative numbers and widths": {
+   "skills": [
+    "twos-complement"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "bits.md > Two's complement": {
+   "skills": [
+    "twos-complement",
+    "twos-complement-why"
+   ],
+   "lessons": [
+    "3",
+    "3.1"
+   ]
+  },
+  "bits.md > Negating in hex": {
+   "skills": [
+    "negate-hex"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "bits.md > Reading a signed byte, word, dword, qword": {
+   "skills": [
+    "read-signed"
+   ],
+   "lessons": [
+    "3.3"
+   ]
+  },
+  "bits.md > Sign extension, zero extension and truncation": {
+   "skills": [
+    "extend-truncate"
+   ],
+   "lessons": [
+    "3.4"
+   ]
+  },
+  "bits.md > Carry against overflow": {
+   "skills": [
+    "carry-overflow"
+   ],
+   "lessons": [
+    "3.5"
+   ]
+  },
+  "bits.md > 4. Bitwise operations and masks": {
+   "skills": [
+    "and-or-xor"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "bits.md > AND, OR, XOR and NOT on hex": {
+   "skills": [
+    "and-or-xor",
+    "bit-tricks-why"
+   ],
+   "lessons": [
+    "4",
+    "4.5"
+   ]
+  },
+  "bits.md > Shifts and rotates": {
+   "skills": [
+    "shifts-rotates"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "bits.md > Bit positions and masks": {
+   "skills": [
+    "bit-positions"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "bits.md > Bit fields": {
+   "skills": [
+    "bit-fields"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "bits.md > Bit tricks worth knowing": {
+   "skills": [
+    "bit-tricks",
+    "bit-tricks-why"
+   ],
+   "lessons": [
+    "4.4",
+    "4.5"
+   ]
+  },
+  "bits.md > Flags in the wild": {
+   "skills": [
+    "flags-in-the-wild"
+   ],
+   "lessons": [
+    "4.6"
+   ]
+  }
+ }
+}
