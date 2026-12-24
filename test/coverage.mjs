@@ -31,7 +31,7 @@ for (const id of ids) {
   for (const key of all) {
     const c = map.sections?.[key];
     if (!c) { fail.push(`not covered: ${key}`); continue; }
-    if (c.skip) { skipped++; if (c.skip.length < 15) fail.push(`skip needs a real reason: ${key}`); continue; }
+    if (c.skip) { skipped++; if (c.skip.length < 15) fail.push(`skip needs a real reason: ${key}`); if (/not (yet )?(taught|covered|reached|done)|not been (taught|covered|reached)|\btodo\b|ran out|deep pass/i.test(c.skip)) fail.push(`skipped but not taught: ${key}`); continue; }
     if (!c.skills?.length && !c.lessons?.length) fail.push(`nothing listed: ${key}`);
     for (const s of c.skills ?? []) { usedSkills.add(s); if (!skills.has(s)) fail.push(`no skill ${s}: ${key}`); }
     for (const n of c.lessons ?? []) { usedFilms.add(String(n)); if (!films[n]) fail.push(`no lesson ${n}: ${key}`); }
