@@ -29,7 +29,7 @@ Every problem has `kind`, `ask` (the question, under 340 characters), and `steps
 | `nums` | `fields: [{ label, answer, near? }]`, 2 to 4 of them: vectors, a pair of eigenvalues, slope and intercept. If order is ambiguous, say which comes first |
 | `text` | `answer` (a string), optional `accept: [...]`, `hint` (the form to type it in, e.g. "like 10.0.4.0/22"). Compared ignoring case and spaces. Only for short unambiguous strings: binary, hex, an IP address, a word of ciphertext, a node order like `A C B D` |
 | `pick` | spread `...choices(r, right, wrongs)`: 4 options, exactly one right, wrong ones made from real mistakes |
-| `order` | `claim`, `lines` in the one correct order (4 to 6). Only if no other order also works |
+| `order` | `claim`, `lines` in a correct order (4 to 6). If some lines can come in either order, add `needs`: for each line, the indexes of the lines it must follow, like `[[], [0], [0], [1, 2]]`. Without it only the given order counts, so check that no other order is a valid proof |
 | `flaw` | `claim`, `lines` (3 to 6), `bad` (index of the first line that fails, or -1), `because` (3 short reasons), `right` (index of the true reason; use -1 when `bad` is -1, with 3 plausible wrong reasons) |
 
 `show` is one of

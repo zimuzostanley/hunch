@@ -293,7 +293,7 @@ function order(q, { changed }) {
   const box = h('div', { class: 'lines' }, rows); show();
   return {
     field: box, title: ['Claim: ', tex(q.claim)], sub: 'Tap the lines in the order that makes a proof.', panel: [], value: () => (picked.length === q.mix.length ? [...picked] : null),
-    reveal: (given) => { box.replaceChildren(...q.lines.map((t, i) => h('button', { type: 'button', disabled: true, class: given ? (given[i] === i ? 'true' : 'false') : '' }, h('i', null, i + 1), h('span', null, tex(t))))); return null; },
+    reveal: (given, right) => { box.replaceChildren(...(right && given ? given : q.lines.map((_, i) => i)).map((n, i) => h('button', { type: 'button', disabled: true, class: given ? (given[i] === n ? 'true' : 'false') : '' }, h('i', null, i + 1), h('span', null, tex(q.lines[n]))))); return null; },
   };
 }
 export const views = { num, nums, text, pick, cards, forge, aim, bet, flaw, next, order };

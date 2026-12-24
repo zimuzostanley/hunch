@@ -112,6 +112,9 @@ test('proofs: well formed, and the marked answer is judged right', () => {
   for (const L of [FLAWS, NEXTS, ORDERS]) for (const l of [1, 2, 3]) assert.ok(L.filter((p) => p.l === l).length >= 2);
   all('flaw', 200, (q) => { assert.ok(c.judge(q, { line: q.bad, because: q.bad < 0 ? null : q.right })); if (q.bad >= 0) { assert.equal(q.because[q.right], FLAWS.find((p) => p.lines === q.lines).no[0]); assert.ok(!c.judge(q, { line: q.bad, because: (q.right + 1) % 3 })); } });
   all('next', 100, (q) => assert.equal(q.opts[q.right], NEXTS.find((p) => p.lines === q.lines).opts[0]));
+  const free = { kind: 'order', lines: ['a', 'b', 'c', 'd'], needs: [[], [0], [0], [1, 2]] }, says = (o) => c.judge(free, o);
+  assert.deepEqual([[0, 1, 2, 3], [0, 2, 1, 3], [1, 0, 2, 3], [0, 1, 3, 2], [0, 1, 2]].map(says), [true, true, false, false, false]);
+  const strict = { kind: 'order', lines: ['a', 'b', 'c'] }; assert.ok(c.judge(strict, [0, 1, 2]) && !c.judge(strict, [0, 2, 1]) && !c.judge(strict, [1, 2, 0]));
   all('order', 100, (q) => { assert.ok(c.judge(q, q.lines.map((_, i) => i)) && !c.judge(q, q.mix)); });
 });
 const live = (skill, n, seed = 1) => { let x = seed; const r = () => (x = (x * 16807) % 2147483647) / 2147483647, s = c.fresh(), recent = [], asked = []; for (let i = 0; i < n; i++) { const q = c.next(s, { recent, r }); recent.push(q.skill); if (recent.length > 12) recent.shift(); asked.push(q); c.record(s, q, r() < c.chanceOf(skill, q.rating) ? 1 : 0, i * 1000); } return { s, asked }; };

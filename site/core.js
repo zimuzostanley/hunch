@@ -44,7 +44,7 @@ export function make(id, at = 0, r = Math.random, seen = []) {
     if (!q) { if (++empty < 5000) continue; if (at > 0) return make(id, at - 1, r, seen); throw new Dry(`${id} made nothing`); }
     // Not a sum you've just had, unless this level has nothing else.
     if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
-    if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (q.mix.every((x, i) => x === i)); }
+    if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (judge(q, q.mix)); }
     return { skill: id, rating, secs, ...q };
   }
 }
@@ -68,7 +68,8 @@ export function judge(q, given) {
   if (q.kind === 'bet') return betRight(q, given);
   if (q.kind === 'flaw') return given.line === q.bad && (q.bad < 0 || given.because === q.right);
   if (q.kind === 'next') return given === q.right;
-  return given.every((x, i) => x === i);
+  // Order: every line must come after the lines it needs. Unless q.needs says otherwise, that's the one before it.
+  return given.length === q.lines.length && given.every((x, i) => (q.needs ? q.needs[x] : x ? [x - 1] : []).every((n) => given.indexOf(n) >= 0 && given.indexOf(n) < i));
 }
 
 // ---------- Ratings, the way chess does them. New ones move fast.
