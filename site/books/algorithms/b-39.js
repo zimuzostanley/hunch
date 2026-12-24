@@ -39,7 +39,7 @@ const mixing = (r) => { const v = [int(r, -5, 6), int(r, -5, 6)], w = [int(r, -5
 const flat = (r) => { const a = int(r, 2, 9), c = int(r, 2, 9), k = int(r, 2, 6), g = int(r, 1, 5), b = a * g, t = pick(r, [int(r, 2, 9), int(r, 10, 20)]), det = a * t - b * c; if (!det) return null; const S0 = c * g;
   return nums(`For which t does the matrix $${texMatrix([[a, b], [c, 't']])}$ have no inverse? For t = ${t}, what is its determinant? By which factor does the matrix with t = ${t} then multiply areas if it is applied ${k === 2 ? 'twice' : `${k} times`}?`, [['No inverse: t', S0], ['Determinant', det], ['Areas', Math.abs(det) ** k]], [`No inverse means determinant 0: ${a} · t − ${b} · ${c} = 0. So t = ${S0}.`, `Then the second column is ${g === 1 ? 'the same as' : `${g} times`} the first. The plane is flattened to a line.`, `t = ${t}: ${a} · ${t} − ${b} · ${c} = ${neg(det)}.`, `Each time areas are multiplied by ${Math.abs(det)}. So $${Math.abs(det)}^${k}$ = ${comma(Math.abs(det) ** k)}. A negative determinant only says that the plane is turned over.`]); };
 const NAMES = 'ABCDEFGHKLMNPQRSTVWXYZ'.split('');
-const detFacts = (r) => { const n = pick(r, NAMES), d = int(r, 2, 9) * pick(r, [1, -1]), zero = r() < 0.4, a = Math.abs(d), k = int(r, 2, 5);
+const detFacts = (r) => { const n = pick(r, NAMES.filter((x) => x !== 'P')), d = int(r, 2, 9) * pick(r, [1, -1]), zero = r() < 0.4, a = Math.abs(d), k = int(r, 2, 5);
   return zero ? mark(r, `${n} is a 2 × 2 matrix with determinant 0, but not all its entries are 0. P is the point (${int(r, 1, 30)}, ${int(r, 1, 30)}), taken as a column. Tap what is certain.`, [
     [`${n} has no inverse`, true, 'Something flattened to a line can’t be unfolded.'], [`${n}x = 0 for some x other than 0`, true, 'The columns are dependent. The coefficients of the dependence give such an x.'], [`One column of ${n} is a multiple of the other`, true, 'That is what dependence means for two vectors.'], [`${n}${n} has determinant 0 too`, true, 'Determinants multiply: 0 · 0.'], [`All points ${n}x lie on one line`, true, 'Both columns point along the same line.'], [`The transpose of ${n} has determinant 0`, true, 'Its determinant is ad − bc as well.'],
     [`${n}${n} = 0`, false, 'The matrix that keeps only the first coordinate stays the same when multiplied by itself.'], [`${n}x = P has no solution`, false, 'It has solutions if P lies on that line.'], [`${n}x = P has exactly one solution`, false, 'It has none, or a whole line of them.'], [`A row of ${n} is 0`, false, 'Rows (1, 1) and (1, 1) give determinant 0 as well.'], [`${n} + I has determinant 1`, false, `That depends on ${n}. For I alone it is 1.`],
@@ -85,7 +85,7 @@ const oddEven = (r) => { const n = int(r, 5, 999);
   return proof(PUT, `At a party with ${n} guests some shake hands. The number of guests who shook an odd number of hands is even.`, [
     ['Each handshake has two people, so it adds 2 to the sum of all counts.', []],
     ['So this sum is even.', [0]],
-    ['The guests with an even count add something even to it.', []],
+    ['The guests with an even count add something even to it.', [0]],
     ['So the guests with an odd count together give an even number as well.', [1, 2]],
     ['Odd numbers only add up to an even one if there is an even number of them.', []],
     ['So the number of guests with an odd count is even.', [3, 4]],

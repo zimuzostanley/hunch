@@ -3,7 +3,7 @@ import { D, F, Fl, K, L, M, N, Or, P, S, T, V, cross, det, dot, eye, frac, full,
 
 const R2 = '\\mathbb{R}^2', R3 = '\\mathbb{R}^3', sg = (k) => `${k < 0 ? '-' : '+'} ${Math.abs(k)}`, co = (k) => (k === 1 ? '' : k === -1 ? '-' : k);
 const add = (u, v) => u.map((x, i) => x + v[i]), sub = (u, v) => u.map((x, i) => x - v[i]), by = (k, u) => u.map((x) => k * x), par = (u, v) => rankOf([u, v]) < 2;
-const NAMES = [['u', 'v'], ['p', 'q'], ['a', 'b'], ['x', 'y'], ['v', 'w'], ['r', 's']];
+const NAMES = [['u', 'v'], ['p', 'q'], ['a', 'b'], ['x', 'y'], ['v', 'w'], ['r', 's']], SOLUTIONS = [['p', 'q'], ['u', 'v'], ['r', 's'], ['v', 'w']]; // no b or x beside Ax = b
 
 // ---------- Chapter 1
 /** One entry of a map of the plane, and why it is or is not linear. */
@@ -266,12 +266,12 @@ const solutionSets = [
     ], { want: r() < 0.6 });
   }],
   [1600, 70, (r) => {
-    const m = int(r, 2, 99), [x, y] = pick(r, NAMES), An = pick(r, ['A', 'B', 'M', 'C']);
+    const m = int(r, 2, 99), [x, y] = pick(r, SOLUTIONS), An = pick(r, ['A', 'B', 'M', 'C']);
     return Or(`If $${An}${x} = \\vec b$ and $${An}${y} = \\vec b$, then $${m}${x} - ${m - 1}${y}$ also solves $${An}\\vec x = \\vec b$.`, [`Multiplying by $${An}$ is linear, so $${An}(${m}${x} - ${m - 1}${y}) = ${m}${An}${x} - ${m - 1}${An}${y}$.`, `Both products on the right are $\\vec b$, so this equals $${m}\\vec b - ${m - 1}\\vec b$.`, `The two weights add up to 1, so that is exactly $\\vec b$.`, `The same works for any weights $t$ and $1 - t$, so there is a solution for every $t$: infinitely many, never just two.`],
-      ['Push the matrix through the combination first: that is all linearity is', `The weights $${m}$ and $-${m - 1}$ sum to 1, which is what keeps the right-hand side at $\\vec b$`, 'Geometrically, $t\\,x + (1 - t)\\,y$ traces the whole line through the two solutions'], { data: { m } });
+      ['Push the matrix through the combination first: that is all linearity is', `The weights $${m}$ and $-${m - 1}$ sum to 1, which is what keeps the right-hand side at $\\vec b$`, `As a picture, $t${x} + (1 - t)${y}$ runs along the whole line through $${x}$ and $${y}$`], { data: { m } });
   }],
   [1750, 80, (r) => {
-    const kind = int(r, 0, 2), a = int(r, 2, 40), c0 = nonzero(r, -40, 40), c = kind === 1 ? 1 - a : c0, [x, y] = pick(r, NAMES), rhs = kind === 2 ? '\\vec 0' : '\\vec b', sum = a + c; if (kind !== 1 && (sum === 1 || sum === 0)) return null;
+    const kind = int(r, 0, 2), a = int(r, 2, 40), c0 = nonzero(r, -40, 40), c = kind === 1 ? 1 - a : c0, [x, y] = pick(r, SOLUTIONS), rhs = kind === 2 ? '\\vec 0' : '\\vec b', sum = a + c; if (kind !== 1 && (sum === 1 || sum === 0)) return null;
     const e = `${a}${x} ${sg(c).replace(/ 1$/, ' ')}${y}`.replace('  ', ' '), lines = [`Multiplying by $A$ is linear, so $A(${e}) = ${a}A${x} ${sg(c).replace(/ 1$/, ' ')}A${y}$.`, `Both $A${x}$ and $A${y}$ equal $${rhs}$, so this is $${a}${rhs} ${sg(c).replace(/ 1$/, ' ')}${rhs}$.`, `That adds up to $${rhs}$.`, `So $${e}$ is a solution.`];
     return Fl(r, `If $${x}$ and $${y}$ both solve $A\\vec x = ${rhs}$, then so does $${e}$.`, lines, kind ? -1 : 2, kind ? ['Linearity does not apply to solutions.', 'The weights must both be positive.', 'A sum of solutions is never a solution.'] : [`It adds up to $${sum}\\vec b$, which is $\\vec b$ only if the weights sum to 1 (or $\\vec b = \\vec 0$).`, 'Multiplying by $A$ can be split over a sum, but the two weights cannot be taken out in front of it.', `$A${y}$ need not equal $\\vec b$.`],
       kind === 0 ? [`$${a}\\vec b ${sg(c)}\\vec b = ${sum}\\vec b$, not $\\vec b$`, 'Combinations of solutions are solutions only when the weights add up to 1', 'The exception is $\\vec b = \\vec 0$: solutions of $A\\vec x = \\vec 0$ are closed under every combination, which is why they form a subspace and these do not'] : kind === 1 ? ['Every line holds', `The weights $${a}$ and $${c}$ add up to 1, so the right-hand side stays $\\vec b$`] : ['Every line holds', 'With $\\vec 0$ on the right, any weights work: $a\\vec 0 + c\\vec 0 = \\vec 0$. Solutions of a homogeneous system form a subspace'], { data: { kind, a, c } });
@@ -401,7 +401,7 @@ const transposeRules = [
     const A = [vec(r, 2, 3), vec(r, 2, 3)], sym = r() < 0.3, A0 = sym ? [[A[0][0], A[0][1]], [A[0][1], A[1][1]]] : A, B = [vec(r, 2, 3), vec(r, 2, 3)], Cm = grid(r, 2, 3, 2), pm = shuffle(r, [0, 1, 2]), Pm = pm.map((k) => eye(3)[k]), u = full(r, 2, 3), yes = r() < 0.5, v = yes ? by(pick(r, [-2, 2, 3]), u) : full(r, 2, 3), AB = mul(A0, B);
     if (String(pm) === '0,1,2' || !sym && A[0][1] === A[1][0]) return null;
     return tick(r, `Let $A = ${M(A0)}$, $B = ${M(B)}$, $C = ${M(Cm)}$ and $P = ${M(Pm)}$. Which of these are true?`, [
-      S(`$(AB)${mT} = A${mT}B${mT}$.`, eqM(T(AB), mul(T(A0), T(B))), `The order reverses: $(AB)${mT} = B${mT}A${mT} = ${M(T(AB))}$, while $A${mT}B${mT} = ${M(mul(T(A0), T(B)))}$.`, 'tr-prod', { A: A0, B }),
+      S(`$(AB)${mT} = A${mT}B${mT}$.`, eqM(T(AB), mul(T(A0), T(B))), eqM(T(AB), mul(T(A0), T(B))) ? `The rule is $(AB)${mT} = B${mT}A${mT}$. But here $AB = BA$, so the order makes no difference.` : `The order reverses: $(AB)${mT} = B${mT}A${mT} = ${M(T(AB))}$, while $A${mT}B${mT} = ${M(mul(T(A0), T(B)))}$.`, 'tr-prod', { A: A0, B }),
       S(`$C${mT}C$ is symmetric.`, true, `$(C${mT}C)${mT} = C${mT}(C${mT})${mT} = C${mT}C$, for any matrix of any shape.`, 'gram-sym', { C: Cm }),
       S(`$C${mT}C = CC${mT}$.`, false, `They are not even the same size: $C${mT}C$ is $3 \\times 3$ and $CC${mT}$ is $2 \\times 2$.`, 'gram-eq', { C: Cm }),
       S(`$A - A${mT}$ is symmetric.`, sym, sym ? 'Here $A$ is symmetric, so the difference is the zero matrix.' : `Its transpose is $A${mT} - A$, the negative. It is antisymmetric.`, 'minus-sym', { A: A0 }),

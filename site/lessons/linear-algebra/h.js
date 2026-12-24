@@ -59,10 +59,10 @@ export default {
     beats: [
       { say: 'The state of a quantum bit is a vector $(\\alpha, \\beta)$ of length 1, with complex entries. Here is one with real entries, so that it can be drawn.', move: 3 },
       { say: 'Measure it and you see 0 or 1. The chances are the squared shadows, $|\\alpha|^2$ and $|\\beta|^2$. They add up to 1 because the length is 1.', move: 4 },
-      { say: 'A gate changes the state. It must keep every length at 1, or the chances would stop adding up. Matrices that do so are the unitary ones, $U^{\\mathsf H}U = I$.', move: 5 },
+      { say: 'A gate must keep every length at 1, or the chances would stop adding up. Matrices that do so are the unitary ones, $U^*U = I$. Here $U^*$ is the transpose with every entry conjugated.', move: 5 },
       { say: 'The Hadamard gate $\\frac{1}{\\sqrt2}\\begin{pmatrix}1 & 1\\\\ 1 & -1\\end{pmatrix}$ takes a certain 0 to an even chance. Applied twice, it brings you back: nothing was lost.', move: 6 },
       { say: 'What you can measure is a Hermitian matrix. Its eigenvalues are the readings, and they are real. Its eigenvectors are the states that give a reading for certain.', move: 4 },
-      { say: 'Two readings $\\lambda_1, \\lambda_2$ with chances $p_1, p_2$ average to $p_1\\lambda_1 + p_2\\lambda_2 = \\vec\\psi^{\\mathsf H}A\\vec\\psi$. The spectral theorem at work.' },
+      { say: 'Two readings $\\lambda_1, \\lambda_2$ with chances $p_1, p_2$ average to $p_1\\lambda_1 + p_2\\lambda_2 = \\vec\\psi^*A\\vec\\psi$. The spectral theorem at work.' },
       { say: 'Turn the state and the measuring axes. The readings here are $+1$ and $-1$. When is the outcome certain?' },
     ],
     controls: [slider('s', 'state', 0, 180, 1, 75, deg), slider('m', 'axes', 0, 90, 1, 20, deg)],
@@ -203,7 +203,7 @@ export default {
     draw(g, at, v) {
       const end = at(6), x = 2, w1 = mix(0.5, v.a, end), w2 = mix(3, v.b, end), a = w1 * x, h = Math.max(a, 0), y = w2 * h, L = (y - 1) ** 2, dy = 2 * (y - 1), dh = dy * w2, da = a > 0 ? dh : 0, X = [30, 110, 190, 270, 350], f = (t) => String(Math.round(t * 100) / 100), names = ['x', 'a', 'h', 'y', 'L'], vals = [x, a, h, y, L], ops = ['\\times w_1', '\\text{bend}', '\\times w_2', '(y - 1)^2'], F = at(0);
       X.forEach((q, i) => { const o = during(F, i / 6, i / 6 + 0.3); g.circle([q, 110], 24, { c: 'blue', w: 2, fill: 0.15, o }); g.tex(f(vals[i]), [q, 110], { size: 15, o }); g.tex(names[i], [q, 72], { c: 'soft', o }); if (i) { g.arrow([X[i - 1] + 26, 110], [q - 26, 110], { c: 'blue', w: 3, o }); g.tex(ops[i - 1], [(X[i - 1] + q) / 2, 74], { size: 12, c: 'soft', o }); } });
-      const back = [[3, dy, during(at(1), 0, 1)], [2, dh, during(at(2), 0, 0.5)], [1, da, during(at(2), 0.5, 1)]], pulse = at(5) > 0 && end === 0 ? at(5) : -1; back.forEach(([i, val, o]) => { g.arrow([X[i + 1] - 24, 168], [X[i] + 24, 168], { c: 'red', w: 3, o }); g.tex(f(val), [X[i], 168], { c: 'red', size: 17, o }); }); if (pulse >= 0) g.dot([mix(X[4], X[0], pulse), 110], { c: 'red', r: 7, o: pulse < 1 ? 1 : 0 }); hud(g); g.text('slope of the loss', [386, 194], { align: 'right', size: 12, c: 'red', o: at(1) });
+      const back = [[3, dy, during(at(1), 0, 1)], [2, dh, during(at(2), 0, 0.5)], [1, da, during(at(2), 0.5, 1)]], pulse = at(5) > 0 && end === 0 ? at(5) : -1; back.forEach(([i, val, o]) => { g.arrow([X[i + 1] - 27, 168], [X[i] + 27, 168], { c: 'red', w: 3, o }); g.tex(f(val), [X[i], 168], { c: 'red', size: 17, o }); }); if (pulse >= 0) g.dot([mix(X[4], X[0], pulse), 110], { c: 'red', r: 7, o: pulse < 1 ? 1 : 0 }); hud(g); g.text('slope of the loss', [386, 194], { align: 'right', size: 12, c: 'red', o: at(1) });
       const w = at(3); g.tex(`\\frac{dL}{dw_2} = ${f(dy)} \\cdot ${f(h)} = {${f(dy * h)}}`, [212, 236], { align: 'left', size: 12.5, c: 'yellow', o: w }); g.tex(`\\frac{dL}{dw_1} = ${f(da)} \\cdot ${f(x)} = {${f(da * x)}}`, [18, 236], { align: 'left', size: 12.5, c: 'yellow', o: w }); g.tex(`w_1 = ${n1(w1)}`, [70, 34], { size: 15, c: 'green' }); g.tex(`w_2 = ${n1(w2)}`, [230, 34], { size: 15, c: 'green' }); const m = during2(at, 4, 6); g.tex('\\frac{dL}{dx} = \\frac{dL}{dy}\\, W_2\\, D\\, W_1', [200, 278], { size: 14, o: m });
     },
   },

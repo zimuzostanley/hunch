@@ -1,7 +1,7 @@
 // Extra tools for the third pass: tables of numbers that animate, and pictures in space.
 import { by, hud, see } from './lib.js';
 
-const say = (x) => (typeof x === 'string' ? x : (Math.abs(x - Math.round(x)) < 0.005 ? String(Math.round(x) + 0) : x.toFixed(Math.abs(x) >= 100 ? 0 : 1)).replace('-', '−'));
+const say = (x) => (typeof x === 'string' ? x.replace(/^-(?=\d)/, '−') : (Math.abs(x - Math.round(x)) < 0.005 ? String(Math.round(x) + 0) : x.toFixed(Math.abs(x) >= 100 ? 0 : 1)).replace('-', '−'));
 /** A table of numbers in stage pixels, with brackets. each(i, j) gives { c, o, fill } for a cell; bar draws a line before that column. Returns the centre of a cell. */
 export const sheet = (g, A, x, y, { w = 34, t = 26, size = 15, each, o = 1, bar, c = 'ink' } = {}) => {
   hud(g); const m = A.length, n = A[0].length, W = n * w, H = m * t; if (o > 0) {

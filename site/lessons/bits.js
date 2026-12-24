@@ -7,4 +7,5 @@ import c5 from './bits/c5.js';
 import c6 from './bits/c6.js';
 import c7 from './bits/c7.js';
 import c8 from './bits/c8.js';
-export default { ...c1, ...c2, ...c3, ...c4, ...c5, ...c6, ...c7, ...c8 };
+import c9 from './bits/c9.js';
+export default { ...c1, ...c2, ...c3, ...c4, ...c5, ...c6, ...c7, ...c8, ...c9 };

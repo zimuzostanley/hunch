@@ -2045,10 +2045,12 @@
   },
   "15-four-fundamental-subspaces.tex > The left nullspace: the unreachable output directions": {
    "skills": [
-    "four-rooms"
+    "four-rooms",
+    "both-sides"
    ],
    "lessons": [
-    "15.1"
+    "15.1",
+    "16.4"
    ]
   },
   "15-four-fundamental-subspaces.tex > Orthogonality: the two spaces in each room are perpendicular": {
@@ -2122,10 +2124,12 @@
   "16-rank-fundamental-theorem.tex > Rank-nullity: the conservation law": {
    "skills": [
     "rank-bounds",
-    "four-spaces"
+    "four-spaces",
+    "power-loss"
    ],
    "lessons": [
-    "16"
+    "16",
+    "16.3"
    ]
   },
   "16-rank-fundamental-theorem.tex > Why it is true, from the echelon form": {
@@ -2758,9 +2762,11 @@
   "22-cofactors-cramer.tex > A few more determinants you can read off": {
    "skills": [
     "row-ops",
-    "cofactor-arguments"
+    "cofactor-arguments",
+    "vandermonde"
    ],
    "lessons": [
+    "21.5",
     "21.1"
    ]
   },
@@ -3248,10 +3254,12 @@
   "26-symmetric-spectral-theorem.tex > Reading the factorization as a sum of projections": {
    "skills": [
     "spectral",
-    "symmetric-arguments"
+    "symmetric-arguments",
+    "two-shadows"
    ],
    "lessons": [
-    "26"
+    "26",
+    "23.5"
    ]
   },
   "26-symmetric-spectral-theorem.tex > The geometry: rotate, stretch, rotate back": {
@@ -3284,9 +3292,11 @@
   "26-symmetric-spectral-theorem.tex > The Spectral Theorem and Quadratic Forms": {
    "skills": [
     "symmetric-arguments",
-    "forms"
+    "forms",
+    "interlacing"
    ],
    "lessons": [
+    "26.3",
     "27.1",
     "26"
    ]
@@ -3674,10 +3684,12 @@
   "29-singular-value-decomposition.tex > Best Low-Rank Approximation: Eckart--Young": {
    "skills": [
     "low-rank",
-    "stretch-arguments"
+    "stretch-arguments",
+    "stretch-change"
    ],
    "lessons": [
-    "29.4"
+    "29.4",
+    "29.7"
    ]
   },
   "29-singular-value-decomposition.tex > Why the Frobenius error is what it is": {
@@ -5185,10 +5197,12 @@
   },
   "37-connections-groups-tensors-functional.tex > The tensor product: building bigger spaces by multiplication": {
    "skills": [
-    "tensor"
+    "tensor",
+    "matrix-unknown"
    ],
    "lessons": [
-    "37.3"
+    "37.3",
+    "37.8"
    ]
   },
   "37-connections-groups-tensors-functional.tex > The determinant is an alternating multilinear form": {

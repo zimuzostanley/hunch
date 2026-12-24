@@ -14,8 +14,8 @@ const facts = () => once('sssp', () => { const r = dice(9); for (let t = 0; t < 
 export default {
   relaxation: [
     (q) => { const E = edges(q), V = ['s', 'a', 'b', 'c']; return [play(V, E, 's').c, paths(V, E, 's', 'c')]; },
-    (q) => { const { V, E } = graphOf(q), d = Object.fromEntries([...plain(q.ask).matchAll(/([A-F]) (\d+)/g)].map((m) => [m[1], +m[2]])); V.forEach((v) => assert.ok(d[v] >= paths(V, E, q.ask.match(/from (\w) the/)[1], v))); return E.filter(([a, b, w]) => d[b] - d[a] > w).length; },
-    (q) => { facts(); return /relaxations no estimate/.test(q.claim) ? proved(q, [[/it is now d\[(\w)\] \+ (\d+)/, (m) => q.claim.includes(`${m[1]}→`) && q.claim.includes(`weight ${m[2]}.`)]]) : proved(q, [[/For each of the (\d+) edges/, (m) => +m[1] === grab(q.claim, /with (\d+) edges/)[0]], [/≤ d\[s\] \+ (\d+)/, (m) => +m[1] === grab(q.claim, /weight (\d+)/)[0]]]); },
+    (q) => { const { V, E } = graphOf(q), d = Object.fromEntries([...plain(q.ask).matchAll(/([A-H]) (\d+)/g)].map((m) => [m[1], +m[2]])); V.forEach((v) => assert.ok(d[v] >= paths(V, E, q.ask.match(/from (\w) the/)[1], v))); return E.filter(([a, b, w]) => d[b] - d[a] > w).length; },
+    (q) => { facts(); return /keeps it so/.test(q.claim) ? proved(q, [[/it is now d\[(\w)\] \+ (\d+)/, (m) => q.claim.includes(`${m[1]}→`) && q.claim.includes(`weight ${m[2]} `)]]) : proved(q, [[/For each of the (\d+) edges/, (m) => +m[1] === grab(q.claim, /with (\d+) edges/)[0]], [/≤ d\[s\] \+ (\d+)/, (m) => +m[1] === grab(q.claim, /weight (\d+)/)[0]]]); },
   ],
   'relax-order': [
     // Weight 1 on every edge: the last one is right if its estimate is the length of the path after one round.

@@ -30,7 +30,7 @@ const measured = (r) => { const p = pick(r, [2, 4, 5, 8, 10]), q = p * pick(r, [
 const crossing = (r) => { const s1 = int(r, 1, 20), w2 = int(r, 10, 200) * 10, d = int(r, 2, 40), x = int(r, 2, 60), w1 = w2 + d * x + int(r, 1, d - 1 || 1), s2 = s1 + d; if (d < 2 || (w1 - w2) % d === 0) return null; const P = Math.ceil((w1 - w2) / d), p = pick(r, [2, 4, 5, 10]);
   return nums(`Two programs do the same. A has the work ${comma(w1)} and the span ${s1}, B the work ${comma(w2)} and the span ${s2}. Say that a program takes work / P + span on P processors. How long do they take on ${p}? From how many processors on is A faster?`, [[`A on ${p}`, w1 / p + s1, 0.01], [`B on ${p}`, w2 / p + s2, 0.01], ['A is faster from', P]], [`A: ${comma(w1)} / ${p} + ${s1} = ${f2(w1 / p + s1)}. B: ${comma(w2)} / ${p} + ${s2} = ${f2(w2 / p + s2)}.`, `A is faster if (${comma(w1)} − ${comma(w2)}) / P < ${s2} − ${s1}, so if P > ${w1 - w2} / ${d} ≈ ${f2((w1 - w2) / d)}.`, `So from ${P} processors on.`, 'With few processors the work decides, with many the span. A test on a small machine can mislead.']); };
 const slack = (r) => { const c = int(r, 4, 50), P = int(r, 4, 256);
-  return proof(PUT, `On ${P} processors, work divided by span is at least ${comma(c * P)}, that is ${c} · ${P}. Then a greedy schedule is at most ${round(100 / c, 1)}% slower than perfect sharing of the work.`, [
+  return proof(PUT, `On ${P} processors, work divided by span is at least ${comma(c * P)}, that is ${c} · ${P}. Then a greedy schedule takes at most 1/${c} more time than perfect sharing of the work.`, [
     [`The span is at most the work divided by ${comma(c * P)}.`, []],
     [`So the span is at most 1/${c} of the time that perfect sharing takes, work / ${P}.`, [0]],
     [`A greedy schedule takes at most work / ${P} + span.`, []],
@@ -164,7 +164,7 @@ const ownCell = (r) => { const n = int(r, 100, 900000);
 const sameResult = (r) => { const n = int(r, 10, 90000);
   return proof(PUT, `A program with ${comma(n)} strands has no race. Then each strand reads the same values in every schedule.`, [
     [`Suppose not. Compare two schedules, and let A be the first of the ${comma(n)} strands in one of them that reads something else in the other.`, []],
-    ['Take a cell that A reads. All strands that write it come before A or after A in the order of the program, or there would be a race.', []],
+    ['Take a cell that A reads. All strands that write it come before A or after A in the order of the program, or there would be a race.', [0]],
     ['These writers are in order among themselves as well. So in both schedules the same strand W is the last to write the cell before A reads it.', [1]],
     ['W runs before A. So W has read the same values in both, and has written the same.', [0, 2]],
     ['So A finds the same value in both. That contradicts the choice of A.', [0, 3]],

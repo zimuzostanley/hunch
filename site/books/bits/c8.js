@@ -7,6 +7,7 @@ import { code } from './asm.js';
 import { row } from './c7.js';
 import { armConstants, armWords } from './words.js';
 import meaning from './meaning.js';
+import exceptions from './exceptions.js';
 
 const OD = 'From `objdump -d -M intel`, with spaces closed up.', sum = (a) => a.reduce((s, x) => s + x, 0), RN = ['ax', 'cx', 'dx', 'bx', 'sp', 'bp', 'si', 'di'];
 const FREE = [0, 1, 2, 3, 6, 7], r32 = (r) => `e${RN[pick(r, FREE)]}`, r64 = (r) => `r${RN[pick(r, FREE)]}`, d8 = (r) => low(4 * int(r, 1, 30));
@@ -79,13 +80,16 @@ const opcodes = { id: 'common-opcodes', lesson: '8.1', name: 'Common opcodes on 
     return num(`How many x86-64 instructions are there in \`${hb(b)}\`?`, xs.length, ['Go from the left. The first byte tells you how many more belong to it.', inRow(r, xs), `That makes ${xs.length}.`]);
   }],
   [1800, 50, (r) => {
-    const v = B(int(r, 1, 0x7f)) << 24n | B(pick(r, [0xc3, 0x90c3, 0xc35d, 0xc3c3])) << B(8 * int(r, 0, 1)) | B(int(r, 1, 0x7f)) << 16n, i = pick(r, FREE), xs = [...known(r, int(r, 1, 2), [KNOW.filter((x) => x[0] !== 'ret')]), [`mov e${RN[i]}, ${low(v)}`, [0xb8 + i, ...bytesLE(v, 4)]], ...known(r, int(r, 1, 2), [KNOW.filter((x) => x[0] !== 'ret'), 'm']), KNOW[1]], b = xs.flatMap((x) => x[1]);
-    if (b.filter((x) => x === 0xc3).length < 2 || b.length > 20) return null;
-    return num(`The x86-64 code \`${hb(b)}\` runs from its first byte. At which offset, in decimal and counted from 0, is the ret that ends it?`, b.length - 1, ['A `c3` inside a constant is only data. So split into instructions first.', inRow(r, xs), `The ret comes after ${b.length - 1} bytes, so it is at offset ${b.length - 1}.`]);
+    const v = B(int(r, 1, 0x7f)) << 24n | B(pick(r, [0xc3, 0x90c3, 0xc35d, 0xc3c3])) << B(8 * int(r, 0, 1)) | B(int(r, 1, 0x7f)) << 16n, i = pick(r, FREE), calm = KNOW.filter((x) => !/ret|int3|syscall/.test(x[0])), trap = [`mov e${RN[i]}, ${low(v)}`, [0xb8 + i, ...bytesLE(v, 4)]], fill = (a, z) => known(r, int(r, a, z), [calm, calm, 'm']), xs = [...fill(0, 2), trap, ...fill(0, 1), KNOW[1]], n = xs.flatMap((x) => x[1]).length - 1;
+    const more = pick(r, [() => [...fill(1, 2), KNOW[1]], () => range(int(r, 2, 4), () => KNOW[2]), () => [KNOW[0], KNOW[3], KNOW[7], KNOW[1]], () => [KNOW[8], KNOW[6], KNOW[1]]])(), b = [...xs, ...more].flatMap((x) => x[1]); if (b.length > 22) return null;
+    return num(`The x86-64 code \`${hb(b)}\` runs from its first byte until a ret takes it back. At which offset, in decimal and counted from 0, is that ret?`, n, ['A `c3` inside a constant is only data. So split into instructions first.', inRow(r, xs), `That ret comes after ${n} bytes, so it is at offset ${n}. What follows belongs to something else, or is filler.`]);
   }],
   [2000, 70, (r) => {
-    const v = int(r, 0x100, 0x7fff), a = int(r, 0, 2), tail = 8 - 6 - a, inner = [...range(a, () => 0x90), 0xb8, ...bytesLE(v, 4), 0xc3, ...range(tail, () => pick(r, [0x90, 0xcc, 0x5d]))], b = [0x48, 0xb8, ...inner, 0xc3], at = text(r) + B(int(r, 0, 15)), k = int(r, 0, a);
-    return num(`At ${low(at)} lies the x86-64 code \`${hb(b)}\`. \`48 b8\` puts the 8 bytes after it into rax. But something jumps to ${low(at + 2n + B(k))} instead. What is in eax when the code returns, in decimal?`, v, ['The processor starts reading wherever it is sent. There is no mark in the bytes that says where an instruction begins.', `From ${low(at + 2n + B(k))} the bytes are \`${hb(b.slice(2 + k))}\`.`, `${a - k ? `${many(a - k, 'nop')} first, and then ` : ''}\`${hb([0xb8, ...bytesLE(v, 4)])}\` is \`mov eax, ${low(v)}\`, and \`c3\` returns.`, `${low(v)} is ${v}.`]);
+    const v = int(r, 0x100, 0x7fff), how = int(r, 0, 2), a = how ? 0 : int(r, 0, 1), k = int(r, 0, a), at = text(r) + B(int(r, 0, 15)), to = at + 2n + B(k), n1 = int(r, 3, 120) * (r() < 0.35 ? -1 : 1), n2 = int(r, 3, 120), j = pick(r, [1, 4]), mv = [0xb8, ...bytesLE(v, 4)], add = (n) => [0x83, 0xc0, n & 255], junk = pick(r, [0xb8, 0x90, 0xe8, 0xc3]), last = how === 2 || r() < 0.6 ? add(n2) : [];
+    // 8 hidden bytes: a mov and a ret with something behind them, a mov and an add, or a mov and a short jump
+    const inner = how === 0 ? [...range(a, () => 0x90), ...mv, 0xc3, ...[0xb8, junk].slice(0, 2 - a)] : how === 1 ? [...mv, ...add(n1)] : [...mv, 0xeb, j, junk], b = [0x48, 0xb8, ...inner, ...last, 0xc3], S = (n) => `${n < 0 ? '−' : '+'} ${Math.abs(n)}`, T = (n) => `\`${hb(add(n))}\` ${n < 0 ? 'takes away' : 'adds'} ${Math.abs(n)}`, adds = how === 0 ? [] : how === 1 ? [n1, ...(last.length ? [n2] : [])] : j === 1 ? [n2] : [], ans = adds.reduce((x, y) => x + y, v);
+    return { ...num(`At ${low(at)} lies the x86-64 code \`${hb(b)}\`. \`48 b8\` puts the 8 bytes after it into rax. But something jumps to ${low(to)} instead. What is in eax when the code returns, in decimal?`, ans, ['The processor starts reading wherever it is sent. There is no mark in the bytes that says where an instruction begins.', `From ${low(to)} the bytes are \`${hb(b.slice(2 + k))}\`.`, `${a - k ? 'A nop first, and then ' : ''}\`${hb(mv)}\` is \`mov eax, ${low(v)}\`, which is ${v}.`,
+      how === 0 ? '`c3` returns at once, so the bytes after it do not matter.' : how === 1 ? `Then ${adds.map(T).join(', and ')}, and \`c3\` returns.` : `\`eb ${raw(j, 2)}\` jumps ${j === 1 ? `over 1 byte, to \`${hb(b.slice(10))}\`, which ${T(n2).replace(/^`[^`]*` /, '')}` : 'over 4 bytes, past the add, to the last `c3`'}.`, `So eax is ${adds.length ? `${v} ${adds.map(S).join(' ')} = ${ans}` : v}.`]), ...code('b8     mov eax, the next 4 bytes\n83 c0  add eax, the next byte, signed\neb     jmp, by the next byte, signed\n90 nop   c3 ret') };
   }],
 ] };
 
@@ -171,4 +175,4 @@ const modrm = { id: 'modrm-rex', lesson: '8.3', name: 'ModRM, SIB and REX', rung
   }],
 ] };
 void signed;
-export default { n: 8, title: 'Machine code', skills: [instructions, opcodes, relative, modrm, armWords, armConstants, meaning] };
+export default { n: 8, title: 'Machine code', skills: [instructions, opcodes, relative, modrm, armWords, armConstants, meaning, exceptions] };

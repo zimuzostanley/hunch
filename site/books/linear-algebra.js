@@ -1,10 +1,10 @@
 // Linear algebra from the ground up, chapters 1 to 39. Matrices are built backwards from clean answers.
 // The helpers are in linear-algebra/lib.js; the second, deeper pass is in linear-algebra/a.js to d.js, the third in e.js to g.js.
 import { An, C, D, F, J, L, M, MOVES, N, P, T, TRIPLES, V, X, XYZ, adj, big, cross, d2, det, dot, exact, eye, frame, full, grid, inverse, minor, mix, mul, mv, nth, power, rankOf, sq, sum, system, tidy, turned, uni, vec, wholeRoot, xs, choose, fact, frac, gcd, int, lcm, mod, nonzero, pick, poly, round, sample, shuffle, K, tick, which, Fl, Or, S, staircase, co, plus, minus, by, par } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e, { widen } from './linear-algebra/e.js'; import f, { more } from './linear-algebra/f.js'; import g3 from './linear-algebra/g.js'; import h4 from './linear-algebra/h.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e, { widen } from './linear-algebra/e.js'; import f, { more } from './linear-algebra/f.js'; import g3 from './linear-algebra/g.js'; import h4 from './linear-algebra/h.js'; import i5 from './linear-algebra/i.js';
 // Skills of the second and third pass, by chapter. Some proof levels get more theorems to choose from.
 const wider = { ...widen, ...more }, open = (s) => { if (!wider[s.id]) return s; const [at, list] = wider[s.id]; return { ...s, rungs: s.rungs.map(([a, b, make], i) => [a, b, i === at ? (r) => pick(r, [make, ...list])(r) : make]) }; };
-const deep = {}; for (const part of [a, b, c, d, e, f, g3, h4]) for (const [n, list] of Object.entries(part)) deep[n] = [...(deep[n] ?? []), ...list.map(open)];
+const deep = {}; for (const part of [a, b, c, d, e, f, g3, h4, i5]) for (const [n, list] of Object.entries(part)) deep[n] = [...(deep[n] ?? []), ...list.map(open)];
 
 
 const linearity = [
@@ -156,7 +156,7 @@ const modular = [
   [1700, 130, (r) => {
     const p = pick(r, [5, 7]), A = grid(r, 3, 3, 3).map((row) => row.map((x) => mod(x, p))), x = Array.from({ length: 3 }, () => int(r, 0, p - 1)), d = mod(det(A), p); if (!d || d === 1 || !A[0][0] || A.flat().filter((z) => !z).length > 2 || sum(x) < 3) return null; const b = mv(A, x).map((y) => y % p), i = [1, 2, 3, 4, 5, 6].find((z) => (z * A[0][0]) % p === 1);
     const R = A.map((row, k) => (k ? row.map((z, j) => mod(z - row[0] * i * A[0][j], p)) : row)), c = b.map((z, k) => (k ? mod(z - A[k][0] * i * b[0], p) : z));
-    return F(`Work with the field $\\mathbb{F}_{${p}}$ (whole numbers modulo ${p}). Solve ${system(A, b, XYZ, '\\equiv')}. Give each answer from 0 to ${p - 1}.`, xs(x, XYZ), [`There are no fractions: divide by multiplying by inverses. Here $${A[0][0]}^{-1} \\equiv ${i}$`, `Clear $x$ from the other two rows: ${system([R[1], R[2]], [c[1], c[2]], XYZ, '\\equiv')}`, `Clear $y$ the same way: $z \\equiv ${x[2]}$`, `Work back up: $y \\equiv ${x[1]}$, $x \\equiv ${x[0]}$`]);
+    return F(`Work with the field $\\mathbb{F}_{${p}}$ (whole numbers modulo ${p}). Solve ${system(A, b, XYZ, '\\equiv')}. Give each answer from 0 to ${p - 1}.`, xs(x, XYZ), [`There are no fractions: divide by multiplying by inverses. ${i === 1 ? 'The first equation already starts with $x$ alone, so no inverse is needed yet' : `Here $${A[0][0]}^{-1} \\equiv ${i}$, because $${A[0][0]} \\cdot ${i} = ${A[0][0] * i}$`}`, `Clear $x$ from the other two rows: ${system([R[1], R[2]], [c[1], c[2]], XYZ, '\\equiv')}`, `Clear $y$ the same way: $z \\equiv ${x[2]}$`, `Work back up: $y \\equiv ${x[1]}$, $x \\equiv ${x[0]}$`]);
   }],
 ];
 const slip = [

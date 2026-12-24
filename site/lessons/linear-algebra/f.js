@@ -121,7 +121,7 @@ export default {
       { say: 'Each of their arrows is some mix of green and pink. Write the amounts as the columns of a table.', move: 4 },
       { say: 'The table has three columns but only two rows. So at most two pivots, and at least one column without a pivot.' },
       { say: 'So some mix of the columns, not all amounts 0, gives $\\vec 0$. The same mix of the three arrows is then $\\vec 0$ as well: they close a loop.', move: 5 },
-      { say: 'Three arrows here are always dependent, so they were no basis. In general a basis of $n$ leaves no room for $n + 1$ independent vectors.' },
+      { say: 'Three arrows here are always dependent, so they were no basis. In general: where $n$ vectors form a basis, $m$ vectors can only be independent if $m \\le n$.' },
       { say: 'Swap the roles and neither basis can be the larger one. So all bases of a space have the same size. That size is its dimension.' },
       { say: 'Turn the three arrows. The loop never fails to close. When does one side of it vanish?' },
     ],
@@ -131,7 +131,7 @@ export default {
       g.panel(pan, [-3.2, 3.2, -3.66, 3.66], () => { g.grid([v1[0], v2[0], v1[1], v2[1]], { c: 'faint', o: 0.9, n: 9 }); g.arrow(O, v1, { c: 'green', w: 5, upto: at(0), o: 1 - 0.6 * loop }); g.arrow(O, v2, { c: 'pink', w: 5, upto: at(0), o: 1 - 0.6 * loop });
         w.forEach((p, i) => g.arrow(O, p, { c: cs[i], w: 4, upto: at(0), o: 1 - 0.75 * loop })); let p = sub(O, by(0.3, S)); w.forEach((q, i) => { const e = add(p, by(k[i], q)); if (loop > i / 3) g.arrow(p, mix(p, e, during(loop, i / 3, (i + 1) / 3)), { c: cs[i], w: 4.5 }); p = e; }); }, false);
       sheet(g, [0, 1].map((i) => tab.map((c) => c[i])), 274, 70, { w: 38, t: 32, size: 14, o: at(1), each: (_, j) => ({ c: cs[j], o: during(at(1), j / 4, (j + 2) / 4) }) }); words(g, 'amount of green', 274, 52, { size: 12, c: 'green', o: at(1) }); words(g, 'amount of pink', 274, 146, { size: 12, c: 'pink', o: at(1) });
-      words(g, '3 columns', 274, 182, { size: 13, o: at(2) }); words(g, 'at most 2 pivots', 274, 202, { size: 13, o: at(2) }); note(g, `(${k.map(n1).join(', ')})`, 274, 236, 112, { size: 14, c: 'yellow', o: loop }); words(g, 'closes the loop', 274, 258, { size: 13, o: loop }); note(g, 'm \\le n,\\ n \\le m', 14, 24, 120, { c: 'yellow', o: at(5) * (1 - end) }); note(g, '\\le n', 330, 24, 60, { c: 'yellow', o: at(4) * (1 - at(5)) });
+      words(g, '3 columns', 274, 182, { size: 13, o: at(2) }); words(g, 'at most 2 pivots', 274, 202, { size: 13, o: at(2) }); note(g, `(${k.map(n1).join(', ')})`, 274, 236, 112, { size: 14, c: 'yellow', o: loop }); words(g, 'closes the loop', 274, 258, { size: 13, o: loop }); note(g, 'm \\le n,\\ n \\le m', 14, 24, 120, { c: 'yellow', o: at(5) * (1 - end) }); note(g, 'm \\le n', 386, 24, 64, { align: 'right', c: 'yellow', o: at(4) * (1 - at(5)) });
     },
   },
   14.3: {
@@ -152,7 +152,7 @@ export default {
       g.plot(cut((x) => 1), -2.5, 4.1, { c: 'green', w: 1.8, o: 0.55 * t }); g.plot(cut((x) => x - s * h), -2.5, 4.1, { c: 'pink', w: 1.8, o: 0.55 * during(t, 0.3, 0.6) }); g.plot(cut((x) => (x - s * h) ** 2), -2.5, 4.1, { c: 'blue', w: 1.8, o: 0.55 * during(t, 0.6, 1) }); g.plot(cut(p), -2.5, 4.1, { c: 'yellow', w: 4, upto: at(0), o: t > 0 && t < 1 ? 0.35 : 1 }); if (t > 0 && t < 1) g.plot(cut(f[2]), -2.5, 4.1, { c: 'ink', w: 3 });
       const new1 = p(1), d1 = B + 2 * C; const ro = at(2) * (1 - Math.min(1, 3 * at(3))); if (ro > 0) { const q = (x) => 0.6 * (x + 1) * (x - 2.2); g.plot(cut(q), -2.5, 4.1, { c: 'red', w: 2.5, o: ro }); g.dot([-1, 0], { c: 'red', r: 6, o: ro }); g.dot([2.2, 0], { c: 'red', r: 6, o: ro }); }
       if (at(5) > 0 && end < 1) g.dot([1, new1], { c: 'ink', r: 6, o: at(5) * (1 - end) });
-      note(g, s > 0.5 ? `p = ${n1(new1)} \\cdot 1 ${sg(d1)}\\,(x - 1) ${sg(C)}\\,(x - 1)^2` : `p = ${n1(A)} \\cdot 1 ${sg(B)}\\,x ${sg(C)}\\,x^2`, 386, 270, 260, { align: 'right', c: 'yellow', o: t }); note(g, '\\dim = 3', 386, 24, 80, { align: 'right', o: at(3) });
+      note(g, s > 0.5 ? `p = ${n1(new1)} \\cdot 1 ${sg(d1)}\\,(x - 1) ${sg(C)}\\,(x - 1)^2` : `p = ${n1(A)} \\cdot 1 ${sg(B)}\\,x ${sg(C)}\\,x^2`, 386, 270, s > 0.5 ? 276 : end > 0 ? 218 : 196, { align: 'right', c: 'yellow', o: t }); note(g, '\\dim = 3', 14, 270, 74, { o: at(3) });
     },
   },
   15.2: {
@@ -255,7 +255,7 @@ export default {
     draw(g, at, v) {
       const end = at(6), cv = at(5) * (1 - end), pts = PTS.map(([x, y], i) => [x, mix(y, 0.35 + 0.17 * (x + 2) ** 2 + 0.1, cv)]), m = sum(pts.map((p) => p[1])) / 5, bst = sum(pts.map((p) => p[0] * (p[1] - m))) / 10, wig = at(4) * (1 - at(5)), d = mix(bst * at(1) * (1 - Math.sin(Math.PI * wig)), v.d, end), f = (x) => m + d * x, SST = sum(pts.map((p) => (p[1] - m) ** 2)), SSE = sum(pts.map((p) => (p[1] - f(p[0])) ** 2));
       g.axes({ step: 1, o: 0.6, x: [-2.8, 2.7], y: [-0.6, 4.6] }); g.line([[-2.7, m], [2.6, m]], { c: 'soft', w: 2, dash: true, o: at(0) }); g.plot(f, -2.7, 2.6, { c: 'yellow', w: 3.5, o: at(1) });
-      pts.forEach(([x, y]) => { const sq = (h, c, o) => { const s = y - h; if (Math.abs(s) > 0.01) g.poly([[x, y], [x + Math.abs(s), y], [x + Math.abs(s), h], [x, h]], { c, fill: 0.25, w: 1.2, o }); }; sq(m, 'blue', at(0) * (1 - at(1)) * 0.9); sq(f(x), 'red', at(1)); g.dot([x, y], { c: 'ink', r: 6 }); });
+      pts.forEach(([x, y]) => { const sq = (h, c, o) => { const s = y - h, w = x > 1.5 ? -Math.abs(s) : Math.abs(s); if (Math.abs(s) > 0.01) g.poly([[x, y], [x + w, y], [x + w, h], [x, h]], { c, fill: 0.25, w: 1.2, o }); }; sq(m, 'blue', at(0) * (1 - at(1)) * 0.9); sq(f(x), 'red', at(1)); g.dot([x, y], { c: 'ink', r: 6 }); });
       const k = 0.42, X = 3.5, o = at(2); g.rect(X, 0, 0.5, SST * k, { c: 'blue', fill: 0.5, w: 0, o }); g.rect(X + 0.6, 0, 0.5, Math.min(SSE * k, 4.2), { c: 'red', fill: 0.6, w: 0, o }); g.text('total', [X + 0.25, 0], { dy: 12, size: 12, c: 'blue', o }); g.text('left', [X + 0.9, 0], { dy: 12, size: 12, c: 'red', o });
       note(g, `R^2 = {${n2(1 - SSE / SST)}}`, 386, 22, 100, { align: 'right', c: 'yellow', o }); note(g, '\\text{total} = \\text{explained} + \\text{left}', 14, 22, 210, { size: 15, o: during2(at, 3, 4) });
     },

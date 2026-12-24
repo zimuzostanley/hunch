@@ -71,7 +71,7 @@ export default {
       g.arrow(O, u, { c: 'green', w: 4, upto: at(0) }); g.arrow(O, w, { c: 'pink', w: 4, upto: at(0), o: 1 - 0.5 * split }); g.line([O, foot], { c: C, w: 8, o: 0.85 * during(at(1), 0.5, 1) * (1 - swap) * (1 - 0.6 * split) }); g.line([O, other], { c: C, w: 8, o: 0.85 * swap });
       g.arrow(O, p1, { c: 'pink', w: 3, upto: split, o: split }); g.arrow(p1, w, { c: 'pink', w: 3, upto: during(split, 0.3, 1), o: split });
       g.line([p1, f1], { c: 'soft', w: 1.5, dash: true, o: split }); g.line([w, foot], { c: 'soft', w: 1.5, dash: true, o: split }); g.line([O, f1], { c: 'blue', w: 5, o: split }); g.line([f1, foot], { c: 'pink', w: 5, o: split });
-      g.line([u, [u[0], 0]], { c: 'soft', w: 1.5, dash: true, o: axis }); g.line([O, [u[0], 0]], { c: 'green', w: 6, o: 0.8 * axis }); g.tex('u_1', [u[0] / 2, 0], { c: 'green', dy: 16, o: axis }); g.tex('w_1', [w[0] / 2, 0], { c: 'pink', dy: -14, o: axis });
+      g.line([u, [u[0], 0]], { c: 'soft', w: 1.5, dash: true, o: axis }); g.line([O, [u[0], 0]], { c: 'green', w: 6, o: 0.8 * axis }); g.tex('u_1', [u[0] / 2, 0], { c: 'green', dy: 16, o: axis }); g.tex('w_1', [w[0] / 2, 0], { c: 'pink', dy: 16, o: axis });
       grip(g, u, end, 'green'); grip(g, w, end, 'pink'); const L = swap > 0.5 ? len(other) : len(foot), B = swap > 0.5 ? len(w) : len(u);
       note(g, `\\text{shadow} \\times \\text{length} = ${D < 0 ? '-' : ''}${n2(L)} \\times ${n2(B)} = ${n1(D)}`, 14, 24, 292, { o: at(2) * (1 - split) * (1 - end), c: C });
       note(g, `${col(u)} \\cdot ${col(w)} = ${n1(u[0])} \\times ${w[0] < 0 ? `(${n1(w[0])})` : n1(w[0])} + ${n1(u[1])} \\times ${w[1] < 0 ? `(${n1(w[1])})` : n1(w[1])} = ${n1(D)}`, 14, 266, 316, { t: 48, o: Math.max(at(5), end), c: C });
@@ -116,7 +116,7 @@ export default {
       g.arrow(O, d, { c: 'pink', w: 3, o: at(1), upto: at(1) }); g.arrow(p, q, { c: 'pink', w: 4, upto: at(1) });
       g.dot(p, { c: 'green', r: 6, o: at(0) }); g.dot(q, { c: 'green', r: 6, o: at(0) }); g.tex('p', p, { c: 'green', dx: -14, dy: 14, o: at(0) }); g.tex('q', q, { c: 'green', dx: 8, dy: -14, o: at(0) }); g.tex('d', by(0.5, d), { c: 'pink', dx: -6, dy: 16, o: at(1) });
       g.dot(m, { c: 'yellow', r: 7, o: at(2) });
-      note(g, `x + 2y = ${n1(b)}`, 14, 24, 120, { c: 'blue', o: at(0) }); note(g, `\\text{at } p ${t < -0.04 ? '-' : '+'} ${n1(Math.abs(t))}d:\\quad x + 2y = ${n1(m[0] + 2 * m[1])}`, 14, 276, 236, { c: 'yellow', o: at(2) });
+      note(g, `x + 2y = ${n1(b)}`, 386, 24, 104, { align: 'right', c: 'blue', o: at(0) }); note(g, `\\text{at } p ${t < -0.04 ? '-' : '+'} ${n1(Math.abs(t))}d:\\quad x + 2y = ${n1(m[0] + 2 * m[1])}`, 14, 276, 236, { c: 'yellow', o: at(2) });
     },
   },
   9.1: {

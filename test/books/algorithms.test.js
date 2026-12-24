@@ -4,7 +4,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import book from '../../site/books/algorithms.js'; import { seeded } from '../../site/books/kit.js';
 import more from './algorithms/index.js';
-import { returned } from './algorithms/b-back.js';
+import { returned } from './algorithms/b-back.js'; import { plain as unrounded } from '../../site/books/algorithms/b-plain.js';
 
 const DRAWS = 40;
 // ---------- Reading a question.
@@ -307,9 +307,9 @@ Object.assign(check, {
     (q) => { const [n, a] = grab(q.ask, /n = (\d+) with base a = (\d+)/), shown = ints(grab(q.ask, /mod n are ([\d, ]+)\./)[0]); let u = n - 1, t = 0; while (u % 2 === 0) { u /= 2; t++; } const pw = (e) => { let x = 1n; for (let i = 0; i < e; i++) x = (x * BigInt(a)) % BigInt(n); return Number(x); }; assert.deepEqual(shown, upto(t + 1).map((i) => pw(u * 2 ** i))); const roots = [...new Set(shown)].filter((v) => v !== 1 && v !== n - 1 && (v * v) % n === 1); assert.equal(roots.length, 1); let g = 1; for (let d = 1; d <= n; d++) if ((roots[0] - 1) % d === 0 && n % d === 0) g = d; assert.ok(g > 1 && g < n); return [roots[0], g]; }],
   // 31
   'prefix-function': [(q) => { const [P] = grab(q.ask, /P = (\w+)/); return upto(P.length + 1, 1).map((k) => border(P, k)).join(' '); },
+    (q) => { const want = ints(grab(q.ask, /π = \[([\d, ]+)\]/)[0]), n = want.length, naive = (P) => upto(n + 1, 1).map((len) => { let k = len - 1; while (k > 0 && P.slice(0, k) !== P.slice(len - k, len)) k--; return k; }); const fits = []; for (let m = 0; m < 2 ** (n - 1); m++) { const P = 'a' + upto(n - 1).map((i) => (m >> i & 1 ? 'b' : 'a')).join(''); let ok = true, k = 0; const pi = [0]; for (let i = 1; i < n && ok; i++) { while (k && P[k] !== P[i]) k = pi[k - 1]; if (P[k] === P[i]) k++; pi.push(k); ok = k === want[i]; } if (ok) fits.push(P); } assert.equal(fits.length, 1, 'the prefix function must fix the string'); assert.deepEqual(naive(fits[0]), want); return fits[0]; },
     (q) => { const [T, P] = grab(q.ask, /T = (\w+) for P = (\w+),/), m = P.length; let k = 0, falls = 0, hits = 0; for (const x of T) { while (k > 0 && P[k] !== x) { k = border(P, k); falls++; } if (P[k] === x) k++; if (k === m) { hits++; k = border(P, m); } } assert.equal(hits, upto(T.length).filter((i) => T.startsWith(P, i)).length); return [hits, falls, k]; },
-    (q) => { const [P, , c] = grab(q.ask, /P = (\w+) has.*List δ\((\d), (\w)\)/); return upto(P.length + 1).map((k) => { const s = P.slice(0, k) + c; return Math.max(...upto(P.length + 1).filter((j) => j <= s.length && s.endsWith(P.slice(0, j)))); }).join(' '); },
-    (q) => { const want = ints(grab(q.ask, /π = \[([\d, ]+)\]/)[0]), n = want.length, naive = (P) => upto(n + 1, 1).map((len) => { let k = len - 1; while (k > 0 && P.slice(0, k) !== P.slice(len - k, len)) k--; return k; }); const fits = []; for (let m = 0; m < 2 ** (n - 1); m++) { const P = 'a' + upto(n - 1).map((i) => (m >> i & 1 ? 'b' : 'a')).join(''); let ok = true, k = 0; const pi = [0]; for (let i = 1; i < n && ok; i++) { while (k && P[k] !== P[i]) k = pi[k - 1]; if (P[k] === P[i]) k++; pi.push(k); ok = k === want[i]; } if (ok) fits.push(P); } assert.equal(fits.length, 1, 'the prefix function must fix the string'); assert.deepEqual(naive(fits[0]), want); return fits[0]; }],
+    (q) => { const [P, , c] = grab(q.ask, /P = (\w+) has.*List δ\((\d), (\w)\)/); return upto(P.length + 1).map((k) => { const s = P.slice(0, k) + c; return Math.max(...upto(P.length + 1).filter((j) => j <= s.length && s.endsWith(P.slice(0, j)))); }).join(' '); }],
   'rabin-karp': [(q) => { const [, p, , t, m] = plain(q.ask).match(/P = ((\d)\d+) in T = (\d+), comparing \d-digit numbers mod (\d+)/), w = upto(t.length - p.length + 1).map((i) => t.slice(i, i + p.length)); return [Number(p) % m, w.filter((x) => x !== p && (Number(x) - Number(p)) % m === 0).length]; },
     (q) => { const [m, d, len, h, old, fresh] = grab(q.ask, /mod (\d+) uses radix (\d+) and windows of length (\d+)\..*hash (\d+)\..*value (\d+), and.*value (\d+)\./); const out = new Set(); let found = 0; for (let a = 0; a < d && found < 20; a++) for (let b = 0; b < d; b++) for (let c = 0; c < d; c++) { const w = [old, ...Array(len - 4).fill(1), a, b, c], v = (z) => z.reduce((s, x) => (s * d + x) % m, 0); if (v(w) === h) { found++; out.add(v([...w.slice(1), fresh])); } } assert.equal(out.size, 1); return [...out][0]; }],
   // 32
@@ -321,11 +321,11 @@ Object.assign(check, {
   // 33
   'reductions': [(q) => { const F = [...q.ask.matchAll(/\(([^()]*∨[^()]*)\)/g)].map((m) => m[1].split(' ∨ ')), L = F.flatMap((c, i) => c.map((l) => [i, l])), joined = (a, b) => a[0] !== b[0] && a[1] !== `¬${b[1]}` && b[1] !== `¬${a[1]}`; let best = 0; for (let m = 0; m < 2 ** L.length; m++) { const S = L.filter((_, i) => m >> i & 1); if (S.length > best && twos(S).every(([a, b]) => joined(a, b))) best = S.length; } return [twos(L).filter(([a, b]) => joined(a, b)).length, best]; },
     (q) => { const [v] = grab(q.ask, /has (\d+) variables/), ks = ints(grab(q.ask, /clauses of ([\d, ]+) literals\. It/)[0]); let c = 0, n = v; for (const k of ks) { let room = k; if (k < 3) { n += 3 - k; c += 2 ** (3 - k); } else { while (room > 3) { room--; n++; c++; } c++; } } return [c, n]; }],
-  'hard-graphs': [(q) => { const [n] = grab(q.ask, /with (\d+) numbers/), [b1, b2] = grab(q.ask, /written with (\d+) bits\. .*written with (\d+) bits/); return Number((BigInt(n) * 2n ** BigInt(b2)) / (BigInt(n) * 2n ** BigInt(b1))); },
+  'hard-graphs': [(q) => { const [n] = grab(q.ask, /with (\d+) numbers/), [b1, b2] = grab(q.ask, /written with (\d+) bits\. .*and t, has (\d+) bits/); return Number((BigInt(n) * 2n ** BigInt(b2)) / (BigInt(n) * 2n ** BigInt(b1))); },
     (q) => { const { V, E } = G(q), joinedUp = (a, b) => E.some(([x, y]) => (x === a && y === b) || (x === b && y === a)), co = twos(V).filter(([a, b]) => !joinedUp(a, b)), free = Math.max(...upto(1 << V.length).filter((m) => E.every(([a, b]) => !(m >> V.indexOf(a) & 1 && m >> V.indexOf(b) & 1))).map(bits)); return [free, covers(V, E), covers(V, co)]; },
     (q) => { const F = cnf(q.ask.replace(/^.*satisfy/, '')); return settings(['a', 'b', 'c', 'd']).filter((a) => F.every((c) => holds(c, a))).length; }],
   // 34
-  'approx-cover': [(q) => { const E = grab(q.ask, /order ([A-H, ]+)\./)[0].split(', '), C1 = new Set(), { V, E: drawn } = G(q); assert.equal(drawn.length, E.length); for (const [a, b] of E) if (!C1.has(a) && !C1.has(b)) { C1.add(a); C1.add(b); } return [C1.size, covers(V, E.map((e) => [...e]))]; },
+  'approx-cover': [(q) => { const E = grab(q.ask, /order ([A-L, ]+)\./)[0].split(', '), C1 = new Set(), { V, E: drawn } = G(q); assert.equal(drawn.length, E.length); for (const [a, b] of E) if (!C1.has(a) && !C1.has(b)) { C1.add(a); C1.add(b); } return [C1.size, covers(V, E.map((e) => [...e]))]; },
     (q) => { const S = rows(q).map((x) => ints(x[1])), [n] = grab(q.ask, /elements are 1 to (\d+)/); let left = new Set(upto(n + 1, 1)), c = 0; const gain = (s) => s.filter((x) => left.has(x)).length; while (left.size) { const top = Math.max(...S.map(gain)), s = S.find((x) => gain(x) === top); s.forEach((x) => left.delete(x)); c++; } return [c, Math.min(...upto(1 << S.length).filter((m) => new Set(S.filter((_, i) => m >> i & 1).flat()).size === n).map(bits))]; }],
   'random-and-trim': [(q) => { const F = cnf(q.ask), [v] = grab(q.ask, /if (\w) is fixed true/), all = settings(['a', 'b', 'c', 'd', 'e']); return [true, false].map((w) => { const S = all.filter((a) => a[v] === w); return add(S.map((a) => F.filter((c) => holds(c, a)).length)) / S.length; }); },
     (q) => { const xs = ints(grab(q.ask, /each of ([\d, ]+) it/)[0]), [t, d] = grab(q.ask, /above (\d+)\. .*δ = ([\d.]+)\. What/), pc = Math.round(d * 100); let S = [0]; for (const x of xs) { const m = sorted([...new Set([...S, ...S.map((y) => y + x)])]), kept = []; for (const y of m) if (!kept.length || y * 100 > (100 + pc) * kept.at(-1)) kept.push(y); S = kept.filter((y) => y <= t); } return S.join(' '); }],
@@ -376,5 +376,15 @@ function same(q, want, where) {
 }
 for (const c of book.chapters) for (const s of c.skills) test(`${c.n} ${s.id}`, () => {
   const how = check[s.id] ?? more[s.id]; assert.ok(how, `no check for ${s.id}`); let at = 0;
-  s.rungs.forEach(([, , make], i) => { const f = returned.get(make.of ?? make) ?? (Array.isArray(how) ? how[at++] : how); assert.ok(f, `no check for ${s.id}[${i}]`); const r = seeded(9000 + i); for (let k = 0; k < DRAWS; k++) { let q; while (!(q = make(r))); same(q, f(q), `${s.id}[${i}] draw ${k}`); } });
+  s.rungs.forEach(([, , make], i) => { const f = returned.get(make.of ?? make) ?? (Array.isArray(how) ? how[at++] : how); assert.ok(f, `no check for ${s.id}[${i}]`); const r = seeded(9000 + i); for (let k = 0; k < DRAWS; k++) { let q; while (!(q = make(r))); same(q, f(q), `${s.id}[${i}] draw ${k}`); } exactly(make, f, `${s.id}[${i}]`); });
+});
+/** Over many draws: where a question no longer asks for rounding, the answer is the true one, not a rounded one. */
+function exactly(make, f, where) {
+  if (!make.of) return; const r = seeded(77); let said = 0;
+  for (let k = 0; k < 600; k++) { if (k === 40 && !said) return; const own = make.of(r); if (!own || !/decimal place/.test(own.ask)) continue; said++; const q = unrounded(own); if (/decimal place/.test(q.ask)) continue;
+    const want = [f(q)].flat(); if (want[0] === null) continue; (q.kind === 'num' ? [q] : q.fields).forEach((x, i) => assert.ok(Math.abs(x.answer - want[i]) <= 1e-7 * Math.max(1, Math.abs(want[i])), `${where}: asks for an exact answer and says ${x.answer}, but it is ${want[i]}\n${q.ask}`)); }
+}
+test('rounding is asked for unless the unrounded answer is exact', () => {
+  const near = (raw) => unrounded({ kind: 'num', ask: 'What? Give your answer to 2 decimal places.', answer: Math.round(raw * 1e4) / 1e4, raw, near: 0.01, steps: ['x'] });
+  assert.equal(near(6.010025).near, 0.01); assert.match(near(6.010025).ask, /decimal/); assert.equal(near(6.25).near, undefined); assert.equal(near(6.25).ask, 'What?'); assert.equal(near(6.25).raw, undefined);
 });

@@ -1,6 +1,6 @@
 // Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js, the third in e.js onwards.
 import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './linear-algebra/lib.js';
-import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js'; import l from './linear-algebra/l.js'; import m from './linear-algebra/m.js'; import n from './linear-algebra/n.js';
+import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js'; import l from './linear-algebra/l.js'; import m from './linear-algebra/m.js'; import n from './linear-algebra/n.js'; import o from './linear-algebra/o.js';
 
 
 export default {
@@ -287,7 +287,7 @@ export default {
       g.grid(undefined, { c: 'faint', o: 0.6 }); g.axes({ step: 1, o: 0.7 }); g.line([sub(p, by(5 * drawn, N)), add(p, by(5 * drawn, N))], { c: 'blue', w: 4, o: drawn }); through(g, O, N, { c: 'red', w: 2.5, dash: true, o: during(at(4), 0.4, 0.6) });
       g.arrow(O, N, { c: 'red', w: 4, upto: at(1) }); g.arrow(O, p, { c: 'green', w: 4, o: during(at(0), 0.4, 1) }); g.arrow(p, q, { c: 'red', w: 4, o: during(at(2), 0, 0.2) }); g.dot(p, { c: 'green', r: 6, o: at(0) }); g.dot(q, { c: 'yellow', r: 6, o: during(at(2), 0, 0.2) });
       const far = [0, 2]; g.dot(far, { c: 'ink', r: 6, o: at(3) * (1 - at(4)) }); g.dot([2, 1], { c: 'ink', r: 6, o: at(3) * (1 - at(4)) }); g.text('gap', [1, 1.5], { dx: 12, dy: -16, o: at(3) * (1 - at(4)) });
-      note(g, `x + 2y = ${n1(b)}`, 14, 24, 112, { c: 'blue', o: at(0) }); note(g, `${col([0, 0]).replace(/0\\\\ 0/, 'x\\\\ y')} = ${col(p)} ${t < 0 ? '-' : '+'} ${n1(Math.abs(t))}${col(N)}`, 14, 268, 200, { t: 48, o: at(5) });
+      note(g, `x + 2y = ${n1(b)}`, 386, 24, 104, { align: 'right', c: 'blue', o: at(0) }); note(g, `${col([0, 0]).replace(/0\\\\ 0/, 'x\\\\ y')} = ${col(p)} ${t < 0 ? '-' : '+'} ${n1(Math.abs(t))}${col(N)}`, 14, 268, 200, { t: 48, o: at(5) });
     },
   },
   14: {
@@ -532,7 +532,7 @@ export default {
       const g1 = by(a * 1.3 ** k, G), k1 = by(b * 0.6 ** k, K); g.line([g1, y, k1], { c: 'soft', w: 1.5, dash: true, o: split }); g.arrow(O, g1, { c: 'green', w: 5, upto: split }); g.arrow(O, k1, { c: 'pink', w: 5, upto: split }); g.arrow(O, y, { c: 'yellow', w: 4, upto: at(0) });
       for (let i = 0; i <= 6; i++) if (i <= k + 0.01) g.dot(after(i), { c: 'yellow', r: 4, o: 0.9 * during(at(2), 0, 0.2) }); g.line(Array.from({ length: 41 }, (_, i) => after((k * i) / 40)), { c: 'yellow', w: 1.5, dash: true, o: 0.6 });
       const ahead = at(5) * (1 - end); g.line(Array.from({ length: 41 }, (_, i) => after(4 + (3 * i) / 40)), { c: 'yellow', w: 2.5, dash: true, upto: ahead, o: ahead });
-      grip(g, x, end, 'soft'); note(g, 'A^k = S\\Lambda^kS^{-1}', 388, 278, 124, { align: 'right', c: 'yellow', o: at(4) }); note(g, `k = ${n1(k)}`, 14, 24, 74, { o: at(2) }); note(g, `1.3^{${n1(k)}} = ${n2(1.3 ** k)}`, 14, 252, 116, { c: 'green', o: at(2) }); note(g, `0.6^{${n1(k)}} = ${n2(0.6 ** k)}`, 14, 278, 116, { c: 'pink', o: at(2) });
+      grip(g, x, end, 'soft'); note(g, 'A^k = S\\Lambda^kS^{-1}', 388, 278, 124, { align: 'right', c: 'yellow', o: at(4) }); note(g, `k = ${n1(k)}`, 386, 24, 66, { align: 'right', o: at(2) }); note(g, `1.3^{${n1(k)}} = ${n2(1.3 ** k)}`, 14, 252, 116, { c: 'green', o: at(2) }); note(g, `0.6^{${n1(k)}} = ${n2(0.6 ** k)}`, 14, 278, 116, { c: 'pink', o: at(2) });
     },
   },
   25: {
@@ -849,5 +849,5 @@ export default {
       note(g, 'S = 1 + zS', 388, 24, 100, { align: 'right', c: 'yellow', o: at(4) * (1 - end) }); note(g, `S = \\frac{1}{1 - z} = ${n2(S[0])} ${S[1] < 0 ? '-' : '+'} ${n2(Math.abs(S[1]))}i`, 388, end || at(4) ? 272 : 272, 206, { t: 40, align: 'right', o: Math.max(at(4) * (1 - at(5)), end) }); note(g, 'I + A + A^2 + \\cdots = (I - A)^{-1}', 388, 272, 232, { t: 30, align: 'right', o: at(5) * (1 - end) });
     },
   },
-  ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k, ...l, ...m, ...n,
+  ...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k, ...l, ...m, ...n, ...o,
 };

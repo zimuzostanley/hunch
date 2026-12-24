@@ -1,8 +1,10 @@
 // Fourth pass: practice for the ideas in the book's boxes and applications, taught in site/lessons/linear-algebra/l.js and m.js.
-import { F, K, L, M, N, P, S, V, adj, by, co, cross, det, dot, eqM, full, gcd, grid, int, mT, mul, mv, nonzero, pick, plus, rankOf, sample, sg, shuffle, skill, sq, sum, tick, vec } from './lib.js';
-import { an, choose4 } from './e.js';
+import { F, K, L, M, N, P, S, V, adj, by, co, cross, det, dot, eqM, exact, full, gcd, grid, int, mT, mul, mv, nonzero, pick, plus, rankOf, sample, sg, shuffle, skill, sq, sum, tick, vec } from './lib.js';
+import { an, choose4 } from './e.js'; import { polarFlip, qrBlock } from './i.js';
 
-const list = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), T2 = (A) => A[0].map((_, j) => A.map((w) => w[j])), same = (a, b) => String(a) === String(b), two = (x) => String(Math.round(x * 100) / 100 + 0), $ = (s) => `$${s}$`, ten = (k) => `10^{${k}}`;
+const list = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), T2 = (A) => A[0].map((_, j) => A.map((w) => w[j])), same = (a, b) => String(a) === String(b), two = (x) => String(Math.round(x * 100) / 100 + 0), $ = (s) => `$${s}$`, ten = (k) => `10^{${k}}`, is = (x) => (exact(x) ? '=' : '\\approx');
+/** The square root of a whole number: 3 for 9, and a root sign for 10. */
+const rt = (n) => (Number.isInteger(Math.sqrt(n)) ? `${Math.sqrt(n)}` : `\\sqrt{${n}}`), swing = (n) => (n === 1 ? '\\cos t' : Number.isInteger(Math.sqrt(n)) ? `\\cos ${Math.sqrt(n)}t` : `\\cos\\sqrt{${n}}\\,t`);
 /** A fraction in lowest terms, as TeX. */
 const fr = (a, b) => { const g = gcd(Math.abs(a), Math.abs(b)) || 1, s = a * b < 0 ? '-' : '', [p, q] = [Math.abs(a) / g, Math.abs(b) / g]; return q === 1 ? `${s}${p}` : `${s}\\frac{${p}}{${q}}`; };
 const TRI = [[3, 4, 5], [4, 3, 5], [-3, 4, 5], [4, -3, 5], [5, 12, 13], [12, -5, 13], [8, 15, 17], [-8, 15, 17]], diag = (v) => v.map((x, i) => v.map((_, j) => (i === j ? x : 0)));
@@ -35,7 +37,7 @@ const threeShears = [
 const neverInvert = [
   [1250, 50, (r) => {
     const n = int(r, 1, 90) * 30, c = int(r, 1, 8), m = (c * n) / pick(r, [1, 2, 3, 5, 6, 10]), lu = n ** 3 / 3 + m * n * n, inv = n ** 3 + m * n * n;
-    return N(`Factoring ${an(n)} $${n} \\times ${n}$ matrix takes about $\\frac{n^3}{3}$ multiplications, working out its inverse about $n^3$. After that each right side costs $n^2$ either way. There are ${m} right sides. How many times as much work is the way over the inverse?`, inv / lu, [`Divide everything by $n^2$: factoring costs $\\frac{${n}}{3} = ${n / 3}$, inverting ${n}, and the right sides ${m}`, `$\\frac{${n} + ${m}}{${n / 3} + ${m}} \\approx ${two(inv / lu)}$`, 'So the inverse never catches up, however many right sides there are']);
+    return N(`Factoring ${an(n)} $${n} \\times ${n}$ matrix takes about $\\frac{n^3}{3}$ multiplications, working out its inverse about $n^3$. After that each right side costs $n^2$ either way. There are ${m} right sides. How many times as much work is the way over the inverse?`, inv / lu, [`Divide everything by $n^2$: factoring costs $\\frac{${n}}{3} = ${n / 3}$, inverting ${n}, and the right sides ${m}`, `$\\frac{${n} + ${m}}{${n / 3} + ${m}} ${is(inv / lu)} ${two(inv / lu)}$`, 'So the inverse never catches up, however many right sides there are']);
   }],
   [1350, 60, (r) => {
     const n = int(r, 6, 900), s = (t, ok, why) => S(t, ok, why, 'inv', {});
@@ -47,8 +49,9 @@ const neverInvert = [
 // ---------- 14: growing a list into a basis
 const extend = [
   [1250, 55, (r) => {
-    const n = 4, u = vec(r, n, 3), v = vec(r, n, 3); if (rankOf([u, v]) < 2) return null; const kept = [], have = [u, v]; list(n).forEach((i) => { const e = list(n, (j) => Number(i === j)); if (rankOf([...have, e]) > have.length) { have.push(e); kept.push(i + 1); } }); const all = [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]], name = (p) => `$\\vec e_${p[0]}$ and $\\vec e_${p[1]}$`;
-    return K(r, `Go through the list $\\vec u, \\vec v, \\vec e_1, \\vec e_2, \\vec e_3, \\vec e_4$ from left to right and keep each arrow that is not a mix of the ones before. $\\vec u = ${V(u)}$ and $\\vec v = ${V(v)}$. Which standard arrows are kept?`, name(kept), all.filter((p) => !same(p, kept)).map(name), ['Put the six arrows into a matrix as columns and eliminate. The pivot columns are the ones that are kept', `$${M(T2([u, v, ...list(n, (i) => list(n, (j) => Number(i === j)))]))}$`, `Beside $\\vec u$ and $\\vec v$ the pivots stand in the columns of ${name(kept)}`, 'Dropping only what was reachable keeps the span, so the four kept arrows are a basis']);
+    // First choose which two standard arrows drop out: a mix of u and v that ends at place d makes e_d superfluous.
+    const n = 4, [d1, d2] = sample(r, [1, 2, 3, 4], 2).sort((x, y) => x - y), ends = (d) => list(n, (i) => (i + 1 < d ? int(r, -3, 3) : i + 1 === d ? nonzero(r, -3, 3) : 0)), a = ends(d1), b = ends(d2), [al, be, ga, de] = [int(r, -2, 2), int(r, -2, 2), int(r, -2, 2), int(r, -2, 2)], dd = al * de - be * ga; if (Math.abs(dd) !== 1) return null; const mixed = (x, y) => list(n, (i) => x * a[i] + y * b[i] + 0), u = mixed(al, be), v = mixed(ga, de); if ([u, v].some((x) => x.filter(Boolean).length < 2 || x.some((t) => Math.abs(t) > 7))) return null; const back = (x, y) => L([x * dd + 0, y * dd + 0], ['\\vec u', '\\vec v']); const kept = [], have = [u, v]; list(n).forEach((i) => { const e = list(n, (j) => Number(i === j)); if (rankOf([...have, e]) > have.length) { have.push(e); kept.push(i + 1); } }); const all = [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]], name = (p) => `$\\vec e_${p[0]}$ and $\\vec e_${p[1]}$`;
+    return K(r, `Go through the list $\\vec u, \\vec v, \\vec e_1, \\vec e_2, \\vec e_3, \\vec e_4$ from left to right and keep each arrow that is not a mix of the ones before. $\\vec u = ${V(u)}$ and $\\vec v = ${V(v)}$. Which standard arrows are kept?`, name(kept), all.filter((p) => !same(p, kept)).map(name), ['Put the six arrows into a matrix as columns and eliminate. The pivot columns are the ones that are kept. Or look for mixes of $\\vec u$ and $\\vec v$ that end early', `$${back(de, -be)} = ${V(a)}$. Its last entry that isn’t 0 is entry ${d1}, so $\\vec e_${d1}$ is a mix of $\\vec u$, $\\vec v$ and the standard arrows before it: dropped`, `$${back(-ga, al)} = ${V(b)}$ ends at entry ${d2}, so $\\vec e_${d2}$ is dropped too`, `A basis of $\\mathbb{R}^{4}$ has four arrows, so ${name(kept)} stay`]);
   }],
   [1350, 55, (r) => {
     const u = full(r, 3, 4), v = full(r, 3, 4), n = cross(u, v); if (!n.some(Boolean)) return null; const mixes = []; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (a && b) mixes.push([a, b]); const bad = sample(r, mixes, 3).map(([a, b]) => u.map((x, i) => a * x + b * v[i])), w = plus(pick(r, bad), pick(r, [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]])).map((x) => x + 0); if (!dot(n, w)) return null;
@@ -85,18 +88,21 @@ const outlier = [
     return F(`Five measurements: ${a.join(', ')}. Then the ${top} is mistyped as ${top + jump}. How much does the best constant move under least squares, and how much under the least sum of $|e|$?`, [['least $\\sum e^2$', jump / n], ['least $\\sum |e|$', 0]], [`Least squares gives the mean. It was ${two(mean)} and becomes ${two(mean + jump / n)}: it moves by $\\frac{${jump}}{5} = ${jump / n}$`, `The least sum of sizes gives the middle value, ${a[2]}`, 'The largest value only became larger, so the middle one stays where it is']);
   }],
   [1250, 45, (r) => {
-    const A = vec(r, 4, 6), B = vec(r, 4, 9).map((x, i) => (i ? Math.sign(x) * (Math.abs(x) % 3) + 0 : x)), s1 = (v) => sum(v.map(Math.abs)), diff = [Math.sign(sq(B) - sq(A)), Math.sign(s1(B) - s1(A))]; if (!diff[0] || !diff[1] || (diff[0] === diff[1] && r() < 0.65)) return null; const o = ['The first line by both measures', 'The second line by both measures', 'The first line by squares, the second by sizes', 'The second line by squares, the first by sizes'], right = diff[0] > 0 ? (diff[1] > 0 ? 0 : 2) : diff[1] < 0 ? 1 : 3;
+    // Half the time the two measures agree. Which line has the large miss is left to chance.
+    const s1 = (v) => sum(v.map(Math.abs)), agree = r() < 0.5, turn = r() < 0.5; let A, B, diff, ok = false;
+    for (let t = 0; t < 80 && !ok; t++) { const even = vec(r, 4, 6), wild = shuffle(r, vec(r, 4, 9).map((x, i) => (i ? Math.sign(x) * (Math.abs(x) % 3) + 0 : x))); [A, B] = turn ? [wild, even] : [even, wild]; diff = [Math.sign(sq(B) - sq(A)), Math.sign(s1(B) - s1(A))]; ok = diff[0] !== 0 && diff[1] !== 0 && (diff[0] === diff[1]) === agree; }
+    if (!ok) return null; const o = ['The first line by both measures', 'The second line by both measures', 'The first line by squares, the second by sizes', 'The second line by squares, the first by sizes'], right = diff[0] > 0 ? (diff[1] > 0 ? 0 : 2) : diff[1] < 0 ? 1 : 3;
     return choose4(`Two lines miss four points by $${V(A)}$ and by $${V(B)}$. Which line is better, by the sum of squares and by the sum of sizes?`, o, right, [`Squares: ${sq(A)} against ${sq(B)}`, `Sizes: ${s1(A)} against ${s1(B)}`, 'Squares punish one large miss much harder than several small ones']);
   }],
 ];
 const correlation = [
   [1300, 60, (r) => {
     const n = 4, half = () => { const v = vec(r, n - 1, 5), last = -sum(v); return Math.abs(last) > 6 ? null : [...v, last + 0]; }, x = half(), y = half(); if (!x || !y || !x.some(Boolean) || !y.some(Boolean)) return null; const m = [int(r, 5, 30), int(r, 5, 30)], c = dot(x, y) / Math.sqrt(sq(x) * sq(y));
-    return N(`Find the correlation of the lists $${V(x.map((t) => t + m[0]))}$ and $${V(y.map((t) => t + m[1]))}$.`, c, [`Take away the means ${m[0]} and ${m[1]}: $\\vec x = ${V(x)}$ and $\\vec y = ${V(y)}$`, `$\\vec x \\cdot \\vec y = ${dot(x, y)}$, $\\|\\vec x\\|^2 = ${sq(x)}$, $\\|\\vec y\\|^2 = ${sq(y)}$`, `$r = \\frac{${dot(x, y)}}{\\sqrt{${sq(x)} \\cdot ${sq(y)}}} \\approx ${two(c)}$, the cosine of the angle between them`]);
+    return N(`Find the correlation of the lists $${V(x.map((t) => t + m[0]))}$ and $${V(y.map((t) => t + m[1]))}$.`, c, [`Take away the means ${m[0]} and ${m[1]}: $\\vec x = ${V(x)}$ and $\\vec y = ${V(y)}$`, `$\\vec x \\cdot \\vec y = ${dot(x, y)}$, $\\|\\vec x\\|^2 = ${sq(x)}$, $\\|\\vec y\\|^2 = ${sq(y)}$`, `$r = \\frac{${dot(x, y)}}{\\sqrt{${sq(x)} \\cdot ${sq(y)}}} ${is(c)} ${two(c)}$, the cosine of the angle between them`]);
   }],
   [1400, 45, (r) => {
     const c = nonzero(r, -95, 95) / 100, a = nonzero(r, -9, 9), b = nonzero(r, -9, 9), p = nonzero(r, -20, 20), q = nonzero(r, -20, 20), s = Math.sign(a * b), o = (x, y) => `$r = ${two(x)}$, and a line explains ${two(100 * y)} %`; if (Math.abs(c) < 0.12) return null;
-    return K(r, `Two lists have the correlation $r = ${c}$. Now every $x$ becomes $${co(a)}x ${sg(p)}$ and every $y$ becomes $${co(b)}y ${sg(q)}$. What is the new correlation, and what share of the spread of $y$ does a straight line explain?`, o(s * c, c * c), [o(-s * c, c * c), o(s * c, Math.abs(c)), o(-s * c, Math.abs(c)), o(s * c, 1 - c * c)], ['Adding a number changes only the mean, and centring removes it', `A factor changes the length of an arrow, not its line. A negative factor turns it round: here the sign ${s > 0 ? 'stays' : 'flips'}`, `The share explained is $r^2 = ${two(c * c)}$`]);
+    return K(r, `Two lists have the correlation $r = ${c}$. Now every $x$ becomes $${co(a)}x ${sg(p)}$ and every $y$ becomes $${co(b)}y ${sg(q)}$. What is the new correlation, and what share of the spread of $y$ does a straight line explain?`, o(s * c, c * c), [o(-s * c, c * c), o(s * c, Math.abs(c)), o(-s * c, Math.abs(c)), o(s * c, 1 - c * c)], ['Adding a number changes only the mean, and centring removes it', `A factor changes the length of an arrow, not its line. ${s < 0 ? 'A negative factor turns one arrow round, so the sign of $r$ flips' : a > 0 ? 'Both factors are positive, so the sign of $r$ stays' : 'Both factors are negative: each turns its arrow round, and two flips cancel'}`, `The share explained is $r^2 = ${Math.round(c * c * 1e4) / 1e4}$, that is ${two(100 * c * c)} %`]);
   }],
 ];
 
@@ -139,8 +145,8 @@ const normals = [
 // ---------- 25: normal modes, resting points, rates, resonance
 const modes = [
   [1450, 50, (r) => {
-    const p = int(r, 3, 40), q = int(r, 1, p - 1), o = (a, b) => `$\\sqrt{${a}}$ and $\\sqrt{${b}}$`;
-    return K(r, `Two coupled weights obey $\\vec x^{\\prime\\prime} = -K\\vec x$ with $K = ${M([[p, -q], [-q, p]])}$. With which rates $\\omega$ do the two pure motions $\\cos\\omega t$ swing?`, o(p - q, p + q), [`${$(p - q)} and ${$(p + q)}`, o(p, q), o(p + q, p * p - q * q), `$\\sqrt{${p}}$ twice`, o(p - q, p)], [`$K(1, 1) = ${p - q}\\,(1, 1)$ and $K(1, -1) = ${p + q}\\,(1, -1)$`, 'Along an eigenvector the system is $x^{\\prime\\prime} = -\\lambda x$, solved by $\\cos\\sqrt\\lambda\\,t$', `So the rates are $\\sqrt{${p - q}}$ (together) and $\\sqrt{${p + q}}$ (against each other)`]);
+    const p = int(r, 3, 40), q = int(r, 1, p - 1), o = (a, b) => `$${rt(a)}$ and $${rt(b)}$`;
+    return K(r, `Two coupled weights obey $\\vec x^{\\prime\\prime} = -K\\vec x$ with $K = ${M([[p, -q], [-q, p]])}$. With which rates $\\omega$ do the two pure motions $\\cos\\omega t$ swing?`, o(p - q, p + q), [`${$(p - q)} and ${$(p + q)}`, o(p, q), o(p + q, p * p - q * q), `$${rt(p)}$ twice`, o(p - q, p)], [`$K(1, 1) = ${p - q}\\,(1, 1)$ and $K(1, -1) = ${p + q}\\,(1, -1)$`, 'Along an eigenvector the system is $x^{\\prime\\prime} = -\\lambda x$, solved by $\\cos\\sqrt\\lambda\\,t$', `So the rates are $${rt(p - q)}$ (together) and $${rt(p + q)}$ (against each other)`]);
   }],
   [1550, 60, (r) => {
     const [l, m] = pick(r, [[1, 9], [4, 16], [9, 25], [1, 25], [16, 36], [4, 36]]), p = (l + m) / 2, q = (m - l) / 2, a = 2 * int(r, -7, 7), b = 2 * int(r, -7, 7), s = (a + b) / 2, d = (a - b) / 2; if (!s || !d) return null; const j = pick(r, [[1, '\\pi'], [2, '2\\pi']]), c1 = j[0] === 1 ? (Math.sqrt(l) % 2 ? -1 : 1) : 1, c2 = j[0] === 1 ? (Math.sqrt(m) % 2 ? -1 : 1) : 1, x = [s * c1 + d * c2, s * c1 - d * c2].map((t) => t + 0);
@@ -172,7 +178,7 @@ const resonance = [
     const w = int(r, 2, 30), F0 = int(r, 1, 40), c = int(r, 1, 20) / 10; return N(`A swing with friction obeys $x^{\\prime\\prime} + ${c === 1 ? '' : c}x^{\\prime} + ${w * w}x = ${co(F0)}\\cos ${w}t$: it is pushed at its own rhythm. How far does it swing to each side in the long run?`, F0 / (c * w), [`At its own rhythm $x^{\\prime\\prime}$ and $${w * w}x$ cancel. Only friction is left to balance the push: $${c}x^{\\prime} = ${co(F0)}\\cos ${w}t$`, `So $x = A\\sin ${w}t$ with $${c} \\cdot ${w}A = ${F0}$`, `$A = \\frac{${F0}}{${two(c * w)}} \\approx ${two(F0 / (c * w))}$. Less friction, a wider swing`]);
   }],
   [1600, 55, (r) => {
-    const p = int(r, 3, 60), q = int(r, 1, p - 1), top = r() < 0.5, k = top ? p + q : p - q, one = r() < 0.5, o = (x) => `$\\cos\\sqrt{${x}}\\,t$`; const wrongs = [p, q, p * p - q * q, 2 * p, 2 * q].filter((x) => x !== p + q && x !== p - q);
+    const p = int(r, 3, 60), q = int(r, 1, p - 1), top = r() < 0.5, k = top ? p + q : p - q, one = r() < 0.5, o = (x) => $(swing(x)); const wrongs = [p, q, p * p - q * q, 2 * p, 2 * q].filter((x) => x !== p + q && x !== p - q);
     return K(r, `Two weights without friction: $\\vec x^{\\prime\\prime} = -${M([[p, -q], [-q, p]])}\\vec x + f(t)\\,${one ? '(1, 0)' : top ? '(1, -1)' : '(1, 1)'}$. For which push $f(t)$ does the swing grow without limit?`, o(k), wrongs.map(o), [`The eigenvalues are ${p - q} for $(1, 1)$ and ${p + q} for $(1, -1)$`, 'The swing grows for ever when the push has the rhythm $\\sqrt\\lambda$ of a mode that it touches', `${o(k)} meets the mode of ${k}. The factor $t$ appears, because the same eigenvalue comes twice`]);
   }],
 ];
@@ -233,6 +239,7 @@ const polar = [
     const st = [s(`$P^2 = ${M(diag([len2, k * k * len2]))}$.`, true, `$A${mT}A = PQ${mT}QP = P^2$, and that is this matrix.`), s(`$P^2 = AA${mT}$.`, k === 1, k === 1 ? `Here $A${mT}A = AA${mT}$, since $A$ is a turn times a number.` : `$P^2 = A${mT}A$. The other order belongs to $A = P'Q$.`), s('$Q$ keeps every length.', true, 'It is orthogonal.'), s('$P$ is a turn.', false, 'It is symmetric with positive eigenvalues: a stretch.'), s(`$\\det P = ${k * len2}$.`, true, '$\\det A = \\det Q \\cdot \\det P$, and $\\det Q = 1$ here.'), s(`$\\det P = ${k * len2 + 1}$.`, false, `$\\det P = |\\det A| = ${k * len2}$.`), s('The eigenvalues of $P$ are the singular values of $A$.', true, `$P = V\\Sigma V${mT}$.`), s('The eigenvalues of $P$ are the eigenvalues of $A$.', false, 'Those are complex here, because $A$ turns.')];
     if (k !== 1 && (a * (1 + k)) ** 2 >= 4 * k * len2) return null; return tick(r, `$A = ${M(A)} = QP$ is the polar decomposition, with $Q$ orthogonal and $P$ symmetric with positive eigenvalues. Which are true?`, st);
   }],
+  polarFlip,
 ];
 
 // ---------- 30: whitening, limits of PCA
@@ -292,6 +299,7 @@ const qrAlg = [
     const l = sample(r, list(30, (i) => i + 1), 3).sort((a, b) => b - a), k = int(r, 1, 5), pair = pick(r, [[0, 1], [1, 2], [0, 2]]), q = l[pair[1]] / l[pair[0]]; if (q ** k < 0.02) return null; const name = ['first', 'second', 'third'];
     return N(`The QR algorithm without shifts runs on a symmetric matrix with the eigenvalues ${l.join(', ')}. Late in the run, what is left of the entry in row ${pair[1] + 1}, column ${pair[0] + 1} after ${k} more step${k > 1 ? 's' : ''}, as a part of what it was?`, q ** k, [`On the diagonal the eigenvalues stand largest first, so this entry joins the ${name[pair[0]]} and the ${name[pair[1]]}: ${l[pair[0]]} and ${l[pair[1]]}`, `Each step multiplies it by $\\frac{${l[pair[1]]}}{${l[pair[0]]}} \\approx ${q.toFixed(3)}$`, k > 1 ? `$${q.toFixed(3)}^{${k}} \\approx ${two(q ** k)}$. It is the ratio of the power method` : 'It is the ratio of the power method']);
   }],
+  qrBlock,
 ];
 const precondition = [
   [1550, 50, (r) => {

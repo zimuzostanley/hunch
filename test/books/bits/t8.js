@@ -23,7 +23,7 @@ export function decode(b, from = 0) {
   if (o === 0xe8 || o === 0xe9) { const d = s(4); return done(o === 0xe8 ? 'call' : 'jmp', { d }); } if (o === 0xeb || o === 0x74 || o === 0x75) { const d = s(1); return done({ 0xeb: 'jmp', 0x74: 'je', 0x75: 'jne' }[o], { d }); }
   if (ALU[o]) { const x = rm(); return done(`${ALU[o]} ${E(x)}, ${RR(x.reg, wide)}`, { x }); } if (ALU[o - 2] && o !== 0x87) { const x = rm(); return done(`${ALU[o - 2]} ${RR(x.reg, wide)}, ${E(x)}`, { x, wide }); } if (o === 0x8d) { const x = rm(); return done(`lea ${RR(x.reg, wide)}, ${E(x)}`, { x }); }
   if (o === 0x0f && (b[i] === 0xb6 || b[i] === 0xaf)) { const k = b[i++], x = rm(); return done(k === 0xb6 ? 'movzx' : 'imul', { x }); }
-  if (o === 0x81 || o === 0xc7) { const x = rm(); u(4); return done('imm32', { x }); } if (o === 0x83 || o === 0x80 || o === 0xc1) { const x = rm(); u(1); return done('imm8', { x }); } if (o === 0x05 || o === 0x3d || o === 0xa9) { u(4); return done('imm32 eax'); } if (o === 0xff) { const x = rm(); return done('jmp', { x }); }
+  if (o === 0x81 || o === 0xc7) { const x = rm(); u(4); return done('imm32', { x }); } if (o === 0x83 || o === 0x80 || o === 0xc1) { const x = rm(), by = s(1); return done('imm8', { x, by }); } if (o === 0x05 || o === 0x3d || o === 0xa9) { u(4); return done('imm32 eax'); } if (o === 0xff) { const x = rm(); return done('jmp', { x }); }
   assert.fail(`cannot decode ${h2(b.slice(from))}`);
 }
 /** Splits bytes into instructions, up to the end. */
@@ -57,8 +57,8 @@ export default {
     (q) => { const x = decode(seqs(q.ask)[0]); return [x.reg, x.imm]; },
     (q) => { const [n, v] = grab(q.ask, /write mov (\w+), (\S+) in/), k = lit(v), i = Number(grab(q.ask, new RegExp(`(\\d) ${n}\\b`))[0]); return h2([0xb8 + i, ...split(modp(k, 32), 4)]); },
     (q) => cut(seqs(q.ask)[0]).length,
-    (q) => { const c = cut(seqs(q.ask)[0]), i = c.findIndex((x) => x.op === 'ret'); assert.equal(i, c.length - 1); return c[i].from; },
-    (q) => { const [a, to] = hexes(q.ask), b = seqs(q.ask)[0]; assert.equal(decode(b).n, 10); let i = Number(to - a), v; for (;;) { const x = decode(b, i); if (x.op === 'ret') return v; if (x.imm !== undefined) v = x.imm; else assert.equal(x.op, 'nop'); i += x.n; } }],
+    (q) => { const c = cut(seqs(q.ask)[0]), i = c.findIndex((x) => x.op === 'ret'); assert.ok(i >= 0 && i < c.length - 1); return c[i].from; },
+    (q) => { const [a, to] = hexes(q.ask), b = seqs(q.ask)[0]; assert.equal(decode(b).n, 10); let i = Number(to - a), v; for (;;) { const x = decode(b, i); if (x.op === 'ret') return v; if (x.imm !== undefined) v = x.imm; else if (x.by !== undefined && x.x.mod === 3 && x.x.reg === 0 && x.x.rm === 0) v += x.by; else if (x.op === 'jmp') i += Number(x.d); else assert.equal(x.op, 'nop'); i += x.n; } }],
   'relative-targets': [
     (q) => jumpTo(adr(q), seqs(q.ask)[0]), (q) => jumpTo(adr(q), seqs(q.ask)[0]), (q) => jumpTo(adr(q), seqs(q.ask)[0]),
     (q) => { const [a, t] = hexes(q.ask), b = hexs(q.answer); assert.equal(decode(b).op, grab(q.ask, /bytes of a (\w+)/)[0]); assert.equal(jumpTo(a, b), t); return q.answer; },
@@ -74,6 +74,12 @@ export default {
     (q) => { const { x } = decode(seqs(q.ask)[0]), [b, v, i, n] = grab(q.ask, /: (\w+) is (0x\w+) and (\w+) is (\d+)\./); assert.deepEqual([RR(x.base, true), RR(x.idx, true)], [b, i]); return B(v) + B(n) * B(x.scale) + x.disp; },
     (q) => { assert.equal(decode(hexs(q.answer)).op, grab(q.ask, /code of (.*), with a 1-byte/)[0]); return q.answer; },
     (q) => { const { x } = decode(seqs(q.ask)[0]); return [x.reg, x.base, x.idx, x.scale]; }],
+  'modrm-exceptions': [
+    (q) => { const e = { rsp: 4, r12: 4, rbp: 5, r13: 5 }; return q.fields.map((f) => { const [b, s, d] = grab(f.label, /^(\w+?)(?:([+-])(0x\w+))?$/), v = d ? Number(d) * (s === '-' ? -1 : 1) : 0; return 3 + (e[b] === 4 ? 1 : 0) + (v ? (v >= -128 && v < 128 ? 1 : 4) : e[b] === 5 ? 1 : 0); }); },
+    (q) => { const x = decode(seqs(q.ask)[0]).x; assert.equal(RR(x.base, true), grab(q.ask, /: (\w+) is 0x/)[0]); assert.equal(x.idx, null); return adr(q) + x.disp; },
+    (q) => decode(seqs(q.ask)[0]).op,
+    (q) => { const b = hexs(q.answer), l = grab(q.ask, /code of (.*) in its/)[0]; assert.equal(decode(b).op, l); const m = b[2] % 8, d = Math.floor(b[2] / 64); assert.ok(d === 0 || (d === 1 && (m === 5 || b.at(-1) !== 0))); return q.answer; },
+    (q) => { const c = cut(q.show.code.split('\n\n')[0].split('\n').flatMap(hexs)), r = grab(q.ask, /new rsp is (\w+) saved/)[0], s = c.find((x) => x.op.startsWith('mov') && x.op.endsWith(`, ${r}`)); assert.equal(s.x.base, 4); return [s.x.disp, c[0].by]; }],
   'arm-words': [
     (q) => { const [a, b] = hexes(q.ask), k = Number(grab(q.ask, /number (\d+), counting/)[0]); let n = 0, kth; for (let x = a; x < b; x += 4n) if (++n === k) kth = x; return [n, kth]; },
     (q) => { const w = adr(q); assert.equal(bit(w, 31, 22), 0b1001000100n); return [bit(w, 4, 0), bit(w, 9, 5), bit(w, 21, 10)]; },
@@ -98,7 +104,7 @@ export default {
     (q) => { let o = 0; const off = {}; for (const [, p, n] of q.show.code.matchAll(/^ +(?:struct S (\*)|int )(\w+);$/gm)) { const s = p ? 8 : 4; while (o % s) o++; off[o] = n; o += s; } const c = cut(seqs(q.ask)[0]), fault = hexes(q.ask)[0]; assert.equal(c.at(-1).x.disp, fault); const path = c.slice(0, -1).map((x) => off[Number(x.x.disp)]); return `s->${path.join('->')} was zero, and its ${off[Number(fault)]} was read`; },
     (q) => { const m = mem(q), a = adr(q), [w, w2, w3] = [0n, 4n, 8n].map((i) => word(m, a + i)); assert.equal(bit(w, 4, 0), 0n); assert.equal(bit(w2, 9, 0), 0n); return [armAt(w, a) + imm12(w2), armAt(w3, a + 8n)]; },
     (q) => { const m = mem(q), ks = [...m.keys()], end = ks.findIndex((a, i) => i && a !== ks[i - 1] + 1n), b = ks.slice(0, end).map((a) => Number(m.get(a))), c = cut(b).filter((x) => x.op === 'call'), hit = []; for (let i = end; i < ks.length; i += 8) { const v = le(at(m, ks[i], 8)); for (const x of c) if (v === ks[0] + B(x.from + x.n)) hit.push(v + x.d); } assert.equal(hit.length, 1); return hit[0]; },
-    (q) => { const [stub, L] = hexes(q.ask), b = seqs(q.ask)[0], x = cut(b).at(-1); assert.ok(x.x.rip && x.x.reg === 4); const v = le(at(mem(q), stub + B(b.length) + x.x.disp, 8)) - L; return grab(q.show.code, new RegExp(`${v.toString(16).padStart(16, '0')} T (\\w+)`))[0]; },
+    (q) => { const [stub, L] = hexes(q.ask), b = seqs(q.ask)[0], x = cut(b).at(-1); assert.ok(x.x.rip && x.x.reg === 4); const v = le(at(mem(q), stub + B(b.length) + x.x.disp, 8)) - L; return grab(q.show.code, new RegExp(`${v.toString(16).padStart(16, '0')} [TW] (\\w+)@@GLIBC`))[0]; },
     (q) => { const M = maps(q), pc = B(`0x${grab(q.show.code, /^pc +(\w+)/)[0]}`), lr = B(`0x${grab(q.show.code, /\nx30 (\w+)/)[0]}`), of = (a) => { const x = M.find((y) => a >= y.a && a < y.b); return [a - x.a + x.o, x.nm]; }, f = of(armAt(hexes(q.ask)[0], lr - 4n)); assert.equal(f[1], grab(q.ask, /offset in (\S+) did/)[0]); return [of(pc)[0], f[0]]; },
     (q) => { const c = cut(seqs(q.ask)[0]).map((x) => x.op); assert.equal(c.pop(), 'ret'); const i = q.ask.match(/rsi = (\d)/); return x86(c, { rdi: grab(q.ask, /rdi = (0x\w+)/).map(B)[0], ...(i ? { rsi: B(i[1]) } : {}) }, mem(q)).get('eax'); }],
 };

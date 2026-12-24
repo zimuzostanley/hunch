@@ -181,8 +181,8 @@ const standIn = (r) => { const i = int(r, 2, 90), d = pick(r, [0.01, 0.02, 0.05,
     [`Let y be a sum of some of the first ${i} numbers. Let x be number ${i}.`, []],
     [`If x is not in it, y has a stand-in z from the round before. If x is in it, take the stand-in of y − x and add x. In both cases y is at most $${1 + d}^{${i - 1}}$ times as large.`, [0]],
     [`So before the trimming in round ${i}, the list has a number z like that.`, [1]],
-    [`Trimming keeps z, or a smaller number z′ with z ≤ ${1 + d} · z′.`, []],
-    [`So y ≤ $${1 + d}^{${i - 1}}$ · ${1 + d} · z′. The power has grown by one, to ${i}.`, [2, 3]],
+    [`Trimming keeps z, or a smaller number z′ with z ≤ ${1 + d} · z′.`, [2]],
+    [`So y ≤ $${1 + d}^{${i - 1}}$ · ${1 + d} · z′. The power has grown by one, to ${i}.`, [3]],
   ], ['Two things happen in a round: merging and trimming. What does each do to a stand-in?', 'So the error of all rounds is under control, though the list has forgotten most sums.'], { data: { i, d } }); };
 const scaling = (r) => { const n = 5 * int(r, 2, 80), K = int(r, 2, 90), v = n * K * pick(r, [5, 10, 20]), e = (n * K) / v;
   return proof(PUT, `A knapsack problem has ${n} things, and the largest value is ${comma(v)}, for a thing that fits. Divide all values by ${K} and round down. An exact solution of the rounded problem loses at most ${round(e * 100, 0)}% of the best value.`, [

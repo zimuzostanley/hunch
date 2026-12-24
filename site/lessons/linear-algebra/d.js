@@ -26,7 +26,7 @@ export default {
       if (series > 0) { let p = O, term = u; const cs = ['yellow', 'blue', 'red']; for (let k = 0; k < 9; k++) { const q = add(p, term), s = during(series, k / 9, (k + 1) / 9); g.arrow(p, q, { c: cs[k % 3], w: 3, upto: s, o: s > 0 ? 1 : 0 }); p = q; term = by(t / (k + 1), ap(A, term)); } }
       g.dot(exact(t), { c: 'green', r: 7, o: at(3) }); g.dot(u, { c: 'ink', r: 6, o: at(0) });
       note(g, n >= 60 ? '\\text{endless steps}' : `${n}\\text{ step${n > 1 ? 's' : ''}}`, 14, 24, 110, { c: 'pink', o: at(0) });
-      note(g, at(5) > 0 && end < 0.5 ? 'e^{(A - 0.3I)t} = e^{-0.3t}e^{At}' : at(4) > 0 && end < 0.5 ? '\\textstyle\\sum\\frac{t^k}{k!}A^k\\vec u' : at(3) > 0 ? '(I + \\frac tnA)^n \\to e^{At}' : '(I + \\frac tnA)^n', 386, 26, at(5) > 0 && end < 0.5 ? 190 : 150, { align: 'right', c: 'green', t: 30, o: at(2) });
+      note(g, at(5) > 0 && end < 0.5 ? 'e^{(A - 0.3I)t} = e^{-0.3t}e^{At}' : at(4) > 0 && end < 0.5 ? '\\textstyle\\sum\\frac{t^k}{k!}A^k\\vec u' : at(3) > 0 ? '(I + \\frac tnA)^n \\to e^{At}' : '(I + \\frac tnA)^n', 386, 26, at(5) > 0 && end < 0.5 ? 190 : at(4) > 0 && end < 0.5 ? 84 : 150, { align: 'right', c: 'green', t: 30, o: at(2) });
     },
   },
   26.1: {
@@ -181,7 +181,7 @@ export default {
     ],
     controls: [slider('a', 'green', 0, 360, 1, 25, (x) => `${x}°`), slider('b', 'pink', 0, 360, 1, 130, (x) => `${x}°`)],
     draw(g, at, v) {
-      const end = at(6), r1 = 1.5, r2 = 1.3, a = mix(25, v.a, end), b = mix(112, v.b, end), pol = (r, t) => by(r, ray(t)), z = pol(r1, a), w = pol(r2, b), s1 = pol(r1 * r1, 2 * a), s2 = pol(r2 * r2, 2 * b), sqOn = at(1) * (1 - at(3)), cj = at(3), prod = at(4), sm = at(5);
+      const end = at(6), r1 = 1.4, r2 = 1.2, a = mix(25, v.a, end), b = mix(112, v.b, end), pol = (r, t) => by(r, ray(t)), z = pol(r1, a), w = pol(r2, b), s1 = pol(r1 * r1, 2 * a), s2 = pol(r2 * r2, 2 * b), sqOn = at(1) * (1 - at(3)), cj = at(3), prod = at(4), sm = at(5);
       g.grid(undefined, { c: 'faint', o: 0.5 }); g.line([[-5, 0], [5, 0]], { c: 'soft', w: 1.5 });
       g.circle(O, r1, { c: 'green', w: 1, dash: true, o: 0.35 * at(0) }); g.circle(O, r2, { c: 'pink', w: 1, dash: true, o: 0.35 * at(0) });
       if (sqOn > 0) { const t = at(1), tail = by(at(2), s1); g.arrow(O, pol(mix(r1, r1 * r1, t), a * (1 + t)), { c: 'green', w: 3, o: 0.75 * sqOn }); const q = pol(mix(r2, r2 * r2, t), b * (1 + t)); g.arrow(tail, add(tail, q), { c: 'pink', w: 3, o: 0.75 * sqOn }); }
@@ -232,7 +232,7 @@ export default {
       const edge = (a, b) => Array.from({ length: 41 }, (_, i) => push(mix(a, b, i / 40))), [p, q, r, s] = corners; [[p, r], [r, q], [q, s], [s, p]].forEach(([a, b]) => g.line(edge(a, b), { c: 'soft', w: 2, o: 0.8 * at(0) }));
       const quest = Math.max(at(0) * (1 - at(2)), during(at(3), 0, 0.15) * (1 - at(4))); if (quest > 0) through(g, O, ray(70 + spin), { c: 'yellow', w: 2.5, o: quest });
       if (at(1) * (1 - at(2)) > 0) { const o = at(1) * (1 - at(2)); g.line([p, q], { c: 'blue', w: 1.5, dash: true, o }); g.line([r, s], { c: 'pink', w: 1.5, dash: true, o }); g.dot(O, { c: 'ink', r: 5, o }); }
-      let say = () => {}; const cut = Math.max(at(5), end); if (cut > 0) { const c = mix(1, v.c, end); through(g, [c / 2, c / 2], [1, -1], { c: 'yellow', w: 3, o: cut }); if (end > 0) { const good = pts[0][0] + pts[0][1] > c && pts[1][0] + pts[1][1] > c && pts[2][0] + pts[2][1] < c; say = () => note(g, good ? '\\text{separated}' : '\\text{not separated}', 386, 24, 130, { align: 'right', c: good ? 'green' : 'red', o: end }); } }
+      let say = () => {}; const cut = Math.max(at(5), end); if (cut > 0) { const c = mix(1, v.c, end); through(g, [c / 2, c / 2], [1, -1], { c: 'yellow', w: 3, o: cut }); if (end > 0) { const room = Math.min(pts[0][0] + pts[0][1] - c, pts[1][0] + pts[1][1] - c, c - 0.24), good = room > 0.08, near = !good && room > -0.08; say = () => note(g, good ? '\\text{separated}' : near ? '\\text{on the line}' : '\\text{not separated}', 386, 24, 130, { align: 'right', c: good ? 'green' : near ? 'yellow' : 'red', o: end }); } }
       pts.forEach((x, i) => g.dot(i === 3 ? add(x, by(k, [0.12, 0.12])) : x, { c: i < 2 ? 'blue' : 'pink', r: 7, o: during(at(0), i * 0.12, i * 0.12 + 0.4) })); say();
     },
   },
@@ -349,7 +349,7 @@ export default {
       const gaps = ys.map((y) => y - c), E = gaps.reduce((s, z) => s + z * z, 0), sum = gaps.reduce((s, z) => s + z, 0), on = at(1), pull = at(3);
       ys.forEach((y, k) => { const x = xs[k], w = Math.abs(gaps[k]) * S * on, col = gaps[k] > 0 ? 'green' : 'pink'; g.poly([[x, h(c)], [x + w, h(c)], [x + w, h(y)], [x, h(y)]], { c: col, fill: 0.22, w: 1.5, o: on }); g.line([[x, h(c)], [x, h(y)]], { c: 'soft', w: 2 }); });
       g.line([[-6, h(c)], [mix(-6, 6, at(0)), h(c)]], { c: 'yellow', w: 3.5 }); ys.forEach((y, k) => { if (pull > 0 && Math.abs(gaps[k]) > 0.12) g.arrow([xs[k], h(c)], [xs[k], h(c) + 0.75 * S * gaps[k]], { c: gaps[k] > 0 ? 'green' : 'pink', w: 4.5, o: pull }); g.dot([xs[k], h(y)], { c: 'blue', r: 7 }); });
-      const d = c - mean; note(g, `\\text{area } E = ${n2(E)}`, 14, 20, 150, { c: 'ink', o: on }); note(g, `\\text{sum of gaps } ${n2(sum)}`, 14, 284, 170, { c: 'soft', o: pull }); note(g, `4d^2 = ${n2(4 * d * d)}`, 386, 20, 110, { align: 'right', c: 'yellow', o: at(5) });
+      const d = c - mean; note(g, `\\text{area } E = ${n2(E)}`, 14, 20, 150, { c: 'ink', o: on }); note(g, `\\text{sum of gaps } {${n2(sum)}}`, 14, 284, 170, { c: 'soft', o: pull }); note(g, `4d^2 = ${n2(4 * d * d)}`, 386, 20, 110, { align: 'right', c: 'yellow', o: at(5) });
     },
   },
   // <<< next

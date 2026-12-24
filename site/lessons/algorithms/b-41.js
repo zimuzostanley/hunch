@@ -106,7 +106,7 @@ const single = lesson('A name for every value', [
   'Now a difficulty: x gets a new value again and again. Which one is meant in the last line? One has to follow all the ways that lead there.',
   'So give each assignment a name of its own: x0, x1, x2. Then a name stands for one value, and one sees at once where it comes from.',
   'But where two ways meet? The value depends on the way. A φ says so: x3 is x1 if we came from the left, and x2 if from the right.',
-  'Only what arrives under two names needs a φ. Here y was never changed, so it stays y0. When the program runs, a φ costs nothing.',
+  'Only what arrives under two names needs a φ. Here y was never changed, so it stays y0. No processor knows φ. It turns into copies at the end of each way, and most of them can be avoided.',
   'A loop has two ways in: from before, and from its own end. So its φ stand at the top. They all read the old values at the same time.',
   'Follow the rounds. In round 1 the first number counts, later the value from the round before.',
 ], [slide('n', 'round', 1, 7, 4)], (g, at, v) => {

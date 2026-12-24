@@ -91,13 +91,13 @@ const fermat = (r) => { const p = pick(r, range(7, 400).filter(isPrime)), a = in
     [`${p} is prime, so it doesn’t divide 1 · 2 · … · ${p - 1}. This factor may be cancelled.`, []],
     [`What is left says that ${a} to the power ${p - 1} leaves 1.`, [2, 3]],
   ], ['Multiplying by a only shuffles the remainders. What does that say about their product?', 'This is Fermat’s little theorem.'], { data: { p, a } }); };
-const cycle = (r) => { const p = pick(r, range(11, 200).filter(isPrime)), a = int(r, 2, p - 2); let k = 1, x = a; while (x !== 1) { x = (x * a) % p; k++; } if (k > p - 2 && r() < 0.5) return null;
+const cycle = (r) => { const p = pick(r, range(11, 200).filter(isPrime)), a = int(r, 2, p - 2); let k = 1, x = a; while (x !== 1) { x = (x * a) % p; k++; } if (k > p - 2) return null;
   return proof(PUT, `Modulo ${p}, the powers of ${a} reach 1 for the first time at the exponent ${k}. If the exponent m gives 1 as well, then ${k} divides m.`, [
     [`Divide with remainder: m = ${k}q + r with 0 ≤ r < ${k}.`, []],
     [`So the power with exponent m is the q-th power of the one with ${k}, times the one with r.`, [0]],
     ['The first factor is 1 and the whole is 1. So the exponent r gives 1 too.', [1]],
     [`${k} was the first positive exponent to give 1, and r is smaller. So r = 0, and ${k} divides m.`, [2]],
-    [`So ${k} also divides ${p - 1}, since by Fermat that exponent gives 1.`, [3]],
+    [`By Fermat the exponent ${p - 1} gives 1 as well. So ${k} divides ${p - 1}: ${p - 1} = ${(p - 1) / k} · ${k}.`, [3]],
   ], ['Take away whole rounds, and look at what is left.', 'The powers go round in a circle, and p − 1 is always a whole number of rounds.'], { data: { p, a } }); };
 
 // ---------- RSA
@@ -109,7 +109,7 @@ const rsaWorks = (r) => { const [p, q] = sample(r, PR.filter((x) => x > 4), 2), 
   return proof(PUT, `n = ${p} · ${q} = ${comma(n)}, e = ${e} and d = ${comma(d)}, so that e · d leaves 1 when divided by ${p - 1} · ${q - 1}. Then for every m from 0 to ${comma(n - 1)}, m to the power e · d leaves m when divided by n.`, [
     [`e · d is 1 plus a multiple of ${p - 1}, and also 1 plus a multiple of ${q - 1}.`, []],
     [`If ${p} doesn’t divide m, then by Fermat m to the power ${p - 1} leaves 1. So m to the power e · d leaves the same as m.`, [0]],
-    [`If ${p} divides m, both leave 0.`, []],
+    [`If ${p} does divide m, then m and its power both leave 0.`, [1]],
     [`So in any case ${p} divides the difference of the two numbers. By the same argument ${q} does.`, [1, 2]],
     [`${p} and ${q} are different primes, so ${comma(n)} divides the difference as well.`, [3]],
   ], ['Work with each prime on its own, then put the two together.', 'No condition on m is needed, though it is often stated. The case in which a prime divides m is easy.'], { data: { p, q, e } }); };

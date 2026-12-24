@@ -78,7 +78,7 @@ const trouble = lesson('When the climb goes wrong', [
   'Usually simplex needs few steps. But there are twisted boxes where it visits all corners. Slide the number of variables.',
 ], [slide('n', 'variables', 2, 30, 10)], (g, at, v) => {
   const k = now(at, 7);
-  if (k === 6) { const n = Math.round(mix(2, v.n, at(6))); [['typical', 3 * n, 'green'], ['worst case', 2 ** n, 'red']].forEach(([t, x, c], i) => { words(g, `${t}: about ${comma(x)} steps`.replace('worst case: about', 'worst case:'), 40, 70 + i * 84, { c, size: 16 }); g.rect(40, 84 + i * 84, Math.max(3, (Math.log2(x) / 30) * 320), 30, { c, fill: 0.5, w: 1.5 }); }); mid(g, 'each bit of length doubles the number', 200, 256, { c: 'soft', size: 14 }); return; }
+  if (k === 6) { const n = Math.round(mix(2, v.n, at(6))); [['typical', 3 * n, 'green'], ['worst case', 2 ** n - 1, 'red']].forEach(([t, x, c], i) => { words(g, `${t}: about ${comma(x)} steps`.replace('worst case: about', 'worst case:'), 40, 70 + i * 84, { c, size: 16 }); g.rect(40, 84 + i * 84, Math.max(3, (Math.log2(x) / 30) * 320), 30, { c, fill: 0.5, w: 1.5 }); }); mid(g, 'each bit of length doubles the number', 200, 256, { c: 'soft', size: 14 }); return; }
   axes(g, '', '');
   if (k === 0) { shape(g, [[1, -1, 2]]); g.arrow(P([2, 0]), P([mix(2, 7.6, at(0)), mix(0, 5.6, at(0))]), { c: 'yellow', w: 5 }); say(g, 'better and better, without end'); }
   if (k === 1) { const t = at(1); g.poly(region([[1, 1, 2.5]]).map(P), { c: 'orange', fill: 0.25, w: 2 }); g.poly([[10, 0], [10, 6], [0, 6], [0, 5], [5, 0]].map(P), { c: 'green', fill: 0.25 * t, w: 2, o: t }); say(g, 'x₁ + x₂ ≤ 2.5 and x₁ + x₂ ≥ 5', { o: t }); }

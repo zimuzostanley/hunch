@@ -54,10 +54,10 @@ const buildBound = (r) => { const n = int(r, 10, 900);
   return arrange(r, `Any method that builds a search tree from ${n} keys by comparing them needs at least lg(${n}!) comparisons for some order of the keys.`, [
     [`Suppose a method builds the tree for every order of the ${n} keys with fewer than lg(${n}!) comparisons.`, []],
     ['An in-order walk of a finished search tree prints its keys in sorted order.', []],
-    ['The walk only follows pointers. It compares no keys.', []],
+    ['The walk only follows pointers. It compares no keys.', [1]],
     [`So building the tree and then walking it would sort ${n} keys with fewer than lg(${n}!) comparisons in every case.`, [0, 1, 2]],
     [`But the decision tree of a sorting method has at least ${n}! leaves, so some order takes at least lg(${n}!) comparisons.`, []],
-    ['The last two statements contradict each other. So there is no such method.', [3, 4]],
+    [`Fewer than lg(${n}!) in every case, and at least lg(${n}!) in some case: that is a contradiction. So there is no such method.`, [3, 4]],
   ], ['This is a reduction: if the tree came cheaper, sorting would come cheaper too.', 'The same idea shows it for any structure from which the sorted order can be read without comparing.'], { data: { n } }); };
 
 // ---------- Chances of being an ancestor

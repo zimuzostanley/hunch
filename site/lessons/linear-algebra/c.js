@@ -30,7 +30,7 @@ export default {
     },
   },
   21.2: {
-    title: 'Why determinants multiply', view: [-3.8, 4.2, -2.5, 3.5],
+    title: 'Why determinants multiply', view: [-4.2, 4.6, -2.6, 4],
     beats: [
       { say: 'A flag of area 1.6. Its shape lets you see if the plane is ever turned over.' },
       { say: 'Apply $B$, with determinant 1.5. Every tile of the grid grows by the same factor, so the flag does too, whatever its shape.', move: 4 },
@@ -42,9 +42,9 @@ export default {
     ],
     controls: [slider('a', 'determinant of A', -1.5, 1.5, 0.1, 1, n1), slider('b', 'determinant of B', -1.5, 1.3, 0.1, -0.5, n1)],
     draw(g, at, v) {
-      const end = at(6), b = mix(mix(1.5, 0.02, during(at(5), 0.4, 1)), v.b, end), da = mix(mix(-1, 1, at(4)), v.a, end), B = [1, 0.5, 0, b], A0 = [0.8, -0.6 * da, 0.6, 0.8 * da], A = mix([1, 0, 0, 1], A0, at(2)), Bt = mix([1, 0, 0, 1], B, at(1)), m = mm(A, Bt), D = m[0] * m[3] - m[1] * m[2], c = D < 0 ? 'red' : 'yellow';
+      const end = at(6), b = mix(mix(1.5, 0, during(at(5), 0.4, 1)), v.b, end), da = mix(mix(-1, 1, at(4)), v.a, end), B = [1, 0.5, 0, b], A0 = [0.8, -0.6 * da, 0.6, 0.8 * da], A = mix([1, 0, 0, 1], A0, at(2)), Bt = mix([1, 0, 0, 1], B, at(1)), m = mm(A, Bt), D = m[0] * m[3] - m[1] * m[2], c = D < 0 ? 'red' : 'yellow';
       g.grid(m, { c: 'blue', o: 0.22, n: 7 }); g.poly(FLAG.map((p) => ap(m, p)), { c, fill: 0.5, o: at(0), w: 2.5 });
-      note(g, `\\text{area } 1.6 \\times ${n2(D)} = ${n2(1.6 * D)}`, 14, 278, 190, { c, o: at(1) }); note(g, '\\det(AB) = \\det A \\det B', 386, 278, 160, { align: 'right', c: 'yellow', o: at(3) * (1 - end) });
+      note(g, `\\text{area } 1.6 \\times ${n2(D)} = ${n2(1.6 * D)}`, 14, 250, 196, { c, o: at(1) }); note(g, '\\det(AB) = \\det A \\det B', 14, 278, 180, { c: 'yellow', o: at(3) * (1 - end) });
       note(g, `\\det B = ${n1(b)}`, 14, 24, 96, { o: at(1), c: 'soft' }); note(g, `\\det A = ${n1(da)}`, 386, 24, 96, { align: 'right', o: at(2), c: 'soft' });
     },
   },

@@ -53,7 +53,7 @@ const piles = (r) => { const a = range(1, int(r, 5, 6)).map(() => int(r, 1, 20))
 const whyOptimal = (r) => { const p = some(r, 4, 5, 60), [a, b, c, d] = p, n = int(r, 6, 20), k = int(r, 2, n - 2); void d;
   return arrange(r, `In a best bracketing of a chain of ${n} matrices, the last product joins A1…A${k} with A${k + 1}…A${n}. Then the first part is bracketed in a best way too. The result of the first part has size ${a} × ${b}, that of the second ${b} × ${c}.`, [
     [`The whole costs L + R + ${a * b * c}: the cost L of the first part, the cost R of the second, and the last product.`, []],
-    [`Now suppose that the first part could be done with a cost of L′ < L, with other brackets.`, []],
+    [`Now suppose that the first part could be done with a cost of L′ < L, with other brackets.`, [0]],
     [`Its result would still be a ${a} × ${b} matrix. So the last product would still cost ${a * b * c}, and R would not change either.`, [1]],
     [`So with these brackets the whole would cost L′ + R + ${a * b * c}, which is less than L + R + ${a * b * c}.`, [0, 2]],
     ['That would be a cheaper bracketing of the whole chain. But the one we started from was already a best one.', [3]],

@@ -75,7 +75,7 @@ export default {
   21.5: film('When the door is empty', [
     'Now a key is taken away. If it’s the only one, clear the door. One step.',
     ['Is it the smallest? Then the door needs a new one. The summary knows the first row in use, and that row has its smallest at its own door.', 3],
-    ['So 3 moves up to the door, and it must go from row 0. That’s one real call into the row.', 3],
+    ['So 3 moves up to the door, and it must go from row 0. That’s one call, into the row.', 3],
     ['If the row is empty afterwards, the summary must forget it. A second call? Yes, but then the row had only one key, and taking it out was one step.', 3],
     'So again only one of the two calls is real. And if the largest went, the new largest is at the doors as well: last row in use, its largest key.',
     'Take the smallest away, again and again.',

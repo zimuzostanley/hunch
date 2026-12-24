@@ -29,7 +29,8 @@ export function run(lines, { regs = {}, mem = memory(), addrs, log, max = 400 } 
     else if (op === 'csel') wr(d, rd(holds(c.v, f) ? a : b)); else if (op === 'csinc') wr(d, holds(c.v, f) ? rd(a) : rd(b) + 1n); else if (op === 'cneg') wr(d, holds(b.v, f) ? -rd(a) : rd(a)); else if (op === 'cset') wr(d, holds(a.v, f) ? 1n : 0n);
     else if (op === 'adrp') wr(d, a.v); else if (op === 'b') { next = at(d); taken = true; dst = null; } else if (op === 'bl') { X[30] = addrs[pc + 1]; next = at(d); dst = reg('x30'); } else if (op === 'ret') { log?.({ line, pc, X, f, taken, dst: null }); const i = addrs ? addrs.indexOf(X[30]) : -1; if (i < 0) break; pc = i; continue; }
     else if (op.startsWith('b.')) { taken = holds(op.slice(2), f); if (taken) next = at(d); dst = null; } else if (op === 'cbz' || op === 'cbnz') { taken = (rd(d) === 0n) === (op === 'cbz'); if (taken) next = at(a); dst = null; } else if (op === 'tbz' || op === 'tbnz') { taken = ((rd(d) >> a.v) & 1n) === (op === 'tbz' ? 0n : 1n); if (taken) next = at(b); dst = null; }
-    else if (op !== 'nop') throw new Error(`cannot run ${line}`);
+    else if (op === 'ccmp') { if (holds(c.v, f)) addf(rd(d), wrap(~second(a), w), 1n, w); else { const k = Number(b.v); f.n = Boolean(k & 8); f.z = Boolean(k & 4); f.c = Boolean(k & 2); f.v = Boolean(k & 1); } dst = null; }
+    else if (/^(nop|bti|paciasp|autiasp)$/.test(op)) dst = null; else throw new Error(`cannot run ${line}`);
     log?.({ line, pc, X, f, taken, dst, where, M, ops, value: dst ? rd(dst) : null }); pc = next;
   }
   return { X, f, mem, n, get: (s) => rd(reg(s)) };
@@ -37,7 +38,9 @@ export function run(lines, { regs = {}, mem = memory(), addrs, log, max = 400 } 
 /** The 32-bit word of a line, as a number. Branch and adrp targets are addresses. */
 export function encode(line, at = 0n) {
   const { op, ops, mem: M } = parse(line), [d, a, b, c] = ops, sf = d?.w === 64 ? 1n : 0n, r = (o) => B(o.i > 31 ? 31 : o.i), F = (...p) => p.reduce((t, [v, s]) => t | (B(v) << B(s)), 0n), rel = (t, w, k = 4n) => wrap((t.v - B(at)) / k, w);
-  if (op === 'ret') return 0xd65f03c0n; if (op === 'nop') return 0xd503201fn; if (op === 'svc') return F([0xd4000001, 0], [d.v, 5]);
+  if (op === 'ret') return 0xd65f03c0n; if (op === 'nop') return 0xd503201fn; if (op === 'paciasp') return 0xd503233fn; if (op === 'autiasp') return 0xd50323bfn; if (op === 'bti') return 0xd503245fn;
+  if (op === 'ccmp') return F([0x7a400000, 0], [sf, 31], [a.t === 'i' ? 1 : 0, 11], [a.t === 'i' ? a.v : r(a), 16], [COND[c.v], 12], [r(d), 5], [b.v, 0]); if (op === 'cset') return F([0x1a9f07e0, 0], [sf, 31], [COND[a.v] ^ 1, 12], [r(d), 0]); if (op === 'csel') return F([0x1a800000, 0], [sf, 31], [r(b), 16], [COND[c.v], 12], [r(a), 5], [r(d), 0]);
+  if (op === 'svc') return F([0xd4000001, 0], [d.v, 5]);
   if (op === 'b') return F([0x14000000, 0], [rel(d, 26), 0]); if (op === 'bl') return F([0x94000000, 0], [rel(d, 26), 0]); if (op.startsWith('b.')) return F([0x54000000, 0], [rel(d, 19), 5], [COND[op.slice(2)], 0]);
   if (op === 'cbz' || op === 'cbnz') return F([op === 'cbz' ? 0x34000000 : 0x35000000, 0], [sf, 31], [rel(a, 19), 5], [r(d), 0]); if (op === 'tbz' || op === 'tbnz') return F([op === 'tbz' ? 0x36000000 : 0x37000000, 0], [a.v >> 5n, 31], [a.v & 31n, 19], [rel(b, 14), 5], [r(d), 0]);
   if (op === 'adrp') { const p = wrap((a.v >> 12n) - (B(at) >> 12n), 21); return F([0x90000000, 0], [p & 3n, 29], [p >> 2n, 5], [r(d), 0]); }

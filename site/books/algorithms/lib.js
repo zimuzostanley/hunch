@@ -21,9 +21,9 @@ export const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.fi
 // ---------- Problems
 export const num = (ask, answer, steps, x = {}) => ({ kind: 'num', ask, answer, steps, ...x });
 /** A decimal answer, to d places. */
-export const dec = (ask, answer, steps, d = 2, x = {}) => num(`${ask} Give your answer to ${d} decimal place${d > 1 ? 's' : ''}.`, round(answer, d + 2), steps, { near: 10 ** -d, ...x });
+export const dec = (ask, answer, steps, d = 2, x = {}) => num(`${ask} Give your answer to ${d} decimal place${d > 1 ? 's' : ''}.`, round(answer, d + 2), steps, { near: 10 ** -d, raw: answer, ...x });
 /** fields as [label, answer, near]. */
-export const nums = (ask, fields, steps, x = {}) => ({ kind: 'nums', ask, fields: fields.map(([label, answer, near]) => (near ? { label, answer: round(answer, 4), near } : { label, answer })), steps, ...x });
+export const nums = (ask, fields, steps, x = {}) => ({ kind: 'nums', ask, fields: fields.map(([label, answer, near]) => (near ? { label, answer: round(answer, 4), near, raw: answer } : { label, answer })), steps, ...x });
 export const text = (ask, list, hint, steps, x = {}) => ({ kind: 'text', ask, answer: list.join(' '), accept: [list.join(', ')], hint, steps, ...x });
 export const word = (ask, answer, hint, steps, x = {}) => ({ kind: 'text', ask, answer, hint, steps, ...x });
 /** One right answer and wrong ones that come from real mistakes; null when too few wrong ones are left. */

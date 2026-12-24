@@ -479,6 +479,14 @@
     "8.3"
    ]
   },
+  "bits.md > rsp, rbp, r12 and r13 as bases": {
+   "skills": [
+    "modrm-exceptions"
+   ],
+   "lessons": [
+    "8.7"
+   ]
+  },
   "bits.md > AArch64 words": {
    "skills": [
     "arm-words",
@@ -495,6 +503,94 @@
    ],
    "lessons": [
     "8.6"
+   ]
+  },
+  "bits.md > 9. Reading a real listing": {
+   "skills": [
+    "listing-names"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "bits.md > Names in a listing": {
+   "skills": [
+    "listing-names"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "bits.md > AT&T and Intel output": {
+   "skills": [
+    "att-output"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "bits.md > The plt and the got": {
+   "skills": [
+    "plt-got"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "bits.md > Filler, tail calls and leave": {
+   "skills": [
+    "function-edges"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "bits.md > The stack protector": {
+   "skills": [
+    "stack-protector"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "bits.md > Division, rep stos and rep movs": {
+   "skills": [
+    "division"
+   ],
+   "lessons": [
+    "9.5"
+   ]
+  },
+  "bits.md > Floating point in xmm registers": {
+   "skills": [
+    "scalar-floats"
+   ],
+   "lessons": [
+    "9.6"
+   ]
+  },
+  "bits.md > Jump tables": {
+   "skills": [
+    "jump-tables"
+   ],
+   "lessons": [
+    "9.7"
+   ]
+  },
+  "bits.md > Habits of AArch64 code": {
+   "skills": [
+    "arm-habits"
+   ],
+   "lessons": [
+    "9.8"
+   ]
+  },
+  "bits.md > Whole functions": {
+   "skills": [
+    "whole-functions"
+   ],
+   "lessons": [
+    "9.9"
    ]
   }
  }

@@ -1,6 +1,6 @@
 // Puts backticks round code in a sentence: instructions, registers, C expressions, type names and byte sequences.
 // Text already in backticks or between dollar signs is left alone, and so are single 0x and 0b numbers, which the app sets itself.
-const REG = '(?:[re](?:ax|bx|cx|dx|si|di|bp|sp|ip)|r(?:8|9|1[0-5])[dwb]?|[abcd][lhx]|[sd]il|[xw](?:[12]?\\d|30|zr)|sp|lr)';
+const REG = '(?:[re](?:ax|bx|cx|dx|si|di|bp|sp|ip)|r(?:8|9|1[0-5])[dwb]?|[abcd][lhx]|[sd]il|[xw](?:[12]?\\d|30|zr)|xmm\\d+|sp|lr)';
 const OPS = '(?:movabs|movzx|movsxd?|movz|movk|movn|mov|lea|add|adds|sub|subs|and|or|xor|not|neg|negs|shl|shr|sar|sal|rol|ror|lsl|lsr|asr|imul|mul|cmp|cmn|test|tst|push|pop|uxt[bhw]|sxt[bhw]|ldrsw|ldr[bh]?|str[bh]?|ldp|stp|adrp?|cbn?z|tbn?z|csel|cset|eor|orr|ubfx|sbfx|bfi|madd|msub|bic|j\\w{1,2}|b\\.\\w\\w|set\\w{1,2}|call|bl)';
 const FIRST = `(?:${REG}(?!\\w)|(?:[dq]?word ptr |byte ptr )?\\[[^\\]\`$]*\\]!?)`, ARG = `(?:${FIRST}|(?:lsl )?[-−#]*(?:0x[\\da-fA-F]+|\\d+)|(?:eq|ne|l[eto]|g[et]|h[is]|:lo12:\\w+)(?!\\w))`;
 const ATOM = '(?:[~(−-]*(?:0x[\\da-fA-F]+|\\d+|(?!(?:and|the|[Ss]o|top|bottom|half|of|or|is|with|by|each)(?!\\w))[A-Za-z_]\\w*)\\)*)', BITOP = '(?:&|\\||\\^|<<|>>)', ANYOP = `(?:${BITOP}|[+−×-])`;
@@ -17,7 +17,7 @@ const PARTS = [
   `[pq] \\+ [\\dijkn]+(?!\\w)`,
   `(?:u?int(?:8|16|32|64)_t|size_t|(?:int|char|void|long) \\*+)(?!\\w)`,
   `(?:O|PROT|MAP|CLONE|S|AT|E)_[A-Z]+(?!\\w)`,
-  `(?:movzx|movsx|movsxd|bswap|uxt[bhw]|sxt[bhw]|ldrsw|adrp|cbz|cbnz|tbz|tbnz|csel|movz|movk|chmod|umask|ntohl|htonl|hexdump|gdb|objdump|xxd|memcpy|memmove|strcpy|strlen|endbr64|syscall|j(?:n?[abglez]e?|n?[szoc]))(?!\\w)`,
+  `(?:movzx|movsx|movsxd|bswap|uxt[bhw]|sxt[bhw]|ldrsw|adrp|cbz|cbnz|tbz|tbnz|csel|cset|ccmp|idiv|cdqe?|cqo|comisd|cvtt?s[id]2s[di]|movz|movk|chmod|umask|ntohl|htonl|hexdump|gdb|objdump|xxd|memcpy|memmove|strcpy|strlen|endbr64|syscall|j(?:n?[abglez]e?|n?[szoc]))(?!\\w)`,
   `${REG}(?!\\w)`,
 ];
 const RE = new RegExp(`(?<![\\w.$\`~])(?:${PARTS.map((p) => `(${p})`).join('|')})`, 'g');

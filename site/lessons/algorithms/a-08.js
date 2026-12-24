@@ -53,7 +53,7 @@ export default {
     ['Each pass costs $n + 2^r$ for digits of $r$ bits: $n$ keys to move, and $2^r$ counters to go through.', 3],
     'Narrow digits: many passes. Wide digits: few passes, but the counters explode. In between lies the best width.',
     'As long as $2^r$ stays below $n$, the counters cost less than the keys. So the rule of thumb is $r$ about $\\lg n$.',
-    'But passes come in whole numbers. Often a smaller $r$ with the same number of passes is better still.',
+    'But that is only a rule of thumb. Sometimes a smaller $r$ is better, although it costs one pass more: here 11 bits beat 16.',
     'Find the best width for different numbers of keys.',
   ], [slide('n', '$n$', 8, 24, 16, 1, (x) => pow(2, x)), slide('r', '$r$', 1, 26, 8)], (g, at, v) => {
     const cost = (n, r, w = 32) => Math.ceil(w / r) * (n + 2 ** r), chart = (n, lit, o = 1, upTo = 26) => { const c = upto(26).map((i) => cost(n, i + 1)), lo = Math.min(...c), hi = 32 * n * 2.2, F = frame(44, 30, 330, 180, 26, 1), h = (x) => Math.min(1.02, Math.log(x / (lo * 0.7)) / Math.log((hi * 1.4) / (lo * 0.7))); c.forEach((x, i) => { if (i >= upTo) return; const r = i + 1, y = h(x); g.rect(F.X(i) + 1.5, F.Y(y), F.w / 26 - 3, F.h * y, { c: r === lit ? 'yellow' : x === lo ? 'green' : 'blue', w: 0, fill: r === lit || x === lo ? 0.95 : 0.4, o }); }); [1, 8, 16, 24].forEach((r) => mid(g, r, F.X(r - 0.5), 224, { size: 12, c: 'soft', o })); words(g, 'bits per digit', 290, 242, { size: 12, c: 'soft', o }); return c.indexOf(lo) + 1; };

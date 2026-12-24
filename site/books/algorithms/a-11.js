@@ -81,7 +81,7 @@ const perfectOrder = (r) => { const n = int(r, 10, 900);
   return arrange(r, `${n} fixed keys. A function drawn from a universal family sends them to ${n} slots. Then with probability more than 1/2, the sum of s² over the slots, s being the number of keys in the slot, is below ${4 * n}.`, [
     ['For each slot, s² = s + 2 · s(s − 1)/2: its keys, plus twice the pairs of keys that meet in it.', []],
     [`Summed over all slots: the total T is ${n} plus twice the number P of colliding pairs.`, [0]],
-    [`There are ${n} · ${n - 1}/2 pairs, each colliding with probability at most 1/${n}. So P is at most ${n - 1}/2 on average.`, []],
+    [`There are ${n} · ${n - 1}/2 pairs, each colliding with probability at most 1/${n}. So on average at most ${n - 1}/2 pairs collide.`, []],
     [`Hence T is at most ${n} + ${n - 1} = ${2 * n - 1} on average.`, [1, 2]],
     [`T is never negative. So by Markov, Pr[T ≥ ${4 * n}] ≤ ${2 * n - 1}/${4 * n} < 1/2.`, [3]],
   ], ['Counting pairs turns squares into something a universal family has a promise about.', 'If more than half of the functions are good, fewer than two draws are needed on average.'], { data: { n } }); };
