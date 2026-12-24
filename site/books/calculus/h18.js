@@ -59,15 +59,15 @@ const wallsMove = (r) => {
     `Think of a region with a moving wall on the right, at $${U}$. As $x$ grows, the wall adds a strip. Its height is the function at the wall, and its width is the speed of the wall, $${du}$.`, one ? 'The wall on the left stands still, so it adds nothing and takes nothing away.' : `The wall on the left, at $${L}$, moves too. It takes away a strip with the speed $${dl}$.`, 'There is no formula for the integral itself made of familiar functions, and none is needed.']);
 };
 const sameUpTo = (r) => {
-  const a = nonzero(r, -9, 9), k = int(r, 1, 30), t = pick(r, [0, 0, 1, 2, 3, 3]), good = r() < 0.6, d = nonzero(r, -9, 9); if (t === 3 && a === 1) return null;
+  const a = nonzero(r, -9, 9), k = int(r, 1, 30), t = pick(r, [0, 0, 1, 2, 3, 3]), who = pick(r, [0, 0, 0, 1, 1, 2, 2, 3, 3]), d = nonzero(r, -9, 9), up = int(r, 1, 9); if (t === 3 && a === 1) return null;
   const [f, A, B, C, X] = [
     () => [`${2 * k}${xm(a) === 'x' ? 'x' : `(${xm(a)})`}`, `${K(k)}(${xm(a)})^2`, `${join(times(k, 'x^2'), times(-2 * k * a, 'x'))}`, k * a * a, `${join(times(k, 'x^2'), times(-k * a, 'x'))}`],
     () => [`${2 * k}\\sin x\\cos x`, `${K(k)}\\sin^2 x`, `-${K(k)}\\cos^2 x`, k, `${K(k)}\\cos^2 x`],
     () => [`\\frac{${k}}{x}`, `${K(k)}\\ln x`, `${K(k)}\\ln ${Math.abs(a) + 1}x`, `-${K(k)}\\ln ${Math.abs(a) + 1}`, `${Math.abs(a) + 1}${k === 1 ? '' : `\\cdot${k}`}\\ln x`],
     () => [`-\\frac{${k}}{(${xm(a)})^2}`, `\\frac{${k}}{${xm(a)}}`, `${join(`\\frac{${k}}{${xm(a)}}`, `${d}`)}`, -d, `\\frac{${k}x}{${xm(a)}}`]][t]();
-  const O = ['Both of them are right', 'Only Ann is right', 'Only Ben is right', 'Neither of them is right'];
-  return pickQ(r, `For $x > 10$ an antiderivative of $${f}$ is wanted. Ann writes $${A}$ and Ben writes $${good ? B : X}$. Who is right?`, O[good ? 0 : 1], O.filter((_, i) => i !== (good ? 0 : 1)), [
-    'Do not compare the two formulas. Differentiate each one, and compare with the function you started from.', good ? `Both have the right slope. Ann's formula minus Ben's is $${C}$ for every $x$.` : `Ann's formula has the right slope. Ben's has a different one, so their difference is not constant.`, 'On an interval all antiderivatives of one function differ by constants. That is what the $+C$ stands for, and between two limits it cancels.']);
+  const O = ['Both of them are right', 'Only Ann is right', 'Only Ben is right', 'Neither of them is right'], [ann, ben] = [[A, B], [A, X], [X, A], [X, `${X} + ${up}`]][who];
+  return pickQ(r, `For $x > 10$ an antiderivative of $${f}$ is wanted. Ann writes $${ann}$ and Ben writes $${ben}$. Who is right?`, O[who], O.filter((_, i) => i !== who), [
+    'Do not compare the two formulas. Differentiate each one, and compare with the function you started from.', who === 0 ? `Both have the right slope. Ann's formula minus Ben's is $${C}$ for every $x$.` : who === 3 ? `Their formulas differ by the constant ${up}, so they have the same slope. But it is not the wanted one. $${A}$ would be right.` : `${who === 1 ? 'Ann' : 'Ben'}'s formula has the right slope. ${who === 1 ? 'Ben' : 'Ann'}'s has a different one, so their difference is not constant.`, 'On an interval all antiderivatives of one function differ by constants. That is what the $+C$ stands for, and between two limits it cancels.']);
 };
 
 // ---------- 22

@@ -45,6 +45,7 @@ export default {
   'what-linear-gives': { 1350: 1, 1600: 1 }, 'trace-decides': { 1450: 1 },
   induction: { 1450: [[], [], [1], [2], [3]] }, 'shapes-of-proof': { 1300: 1, 1500: 1 },
   'archimedes-nesting': { 1450: 1 }, 'what-sup-promises': { 1600: 1, 2000: [[], [0], [1], [1], [2, 3], [4]] },
+  'rings-and-strips': { 1600: [[], [0], [1], [2], [3], [2]] }, 'fading-areas': { 1850: [[], [0], [0], [2], [1, 3]] }, 'hanging-by-its-weight': { 1900: 1 }, 'another-order': { 1750: [[], [0], [1], [1], [3]] }, 'the-extra-r': { 1750: 1 },
   'broken-everywhere': { 2000: 1 }, 'sweeping-a-region': { 2200: [[], [0], [1], [2], [2], [3, 4]] },
   'closing-in': { 1550: 1, 1850: 1 }, 'without-completeness': { 1550: 1, 1850: LATE, 1950: 1 },
 };

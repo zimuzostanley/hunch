@@ -293,7 +293,7 @@ export default [
       }],
     [1650, 80, (r) => {
         const a = int(r, 1, 5), b = nonzero(r, -9, 9), c = int(r, -9, 9), e = int(r, 1, 9), h = int(r, 1, 9); if (b === c) return null;
-        if (r() < 0.5) return ratio(`Find $${lim('\\infty')} \\left(\\sqrt{${poly([a * a, b, e])}} - \\sqrt{${poly([a * a, c, h])}}\\right)$.`, b - c, 2 * a, ['Multiply by the sum of the roots over itself', `The top becomes $${poly([b - c, e - h])}$. The bottom behaves like $${2 * a}x$`, `The limit is $${fr(b - c, 2 * a)}$`]);
+        if (r() < 0.5) return ratio(`Find $${lim('\\infty')} \\bigl(\\sqrt{${poly([a * a, b, e])}} - \\sqrt{${poly([a * a, c, h])}}\\bigr)$.`, b - c, 2 * a, ['Multiply by the sum of the roots over itself', `The top becomes $${poly([b - c, e - h])}$. The bottom behaves like $${2 * a}x$`, `The limit is $${fr(b - c, 2 * a)}$`]);
         return ratio(`Find $${lim('-\\infty')} \\left(\\sqrt{${poly([a * a, b, e])}} + ${poly([a, c])}\\right)$.`, 2 * a * c - b, 2 * a, [`Work on $\\sqrt{${poly([a * a, b, e])}} + ${co(a)}x$ first. Multiply by $\\sqrt{\\cdots} - ${co(a)}x$ over itself`, `Top: $${poly([b, e])}$. Bottom: since $x < 0$ the root is about $${term(-a, 'x')}$, so it behaves like $${-2 * a}x$`, `That part tends to $${fr(-b, 2 * a)}$${c ? `; add $${c}$` : ''}: $${fr(2 * a * c - b, 2 * a)}$`]);
       }],
     ] },

@@ -9,7 +9,11 @@ const cross = (h, lo = -12, hi = 12, n = 24000) => { const out = []; for (let i 
 
 export default {
   new: { 'slicing-either-way': [
-    (q) => { const [v, p, l] = get(q.ask, /between \$([xy]) = (.*?)\$ and \$[xy] = (.*?)\$/), w = v === 'x' ? 'y' : 'x', P = fun(p, w), L = fun(l, w), c = cross((t) => P(t) - L(t), -40, 40); if (c.length !== 2) return false; /* along w every strip runs from P to L */ return only(q, (o) => (v === 'x' ? /dy/ : /dx/).test(o) && !/both|neither/.test(o)); },
+    (q) => {
+      if (/outside the circle/.test(q.ask)) { const [R, a] = get(q.ask, /= (\d+)\$ and outside .* = (\d+)\$/).map(num), pieces = (x) => { let n = 0, was = false; for (let y = -41.003; y < 41.003; y += 0.011) { const s = x * x + y * y, is = s < R && s > a; if (is && !was) n++; was = is; } return n; }; return pieces(0) === 2 && pieces((Math.sqrt(R) + Math.sqrt(a)) / 2) === 1 && only(q, (o) => /neither/.test(o)); }
+      const [v, p, l] = get(q.ask, /between \$([xy]) = (.*?)\$ and \$[xy] = (.*?)\$/), w = v === 'x' ? 'y' : 'x', P = fun(p, w), L = fun(l, w); let lo = 1, hi = -1; for (let t = -40; t <= 40; t += 0.001) if (P(t) < L(t) - 1e-9) { if (hi < lo) lo = t; hi = t; } if (hi < lo) return false;
+      /* along w every strip runs from P to L; the other way it is one piece with fixed edges only if P keeps one direction */ const turns = P(lo) > P(lo + 0.02) && P(hi) > P(hi - 0.02);
+      return only(q, (o) => (turns ? (v === 'x' ? /dy/ : /dx/) : /both/).test(o)); },
     (q, z) => { const [p, l] = get(q.ask, /by \$x = (.*?)\$ and \$x = (.*?)\$/), P = fun(p, 'y'), L = fun(l, 'y'), h = (y) => L(y) - P(y), c = cross(h, -12.0003, 12); return c.length === 2 && near(quad(h, c[0], c[1]), z.length === 2 ? z[0] / z[1] : z[0], 1e-6); },
     (q, z) => { const [l, e, X, Y] = get(q.ask, /left edge \$x = (.*?)\$ and the right edge \$x = (.*?)\$.*meet at \$\((\d+), (\d+)\)\$/), P = fun(l, 'y'), R = fun(e, 'y'), c = num(Y); return near(P(c), num(X)) && near(R(c), num(X)) && near(quad((y) => R(y) - P(y), 0, c), z.length === 2 ? z[0] / z[1] : z[0]); },
   ] },

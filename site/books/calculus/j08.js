@@ -29,7 +29,9 @@ const meetingPoints = (r) => {
 };
 const oneQuietPoint = (r) => {
   const c = int(r, -9, 9), d = int(r, -9, 9), k = nonzero(r, -9, 9), n = pick(r, [1, 1, 2, 3]), base = c ? `(${xm(c)})` : 'x', f = join(times(k, pw(base, n)), d ? `${d}` : ''), swap = r() < 0.5;
-  const O = ['It is continuous there, and has a derivative there', 'It is continuous there, but has no derivative there', 'It is broken there, as at every other point', 'It is continuous there, and so it is at all points close by'], i = n === 1 ? 1 : 0;
+  const O = ['It is continuous there, and has a derivative there', 'It is continuous there, but has no derivative there', 'It is broken there', 'It is continuous there, and so it is at all points close by'], i = n === 1 ? 1 : 0;
+  if (r() < 0.3) { const x = c + nonzero(r, -9, 9), v = k * (x - c) ** n + d; return pickQ(r, `${swap ? split(`${d}`, f) : split(f, `${d}`)}. What is true of $f$ at $x = ${x}$?`, O[2], O.filter((_, j) => j !== 2), [
+    `As $x \\to ${x}$ one rule gives values close to $${v}$, and the other gives $${d}$.`, `Rational and irrational numbers lie as close to $${x}$ as you like. So $f$ keeps jumping between these two heights, and it has no limit there.`, `Only at $x = ${c}$ do the two rules agree. That is the one point where $f$ is continuous.`]); }
   return pickQ(r, `${swap ? split(`${d}`, f) : split(f, `${d}`)}. What is true of $f$ at $x = ${c}$?`, O[i], O.filter((_, j) => j !== i), [
     `Under both rules $f(x)$ lies within $${Math.abs(k) === 1 ? '' : Math.abs(k)}|${xm(c)}|${n > 1 ? `^${n}` : ''}$ of $${d}$, and that goes to 0. So $f$ is continuous at $${c}$.`, `At any other point the two rules head for different numbers. So $f$ is broken there, also very close to $${c}$.`,
     n === 1 ? `Slope from $${c}$ to a point near it: $${k}$ by one rule, $0$ by the other. The slopes do not settle, so there is no derivative.` : `Slope from $${c}$ to a point near it: 0 by one rule, $${times(k, n === 2 ? base : pw(base, n - 1))}$ by the other. Both go to 0, so $f'(${c}) = 0$.`, 'So being continuous, or even having a derivative, at one point says nothing about the points beside it.']);

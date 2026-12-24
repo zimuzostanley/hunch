@@ -29,7 +29,7 @@ export default {
   'mend-breaks': [(q, [k]) => { const { m, at } = pieces(q); return at.length === 1 && near(val(m[0], { k, x: at[0] }), val(m[1], { k, x: at[0] })); }, (q) => { const { m, at } = pieces(q), e = envOf(q); return at.length === 2 && at.every((x, i) => near(val(m[i], { ...e, x }), val(m[i + 1], { ...e, x }))); }],
   'must-cross': [(q) => { const c = after(q, 'f(x) = '); return crossings(q, () => c); },
     (q) => crossings(q, fun(get(q.ask, /line \$y = (.*?)\$/)[0]))],
-  'limits-at-infinity': [0, 1].map(() => (q) => { const [s, t] = get(q.ask, /x \\to (-?)\\infty\} (.*?)\$/); return lim(t, s ? -Infinity : Infinity); }),
+  'limits-at-infinity': [0, 1].map(() => (q) => { const [s, t] = get(q.ask, /x \\to (-?)\\infty\} (.*?)\$/); return lim(t.replace(/\\big[lr]/g, ''), s ? -Infinity : Infinity); }),
   asymptotes: [(q, [m, c]) => lim(`${body(q)}-(${m}x+(${c}))`, Infinity) === 0,
     (q, [M]) => { const [t, L] = get(q.ask, /infty\} (.*?) = (-?\d+)\$/), e = after(q, 'varepsilon = '), g = (x) => Math.abs(val(t, { x }) - L); return near(g(M), e) && [1e-3, 0.1, 1, 10, 1e4].every((h) => g(M + h) < e); }],
   'growth-race': [(q) => { const g = steps(q).map(([l, t]) => [l, growth(parse(maths(t)[0]))]).sort((a, b) => lex(a[1], b[1])); return g.slice(1).every((x, i) => lex(g[i][1], x[1]) < 0) && g.map((x) => x[0]).join(' ') === q.answer; }],

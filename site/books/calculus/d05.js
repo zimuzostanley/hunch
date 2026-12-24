@@ -84,10 +84,10 @@ export default {
       }],
       [1900, 120, (r) => {
         const kind = int(r, 0, 2), q0 = int(r, -6, 6), same = r() < 0.5, p0 = same ? q0 : q0 + nonzero(r, -5, 5), r0 = r() < 0.5 ? q0 : q0 + nonzero(r, -5, 5), P = lin(p0, nonzero(r, -5, 5)), Q = lin(q0, nonzero(r, -5, 5)), R = lin(r0, nonzero(r, -5, 5)); if (P === Q) return null;
-        const when = `\\text{if } x = ${kind === 1 ? '\\pm' : ''}\\frac{1}{n} \\text{ for a positive whole number } n`;
+        const when = `\\text{if } x = ${kind === 1 ? '\\pm' : ''}\\frac{1}{n}`;
         const f = kind === 2 ? cases([P, when], [R, '\\text{if } x < 0'], [Q, '\\text{otherwise}']) : cases([P, when], [Q, '\\text{otherwise}']);
         const O = ['Both one-sided limits exist, and they are equal', 'Both one-sided limits exist, but they differ', 'Only the limit from the left exists', 'Neither one-sided limit exists'], left = kind === 1 ? same : true, lv = kind === 2 ? r0 : q0, right = !same ? (kind === 1 ? 3 : 2) : lv === q0 ? 0 : 1;
-        return pickQ(r, `Let $f(x) = ${f}$. What happens at $x = 0$?`, O[right], O, [
+        return pickQ(r, `Let $f(x) = ${f}$. The first row holds for every positive whole number $n$. What happens at $x = 0$?`, O[right], O, [
           `The points $\\frac{1}{n}$ crowd towards 0${kind === 1 ? ' from both sides' : ' from the right'}: every interval $(0, \\delta)$ holds infinitely many of them, and infinitely many other points too.`,
           `On the points $\\frac{1}{n}$ the outputs $${P}$ head to $${p0}$. On the other points just right of 0 the outputs $${Q}$ head to $${q0}$.`,
           same ? `Those agree, so every output just right of 0 is close to $${q0}$: the limit from the right is $${q0}$.` : 'Those differ, so the outputs just right of 0 keep visiting both values: no limit from the right.',

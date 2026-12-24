@@ -21,7 +21,7 @@ export default {
   waves: [
     (q) => { const [f, a, b] = def(q.ask); return { near: integ(f, a, b, 4000) / Math.PI, tol: 1e-6 }; },
     (q) => { const f = fun(get(q.ask, /f\(x\) = (.*?)\$\. Then/)[0], 'x'), g = fun(get(q.ask, /f\(x\)(\\(?:sin|cos) \d*x)\\,dx/)[0], 'x'); return { near: integ((x) => f(x) * g(x), 0, 2 * Math.PI, 2000) / Math.PI, tol: 1e-6 }; },
-    (q) => { const f = fun(get(q.ask, /\\left\((.*?)\\right\)\^2/)[0], 'x'); return { near: integ((x) => f(x) ** 2, 0, 2 * Math.PI, 2000) / Math.PI, tol: 1e-5 }; },
+    (q) => { const f = fun(get(q.ask, /\} \((.*?)\)\^2\\,dx/)[0], 'x'); return { near: integ((x) => f(x) ** 2, 0, 2 * Math.PI, 2000) / Math.PI, tol: 1e-5 }; },
     (q, a) => { const [f, s] = get(q.ask, /\((.*) - a(\\sin \d*x)\)\^2/), F = fun(f, 'x'), S = fun(s, 'x'), E = (t) => integ((x) => (F(x) - t * S(x)) ** 2, 0, 2 * Math.PI, 2000), v = a[0]; const [l, m, h] = [E(v - 0.1), E(v), E(v + 0.1)]; return m < l && m < h && near(l, h, 1e-3); },
   ],
   triangles: [

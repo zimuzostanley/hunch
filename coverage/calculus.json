@@ -69,6 +69,7 @@
   },
   "01-what-calculus-is-about.tex > The integral is the area under a curve": {
    "skills": [
+    "rings-and-strips",
     "rectangle-sums",
     "sum-derivation"
    ],
@@ -2783,6 +2784,7 @@
   },
   "25-improper-integrals.tex > Exponential tails and rapid decay": {
    "skills": [
+    "fading-areas",
     "tails-and-ends"
    ],
    "lessons": [
@@ -2946,6 +2948,7 @@
   },
   "26-applications-of-integration.tex > Arc Length: Accumulating Distance": {
    "skills": [
+    "hanging-by-its-weight",
     "lengths-and-chances",
     "length-work"
    ],
@@ -3247,6 +3250,7 @@
   },
   "29-infinite-series-convergence.tex > Absolute vs.\\ Conditional Convergence: A Subtle Hierarchy": {
    "skills": [
+    "another-order",
     "what-signs-save",
     "sums-as-limits"
    ],
@@ -3846,6 +3850,7 @@
   },
   "34-multiple-integrals.tex > Why the polar area element carries an extra factor of $r$": {
    "skills": [
+    "the-extra-r",
     "stretched-tiles",
     "polar-and-jacobian"
    ],
@@ -4051,6 +4056,7 @@
   },
   "35-vector-calculus.tex > Stokes' theorem: the boundary loop of a surface": {
    "skills": [
+    "same-rim",
     "skins-and-rims",
     "big-theorems"
    ],

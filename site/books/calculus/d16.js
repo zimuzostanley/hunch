@@ -58,7 +58,7 @@ export default {
     ] },
     { id: 'why-the-tests-work', name: 'Why the tests for extremes work', lesson: 15.1, rungs: [
       [1550, 90, (r) => {
-        const a = int(r, -9, 9), p = int(r, -12, 12), m = nonzero(r, -9, 9), up = r() < 0.6, L = plus(term(p), `${K(m)}(${bare(a)})`);
+        const a = int(r, -9, 9), p = int(r, -12, 12), m = nonzero(r, -9, 9), up = r() < 0.6, L = plus(term(p), a ? `${K(m)}(${bare(a)})` : `${K(m)}x`);
         return orderQ(`If $f'' ${up ? '>' : '<'} 0$ everywhere, $f(${a}) = ${p}$ and $f'(${a}) = ${m}$, then $f(x) ${up ? '>' : '<'} ${L}$ for every $x \\ne ${a}$.`, [`Let $g(x) = f(x) - (${L})$, the gap between the curve and this tangent. Then $g(${a}) = 0$ and $g'(x) = f'(x) - ${par(m)}$.`, `Since $f'' ${up ? '>' : '<'} 0$, $f'$ is ${up ? 'increasing' : 'decreasing'}, by the Mean Value Theorem.`, `So $g'(x)$ is ${up ? 'negative' : 'positive'} for $x < ${a}$ and ${up ? 'positive' : 'negative'} for $x > ${a}$.`, `By the Mean Value Theorem again, $g$ ${up ? 'falls' : 'rises'} until $${a}$ and ${up ? 'rises' : 'falls'} after it, so $g(x) ${up ? '>' : '<'} g(${a}) = 0$ when $x \\ne ${a}$.`], [`The theorem is used twice: from $f''$ to $f'$, then from $g'$ to $g$.`, `It also shows that such a curve can have no local ${up ? 'maximum' : 'minimum'}: it lies ${up ? 'above' : 'below'} every level tangent.`]);
       }],
       [1650, 100, (r) => {

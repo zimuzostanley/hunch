@@ -65,7 +65,7 @@ export default {
       }],
       [1700, 80, (r) => {
         const [m, n, l] = several(r, 1, 12, 3), [a, b, c] = [nonzero(r, -9, 9), nonzero(r, -9, 9), nonzero(r, -6, 6)], z = int(r, 0, 1), w = [0, 1, 2].map(() => (r() < 0.5 ? 'sin' : 'cos')), t = [term(a, `\\${w[0]} ${K(m)}x`), term(b, `\\${w[1]} ${K(n)}x`)], f = z ? plus(...t, term(c)) : plus(...t, term(c, `\\${w[2]} ${K(l)}x`)), v = a * a + b * b + (z ? 2 : 1) * c * c;
-        return { kind: 'num', ask: `$\\int_0^{2\\pi} \\left(${f}\\right)^2 dx = K\\pi$. Find $K$.`, answer: v, steps: [
+        return { kind: 'num', ask: `$\\int_0^{2\\pi} (${f})^2\\,dx = K\\pi$. Find $K$.`, answer: v, steps: [
           'Multiply out: three squares and three cross terms.', `Every cross term is a product of ${z ? 'different waves, or of a wave and a constant' : 'waves with different frequencies'}, and integrates to 0 over $[0, 2\\pi]$.`, `Each squared wave gives $\\pi$ times the square of its coefficient${z ? `. The constant gives $2\\pi \\times ${c * c}$, since a constant does not average a half` : ''}.`, `$K = ${a * a} + ${b * b} + ${(z ? 2 : 1) * c * c} = ${v}$. It works like Pythagoras: the waves behave like directions at right angles.`] };
       }],
       [1900, 130, (r) => {
