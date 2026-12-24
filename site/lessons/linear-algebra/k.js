@@ -111,7 +111,7 @@ export default {
   33.7: {
     title: 'The power method: multiply until it settles', view: V,
     beats: [
-      { say: 'Which direction does a matrix stretch most? Take almost any arrow, and multiply it by the matrix.', move: 3 },
+      { say: 'Which direction wins when a matrix is applied again and again? Take almost any arrow, and multiply it by the matrix.', move: 3 },
       { say: 'Again, and again. After each step scale it back to length 1, or the numbers would run off the end of the computer. The arrow turns towards one line.', move: 7 },
       { say: 'Why? Split the start along the eigenvectors: $\\vec x = c_1\\vec v_1 + c_2\\vec v_2$. Each step multiplies the parts by $\\lambda_1$ and by $\\lambda_2$.', move: 4 },
       { say: 'Compared with the green part, the pink part shrinks by $\\lambda_2 \\div \\lambda_1$ every time. After many steps only the largest eigenvalue is left.', move: 6 },

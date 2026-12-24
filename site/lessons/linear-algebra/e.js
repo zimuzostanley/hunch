@@ -310,7 +310,7 @@ export default {
       { say: 'If green has first entry 0, it points straight up. Sliding along it never moves pink sideways, so its first entry can’t be cleared.', move: 4 },
       { say: 'Exchange the rows. Now the arrow with a first entry comes first, and there is nothing left to do.', move: 4 },
       { say: 'The exchange is a permutation matrix $P$, so the record is $PA = LU$. All exchanges can be done before elimination starts.' },
-      { say: 'Without exchanges, $A = LU$ needs a pivot at every stage: each top left corner of $A$, of size 1, 2, 3 and so on, must be invertible.' },
+      { say: 'When does an invertible $A$ have $A = LU$ without exchanges? When there is a pivot at every stage: each top left corner, of size 1, 2, 3 and so on, is invertible.' },
       { say: 'Move green’s first entry towards 0 and watch the multiplier. Why would a computer exchange the rows long before it reaches 0?' },
     ],
     controls: [slider('p', 'first entry of row 1', -1, 2, 0.05, 0.4, n2)],

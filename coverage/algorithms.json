@@ -1,0 +1,6591 @@
+{
+ "sources": [
+  "computer-science-curriculum/src/parts/*.tex"
+ ],
+ "sections": {
+  "00-preface.tex > Who this book is for": {
+   "skip": "preface: whom the book is for"
+  },
+  "00-preface.tex > The one idea behind the whole book: intuition, then rigor": {
+   "skip": "preface: how the chapters are built"
+  },
+  "00-preface.tex > The colored boxes: a visual language": {
+   "skip": "preface: what the coloured boxes mean"
+  },
+  "00-preface.tex > Where algorithms came from: from mechanical gears to universal recipes": {
+   "skip": "preface: history of the word and of early machines"
+  },
+  "00-preface.tex > How the parts map onto CLRS": {
+   "skip": "preface: how the parts match another textbook"
+  },
+  "00-preface.tex > How to use this book": {
+   "skip": "preface: advice on how to study with the book"
+  },
+  "00-preface.tex > Run the worked examples with a pencil": {
+   "skip": "preface: advice on how to study with the book"
+  },
+  "00-preface.tex > Do the labs": {
+   "skip": "preface: advice on how to study with the book"
+  },
+  "00-preface.tex > Take the walking questions seriously": {
+   "skip": "preface: advice on how to study with the book"
+  },
+  "00-preface.tex > Read the proofs, but read them gently": {
+   "skip": "preface: advice on how to study with the book"
+  },
+  "00-preface.tex > A note on pseudocode": {
+   "skip": "preface: how code is printed in the book"
+  },
+  "00-preface.tex > A few words of encouragement": {
+   "skip": "preface: encouragement for the reader"
+  },
+  "01-what-is-an-algorithm.tex > Recipes, and why precision matters": {
+   "skills": [
+    "halts-and-right"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Problems versus instances": {
+   "skills": [
+    "halts-and-right"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > What ``correct'' actually means": {
+   "skills": [
+    "halts-and-right",
+    "break-it"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > A first algorithm, written out properly": {
+   "skills": [
+    "halts-and-right",
+    "euclid-stops"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Pseudocode conventions": {
+   "skills": [
+    "one-running-total",
+    "prove-loops"
+   ],
+   "lessons": [
+    "1.6"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Tracing it on an instance": {
+   "skills": [
+    "halts-and-right"
+   ],
+   "lessons": [
+    "1.4"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Why correctness needs an argument": {
+   "skills": [
+    "invariant-proofs",
+    "prove-loops",
+    "search-bug"
+   ],
+   "lessons": [
+    "1.1",
+    "1.4"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Efficiency, and why it matters": {
+   "skills": [
+    "growth-in-practice"
+   ],
+   "lessons": [
+    "1.3"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Counting steps, not seconds": {
+   "skills": [
+    "growth-in-practice",
+    "one-running-total"
+   ],
+   "lessons": [
+    "1.3",
+    "1.6"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > The shape of growth is what matters": {
+   "skills": [
+    "growth-in-practice"
+   ],
+   "lessons": [
+    "1.3"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Comparing two approaches to one task": {
+   "skills": [
+    "break-even"
+   ],
+   "lessons": [
+    "1.5"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Approach one: linear search": {
+   "skills": [
+    "break-even",
+    "invariant-proofs"
+   ],
+   "lessons": [
+    "1.5"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Approach two: binary search": {
+   "skills": [
+    "binary-search-trace",
+    "search-bug",
+    "break-it",
+    "wider-probes"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Counting the halvings": {
+   "skills": [
+    "binary-search-trace",
+    "wider-probes"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > Algorithms as a technology": {
+   "skills": [
+    "break-even",
+    "growth-in-practice"
+   ],
+   "lessons": [
+    "1.3",
+    "1.5"
+   ]
+  },
+  "01-what-is-an-algorithm.tex > What to carry forward": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "02-getting-started-insertion-sort.tex > The problem we are solving": {
+   "skills": [
+    "two-demands"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > The card-player's idea": {
+   "skills": [
+    "inner-loop"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Insertion sort, written down": {
+   "skills": [
+    "inner-loop",
+    "two-demands"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > A full numeric trace": {
+   "skills": [
+    "inner-loop",
+    "insertion-count"
+   ],
+   "lessons": [
+    "2.1",
+    "2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Loop invariants: how we \\emph{know} it works": {
+   "skills": [
+    "loop-invariant"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > The invariant for insertion sort": {
+   "skills": [
+    "loop-invariant",
+    "inner-loop"
+   ],
+   "lessons": [
+    "2.1",
+    "1.1"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > How long does it take?": {
+   "skills": [
+    "line-costs"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Best case: already sorted": {
+   "skills": [
+    "line-costs"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Worst case: reverse-sorted": {
+   "skills": [
+    "line-costs",
+    "induction-sums"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Average case": {
+   "skills": [
+    "insertion-count",
+    "line-costs"
+   ],
+   "lessons": [
+    "2",
+    "2.2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Order of growth": {
+   "skills": [
+    "line-costs",
+    "merge-or-insert"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > Designing algorithms: two stances": {
+   "skills": [
+    "merge-or-insert"
+   ],
+   "lessons": [
+    "2.4"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > A first taste of merge sort": {
+   "skills": [
+    "merge-or-insert",
+    "stable-and-merge"
+   ],
+   "lessons": [
+    "2.3",
+    "2.4"
+   ]
+  },
+  "02-getting-started-insertion-sort.tex > What to carry forward": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "03-asymptotic-notation.tex > Why we throw away the constants": {
+   "skills": [
+    "compare-growth"
+   ],
+   "lessons": [
+    "3",
+    "3.3"
+   ]
+  },
+  "03-asymptotic-notation.tex > The mental picture before the symbols": {
+   "skills": [
+    "compare-growth",
+    "witness"
+   ],
+   "lessons": [
+    "3",
+    "3.1"
+   ]
+  },
+  "03-asymptotic-notation.tex > Big-O: the upper bound": {
+   "skills": [
+    "witness",
+    "bound-claims"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-asymptotic-notation.tex > Proving a Big-O bound: find $c$ and $n_0$": {
+   "skills": [
+    "witness"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-asymptotic-notation.tex > Big-Omega: the lower bound": {
+   "skills": [
+    "bound-claims"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-asymptotic-notation.tex > Big-Theta: the tight bound": {
+   "skills": [
+    "bound-claims",
+    "five-notations"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-asymptotic-notation.tex > A theorem you will reuse: polynomials are Theta of their top term": {
+   "skills": [
+    "growth-algebra"
+   ],
+   "lessons": [
+    "3.3"
+   ]
+  },
+  "03-asymptotic-notation.tex > The little ones: little-o and little-omega": {
+   "skills": [
+    "five-notations"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-asymptotic-notation.tex > An analogy: comparing functions is comparing numbers": {
+   "skills": [
+    "five-notations",
+    "compare-growth"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-asymptotic-notation.tex > A field guide to common growth rates": {
+   "skills": [
+    "growth-order",
+    "growth-by-logs",
+    "compare-growth"
+   ],
+   "lessons": [
+    "3.6",
+    "3"
+   ]
+  },
+  "03-asymptotic-notation.tex > Manipulating asymptotics: the algebra of growth": {
+   "skills": [
+    "growth-algebra",
+    "growth-by-logs"
+   ],
+   "lessons": [
+    "3.3",
+    "3.6"
+   ]
+  },
+  "03-asymptotic-notation.tex > Putting it to work: bounding an algorithm directly": {
+   "skills": [
+    "loop-count",
+    "growth-of-loops",
+    "best-and-worst"
+   ],
+   "lessons": [
+    "3.4",
+    "3.5"
+   ]
+  },
+  "04-divide-and-conquer.tex > The shape of a divide-and-conquer algorithm": {
+   "skills": [
+    "recursion-proofs"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-divide-and-conquer.tex > A first, familiar example: binary search": {
+   "skills": [
+    "recursion-proofs",
+    "master"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-divide-and-conquer.tex > Merge sort, revisited slowly": {
+   "skills": [
+    "combine-step"
+   ],
+   "lessons": [
+    "4",
+    "2.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > The idea": {
+   "skills": [
+    "combine-step"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-divide-and-conquer.tex > A full numeric trace": {
+   "skills": [
+    "combine-step",
+    "recursion-tree"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-divide-and-conquer.tex > Why it is correct": {
+   "skills": [
+    "recursion-proofs"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-divide-and-conquer.tex > Counting the work: recurrences": {
+   "skills": [
+    "recursion-tree"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-divide-and-conquer.tex > Method 1: the recursion tree (see the work)": {
+   "skills": [
+    "recursion-tree"
+   ],
+   "lessons": [
+    "4",
+    "4.6"
+   ]
+  },
+  "04-divide-and-conquer.tex > Merge sort's tree": {
+   "skills": [
+    "recursion-tree"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-divide-and-conquer.tex > An unbalanced tree, to build instinct": {
+   "skills": [
+    "uneven-trees"
+   ],
+   "lessons": [
+    "4.6"
+   ]
+  },
+  "04-divide-and-conquer.tex > Method 2: substitution (guess, then prove)": {
+   "skills": [
+    "substitution"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-divide-and-conquer.tex > Proving an upper bound for merge sort": {
+   "skills": [
+    "substitution"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-divide-and-conquer.tex > The danger of a sloppy guess": {
+   "skills": [
+    "substitution"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-divide-and-conquer.tex > Method 3: the master theorem (the lookup table)": {
+   "skills": [
+    "master"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > The exponent that decides the answer": {
+   "skills": [
+    "master"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > The statement": {
+   "skills": [
+    "master"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > Why each case is true, in pictures": {
+   "skills": [
+    "master",
+    "master-limits"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > Worked examples with the master theorem": {
+   "skills": [
+    "master"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "04-divide-and-conquer.tex > Two motivating algorithms beyond sorting": {
+   "skills": [
+    "combine-step",
+    "fewer-products"
+   ],
+   "lessons": [
+    "4.4",
+    "4.5"
+   ]
+  },
+  "04-divide-and-conquer.tex > Maximum subarray": {
+   "skills": [
+    "combine-step"
+   ],
+   "lessons": [
+    "4.4"
+   ]
+  },
+  "04-divide-and-conquer.tex > Strassen's matrix multiplication": {
+   "skills": [
+    "fewer-products"
+   ],
+   "lessons": [
+    "4.5"
+   ]
+  },
+  "04-divide-and-conquer.tex > When the master theorem is not enough: Akra--Bazzi": {
+   "skills": [
+    "uneven-trees",
+    "master-limits"
+   ],
+   "lessons": [
+    "4.6"
+   ]
+  },
+  "04-divide-and-conquer.tex > Cost summary": {
+   "skills": [
+    "master",
+    "fewer-products"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "05-probability-and-randomized.tex > Two Different Kinds of ``Average''": {
+   "skills": [
+    "whose-dice"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-probability-and-randomized.tex > The Hiring Problem": {
+   "skills": [
+    "record-counts",
+    "expectation-arguments"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-probability-and-randomized.tex > Random Variables and Expectation": {
+   "skills": [
+    "sums-not-products"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-probability-and-randomized.tex > Indicator Random Variables": {
+   "skills": [
+    "indicators"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-probability-and-randomized.tex > Warm-up: how many heads in $n$ coin flips?": {
+   "skills": [
+    "indicators"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-probability-and-randomized.tex > Solving the Hiring Problem with Indicators": {
+   "skills": [
+    "record-counts",
+    "expectation-arguments"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-probability-and-randomized.tex > Randomizing the algorithm": {
+   "skills": [
+    "whose-dice"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-probability-and-randomized.tex > Randomly Permuting an Array": {
+   "skills": [
+    "shuffle",
+    "uniform-shuffle"
+   ],
+   "lessons": [
+    "5.4"
+   ]
+  },
+  "05-probability-and-randomized.tex > The right way: \\textsc{Randomize-In-Place}": {
+   "skills": [
+    "uniform-shuffle",
+    "shuffle"
+   ],
+   "lessons": [
+    "5.4"
+   ]
+  },
+  "05-probability-and-randomized.tex > A tempting wrong way": {
+   "skills": [
+    "bad-shuffle"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-probability-and-randomized.tex > Visualizing the Harmonic Sum": {
+   "skills": [
+    "record-counts"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-probability-and-randomized.tex > Expected Number of Inversions": {
+   "skills": [
+    "indicators"
+   ],
+   "lessons": [
+    "5.3"
+   ]
+  },
+  "05-probability-and-randomized.tex > Las Vegas vs.\\ Monte Carlo Algorithms": {
+   "skills": [
+    "guess-and-check"
+   ],
+   "lessons": [
+    "5.6"
+   ]
+  },
+  "05-probability-and-randomized.tex > What ``Expected Running Time'' Really Means": {
+   "skills": [
+    "whose-dice",
+    "guess-and-check"
+   ],
+   "lessons": [
+    "5.2",
+    "5.6"
+   ]
+  },
+  "05-probability-and-randomized.tex > Putting It Together: a Tiny End-to-End Example": {
+   "skills": [
+    "record-counts",
+    "whose-dice",
+    "coupon"
+   ],
+   "lessons": [
+    "5",
+    "5.5"
+   ]
+  },
+  "05-probability-and-randomized.tex > Summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "06-heapsort.tex > The shape of a heap": {
+   "skills": [
+    "heap-reasoning"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-heapsort.tex > A tree hiding in an array": {
+   "skills": [
+    "heap-counting"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-heapsort.tex > The heap property: the ordering rule": {
+   "skills": [
+    "heap-reasoning"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-heapsort.tex > How tall is a heap?": {
+   "skills": [
+    "heap-counting"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-heapsort.tex > Max-heapify: repairing one broken spot": {
+   "skills": [
+    "heapify"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > A full numeric trace": {
+   "skills": [
+    "heapify"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > Why it is correct": {
+   "skills": [
+    "heap-proofs"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > Cost of \\textsc{Max-Heapify}": {
+   "skills": [
+    "heapify",
+    "heap-counting"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > Build-Max-Heap: a heap from an unordered array": {
+   "skills": [
+    "mending-order"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > A full numeric trace (2)": {
+   "skills": [
+    "mending-order",
+    "heapify"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > Why it is correct: a loop invariant": {
+   "skills": [
+    "heap-proofs",
+    "mending-order"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-heapsort.tex > The linear-time analysis": {
+   "skills": [
+    "heap-counting",
+    "mending-order"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-heapsort.tex > Heapsort": {
+   "skills": [
+    "heap-proofs"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "06-heapsort.tex > Watching it run": {
+   "skills": [
+    "heap-proofs",
+    "equal-keys"
+   ],
+   "lessons": [
+    "6.3",
+    "6.5"
+   ]
+  },
+  "06-heapsort.tex > Correctness via a loop invariant": {
+   "skills": [
+    "heap-proofs"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "06-heapsort.tex > Cost of heapsort": {
+   "skills": [
+    "heap-proofs"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "06-heapsort.tex > Priority queues": {
+   "skills": [
+    "priority-queue",
+    "many-lists"
+   ],
+   "lessons": [
+    "6.4"
+   ]
+  },
+  "06-heapsort.tex > Maximum and Extract-Max": {
+   "skills": [
+    "priority-queue"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "06-heapsort.tex > Increase-Key and Insert": {
+   "skills": [
+    "priority-queue"
+   ],
+   "lessons": [
+    "6.1",
+    "6.4"
+   ]
+  },
+  "06-heapsort.tex > Putting it together": {
+   "skills": [
+    "priority-queue",
+    "many-lists",
+    "equal-keys"
+   ],
+   "lessons": [
+    "6.4",
+    "6.5"
+   ]
+  },
+  "07-quicksort.tex > The idea": {
+   "skills": [
+    "partition"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-quicksort.tex > Lomuto partitioning, built by hand": {
+   "skills": [
+    "partition"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-quicksort.tex > A complete numeric trace": {
+   "skills": [
+    "partition"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-quicksort.tex > Why it is correct: a loop invariant": {
+   "skills": [
+    "sweep-invariant"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-quicksort.tex > The two recursion patterns: best and worst case": {
+   "skills": [
+    "quicksort-reasoning",
+    "pivot-rules"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-quicksort.tex > The worst case: maximally lopsided splits": {
+   "skills": [
+    "quicksort-reasoning",
+    "pivot-rules"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-quicksort.tex > The best case: perfectly even splits": {
+   "skills": [
+    "quicksort-reasoning"
+   ],
+   "lessons": [
+    "7.1",
+    "7.4"
+   ]
+  },
+  "07-quicksort.tex > The reassuring middle: even bad balance is fine": {
+   "skills": [
+    "depth-and-stack",
+    "quicksort-reasoning"
+   ],
+   "lessons": [
+    "7.4"
+   ]
+  },
+  "07-quicksort.tex > Defeating worst-case inputs with randomization": {
+   "skills": [
+    "pivot-rules"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-quicksort.tex > Expected running time": {
+   "skills": [
+    "expected-total",
+    "quicksort-comparisons"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-quicksort.tex > The key realization: each pair is compared at most once": {
+   "skills": [
+    "quicksort-comparisons"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-quicksort.tex > Indicator variables and the count": {
+   "skills": [
+    "quicksort-comparisons",
+    "expected-total"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-quicksort.tex > Summing the series": {
+   "skills": [
+    "expected-total"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-quicksort.tex > Hoare partitioning: the original, faster scheme": {
+   "skills": [
+    "two-fingers"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "07-quicksort.tex > Engineering the real thing": {
+   "skills": [
+    "three-zones",
+    "depth-and-stack"
+   ],
+   "lessons": [
+    "7.5",
+    "7.4"
+   ]
+  },
+  "07-quicksort.tex > Putting it all together": {
+   "skills": [
+    "partition",
+    "expected-total"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "08-linear-time-sorting.tex > Comparisons Are a Kind of Currency": {
+   "skills": [
+    "bound-counting",
+    "decision-tree"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-linear-time-sorting.tex > The Decision Tree: Drawing the Argument": {
+   "skills": [
+    "decision-tree"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-linear-time-sorting.tex > The Lower Bound, Stated and Proved": {
+   "skills": [
+    "bound-counting",
+    "sort-limits"
+   ],
+   "lessons": [
+    "8",
+    "8.1"
+   ]
+  },
+  "08-linear-time-sorting.tex > Counting Sort: Sorting Without Comparing": {
+   "skills": [
+    "reading-counters"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-linear-time-sorting.tex > The Setup": {
+   "skills": [
+    "reading-counters"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-linear-time-sorting.tex > A Full Numeric Trace": {
+   "skills": [
+    "reading-counters"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-linear-time-sorting.tex > Stability, and Why We Care": {
+   "skills": [
+    "stable-counting"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-linear-time-sorting.tex > Cost, and the Catch": {
+   "skills": [
+    "reading-counters",
+    "sort-limits"
+   ],
+   "lessons": [
+    "8.1",
+    "8.2"
+   ]
+  },
+  "08-linear-time-sorting.tex > Radix Sort: Many Small Sorts Make One Big Sort": {
+   "skills": [
+    "counting-radix"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "08-linear-time-sorting.tex > Least Significant Digit First -- and Why That Order": {
+   "skills": [
+    "radix-invariant"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "08-linear-time-sorting.tex > A Full Numeric Trace (2)": {
+   "skills": [
+    "counting-radix"
+   ],
+   "lessons": [
+    "8.3"
+   ]
+  },
+  "08-linear-time-sorting.tex > Cost": {
+   "skills": [
+    "digit-width"
+   ],
+   "lessons": [
+    "8.4"
+   ]
+  },
+  "08-linear-time-sorting.tex > Bucket Sort: Betting on the Distribution": {
+   "skills": [
+    "bucket-sort"
+   ],
+   "lessons": [
+    "8.5"
+   ]
+  },
+  "08-linear-time-sorting.tex > A Numeric Trace": {
+   "skills": [
+    "bucket-sort"
+   ],
+   "lessons": [
+    "8.5"
+   ]
+  },
+  "08-linear-time-sorting.tex > Why It Is Linear on Average": {
+   "skills": [
+    "uneven-buckets"
+   ],
+   "lessons": [
+    "8.5"
+   ]
+  },
+  "08-linear-time-sorting.tex > So When Can You Beat $n\\log n$?": {
+   "skills": [
+    "sort-limits"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-linear-time-sorting.tex > Summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "09-medians-and-order-statistics.tex > The selection problem": {
+   "skills": [
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > The easy cases warm us up: minimum and maximum": {
+   "skills": [
+    "extremes",
+    "selection-cost"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Selection by sorting: the baseline to beat": {
+   "skills": [
+    "selection-tools"
+   ],
+   "lessons": [
+    "9.5"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Quickselect: partition, then recurse on one side": {
+   "skills": [
+    "rank-shift"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Recalling \\textsc{Partition}": {
+   "skills": [
+    "rank-shift"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Randomized quickselect": {
+   "skills": [
+    "quickselect",
+    "rank-shift"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > A full numeric trace": {
+   "skills": [
+    "quickselect"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Why quickselect is correct": {
+   "skills": [
+    "rank-shift",
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9.3"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > How fast is quickselect?": {
+   "skills": [
+    "one-side-linear"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > The worst case is bad": {
+   "skills": [
+    "one-side-linear"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Expected linear time: the intuition first": {
+   "skills": [
+    "one-side-linear"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Expected linear time: the sharper analysis": {
+   "skills": [
+    "one-side-linear"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Median of medians: worst-case linear selection": {
+   "skills": [
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > The five steps": {
+   "skills": [
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Why the pivot is guaranteed good": {
+   "skills": [
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > The recurrence, and why groups of $5$ work": {
+   "skills": [
+    "selection-reasoning",
+    "selection-cost"
+   ],
+   "lessons": [
+    "9.1",
+    "9"
+   ]
+  },
+  "09-medians-and-order-statistics.tex > Comparing the two selection algorithms": {
+   "skills": [
+    "selection-tools",
+    "selection-reasoning"
+   ],
+   "lessons": [
+    "9.5",
+    "9.4"
+   ]
+  },
+  "10-elementary-data-structures.tex > Memory, Addresses, and the Array": {
+   "skills": [
+    "addresses",
+    "structure-reasoning"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-elementary-data-structures.tex > The price of insertion and deletion": {
+   "skills": [
+    "moving-entries"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-elementary-data-structures.tex > Matrices: arrays in two dimensions": {
+   "skills": [
+    "grid-layout",
+    "addresses"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-elementary-data-structures.tex > Stacks: last in, first out": {
+   "skills": [
+    "stack-at-work",
+    "stacks-queues"
+   ],
+   "lessons": [
+    "10.3"
+   ]
+  },
+  "10-elementary-data-structures.tex > Queues: first in, first out": {
+   "skills": [
+    "ring-index",
+    "stacks-queues"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-elementary-data-structures.tex > Deques: open at both ends": {
+   "skills": [
+    "ring-index"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-elementary-data-structures.tex > Pointers and objects: escaping contiguity": {
+   "skills": [
+    "rewiring",
+    "structure-reasoning"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "10-elementary-data-structures.tex > Linked lists": {
+   "skills": [
+    "rewiring"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "10-elementary-data-structures.tex > Searching a list": {
+   "skills": [
+    "list-loops"
+   ],
+   "lessons": [
+    "10.5"
+   ]
+  },
+  "10-elementary-data-structures.tex > Inserting into a list": {
+   "skills": [
+    "rewiring"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "10-elementary-data-structures.tex > Deleting from a list": {
+   "skills": [
+    "rewiring",
+    "list-loops"
+   ],
+   "lessons": [
+    "10.4",
+    "10.5"
+   ]
+  },
+  "10-elementary-data-structures.tex > The sentinel trick": {
+   "skills": [
+    "rewiring"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "10-elementary-data-structures.tex > Representing rooted trees": {
+   "skills": [
+    "child-sibling"
+   ],
+   "lessons": [
+    "10.6"
+   ]
+  },
+  "10-elementary-data-structures.tex > Binary trees": {
+   "skills": [
+    "child-sibling"
+   ],
+   "lessons": [
+    "10.6"
+   ]
+  },
+  "10-elementary-data-structures.tex > When the number of children is unbounded": {
+   "skills": [
+    "child-sibling"
+   ],
+   "lessons": [
+    "10.6"
+   ]
+  },
+  "10-elementary-data-structures.tex > Other tree representations": {
+   "skills": [
+    "child-sibling",
+    "addresses"
+   ],
+   "lessons": [
+    "10.6"
+   ]
+  },
+  "10-elementary-data-structures.tex > Putting it together": {
+   "skills": [
+    "structure-reasoning",
+    "moving-entries"
+   ],
+   "lessons": [
+    "10",
+    "10.4"
+   ]
+  },
+  "11-hash-tables.tex > The dictionary problem": {
+   "skills": [
+    "which-table"
+   ],
+   "lessons": [
+    "11.9"
+   ]
+  },
+  "11-hash-tables.tex > Direct-address tables: the simple, wasteful idea": {
+   "skills": [
+    "which-table",
+    "first-collision"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-hash-tables.tex > From direct addressing to hashing": {
+   "skills": [
+    "first-collision"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-hash-tables.tex > Collision resolution by chaining": {
+   "skills": [
+    "chaining-load"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-hash-tables.tex > The load factor": {
+   "skills": [
+    "chaining-load"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-hash-tables.tex > Analyzing chaining: simple uniform hashing": {
+   "skills": [
+    "chaining-load",
+    "hash-reasoning"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-hash-tables.tex > Unsuccessful search": {
+   "skills": [
+    "chaining-load"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-hash-tables.tex > Successful search": {
+   "skills": [
+    "chaining-load",
+    "hash-reasoning"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-hash-tables.tex > Hash functions: turning keys into slots": {
+   "skills": [
+    "choosing-hash"
+   ],
+   "lessons": [
+    "11.3"
+   ]
+  },
+  "11-hash-tables.tex > The division method": {
+   "skills": [
+    "choosing-hash"
+   ],
+   "lessons": [
+    "11.3"
+   ]
+  },
+  "11-hash-tables.tex > The multiplication method": {
+   "skills": [
+    "choosing-hash"
+   ],
+   "lessons": [
+    "11.3"
+   ]
+  },
+  "11-hash-tables.tex > Open addressing: no lists at all": {
+   "skills": [
+    "probing",
+    "probe-paths"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-hash-tables.tex > Linear probing": {
+   "skills": [
+    "probing"
+   ],
+   "lessons": [
+    "11.4",
+    "11"
+   ]
+  },
+  "11-hash-tables.tex > Quadratic probing": {
+   "skills": [
+    "probe-paths"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-hash-tables.tex > Double hashing": {
+   "skills": [
+    "probe-paths"
+   ],
+   "lessons": [
+    "11.4"
+   ]
+  },
+  "11-hash-tables.tex > Cost of open addressing": {
+   "skills": [
+    "hash-reasoning",
+    "chaining-load"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-hash-tables.tex > Universal hashing: removing the leap of faith": {
+   "skills": [
+    "universal",
+    "universal-proof"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-hash-tables.tex > A concrete universal family": {
+   "skills": [
+    "universal-proof",
+    "universal"
+   ],
+   "lessons": [
+    "11.5"
+   ]
+  },
+  "11-hash-tables.tex > Perfect hashing: $O(1)$ worst case for static sets": {
+   "skills": [
+    "two-levels"
+   ],
+   "lessons": [
+    "11.6"
+   ]
+  },
+  "11-hash-tables.tex > Probabilistic Data Structures: Bloom Filters and Count-Min Sketch": {
+   "skills": [
+    "bloom-filters",
+    "sketch-bounds"
+   ],
+   "lessons": [
+    "11.7",
+    "11.8"
+   ]
+  },
+  "11-hash-tables.tex > Bloom filters: trading perfection for compactness": {
+   "skills": [
+    "bloom-filters"
+   ],
+   "lessons": [
+    "11.7"
+   ]
+  },
+  "11-hash-tables.tex > First-principles derivation of false positives and optimal parameters": {
+   "skills": [
+    "bloom-filters"
+   ],
+   "lessons": [
+    "11.7"
+   ]
+  },
+  "11-hash-tables.tex > From set membership to stream frequency: Count-Min Sketch": {
+   "skills": [
+    "sketch-bounds"
+   ],
+   "lessons": [
+    "11.8"
+   ]
+  },
+  "11-hash-tables.tex > Choosing a scheme: a practical recap": {
+   "skills": [
+    "which-table"
+   ],
+   "lessons": [
+    "11.9"
+   ]
+  },
+  "12-binary-search-trees.tex > The binary search tree property": {
+   "skills": [
+    "subtree-bounds"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-binary-search-trees.tex > From sorted arrays to branching decisions": {
+   "skills": [
+    "subtree-bounds"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-binary-search-trees.tex > The in-order walk": {
+   "skills": [
+    "bst-reasoning"
+   ],
+   "lessons": [
+    "12.2",
+    "12.1"
+   ]
+  },
+  "12-binary-search-trees.tex > Searching, minimum, maximum": {
+   "skills": [
+    "subtree-bounds",
+    "bst-operations"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-binary-search-trees.tex > Searching for a key": {
+   "skills": [
+    "subtree-bounds",
+    "bst-operations"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-binary-search-trees.tex > Minimum and maximum": {
+   "skills": [
+    "next-key"
+   ],
+   "lessons": [
+    "12.2"
+   ]
+  },
+  "12-binary-search-trees.tex > The successor: finding the next key": {
+   "skills": [
+    "next-key"
+   ],
+   "lessons": [
+    "12.2"
+   ]
+  },
+  "12-binary-search-trees.tex > Insertion": {
+   "skills": [
+    "bst-operations",
+    "bst-reasoning"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-binary-search-trees.tex > Deletion": {
+   "skills": [
+    "bst-deletion",
+    "bst-operations"
+   ],
+   "lessons": [
+    "12.3"
+   ]
+  },
+  "12-binary-search-trees.tex > BSTs and quicksort are the same algorithm": {
+   "skills": [
+    "tree-is-quicksort"
+   ],
+   "lessons": [
+    "12.4"
+   ]
+  },
+  "12-binary-search-trees.tex > The pivot correspondence": {
+   "skills": [
+    "tree-is-quicksort"
+   ],
+   "lessons": [
+    "12.4"
+   ]
+  },
+  "12-binary-search-trees.tex > Why we randomize": {
+   "skills": [
+    "tree-shapes",
+    "bst-reasoning"
+   ],
+   "lessons": [
+    "12",
+    "12.6"
+   ]
+  },
+  "12-binary-search-trees.tex > The expected height of a random BST": {
+   "skills": [
+    "random-height"
+   ],
+   "lessons": [
+    "12.7"
+   ]
+  },
+  "12-binary-search-trees.tex > Depth as ancestor count": {
+   "skills": [
+    "ancestor-chance",
+    "random-bst"
+   ],
+   "lessons": [
+    "12.5"
+   ]
+  },
+  "12-binary-search-trees.tex > Counting with an indicator variable": {
+   "skills": [
+    "ancestor-chance"
+   ],
+   "lessons": [
+    "12.5"
+   ]
+  },
+  "12-binary-search-trees.tex > Expected depth": {
+   "skills": [
+    "random-bst",
+    "random-height"
+   ],
+   "lessons": [
+    "12.5",
+    "12.7"
+   ]
+  },
+  "12-binary-search-trees.tex > Putting it together: a worked lab": {
+   "skills": [
+    "bst-operations",
+    "random-bst"
+   ],
+   "lessons": [
+    "12.3",
+    "12.5"
+   ]
+  },
+  "12-binary-search-trees.tex > Chapter summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "13-red-black-trees.tex > Why Balance Matters": {
+   "skills": [
+    "rb-reasoning",
+    "height-limits"
+   ],
+   "lessons": [
+    "13.2"
+   ]
+  },
+  "13-red-black-trees.tex > The Red-Black Properties": {
+   "skills": [
+    "red-or-black"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-red-black-trees.tex > The Height Bound": {
+   "skills": [
+    "rb-bounds",
+    "height-limits"
+   ],
+   "lessons": [
+    "13.2"
+   ]
+  },
+  "13-red-black-trees.tex > Rotations": {
+   "skills": [
+    "rb-reasoning"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-red-black-trees.tex > Insertion": {
+   "skills": [
+    "insert-repair",
+    "rb-insert"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-red-black-trees.tex > A fully worked insertion": {
+   "skills": [
+    "rb-insert",
+    "insert-repair"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-red-black-trees.tex > Deletion": {
+   "skills": [
+    "missing-black"
+   ],
+   "lessons": [
+    "13.4"
+   ]
+  },
+  "13-red-black-trees.tex > Putting It All Together": {
+   "skills": [
+    "fat-nodes",
+    "rb-reasoning"
+   ],
+   "lessons": [
+    "13.5"
+   ]
+  },
+  "14-augmenting-data-structures.tex > What Question Are We Asking?": {
+   "skills": [
+    "order-statistics"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Order-Statistic Trees: The Idea": {
+   "skills": [
+    "order-statistics",
+    "augment-reasoning"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-augmenting-data-structures.tex > \\texttt{SELECT}: finding the $i$th smallest": {
+   "skills": [
+    "order-statistics"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-augmenting-data-structures.tex > \\texttt{RANK}: where does this node sit?": {
+   "skills": [
+    "rank-climb"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Keeping \\texttt{size} Correct Through Insert and Delete": {
+   "skills": [
+    "sizes-repair"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Insertion and deletion: the downward pass": {
+   "skills": [
+    "sizes-repair"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Rotations: the local fix-up": {
+   "skills": [
+    "sizes-repair"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-augmenting-data-structures.tex > The General Recipe: A Theorem for Augmenting": {
+   "skills": [
+    "local-fields",
+    "augment-reasoning"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Interval Trees: Augmenting for Overlap": {
+   "skills": [
+    "interval-tree"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-augmenting-data-structures.tex > \\texttt{INTERVAL-SEARCH}: the one clever step": {
+   "skills": [
+    "interval-tree",
+    "interval-safe"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-augmenting-data-structures.tex > Why the search never misses an overlap": {
+   "skills": [
+    "interval-safe"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-augmenting-data-structures.tex > A Field Guide to Augmentation": {
+   "skills": [
+    "range-answers",
+    "local-fields"
+   ],
+   "lessons": [
+    "14.5",
+    "14.3"
+   ]
+  },
+  "14-augmenting-data-structures.tex > A Closing Picture": {
+   "skills": [
+    "range-answers"
+   ],
+   "lessons": [
+    "14.5"
+   ]
+  },
+  "15-dynamic-programming.tex > A First Problem: Cutting a Rod": {
+   "skills": [
+    "rod-cuts"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-dynamic-programming.tex > Finding the recursive structure": {
+   "skills": [
+    "rod-cuts"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-dynamic-programming.tex > The naive recursion and why it explodes": {
+   "skills": [
+    "calls-or-cells"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-dynamic-programming.tex > Memoization: the notebook fix": {
+   "skills": [
+    "calls-or-cells"
+   ],
+   "lessons": [
+    "15.2",
+    "15"
+   ]
+  },
+  "15-dynamic-programming.tex > Tabulation: filling the table bottom-up": {
+   "skills": [
+    "rod-cuts",
+    "fill-order"
+   ],
+   "lessons": [
+    "15.1",
+    "15.8"
+   ]
+  },
+  "15-dynamic-programming.tex > Reconstructing the actual cuts": {
+   "skills": [
+    "rod-cuts"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-dynamic-programming.tex > The Elements of Dynamic Programming": {
+   "skills": [
+    "dp-reasoning"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-dynamic-programming.tex > Optimal substructure": {
+   "skills": [
+    "cut-and-paste"
+   ],
+   "lessons": [
+    "15.3"
+   ]
+  },
+  "15-dynamic-programming.tex > Overlapping subproblems": {
+   "skills": [
+    "calls-or-cells"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-dynamic-programming.tex > Memoization versus tabulation": {
+   "skills": [
+    "calls-or-cells",
+    "fill-order"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-dynamic-programming.tex > Matrix-Chain Multiplication": {
+   "skills": [
+    "interval-dp",
+    "chain-splits"
+   ],
+   "lessons": [
+    "15.4"
+   ]
+  },
+  "15-dynamic-programming.tex > The recurrence": {
+   "skills": [
+    "chain-splits"
+   ],
+   "lessons": [
+    "15.4"
+   ]
+  },
+  "15-dynamic-programming.tex > Filling the table by chain length": {
+   "skills": [
+    "interval-dp",
+    "fill-order"
+   ],
+   "lessons": [
+    "15.4",
+    "15.8"
+   ]
+  },
+  "15-dynamic-programming.tex > Reconstructing the parenthesization": {
+   "skills": [
+    "chain-splits"
+   ],
+   "lessons": [
+    "15.4"
+   ]
+  },
+  "15-dynamic-programming.tex > Longest Common Subsequence": {
+   "skills": [
+    "lcs",
+    "shared-letters"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-dynamic-programming.tex > The recurrence (2)": {
+   "skills": [
+    "shared-letters",
+    "lcs"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-dynamic-programming.tex > Filling the table and tracking arrows": {
+   "skills": [
+    "lcs"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-dynamic-programming.tex > Reading the subsequence backward": {
+   "skills": [
+    "shared-letters"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-dynamic-programming.tex > Optimal Binary Search Trees": {
+   "skills": [
+    "frequent-keys"
+   ],
+   "lessons": [
+    "15.6"
+   ]
+  },
+  "15-dynamic-programming.tex > The recurrence (3)": {
+   "skills": [
+    "frequent-keys"
+   ],
+   "lessons": [
+    "15.6"
+   ]
+  },
+  "15-dynamic-programming.tex > The algorithm": {
+   "skills": [
+    "frequent-keys"
+   ],
+   "lessons": [
+    "15.6"
+   ]
+  },
+  "15-dynamic-programming.tex > The Shape of a DP": {
+   "skills": [
+    "dp-reasoning",
+    "one-row-dp",
+    "bag-rows"
+   ],
+   "lessons": [
+    "15.7",
+    "15"
+   ]
+  },
+  "15-dynamic-programming.tex > The Dependency DAG and Table Fill Topologies": {
+   "skills": [
+    "fill-order",
+    "bag-rows"
+   ],
+   "lessons": [
+    "15.8",
+    "15.7"
+   ]
+  },
+  "16-greedy-algorithms.tex > A first taste: choosing activities": {
+   "skills": [
+    "activity-selection"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-greedy-algorithms.tex > The greedy guess": {
+   "skills": [
+    "activity-selection",
+    "rule-breakers"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-greedy-algorithms.tex > The algorithm": {
+   "skills": [
+    "activity-selection"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-greedy-algorithms.tex > Why is it correct? The exchange argument": {
+   "skills": [
+    "finish-proof"
+   ],
+   "lessons": [
+    "16"
+   ]
+  },
+  "16-greedy-algorithms.tex > Breaking the wrong rules": {
+   "skills": [
+    "rule-breakers"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-greedy-algorithms.tex > Greedy versus dynamic programming": {
+   "skills": [
+    "greedy-fails"
+   ],
+   "lessons": [
+    "16.2"
+   ]
+  },
+  "16-greedy-algorithms.tex > Two coins, one lesson": {
+   "skills": [
+    "greedy-fails",
+    "coin-rules",
+    "coin-proof"
+   ],
+   "lessons": [
+    "16.2",
+    "16.3"
+   ]
+  },
+  "16-greedy-algorithms.tex > A recipe for designing greedy algorithms": {
+   "skills": [
+    "finish-proof",
+    "exchange",
+    "neighbour-swaps"
+   ],
+   "lessons": [
+    "16.8"
+   ]
+  },
+  "16-greedy-algorithms.tex > Huffman codes: compression by greed": {
+   "skills": [
+    "huffman"
+   ],
+   "lessons": [
+    "16.5"
+   ]
+  },
+  "16-greedy-algorithms.tex > Why variable-length codes": {
+   "skills": [
+    "prefix-codes"
+   ],
+   "lessons": [
+    "16.4"
+   ]
+  },
+  "16-greedy-algorithms.tex > Codes as binary trees": {
+   "skills": [
+    "prefix-codes"
+   ],
+   "lessons": [
+    "16.4"
+   ]
+  },
+  "16-greedy-algorithms.tex > Huffman's greedy idea": {
+   "skills": [
+    "merge-rarest"
+   ],
+   "lessons": [
+    "16.5"
+   ]
+  },
+  "16-greedy-algorithms.tex > A full build, traced": {
+   "skills": [
+    "huffman",
+    "merge-rarest"
+   ],
+   "lessons": [
+    "16.5"
+   ]
+  },
+  "16-greedy-algorithms.tex > Complexity": {
+   "skills": [
+    "merge-rarest"
+   ],
+   "lessons": [
+    "16.5"
+   ]
+  },
+  "16-greedy-algorithms.tex > Why Huffman is optimal": {
+   "skills": [
+    "rare-deep"
+   ],
+   "lessons": [
+    "16.6"
+   ]
+  },
+  "16-greedy-algorithms.tex > Why does greed work? A glimpse of matroids": {
+   "skills": [
+    "matroids"
+   ],
+   "lessons": [
+    "16.7"
+   ]
+  },
+  "16-greedy-algorithms.tex > The pattern behind the proofs": {
+   "skills": [
+    "exchange",
+    "neighbour-swaps",
+    "matroids"
+   ],
+   "lessons": [
+    "16.8"
+   ]
+  },
+  "16-greedy-algorithms.tex > The greedy theorem for matroids": {
+   "skills": [
+    "matroids"
+   ],
+   "lessons": [
+    "16.7"
+   ]
+  },
+  "16-greedy-algorithms.tex > Summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "17-amortized-analysis.tex > Worst case per operation versus worst case per sequence": {
+   "skills": [
+    "whole-sequence"
+   ],
+   "lessons": [
+    "17",
+    "17.1"
+   ]
+  },
+  "17-amortized-analysis.tex > The aggregate method": {
+   "skills": [
+    "whole-sequence"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-amortized-analysis.tex > Example: the stack with \\textsc{Multipop}": {
+   "skills": [
+    "whole-sequence",
+    "multipop"
+   ],
+   "lessons": [
+    "17.1"
+   ]
+  },
+  "17-amortized-analysis.tex > Example: the binary counter": {
+   "skills": [
+    "counter-columns",
+    "binary-counter"
+   ],
+   "lessons": [
+    "17.2"
+   ]
+  },
+  "17-amortized-analysis.tex > The accounting method": {
+   "skills": [
+    "prices"
+   ],
+   "lessons": [
+    "17.3"
+   ]
+  },
+  "17-amortized-analysis.tex > Accounting for the stack": {
+   "skills": [
+    "prices"
+   ],
+   "lessons": [
+    "17.3"
+   ]
+  },
+  "17-amortized-analysis.tex > Accounting for the binary counter": {
+   "skills": [
+    "prices"
+   ],
+   "lessons": [
+    "17.3"
+   ]
+  },
+  "17-amortized-analysis.tex > The potential method": {
+   "skills": [
+    "potential"
+   ],
+   "lessons": [
+    "17.4"
+   ]
+  },
+  "17-amortized-analysis.tex > Potential for the stack": {
+   "skills": [
+    "potential",
+    "multipop"
+   ],
+   "lessons": [
+    "17.4"
+   ]
+  },
+  "17-amortized-analysis.tex > Potential for the binary counter": {
+   "skills": [
+    "potential",
+    "binary-counter"
+   ],
+   "lessons": [
+    "17.4"
+   ]
+  },
+  "17-amortized-analysis.tex > Dynamic tables": {
+   "skills": [
+    "table-doubling"
+   ],
+   "lessons": [
+    "17.6",
+    "17"
+   ]
+  },
+  "17-amortized-analysis.tex > The setup": {
+   "skills": [
+    "table-doubling"
+   ],
+   "lessons": [
+    "17.6"
+   ]
+  },
+  "17-amortized-analysis.tex > Aggregate analysis of doubling": {
+   "skills": [
+    "table-doubling",
+    "growth-rules"
+   ],
+   "lessons": [
+    "17.6"
+   ]
+  },
+  "17-amortized-analysis.tex > Potential analysis of doubling": {
+   "skills": [
+    "table-potential"
+   ],
+   "lessons": [
+    "17.5"
+   ]
+  },
+  "17-amortized-analysis.tex > Why constant-factor growth, and not additive": {
+   "skills": [
+    "growth-rules"
+   ],
+   "lessons": [
+    "17.6"
+   ]
+  },
+  "17-amortized-analysis.tex > A word on deletion and shrinking": {
+   "skills": [
+    "shrinking"
+   ],
+   "lessons": [
+    "17.7"
+   ]
+  },
+  "17-amortized-analysis.tex > Summary of the methods": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "18-b-trees.tex > Why Secondary Storage Dictates Wide Trees": {
+   "skills": [
+    "page-trips"
+   ],
+   "lessons": [
+    "18.1"
+   ]
+  },
+  "18-b-trees.tex > What a B-Tree Is": {
+   "skills": [
+    "node-limits"
+   ],
+   "lessons": [
+    "18.2",
+    "18"
+   ]
+  },
+  "18-b-trees.tex > How Tall Can a B-Tree Get?": {
+   "skills": [
+    "height-bounds",
+    "btree-size"
+   ],
+   "lessons": [
+    "18.3"
+   ]
+  },
+  "18-b-trees.tex > Searching a B-Tree": {
+   "skills": [
+    "page-search"
+   ],
+   "lessons": [
+    "18.4"
+   ]
+  },
+  "18-b-trees.tex > Splitting a Full Node": {
+   "skills": [
+    "split-first",
+    "btree-updates"
+   ],
+   "lessons": [
+    "18.5",
+    "18"
+   ]
+  },
+  "18-b-trees.tex > Insertion in a Single Downward Pass": {
+   "skills": [
+    "split-first",
+    "btree-updates"
+   ],
+   "lessons": [
+    "18.5"
+   ]
+  },
+  "18-b-trees.tex > A Fully Traced Insertion": {
+   "skills": [
+    "split-first",
+    "btree-updates"
+   ],
+   "lessons": [
+    "18.5"
+   ]
+  },
+  "18-b-trees.tex > Why Insertion Is Correct": {
+   "skills": [
+    "split-first"
+   ],
+   "lessons": [
+    "18.5"
+   ]
+  },
+  "18-b-trees.tex > Deletion": {
+   "skills": [
+    "fill-first",
+    "btree-updates"
+   ],
+   "lessons": [
+    "18.6"
+   ]
+  },
+  "18-b-trees.tex > B-Trees in Practice": {
+   "skills": [
+    "range-reads",
+    "page-trips"
+   ],
+   "lessons": [
+    "18.7"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > The Problem": {
+   "skills": [
+    "group-leaders"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > A motivating use: connected components": {
+   "skills": [
+    "group-leaders"
+   ],
+   "lessons": [
+    "19.1"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > First Try: a Linked-List Representation": {
+   "skills": [
+    "shorter-list",
+    "union-cost"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > How bad can it get? A worst-case sequence": {
+   "skills": [
+    "shorter-list"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > The weighted-union heuristic": {
+   "skills": [
+    "shorter-list",
+    "union-cost"
+   ],
+   "lessons": [
+    "19.2"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > The Forest Representation": {
+   "skills": [
+    "link-by-rank"
+   ],
+   "lessons": [
+    "19.3"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Trick One: Union by Rank": {
+   "skills": [
+    "link-by-rank",
+    "union-by-rank"
+   ],
+   "lessons": [
+    "19.3"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Why rank controls height": {
+   "skills": [
+    "rank-needs-size"
+   ],
+   "lessons": [
+    "19.4"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Trick Two: Path Compression": {
+   "skills": [
+    "compress"
+   ],
+   "lessons": [
+    "19"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Putting It Together, and the Near-Constant Result": {
+   "skills": [
+    "climbing-ranks",
+    "ladder"
+   ],
+   "lessons": [
+    "19.5",
+    "19.6"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Where does inverse Ackermann come from?": {
+   "skills": [
+    "ladder"
+   ],
+   "lessons": [
+    "19.6"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > A gentle sketch of why we win": {
+   "skills": [
+    "climbing-ranks"
+   ],
+   "lessons": [
+    "19.5"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > What each variant costs": {
+   "skills": [
+    "union-cost",
+    "ladder"
+   ],
+   "lessons": [
+    "19.6",
+    "19.4"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > A Complete Worked Example": {
+   "skills": [
+    "union-by-rank",
+    "compress"
+   ],
+   "lessons": [
+    "19",
+    "19.7"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Implementation Notes": {
+   "skills": [
+    "path-halving",
+    "link-by-rank",
+    "next-free"
+   ],
+   "lessons": [
+    "19.7",
+    "19.8"
+   ]
+  },
+  "19-disjoint-sets-union-find.tex > Summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "20-fibonacci-heaps.tex > What problem are we solving?": {
+   "skills": [
+    "worth-the-heap"
+   ],
+   "lessons": [
+    "20.1",
+    "20.6"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The idea: lazy bags of trees": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > From one tree to a forest": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > What each node carries": {
+   "skills": [
+    "cut-and-mark",
+    "degree-drawers"
+   ],
+   "lessons": [
+    "20.2",
+    "20.3"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The easy operations: make, insert, minimum, union": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Make-heap and minimum": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Insert: drop it on the table": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Union: splice two circles together": {
+   "skills": [
+    "lazy-trees"
+   ],
+   "lessons": [
+    "20.1"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Extract-min: the one place we clean up": {
+   "skills": [
+    "degree-drawers"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The two-step plan": {
+   "skills": [
+    "degree-drawers",
+    "consolidate"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Linking two trees": {
+   "skills": [
+    "degree-drawers"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The consolidation procedure": {
+   "skills": [
+    "degree-drawers",
+    "consolidate"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-fibonacci-heaps.tex > A fully traced example": {
+   "skills": [
+    "degree-drawers"
+   ],
+   "lessons": [
+    "20.2"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Decrease-key: the operation we built all this for": {
+   "skills": [
+    "cut-and-mark"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The naive idea": {
+   "skills": [
+    "cut-and-mark",
+    "child-degrees"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The mark bit and cascading cuts": {
+   "skills": [
+    "cut-and-mark"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-fibonacci-heaps.tex > A traced decrease-key": {
+   "skills": [
+    "cut-and-mark"
+   ],
+   "lessons": [
+    "20.3"
+   ]
+  },
+  "20-fibonacci-heaps.tex > The amortized analysis": {
+   "skills": [
+    "coins-on-marks"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Choosing the potential": {
+   "skills": [
+    "coins-on-marks"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Insert, minimum, union": {
+   "skills": [
+    "coins-on-marks"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Extract-min": {
+   "skills": [
+    "degree-drawers",
+    "coins-on-marks"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Decrease-key": {
+   "skills": [
+    "coins-on-marks",
+    "consolidate"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Delete": {
+   "skills": [
+    "coins-on-marks",
+    "cut-and-mark"
+   ],
+   "lessons": [
+    "20.4"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Why ``Fibonacci''? The degree bound": {
+   "skills": [
+    "fibonacci-degree"
+   ],
+   "lessons": [
+    "20",
+    "20.5"
+   ]
+  },
+  "20-fibonacci-heaps.tex > What the mark rule guarantees": {
+   "skills": [
+    "child-degrees"
+   ],
+   "lessons": [
+    "20.5"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Fibonacci numbers fall out": {
+   "skills": [
+    "child-degrees",
+    "fibonacci-degree"
+   ],
+   "lessons": [
+    "20.5",
+    "20"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Putting it back in context: Dijkstra and Prim": {
+   "skills": [
+    "worth-the-heap"
+   ],
+   "lessons": [
+    "20.6"
+   ]
+  },
+  "20-fibonacci-heaps.tex > Summary": {
+   "skip": "summary of the chapter, repeats what its sections teach"
+  },
+  "21-van-emde-boas-trees.tex > The problem, stated carefully": {
+   "skills": [
+    "bit-rows"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Idea zero: the bit vector": {
+   "skills": [
+    "bit-rows"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Idea one: a tree of summaries (the layered approach)": {
+   "skills": [
+    "bit-rows"
+   ],
+   "lessons": [
+    "21.1"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Idea two: split the key, build proto-vEB": {
+   "skills": [
+    "high-low"
+   ],
+   "lessons": [
+    "21.2"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > How tall is this recursion?": {
+   "skills": [
+    "calls-per-level"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Proto-vEB operations, and why they are not yet fast enough": {
+   "skills": [
+    "calls-per-level"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Member": {
+   "skills": [
+    "calls-per-level",
+    "veb-recurrence"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Minimum and Maximum: why two calls per level is slow": {
+   "skills": [
+    "calls-per-level"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Successor: the bottleneck diagnosed": {
+   "skills": [
+    "calls-per-level",
+    "next-key-exits"
+   ],
+   "lessons": [
+    "21.3",
+    "21"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Two fixes: cached extremes and a floating minimum": {
+   "skills": [
+    "door-keys",
+    "next-key-exits"
+   ],
+   "lessons": [
+    "21.4"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > The fast operations": {
+   "skills": [
+    "next-key-exits"
+   ],
+   "lessons": [
+    "21",
+    "21.4"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Minimum, Maximum, Member": {
+   "skills": [
+    "door-keys"
+   ],
+   "lessons": [
+    "21.4"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Successor: the centerpiece": {
+   "skills": [
+    "next-key-exits",
+    "high-low"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > A complete numeric trace of Successor": {
+   "skills": [
+    "next-key-exits",
+    "high-low"
+   ],
+   "lessons": [
+    "21"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Insert: one recursion via the doorman": {
+   "skills": [
+    "door-keys"
+   ],
+   "lessons": [
+    "21.4"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Delete: the bookkeeping is heavier but the bound holds": {
+   "skills": [
+    "door-empties"
+   ],
+   "lessons": [
+    "21.5"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Solving the recurrence, once and for all": {
+   "skills": [
+    "veb-recurrence",
+    "calls-per-level"
+   ],
+   "lessons": [
+    "21.3"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > The cost of all this: space": {
+   "skills": [
+    "tree-room"
+   ],
+   "lessons": [
+    "21.6"
+   ]
+  },
+  "21-van-emde-boas-trees.tex > Recap: the chain of ideas": {
+   "skip": "recap of the chapter, repeats what its sections teach"
+  },
+  "22-elementary-graph-algorithms.tex > What a Graph Is": {
+   "skills": [
+    "graph-storage"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Storing a Graph: Lists versus Matrices": {
+   "skills": [
+    "graph-storage"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > The adjacency matrix": {
+   "skills": [
+    "graph-storage"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > The adjacency list": {
+   "skills": [
+    "graph-storage"
+   ],
+   "lessons": [
+    "22.1"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Breadth-First Search: Exploring in Rings": {
+   "skills": [
+    "bfs",
+    "bfs-reasoning"
+   ],
+   "lessons": [
+    "22",
+    "22.2"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > A full numeric trace": {
+   "skills": [
+    "bfs",
+    "bfs-reasoning"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Why BFS finds shortest paths": {
+   "skills": [
+    "bfs-reasoning"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > The running time of BFS": {
+   "skills": [
+    "graph-storage",
+    "bfs-reasoning"
+   ],
+   "lessons": [
+    "22.2"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Depth-First Search: Plunge and Backtrack": {
+   "skills": [
+    "dfs",
+    "dfs-times"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > A full numeric trace (2)": {
+   "skills": [
+    "dfs",
+    "dfs-times"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > The parenthesis structure": {
+   "skills": [
+    "dfs-times"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Classifying the edges": {
+   "skills": [
+    "edge-kinds",
+    "dfs-times",
+    "dfs"
+   ],
+   "lessons": [
+    "22.4"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > The running time of DFS": {
+   "skills": [
+    "edge-kinds",
+    "graph-storage"
+   ],
+   "lessons": [
+    "22.3"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Topological Sort: Untangling Dependencies": {
+   "skills": [
+    "topological",
+    "topological-reasoning"
+   ],
+   "lessons": [
+    "22.5"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > A worked topological sort": {
+   "skills": [
+    "topological",
+    "topological-reasoning"
+   ],
+   "lessons": [
+    "22.5"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Strongly Connected Components": {
+   "skills": [
+    "components",
+    "dfs"
+   ],
+   "lessons": [
+    "22.6"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Why the trick works": {
+   "skills": [
+    "two-searches"
+   ],
+   "lessons": [
+    "22.7"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > A worked example": {
+   "skills": [
+    "two-searches",
+    "components"
+   ],
+   "lessons": [
+    "22.7"
+   ]
+  },
+  "22-elementary-graph-algorithms.tex > Summary": {
+   "skills": [
+    "which-search",
+    "two-colours"
+   ],
+   "lessons": [
+    "22.8"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > What exactly are we looking for?": {
+   "skills": [
+    "tree-facts",
+    "mst-trace"
+   ],
+   "lessons": [
+    "23.1"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > A running example": {
+   "skills": [
+    "mst-trace",
+    "tree-facts"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The cut property": {
+   "skills": [
+    "cut-property"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Proof of the cut property, slowly": {
+   "skills": [
+    "cut-property"
+   ],
+   "lessons": [
+    "23"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The Generic MST Algorithm": {
+   "skills": [
+    "cut-property",
+    "kruskal-islands"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Kruskal's algorithm": {
+   "skills": [
+    "mst-trace",
+    "kruskal-islands"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The idea": {
+   "skills": [
+    "kruskal-islands"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The mechanism: union-find": {
+   "skills": [
+    "kruskal-islands",
+    "tree-facts"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The algorithm": {
+   "skills": [
+    "mst-trace",
+    "kruskal-islands"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > A full trace on our graph": {
+   "skills": [
+    "mst-trace",
+    "kruskal-islands"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Why Kruskal is correct": {
+   "skills": [
+    "kruskal-islands",
+    "cut-property"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Running time of Kruskal": {
+   "skills": [
+    "which-tree-method"
+   ],
+   "lessons": [
+    "23.2"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Prim's algorithm": {
+   "skills": [
+    "mst-trace",
+    "prim-keys"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The idea (2)": {
+   "skills": [
+    "prim-keys",
+    "mst-trace"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > The mechanism: a priority queue": {
+   "skills": [
+    "prim-keys"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > A full trace on our graph (2)": {
+   "skills": [
+    "prim-keys",
+    "mst-trace"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Why Prim is correct": {
+   "skills": [
+    "prim-keys",
+    "cut-property"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Running time of Prim": {
+   "skills": [
+    "prim-keys",
+    "which-tree-method"
+   ],
+   "lessons": [
+    "23.3"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Kruskal vs.\\ Prim: which, and why": {
+   "skills": [
+    "which-tree-method",
+    "cycle-property"
+   ],
+   "lessons": [
+    "23.3",
+    "23.4"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > A few subtleties": {
+   "skills": [
+    "weight-changes",
+    "mst-reasoning",
+    "which-tree-method"
+   ],
+   "lessons": [
+    "23.5",
+    "23.4"
+   ]
+  },
+  "23-minimum-spanning-trees.tex > Looking back": {
+   "skip": "closing summary, repeats what the sections before it said"
+  },
+  "24-single-source-shortest-paths.tex > What is a shortest path, exactly?": {
+   "skills": [
+    "path-trees",
+    "relaxation"
+   ],
+   "lessons": [
+    "24",
+    "24.1"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Why negative edges work and negative cycles break shortest paths": {
+   "skills": [
+    "negative-cycles"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > The two structural facts of shortest paths": {
+   "skills": [
+    "path-trees"
+   ],
+   "lessons": [
+    "24.6"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Optimal substructure: shortest paths contain shortest paths": {
+   "skills": [
+    "path-trees"
+   ],
+   "lessons": [
+    "24.6"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > The triangle inequality": {
+   "skills": [
+    "relaxation"
+   ],
+   "lessons": [
+    "24.1"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Relaxation: the shared primitive": {
+   "skills": [
+    "relaxation",
+    "relax-order"
+   ],
+   "lessons": [
+    "24.1",
+    "24.2"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Bellman--Ford: relax everything, repeatedly": {
+   "skills": [
+    "relax-order",
+    "bellman-ford"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > The negative-cycle detector, explained": {
+   "skills": [
+    "negative-cycles"
+   ],
+   "lessons": [
+    "24.3"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > A complete numeric trace": {
+   "skills": [
+    "bellman-ford",
+    "relax-order"
+   ],
+   "lessons": [
+    "24.2"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Shortest paths in a DAG": {
+   "skills": [
+    "dag-sweep",
+    "which-shortest",
+    "bellman-ford"
+   ],
+   "lessons": [
+    "24.4"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Dijkstra's algorithm: greedy on nonnegative weights": {
+   "skills": [
+    "dijkstra",
+    "dijkstra-reasoning",
+    "which-shortest"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > A complete numeric trace (2)": {
+   "skills": [
+    "dijkstra",
+    "dijkstra-reasoning"
+   ],
+   "lessons": [
+    "24"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Why Dijkstra is correct": {
+   "skills": [
+    "dijkstra-reasoning",
+    "dijkstra"
+   ],
+   "lessons": [
+    "24.5"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > The role of the priority queue": {
+   "skills": [
+    "heap-shape"
+   ],
+   "lessons": [
+    "24.7"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > The predecessor graph: reconstructing the actual path": {
+   "skills": [
+    "path-trees"
+   ],
+   "lessons": [
+    "24.6"
+   ]
+  },
+  "24-single-source-shortest-paths.tex > Summary": {
+   "skip": "closing summary and table, repeats the sections before it"
+  },
+  "25-all-pairs-shortest-paths.tex > Setting Up: Inputs, Outputs, and Conventions": {
+   "skills": [
+    "all-routes",
+    "floyd-warshall"
+   ],
+   "lessons": [
+    "25.3"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > First Idea: Shortest Paths as Matrix ``Multiplication''": {
+   "skills": [
+    "min-plus",
+    "johnson"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > The subproblem: shortest paths with a bounded number of edges": {
+   "skills": [
+    "min-plus"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > When do we stop?": {
+   "skills": [
+    "min-plus"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Pseudocode and a first cost": {
+   "skills": [
+    "min-plus"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Repeated squaring: $\\Th(n^3 \\log n)$": {
+   "skills": [
+    "min-plus",
+    "johnson"
+   ],
+   "lessons": [
+    "25.1"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Floyd--Warshall: A Smarter Dynamic Program": {
+   "skills": [
+    "floyd-warshall",
+    "stopover-sets"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > The new subproblem: allowed intermediate vertices": {
+   "skills": [
+    "stopover-sets",
+    "floyd-warshall"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > The recurrence: ``do I route through vertex $k$ or not?''": {
+   "skills": [
+    "floyd-warshall",
+    "stopover-sets"
+   ],
+   "lessons": [
+    "25"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > We only need two layers... actually one": {
+   "skills": [
+    "min-plus",
+    "loop-nesting"
+   ],
+   "lessons": [
+    "25.2"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > A full worked trace": {
+   "skills": [
+    "floyd-warshall",
+    "stopover-sets"
+   ],
+   "lessons": [
+    "25",
+    "25.2"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Why it is correct": {
+   "skills": [
+    "stopover-sets",
+    "min-plus",
+    "all-routes"
+   ],
+   "lessons": [
+    "25.2",
+    "25.3"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Transitive Closure: Reachability for the Price of Booleans": {
+   "skills": [
+    "other-products"
+   ],
+   "lessons": [
+    "25.4"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Johnson's Algorithm: Fast on Sparse Graphs, Even with Negative Edges": {
+   "skills": [
+    "heights",
+    "johnson"
+   ],
+   "lessons": [
+    "25.5"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > The reweighting trick": {
+   "skills": [
+    "heights"
+   ],
+   "lessons": [
+    "25.5"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Choosing $h$ so every $\\hat{w} \\ge 0$": {
+   "skills": [
+    "heights"
+   ],
+   "lessons": [
+    "25.6"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > The full algorithm": {
+   "skills": [
+    "johnson",
+    "heights"
+   ],
+   "lessons": [
+    "25.6"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > A worked example of the reweighting": {
+   "skills": [
+    "johnson",
+    "heights"
+   ],
+   "lessons": [
+    "25.6"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Why it is correct, and what it costs": {
+   "skills": [
+    "heights",
+    "apsp-choice"
+   ],
+   "lessons": [
+    "25.6"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Choosing an Algorithm": {
+   "skills": [
+    "apsp-choice"
+   ],
+   "lessons": [
+    "25.6"
+   ]
+  },
+  "25-all-pairs-shortest-paths.tex > Summary": {
+   "skip": "closing summary, repeats the sections before it"
+  },
+  "26-maximum-flow.tex > Flow Networks": {
+   "skills": [
+    "flow-balance"
+   ],
+   "lessons": [
+    "26.1"
+   ]
+  },
+  "26-maximum-flow.tex > A network to keep on the table": {
+   "skills": [
+    "flow-balance",
+    "max-flow"
+   ],
+   "lessons": [
+    "26",
+    "26.1"
+   ]
+  },
+  "26-maximum-flow.tex > The Ford--Fulkerson Method": {
+   "skills": [
+    "residual-paths",
+    "max-flow"
+   ],
+   "lessons": [
+    "26",
+    "26.2"
+   ]
+  },
+  "26-maximum-flow.tex > Why naive greedy is not enough": {
+   "skills": [
+    "residual-paths"
+   ],
+   "lessons": [
+    "26",
+    "26.2"
+   ]
+  },
+  "26-maximum-flow.tex > Residual networks": {
+   "skills": [
+    "residual-paths",
+    "max-flow"
+   ],
+   "lessons": [
+    "26.2"
+   ]
+  },
+  "26-maximum-flow.tex > Augmenting along a path": {
+   "skills": [
+    "residual-paths"
+   ],
+   "lessons": [
+    "26.2"
+   ]
+  },
+  "26-maximum-flow.tex > A full numeric trace": {
+   "skills": [
+    "max-flow",
+    "residual-paths"
+   ],
+   "lessons": [
+    "26.2",
+    "26.3"
+   ]
+  },
+  "26-maximum-flow.tex > Cuts and the Max-Flow Min-Cut Theorem": {
+   "skills": [
+    "cut-arguments",
+    "flow-balance",
+    "max-flow"
+   ],
+   "lessons": [
+    "26.3",
+    "26.1"
+   ]
+  },
+  "26-maximum-flow.tex > Why ``method'' and not ``algorithm'': termination": {
+   "skills": [
+    "flow-speed",
+    "flow-models"
+   ],
+   "lessons": [
+    "26.4",
+    "26.5"
+   ]
+  },
+  "26-maximum-flow.tex > Edmonds--Karp: Choosing Good Paths": {
+   "skills": [
+    "flow-speed"
+   ],
+   "lessons": [
+    "26.4"
+   ]
+  },
+  "26-maximum-flow.tex > Application: Maximum Bipartite Matching": {
+   "skills": [
+    "matching",
+    "flow-models"
+   ],
+   "lessons": [
+    "26.5"
+   ]
+  },
+  "26-maximum-flow.tex > The reduction": {
+   "skills": [
+    "flow-models",
+    "matching"
+   ],
+   "lessons": [
+    "26.5"
+   ]
+  },
+  "26-maximum-flow.tex > Tracing the matching": {
+   "skills": [
+    "matching",
+    "flow-models"
+   ],
+   "lessons": [
+    "26.5"
+   ]
+  },
+  "26-maximum-flow.tex > What to Carry Forward": {
+   "skip": "closing summary, repeats the sections before it"
+  },
+  "27-matrix-operations.tex > Matrices from the ground up": {
+   "skills": [
+    "through-the-middle"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-matrix-operations.tex > Why multiplication is defined the way it is": {
+   "skills": [
+    "through-the-middle"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-matrix-operations.tex > The cost of the schoolbook product": {
+   "skills": [
+    "through-the-middle"
+   ],
+   "lessons": [
+    "27.1"
+   ]
+  },
+  "27-matrix-operations.tex > Strassen's algorithm, revisited": {
+   "skills": [
+    "seven-products",
+    "strassen"
+   ],
+   "lessons": [
+    "27.2"
+   ]
+  },
+  "27-matrix-operations.tex > A first attempt: blocking": {
+   "skills": [
+    "seven-products"
+   ],
+   "lessons": [
+    "27.2"
+   ]
+  },
+  "27-matrix-operations.tex > Seven products instead of eight": {
+   "skills": [
+    "seven-products",
+    "strassen"
+   ],
+   "lessons": [
+    "27.2",
+    "27"
+   ]
+  },
+  "27-matrix-operations.tex > Why seven beats eight: the recurrence": {
+   "skills": [
+    "seven-products",
+    "strassen"
+   ],
+   "lessons": [
+    "27.2"
+   ]
+  },
+  "27-matrix-operations.tex > Solving linear systems: $Ax=b$": {
+   "skills": [
+    "factor-once",
+    "lu"
+   ],
+   "lessons": [
+    "27.3"
+   ]
+  },
+  "27-matrix-operations.tex > Triangular systems are easy": {
+   "skills": [
+    "factor-once"
+   ],
+   "lessons": [
+    "27.3"
+   ]
+  },
+  "27-matrix-operations.tex > LU and LUP decomposition": {
+   "skills": [
+    "factor-once",
+    "lu",
+    "tiny-pivots"
+   ],
+   "lessons": [
+    "27.3",
+    "27.4"
+   ]
+  },
+  "27-matrix-operations.tex > Why we never compute $A^{-1}$ to solve $Ax=b$": {
+   "skills": [
+    "factor-once",
+    "inverse-and-product"
+   ],
+   "lessons": [
+    "27.5"
+   ]
+  },
+  "27-matrix-operations.tex > Matrix inversion and its equivalence to multiplication": {
+   "skills": [
+    "inverse-and-product"
+   ],
+   "lessons": [
+    "27.5"
+   ]
+  },
+  "27-matrix-operations.tex > Computing the inverse with LUP": {
+   "skills": [
+    "inverse-and-product",
+    "factor-once"
+   ],
+   "lessons": [
+    "27.5"
+   ]
+  },
+  "27-matrix-operations.tex > The equivalence, both directions": {
+   "skills": [
+    "inverse-and-product"
+   ],
+   "lessons": [
+    "27.5"
+   ]
+  },
+  "27-matrix-operations.tex > Least squares: solving systems that have no solution": {
+   "skills": [
+    "best-fit"
+   ],
+   "lessons": [
+    "27.6"
+   ]
+  },
+  "27-matrix-operations.tex > The picture: a best-fit line": {
+   "skills": [
+    "best-fit"
+   ],
+   "lessons": [
+    "27.6"
+   ]
+  },
+  "27-matrix-operations.tex > The normal equations": {
+   "skills": [
+    "best-fit"
+   ],
+   "lessons": [
+    "27.6"
+   ]
+  },
+  "27-matrix-operations.tex > Pulling it together": {
+   "skip": "a summary that only repeats the chapter"
+  },
+  "28-linear-programming.tex > Modeling: From Words to Algebra": {
+   "skills": [
+    "write-the-limits"
+   ],
+   "lessons": [
+    "28.1"
+   ]
+  },
+  "28-linear-programming.tex > A second model: shortest paths as an LP": {
+   "skills": [
+    "write-the-limits"
+   ],
+   "lessons": [
+    "28.8"
+   ]
+  },
+  "28-linear-programming.tex > Standard and Slack Forms": {
+   "skills": [
+    "lp-forms"
+   ],
+   "lessons": [
+    "28.2"
+   ]
+  },
+  "28-linear-programming.tex > Standard form": {
+   "skills": [
+    "lp-forms"
+   ],
+   "lessons": [
+    "28.2"
+   ]
+  },
+  "28-linear-programming.tex > Slack form": {
+   "skills": [
+    "lp-forms"
+   ],
+   "lessons": [
+    "28.2"
+   ]
+  },
+  "28-linear-programming.tex > The Geometry of an LP": {
+   "skills": [
+    "lp-shape",
+    "lp-corners"
+   ],
+   "lessons": [
+    "28",
+    "28.1"
+   ]
+  },
+  "28-linear-programming.tex > The Simplex Method, by Example": {
+   "skills": [
+    "lp-corners",
+    "dictionaries"
+   ],
+   "lessons": [
+    "28",
+    "28.3"
+   ]
+  },
+  "28-linear-programming.tex > The idea in one paragraph": {
+   "skills": [
+    "dictionaries"
+   ],
+   "lessons": [
+    "28.3"
+   ]
+  },
+  "28-linear-programming.tex > Iteration 0: the starting dictionary": {
+   "skills": [
+    "dictionaries",
+    "lp-corners"
+   ],
+   "lessons": [
+    "28.3"
+   ]
+  },
+  "28-linear-programming.tex > Iteration 1: the pivot": {
+   "skills": [
+    "lp-corners",
+    "dictionaries"
+   ],
+   "lessons": [
+    "28.3"
+   ]
+  },
+  "28-linear-programming.tex > Iteration 2: the second pivot": {
+   "skills": [
+    "dictionaries"
+   ],
+   "lessons": [
+    "28.3"
+   ]
+  },
+  "28-linear-programming.tex > Simplex as pseudocode": {
+   "skills": [
+    "dictionaries",
+    "simplex-ends"
+   ],
+   "lessons": [
+    "28.3",
+    "28.4"
+   ]
+  },
+  "28-linear-programming.tex > Two loose ends: starting and cycling": {
+   "skills": [
+    "simplex-ends",
+    "lp-shape"
+   ],
+   "lessons": [
+    "28.4"
+   ]
+  },
+  "28-linear-programming.tex > Duality: Every LP Has a Shadow": {
+   "skills": [
+    "dual-bounds",
+    "duality"
+   ],
+   "lessons": [
+    "28.5"
+   ]
+  },
+  "28-linear-programming.tex > Where does the dual come from?": {
+   "skills": [
+    "dual-bounds"
+   ],
+   "lessons": [
+    "28.5"
+   ]
+  },
+  "28-linear-programming.tex > Weak and strong duality": {
+   "skills": [
+    "dual-bounds",
+    "duality"
+   ],
+   "lessons": [
+    "28.5"
+   ]
+  },
+  "28-linear-programming.tex > What the dual variables mean: shadow prices": {
+   "skills": [
+    "shadow-prices",
+    "duality"
+   ],
+   "lessons": [
+    "28.6"
+   ]
+  },
+  "28-linear-programming.tex > LP Relaxation as a Design Tool": {
+   "skills": [
+    "relax-and-round"
+   ],
+   "lessons": [
+    "28.7"
+   ]
+  },
+  "28-linear-programming.tex > Summary": {
+   "skip": "a summary that only repeats the chapter"
+  },
+  "29-polynomials-and-fft.tex > Two ways to describe a polynomial": {
+   "skills": [
+    "two-forms"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Point-value form": {
+   "skills": [
+    "two-forms"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-polynomials-and-fft.tex > A small worked conversion": {
+   "skills": [
+    "two-forms"
+   ],
+   "lessons": [
+    "29.1"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The operation we care about: multiplication": {
+   "skills": [
+    "two-forms",
+    "convolution",
+    "convolution-models"
+   ],
+   "lessons": [
+    "29.1",
+    "29.7"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Choosing the points: roots of unity": {
+   "skills": [
+    "turning-points"
+   ],
+   "lessons": [
+    "29.2",
+    "29"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Complex numbers and the geometry of $e^{i\\theta}$": {
+   "skills": [
+    "turning-points"
+   ],
+   "lessons": [
+    "29.2"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The $n$th roots of unity": {
+   "skills": [
+    "turning-points"
+   ],
+   "lessons": [
+    "29.2"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Three facts that make everything work": {
+   "skills": [
+    "turning-points",
+    "arrows-cancel"
+   ],
+   "lessons": [
+    "29.3",
+    "29"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The Discrete Fourier Transform": {
+   "skills": [
+    "dft"
+   ],
+   "lessons": [
+    "29.2",
+    "29.4"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The FFT: divide and conquer on the coefficients": {
+   "skills": [
+    "butterflies",
+    "dft"
+   ],
+   "lessons": [
+    "29.4",
+    "29"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The combine step, made explicit": {
+   "skills": [
+    "butterflies"
+   ],
+   "lessons": [
+    "29.4"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The algorithm": {
+   "skills": [
+    "butterflies",
+    "dft"
+   ],
+   "lessons": [
+    "29.4"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Correctness, gently": {
+   "skills": [
+    "butterflies"
+   ],
+   "lessons": [
+    "29.4"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Running time": {
+   "skills": [
+    "butterflies",
+    "fft-passes"
+   ],
+   "lessons": [
+    "29.5",
+    "29"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Coming back: the inverse FFT": {
+   "skills": [
+    "there-and-back",
+    "convolution"
+   ],
+   "lessons": [
+    "29.6",
+    "29.3"
+   ]
+  },
+  "29-polynomials-and-fft.tex > The whole pipeline: fast polynomial multiplication": {
+   "skills": [
+    "convolution",
+    "convolution-models"
+   ],
+   "lessons": [
+    "29.1",
+    "29.7"
+   ]
+  },
+  "29-polynomials-and-fft.tex > A complete numerical trace": {
+   "skills": [
+    "dft",
+    "convolution"
+   ],
+   "lessons": [
+    "29.4",
+    "29.6"
+   ]
+  },
+  "29-polynomials-and-fft.tex > Why the same code runs forward and backward": {
+   "skills": [
+    "there-and-back"
+   ],
+   "lessons": [
+    "29.6"
+   ]
+  },
+  "29-polynomials-and-fft.tex > A note on making it iterative and fast in practice": {
+   "skills": [
+    "fft-passes",
+    "dft"
+   ],
+   "lessons": [
+    "29.5"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Divisibility, GCD, and the Idea of a Remainder": {
+   "skills": [
+    "common-divisors"
+   ],
+   "lessons": [
+    "30.1",
+    "30.3"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > The greatest common divisor": {
+   "skills": [
+    "euclid",
+    "common-divisors"
+   ],
+   "lessons": [
+    "30",
+    "30.1"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > How fast is it? Enter Fibonacci": {
+   "skills": [
+    "common-divisors"
+   ],
+   "lessons": [
+    "30.1"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > The Extended Euclidean Algorithm": {
+   "skills": [
+    "combinations"
+   ],
+   "lessons": [
+    "30.2"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Modular Arithmetic: Computing on a Clock": {
+   "skills": [
+    "clock-division",
+    "modular-power"
+   ],
+   "lessons": [
+    "30.3"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Units and inverses": {
+   "skills": [
+    "clock-division"
+   ],
+   "lessons": [
+    "30.3"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Solving Modular Linear Equations": {
+   "skills": [
+    "euclid",
+    "clock-division"
+   ],
+   "lessons": [
+    "30.3"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > The Chinese Remainder Theorem": {
+   "skills": [
+    "two-remainders"
+   ],
+   "lessons": [
+    "30.4"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Constructing the solution": {
+   "skills": [
+    "two-remainders",
+    "modular-power"
+   ],
+   "lessons": [
+    "30.4"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Modular Exponentiation": {
+   "skills": [
+    "squaring-up",
+    "modular-power"
+   ],
+   "lessons": [
+    "30.5"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Fermat's and Euler's theorems": {
+   "skills": [
+    "round-the-clock"
+   ],
+   "lessons": [
+    "30.6"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > The RSA Public-Key Cryptosystem": {
+   "skills": [
+    "rsa-reasoning"
+   ],
+   "lessons": [
+    "30.7"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Setting up the keys": {
+   "skills": [
+    "rsa",
+    "rsa-reasoning"
+   ],
+   "lessons": [
+    "30.7"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Encrypting and decrypting": {
+   "skills": [
+    "rsa-reasoning",
+    "rsa"
+   ],
+   "lessons": [
+    "30.7"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Primality Testing": {
+   "skills": [
+    "prime-tests"
+   ],
+   "lessons": [
+    "30.8"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > The Fermat test and its flaw": {
+   "skills": [
+    "prime-tests"
+   ],
+   "lessons": [
+    "30.8"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Miller--Rabin: a better witness": {
+   "skills": [
+    "prime-tests",
+    "rsa"
+   ],
+   "lessons": [
+    "30.8"
+   ]
+  },
+  "30-number-theoretic-algorithms.tex > Putting It Together": {
+   "skills": [
+    "rsa-reasoning",
+    "prime-tests"
+   ],
+   "lessons": [
+    "30.7",
+    "30.8"
+   ]
+  },
+  "31-string-matching.tex > Setting the stage": {
+   "skills": [
+    "every-shift"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-string-matching.tex > The naive matcher: try every shift": {
+   "skills": [
+    "every-shift"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-string-matching.tex > How slow can the naive matcher be?": {
+   "skills": [
+    "every-shift"
+   ],
+   "lessons": [
+    "31.1"
+   ]
+  },
+  "31-string-matching.tex > Rabin--Karp: matching by fingerprint": {
+   "skills": [
+    "window-prints",
+    "rabin-karp"
+   ],
+   "lessons": [
+    "31.2"
+   ]
+  },
+  "31-string-matching.tex > Treating a string as a number": {
+   "skills": [
+    "rabin-karp",
+    "window-prints"
+   ],
+   "lessons": [
+    "31.2"
+   ]
+  },
+  "31-string-matching.tex > Modular arithmetic and the spurious-hit check": {
+   "skills": [
+    "window-prints",
+    "rabin-karp"
+   ],
+   "lessons": [
+    "31.2"
+   ]
+  },
+  "31-string-matching.tex > Why it is usually fast, and why it can be slow": {
+   "skills": [
+    "window-prints"
+   ],
+   "lessons": [
+    "31.2"
+   ]
+  },
+  "31-string-matching.tex > String matching with finite automata": {
+   "skills": [
+    "match-machine"
+   ],
+   "lessons": [
+    "31.3"
+   ]
+  },
+  "31-string-matching.tex > What a string-matching automaton is": {
+   "skills": [
+    "match-machine",
+    "prefix-function"
+   ],
+   "lessons": [
+    "31.3"
+   ]
+  },
+  "31-string-matching.tex > A worked machine": {
+   "skills": [
+    "match-machine"
+   ],
+   "lessons": [
+    "31.3"
+   ]
+  },
+  "31-string-matching.tex > Cost, and the one catch": {
+   "skills": [
+    "match-machine"
+   ],
+   "lessons": [
+    "31.3"
+   ]
+  },
+  "31-string-matching.tex > The Knuth--Morris--Pratt algorithm": {
+   "skills": [
+    "borders",
+    "prefix-function"
+   ],
+   "lessons": [
+    "31"
+   ]
+  },
+  "31-string-matching.tex > The insight: a mismatch already tells you a lot": {
+   "skills": [
+    "borders"
+   ],
+   "lessons": [
+    "31",
+    "31.4"
+   ]
+  },
+  "31-string-matching.tex > Computing the prefix function by hand": {
+   "skills": [
+    "borders",
+    "prefix-function"
+   ],
+   "lessons": [
+    "31.4"
+   ]
+  },
+  "31-string-matching.tex > Computing the prefix function efficiently": {
+   "skills": [
+    "borders",
+    "prefix-function"
+   ],
+   "lessons": [
+    "31.4"
+   ]
+  },
+  "31-string-matching.tex > KMP itself": {
+   "skills": [
+    "prefix-function",
+    "fall-backs"
+   ],
+   "lessons": [
+    "31.4",
+    "31.5"
+   ]
+  },
+  "31-string-matching.tex > Why KMP is linear: an amortized argument": {
+   "skills": [
+    "fall-backs"
+   ],
+   "lessons": [
+    "31.5"
+   ]
+  },
+  "31-string-matching.tex > Putting the four side by side": {
+   "skills": [
+    "which-matcher"
+   ],
+   "lessons": [
+    "31.6"
+   ]
+  },
+  "31-string-matching.tex > From text streams to genomic search": {
+   "skills": [
+    "which-matcher"
+   ],
+   "lessons": [
+    "31.6"
+   ]
+  },
+  "31-string-matching.tex > Practical trade-offs and engineering limits": {
+   "skills": [
+    "which-matcher",
+    "match-machine",
+    "window-prints"
+   ],
+   "lessons": [
+    "31.6",
+    "31.3"
+   ]
+  },
+  "32-computational-geometry.tex > The cross product: the only tool you really need": {
+   "skills": [
+    "which-side",
+    "orientation"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-computational-geometry.tex > The \\textsc{Orientation} primitive": {
+   "skills": [
+    "which-side",
+    "orientation"
+   ],
+   "lessons": [
+    "32.1"
+   ]
+  },
+  "32-computational-geometry.tex > Do two segments intersect?": {
+   "skills": [
+    "straddling",
+    "orientation"
+   ],
+   "lessons": [
+    "32.2"
+   ]
+  },
+  "32-computational-geometry.tex > Testing any pair: the sweep-line algorithm": {
+   "skills": [
+    "sweep-line"
+   ],
+   "lessons": [
+    "32.3"
+   ]
+  },
+  "32-computational-geometry.tex > The convex hull": {
+   "skills": [
+    "convex-hull",
+    "round-the-band"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-computational-geometry.tex > Graham's scan": {
+   "skills": [
+    "convex-hull",
+    "round-the-band",
+    "which-side"
+   ],
+   "lessons": [
+    "32"
+   ]
+  },
+  "32-computational-geometry.tex > Jarvis's march (gift wrapping)": {
+   "skills": [
+    "round-the-band",
+    "convex-hull"
+   ],
+   "lessons": [
+    "32.4"
+   ]
+  },
+  "32-computational-geometry.tex > The closest pair of points": {
+   "skills": [
+    "closest-strip"
+   ],
+   "lessons": [
+    "32.5"
+   ]
+  },
+  "32-computational-geometry.tex > The setup and the strip": {
+   "skills": [
+    "closest-strip",
+    "convex-hull"
+   ],
+   "lessons": [
+    "32.5"
+   ]
+  },
+  "32-computational-geometry.tex > Why seven neighbors suffice": {
+   "skills": [
+    "closest-strip"
+   ],
+   "lessons": [
+    "32.5"
+   ]
+  },
+  "32-computational-geometry.tex > The algorithm and its recurrence": {
+   "skills": [
+    "closest-strip"
+   ],
+   "lessons": [
+    "32.5"
+   ]
+  },
+  "32-computational-geometry.tex > Looking back": {
+   "skills": [
+    "which-side",
+    "round-the-band"
+   ],
+   "lessons": [
+    "32.1",
+    "32.4"
+   ]
+  },
+  "32-computational-geometry.tex > From planar primitives to spatial computing": {
+   "skills": [
+    "straddling",
+    "sweep-line"
+   ],
+   "lessons": [
+    "32.6",
+    "32.3"
+   ]
+  },
+  "32-computational-geometry.tex > Higher dimensions and geometric boundaries": {
+   "skills": [
+    "more-dimensions"
+   ],
+   "lessons": [
+    "32.6"
+   ]
+  },
+  "33-np-completeness.tex > Decision problems: shrinking the question": {
+   "skills": [
+    "yes-or-no"
+   ],
+   "lessons": [
+    "33.1"
+   ]
+  },
+  "33-np-completeness.tex > Computability Foundations: Turing Machines and the Undecidability of the Halting Problem": {
+   "skills": [
+    "tape-machine",
+    "no-perfect-checker"
+   ],
+   "lessons": [
+    "33.2",
+    "33.3"
+   ]
+  },
+  "33-np-completeness.tex > Alan Turing's 1936 model: the pencil-and-paper clerk": {
+   "skills": [
+    "tape-machine"
+   ],
+   "lessons": [
+    "33.2"
+   ]
+  },
+  "33-np-completeness.tex > Code as data: the Universal Turing Machine": {
+   "skills": [
+    "tape-machine",
+    "the-contrarian"
+   ],
+   "lessons": [
+    "33.2",
+    "33.3"
+   ]
+  },
+  "33-np-completeness.tex > The Halting Problem and Turing's diagonalization proof": {
+   "skills": [
+    "the-contrarian"
+   ],
+   "lessons": [
+    "33.3"
+   ]
+  },
+  "33-np-completeness.tex > Cantor's diagonal and Rice's Theorem": {
+   "skills": [
+    "the-contrarian",
+    "no-perfect-checker"
+   ],
+   "lessons": [
+    "33.3",
+    "33.4"
+   ]
+  },
+  "33-np-completeness.tex > The hierarchy: from the impossible to the intractable": {
+   "skills": [
+    "no-perfect-checker",
+    "class-map"
+   ],
+   "lessons": [
+    "33.4"
+   ]
+  },
+  "33-np-completeness.tex > The class P: problems you can solve": {
+   "skills": [
+    "certificates",
+    "class-map"
+   ],
+   "lessons": [
+    "33.5",
+    "33.1"
+   ]
+  },
+  "33-np-completeness.tex > The class NP: problems you can check": {
+   "skills": [
+    "certificates"
+   ],
+   "lessons": [
+    "33.5"
+   ]
+  },
+  "33-np-completeness.tex > The million-dollar question": {
+   "skills": [
+    "class-map",
+    "certificates"
+   ],
+   "lessons": [
+    "33.5",
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > Reductions: ``no harder than''": {
+   "skills": [
+    "which-way"
+   ],
+   "lessons": [
+    "33.6"
+   ]
+  },
+  "33-np-completeness.tex > NP-completeness: the hardest problems in NP": {
+   "skills": [
+    "which-way",
+    "class-map"
+   ],
+   "lessons": [
+    "33.6",
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > The first domino: Cook--Levin": {
+   "skills": [
+    "three-to-a-bracket"
+   ],
+   "lessons": [
+    "33.7"
+   ]
+  },
+  "33-np-completeness.tex > The chain reaction: how to prove a problem NP-complete": {
+   "skills": [
+    "which-way"
+   ],
+   "lessons": [
+    "33.6"
+   ]
+  },
+  "33-np-completeness.tex > From SAT to 3-SAT: taming the formula": {
+   "skills": [
+    "three-to-a-bracket",
+    "reductions"
+   ],
+   "lessons": [
+    "33.7"
+   ]
+  },
+  "33-np-completeness.tex > Clique: hardness becomes a graph": {
+   "skills": [
+    "reductions"
+   ],
+   "lessons": [
+    "33"
+   ]
+  },
+  "33-np-completeness.tex > Vertex Cover: the same coin, flipped": {
+   "skills": [
+    "covers",
+    "hard-graphs"
+   ],
+   "lessons": [
+    "33.8"
+   ]
+  },
+  "33-np-completeness.tex > The direct gadget reduction: 3-SAT to Vertex Cover": {
+   "skills": [
+    "covers"
+   ],
+   "lessons": [
+    "33.8"
+   ]
+  },
+  "33-np-completeness.tex > Hamiltonian Cycle and the Traveling Salesman": {
+   "skills": [
+    "round-trips",
+    "certificates"
+   ],
+   "lessons": [
+    "33.85"
+   ]
+  },
+  "33-np-completeness.tex > TSP: putting numbers on the edges": {
+   "skills": [
+    "round-trips"
+   ],
+   "lessons": [
+    "33.85"
+   ]
+  },
+  "33-np-completeness.tex > Subset-Sum: when small numbers hide big inputs": {
+   "skills": [
+    "digit-columns",
+    "hard-graphs"
+   ],
+   "lessons": [
+    "33.9"
+   ]
+  },
+  "33-np-completeness.tex > A worked reduction, end to end": {
+   "skills": [
+    "reductions",
+    "which-way"
+   ],
+   "lessons": [
+    "33",
+    "33.6"
+   ]
+  },
+  "33-np-completeness.tex > A Plain-English Guide to P, NP, and Related Complexity Classes": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > Why the names are confusing (and how to never mix them up again)": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > What is at stake: a day in a P = NP world": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > Why proving P $\\neq$ NP is so hard: the three mathematical barriers": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > What to do when your problem is NP-complete": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > The practical dividend of hardness": {
+   "skills": [
+    "class-map",
+    "three-to-a-bracket"
+   ],
+   "lessons": [
+    "33.95",
+    "33.7"
+   ]
+  },
+  "33-np-completeness.tex > Coping with worst-case limits": {
+   "skills": [
+    "class-map"
+   ],
+   "lessons": [
+    "33.95"
+   ]
+  },
+  "33-np-completeness.tex > A closing thought": {
+   "skills": [
+    "which-way",
+    "class-map"
+   ],
+   "lessons": [
+    "33.6",
+    "33.95"
+   ]
+  },
+  "34-approximation-algorithms.tex > The one number that matters: the approximation ratio": {
+   "skills": [
+    "promised-factor",
+    "how-close"
+   ],
+   "lessons": [
+    "34.1",
+    "34.8"
+   ]
+  },
+  "34-approximation-algorithms.tex > Vertex cover: a 2-approximation from a silly idea": {
+   "skills": [
+    "both-ends",
+    "approx-cover",
+    "how-close"
+   ],
+   "lessons": [
+    "34.2",
+    "34.8"
+   ]
+  },
+  "34-approximation-algorithms.tex > The traveling salesman with a triangle inequality": {
+   "skills": [
+    "tree-to-tour",
+    "approx-tsp"
+   ],
+   "lessons": [
+    "34",
+    "34.3"
+   ]
+  },
+  "34-approximation-algorithms.tex > Christofides: squeezing the ratio down to 1.5": {
+   "skills": [
+    "odd-towns"
+   ],
+   "lessons": [
+    "34.4"
+   ]
+  },
+  "34-approximation-algorithms.tex > Set cover: when the best you can do is logarithmic": {
+   "skills": [
+    "shared-costs",
+    "approx-cover"
+   ],
+   "lessons": [
+    "34.5"
+   ]
+  },
+  "34-approximation-algorithms.tex > MAX-3-CNF: how a coin flip guarantees 7/8": {
+   "skills": [
+    "fair-coins",
+    "random-and-trim"
+   ],
+   "lessons": [
+    "34.6"
+   ]
+  },
+  "34-approximation-algorithms.tex > Subset-sum: an FPTAS, the gold standard": {
+   "skills": [
+    "trim-the-list",
+    "random-and-trim",
+    "how-close"
+   ],
+   "lessons": [
+    "34.7",
+    "34.8"
+   ]
+  },
+  "34-approximation-algorithms.tex > Stepping back: a field of guarantees": {
+   "skills": [
+    "how-close",
+    "trim-the-list"
+   ],
+   "lessons": [
+    "34.8",
+    "34.7"
+   ]
+  },
+  "34-approximation-algorithms.tex > The trap of uncertified heuristics and non-metric spaces": {
+   "skills": [
+    "how-close",
+    "tree-to-tour"
+   ],
+   "lessons": [
+    "34.8",
+    "34.3"
+   ]
+  },
+  "34-approximation-algorithms.tex > Practical engineering with certified bounds": {
+   "skills": [
+    "promised-factor",
+    "odd-towns",
+    "shared-costs"
+   ],
+   "lessons": [
+    "34.1",
+    "34.4",
+    "34.5"
+   ]
+  },
+  "35-parallel-algorithms.tex > Two ways for work to happen at once": {
+   "skills": [
+    "spawn-and-sync"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-parallel-algorithms.tex > The fork-join model": {
+   "skills": [
+    "spawn-and-sync"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-parallel-algorithms.tex > The computation as a graph": {
+   "skills": [
+    "spawn-and-sync",
+    "work-span"
+   ],
+   "lessons": [
+    "35.1",
+    "35"
+   ]
+  },
+  "35-parallel-algorithms.tex > Work and span: the two numbers that matter": {
+   "skills": [
+    "two-limits",
+    "work-span"
+   ],
+   "lessons": [
+    "35.2",
+    "35"
+   ]
+  },
+  "35-parallel-algorithms.tex > The two laws": {
+   "skills": [
+    "two-limits",
+    "work-span"
+   ],
+   "lessons": [
+    "35.2",
+    "35"
+   ]
+  },
+  "35-parallel-algorithms.tex > Speedup and parallelism": {
+   "skills": [
+    "two-limits"
+   ],
+   "lessons": [
+    "35.2"
+   ]
+  },
+  "35-parallel-algorithms.tex > Worked example: the work and span of \\textsc{P-Fib}": {
+   "skills": [
+    "spawn-and-sync"
+   ],
+   "lessons": [
+    "35.1"
+   ]
+  },
+  "35-parallel-algorithms.tex > Scheduling: turning the two numbers into a real running time": {
+   "skills": [
+    "greedy-steps",
+    "two-limits",
+    "work-span"
+   ],
+   "lessons": [
+    "35.3",
+    "35"
+   ]
+  },
+  "35-parallel-algorithms.tex > Analyzing parallel loops": {
+   "skills": [
+    "splitting-loops"
+   ],
+   "lessons": [
+    "35.4"
+   ]
+  },
+  "35-parallel-algorithms.tex > Parallel prefix sums (scan): up-sweep and down-sweep": {
+   "skills": [
+    "running-totals"
+   ],
+   "lessons": [
+    "35.5"
+   ]
+  },
+  "35-parallel-algorithms.tex > A new hazard: races": {
+   "skills": [
+    "races"
+   ],
+   "lessons": [
+    "35.6"
+   ]
+  },
+  "35-parallel-algorithms.tex > Parallel matrix multiplication": {
+   "skills": [
+    "serial-step",
+    "races"
+   ],
+   "lessons": [
+    "35.8"
+   ]
+  },
+  "35-parallel-algorithms.tex > The straightforward version": {
+   "skills": [
+    "serial-step"
+   ],
+   "lessons": [
+    "35.8"
+   ]
+  },
+  "35-parallel-algorithms.tex > Divide-and-conquer multiply, for a shorter span": {
+   "skills": [
+    "serial-step",
+    "parallel-recurrences"
+   ],
+   "lessons": [
+    "35.8"
+   ]
+  },
+  "35-parallel-algorithms.tex > Parallel merge sort": {
+   "skills": [
+    "merge-at-once",
+    "serial-step"
+   ],
+   "lessons": [
+    "35.7"
+   ]
+  },
+  "35-parallel-algorithms.tex > The naive parallelization, and its disappointing span": {
+   "skills": [
+    "merge-at-once"
+   ],
+   "lessons": [
+    "35.7"
+   ]
+  },
+  "35-parallel-algorithms.tex > Merging two sorted arrays in parallel": {
+   "skills": [
+    "merge-at-once",
+    "parallel-recurrences"
+   ],
+   "lessons": [
+    "35.7"
+   ]
+  },
+  "35-parallel-algorithms.tex > Putting it together: a genuinely parallel merge sort": {
+   "skills": [
+    "merge-at-once",
+    "serial-step",
+    "parallel-recurrences"
+   ],
+   "lessons": [
+    "35.7",
+    "35.8"
+   ]
+  },
+  "35-parallel-algorithms.tex > Brent's theorem, and the right way to think about it": {
+   "skills": [
+    "greedy-steps",
+    "two-limits",
+    "serial-step",
+    "work-span"
+   ],
+   "lessons": [
+    "35.3",
+    "35.2",
+    "35.8"
+   ]
+  },
+  "35-parallel-algorithms.tex > Summary": {
+   "skip": "a summary of the chapter; each of its points is under its own section"
+  },
+  "36-machine-learning-algorithms.tex > Learning as optimization: the one idea": {
+   "skills": [
+    "measure-the-error"
+   ],
+   "lessons": [
+    "36.1"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Clustering with $k$-means": {
+   "skills": [
+    "k-means",
+    "coming-to-rest"
+   ],
+   "lessons": [
+    "36",
+    "36.2"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The cost that $k$-means minimizes": {
+   "skills": [
+    "coming-to-rest",
+    "measure-the-error"
+   ],
+   "lessons": [
+    "36.2",
+    "36.1"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Lloyd's algorithm": {
+   "skills": [
+    "k-means",
+    "coming-to-rest"
+   ],
+   "lessons": [
+    "36",
+    "36.2"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > A fully worked numeric run": {
+   "skills": [
+    "k-means",
+    "coming-to-rest"
+   ],
+   "lessons": [
+    "36",
+    "36.2"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Why does it stop? (Correctness as a decreasing potential)": {
+   "skills": [
+    "coming-to-rest",
+    "k-means"
+   ],
+   "lessons": [
+    "36.2",
+    "36"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Gradient descent: walking downhill on purpose": {
+   "skills": [
+    "downhill-steps",
+    "gradient-descent"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The gradient is the uphill arrow": {
+   "skills": [
+    "downhill-steps"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The update rule and the learning rate": {
+   "skills": [
+    "gradient-descent",
+    "downhill-steps"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > A fully worked one-variable run": {
+   "skills": [
+    "gradient-descent",
+    "downhill-steps"
+   ],
+   "lessons": [
+    "36.3"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Convexity: when downhill is enough": {
+   "skills": [
+    "one-valley"
+   ],
+   "lessons": [
+    "36.4"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Batch vs.\\ stochastic: the great speedup": {
+   "skills": [
+    "small-samples"
+   ],
+   "lessons": [
+    "36.5"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The perceptron: learning a straight-line boundary": {
+   "skills": [
+    "perceptron",
+    "learn-from-mistakes"
+   ],
+   "lessons": [
+    "36.6"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The setup: a linear classifier": {
+   "skills": [
+    "learn-from-mistakes"
+   ],
+   "lessons": [
+    "36.6"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The learning rule": {
+   "skills": [
+    "learn-from-mistakes",
+    "perceptron"
+   ],
+   "lessons": [
+    "36.6"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > A fully worked trace": {
+   "skills": [
+    "perceptron",
+    "learn-from-mistakes"
+   ],
+   "lessons": [
+    "36.6"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Why it works: the perceptron convergence theorem": {
+   "skills": [
+    "mistake-bound",
+    "learn-from-mistakes"
+   ],
+   "lessons": [
+    "36.7",
+    "36.6"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > The perceptron as gradient descent": {
+   "skills": [
+    "learn-from-mistakes",
+    "small-samples",
+    "downhill-steps"
+   ],
+   "lessons": [
+    "36.6",
+    "36.5",
+    "36.3"
+   ]
+  },
+  "36-machine-learning-algorithms.tex > Summary": {
+   "skip": "a summary of the chapter; each of its points is practised in the skills above"
+  },
+  "37-appendix-summations.tex > Notation: what \\texorpdfstring{$\\sum$}{the sigma} actually says": {
+   "skills": [
+    "read-the-sigma",
+    "finite-sums"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-appendix-summations.tex > Two properties you will use constantly": {
+   "skills": [
+    "read-the-sigma"
+   ],
+   "lessons": [
+    "37.1"
+   ]
+  },
+  "37-appendix-summations.tex > The arithmetic series": {
+   "skills": [
+    "fold-or-climb",
+    "finite-sums"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-appendix-summations.tex > Sums of squares and higher powers": {
+   "skills": [
+    "fold-or-climb"
+   ],
+   "lessons": [
+    "37.2"
+   ]
+  },
+  "37-appendix-summations.tex > The geometric series": {
+   "skills": [
+    "first-or-last"
+   ],
+   "lessons": [
+    "37.3"
+   ]
+  },
+  "37-appendix-summations.tex > The two regimes: shrinking vs.\\ growing": {
+   "skills": [
+    "first-or-last",
+    "series-and-bounds"
+   ],
+   "lessons": [
+    "37.3"
+   ]
+  },
+  "37-appendix-summations.tex > The harmonic series": {
+   "skills": [
+    "harmonic-blocks"
+   ],
+   "lessons": [
+    "37.4"
+   ]
+  },
+  "37-appendix-summations.tex > Bounding a sum by an integral": {
+   "skills": [
+    "trap-by-area",
+    "series-and-bounds"
+   ],
+   "lessons": [
+    "37.6",
+    "37"
+   ]
+  },
+  "37-appendix-summations.tex > Telescoping: when the middle cancels": {
+   "skills": [
+    "cancel-the-middle",
+    "finite-sums"
+   ],
+   "lessons": [
+    "37.5"
+   ]
+  },
+  "37-appendix-summations.tex > A field guide to the recurrences in this book": {
+   "skills": [
+    "unroll-it"
+   ],
+   "lessons": [
+    "37.7"
+   ]
+  },
+  "37-appendix-summations.tex > Subtract-a-constant recurrences \\texorpdfstring{$\\to$}{lead to} arithmetic sums": {
+   "skills": [
+    "unroll-it"
+   ],
+   "lessons": [
+    "37.7"
+   ]
+  },
+  "37-appendix-summations.tex > Halve-the-input recurrences \\texorpdfstring{$\\to$}{lead to} geometric sums": {
+   "skills": [
+    "unroll-it",
+    "first-or-last"
+   ],
+   "lessons": [
+    "37.7",
+    "37.3"
+   ]
+  },
+  "37-appendix-summations.tex > Random-pivot and tree-build recurrences \\texorpdfstring{$\\to$}{lead to} harmonic sums": {
+   "skills": [
+    "harmonic-blocks",
+    "unroll-it"
+   ],
+   "lessons": [
+    "37.4",
+    "37.7"
+   ]
+  },
+  "37-appendix-summations.tex > Putting it together: a fully worked analysis": {
+   "skills": [
+    "fold-or-climb",
+    "harmonic-blocks"
+   ],
+   "lessons": [
+    "37.2",
+    "37.4"
+   ]
+  },
+  "37-appendix-summations.tex > Summary: Summation Reference and Bounds": {
+   "skip": "a summary of the chapter; each of its points is practised in the skills above"
+  },
+  "38-appendix-sets-counting-probability.tex > Sets": {
+   "skills": [
+    "sets-exactly"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Size, subsets, and the empty set": {
+   "skills": [
+    "sets-exactly"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Operations on sets": {
+   "skills": [
+    "sets-exactly"
+   ],
+   "lessons": [
+    "38.1"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Ordered pairs, tuples, and the Cartesian product": {
+   "skills": [
+    "sets-exactly",
+    "classes-and-maps"
+   ],
+   "lessons": [
+    "38.1",
+    "38.2"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Relations and functions": {
+   "skills": [
+    "classes-and-maps"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Relations": {
+   "skills": [
+    "classes-and-maps"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Functions": {
+   "skills": [
+    "classes-and-maps"
+   ],
+   "lessons": [
+    "38.2"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Counting without enumeration": {
+   "skills": [
+    "order-or-not",
+    "counting"
+   ],
+   "lessons": [
+    "38.3",
+    "38"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Permutations: counting orderings": {
+   "skills": [
+    "order-or-not"
+   ],
+   "lessons": [
+    "38.3"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Combinations: counting selections": {
+   "skills": [
+    "order-or-not",
+    "counting"
+   ],
+   "lessons": [
+    "38.3",
+    "38"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Identities to understand rather than memorize": {
+   "skills": [
+    "count-twice",
+    "order-or-not"
+   ],
+   "lessons": [
+    "38.4",
+    "38"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > The binomial theorem": {
+   "skills": [
+    "count-twice"
+   ],
+   "lessons": [
+    "38.4"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Probability: reasoning about chance": {
+   "skills": [
+    "smaller-world"
+   ],
+   "lessons": [
+    "38.5"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Sample spaces and events": {
+   "skills": [
+    "smaller-world"
+   ],
+   "lessons": [
+    "38.5"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Conditional probability": {
+   "skills": [
+    "smaller-world",
+    "probability"
+   ],
+   "lessons": [
+    "38.5"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Independence": {
+   "skills": [
+    "smaller-world"
+   ],
+   "lessons": [
+    "38.5"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Random variables and expectation": {
+   "skills": [
+    "add-averages"
+   ],
+   "lessons": [
+    "38.6"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > What a random variable is": {
+   "skills": [
+    "add-averages"
+   ],
+   "lessons": [
+    "38.6"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Expectation: the average value": {
+   "skills": [
+    "add-averages"
+   ],
+   "lessons": [
+    "38.6"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Linearity of expectation": {
+   "skills": [
+    "add-averages"
+   ],
+   "lessons": [
+    "38.6"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Variance, briefly": {
+   "skills": [
+    "far-from-average"
+   ],
+   "lessons": [
+    "38.7"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Useful inequalities": {
+   "skills": [
+    "far-from-average",
+    "any-of-many"
+   ],
+   "lessons": [
+    "38.7",
+    "38.8"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Markov's inequality": {
+   "skills": [
+    "far-from-average"
+   ],
+   "lessons": [
+    "38.7"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Chebyshev's inequality": {
+   "skills": [
+    "far-from-average",
+    "probability"
+   ],
+   "lessons": [
+    "38.7"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > The union bound": {
+   "skills": [
+    "any-of-many"
+   ],
+   "lessons": [
+    "38.8"
+   ]
+  },
+  "38-appendix-sets-counting-probability.tex > Summary: Sets, Counting, and Probability Reference": {
+   "skip": "a summary of the chapter; each of its points is practised in the skills above"
+  },
+  "39-appendix-matrices-discrete.tex > Matrices: grids of numbers that \\emph{do} something": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > What a matrix is": {
+   "skills": [
+    "row-times-column",
+    "grid-or-list"
+   ],
+   "lessons": [
+    "39.1",
+    "39.4"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Adding matrices and scaling them": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The matrix product": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > A picture of the handshake": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The identity matrix and the transpose": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The algebra rules": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The cost of multiplying matrices": {
+   "skills": [
+    "row-times-column"
+   ],
+   "lessons": [
+    "39.1"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > A pinch of linear algebra": {
+   "skills": [
+    "flat-or-not"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Vectors, linear combinations, and independence": {
+   "skills": [
+    "flat-or-not"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Determinant and inverse, briefly": {
+   "skills": [
+    "flat-or-not"
+   ],
+   "lessons": [
+    "39.2"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Graphs as formal objects": {
+   "skills": [
+    "count-the-ends"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The definition": {
+   "skills": [
+    "count-the-ends"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The vocabulary you need": {
+   "skills": [
+    "count-the-ends",
+    "degrees-and-logs"
+   ],
+   "lessons": [
+    "39.3"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Two ways to store a graph": {
+   "skills": [
+    "grid-or-list",
+    "walks"
+   ],
+   "lessons": [
+    "39.4"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Logarithms, factorials, and identities you will reuse": {
+   "skills": [
+    "exponents-backwards"
+   ],
+   "lessons": [
+    "39.5"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > What a logarithm is": {
+   "skills": [
+    "exponents-backwards",
+    "degrees-and-logs"
+   ],
+   "lessons": [
+    "39.5",
+    "39.3"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > The identities": {
+   "skills": [
+    "exponents-backwards"
+   ],
+   "lessons": [
+    "39.5"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Factorials": {
+   "skills": [
+    "all-the-orders"
+   ],
+   "lessons": [
+    "39.6"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Two summation identities": {
+   "skills": [
+    "steps-or-factors"
+   ],
+   "lessons": [
+    "39.7"
+   ]
+  },
+  "39-appendix-matrices-discrete.tex > Putting the toolbox together": {
+   "skills": [
+    "grid-or-list",
+    "all-the-orders"
+   ],
+   "lessons": [
+    "39.4",
+    "39.6"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Inside the Silicon: 6-Transistor SRAM versus 1T1C DRAM": {
+   "skills": [
+    "one-bit"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Static RAM (SRAM): The Fast, Expensive Bistable Seesaw": {
+   "skills": [
+    "one-bit"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Dynamic RAM (DRAM): Density via Dennard's 1T1C Simplification": {
+   "skills": [
+    "one-bit"
+   ],
+   "lessons": [
+    "40.1"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Anatomy of a DRAM Cycle: Banks, Row Buffers, and Latency Numbers": {
+   "skills": [
+    "one-bit",
+    "open-row"
+   ],
+   "lessons": [
+    "40.1",
+    "40.2"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Matrix Organization: Rows, Columns, and the Row Buffer": {
+   "skills": [
+    "open-row"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The Three Scenarios: Hit, Empty, and Conflict": {
+   "skills": [
+    "open-row"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Reading Memory Timings on Hardware Labels": {
+   "skills": [
+    "open-row"
+   ],
+   "lessons": [
+    "40.2"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The CPU Cache Hierarchy and Working-Set Curves": {
+   "skills": [
+    "how-far-down"
+   ],
+   "lessons": [
+    "40.4"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The Hierarchy Levels: L1, L2, and L3": {
+   "skills": [
+    "how-far-down"
+   ],
+   "lessons": [
+    "40.4"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The 64-Byte Cache Line: The Quantum of Memory Movement": {
+   "skills": [
+    "lines-and-sets"
+   ],
+   "lessons": [
+    "40.3"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Set Associativity and the Power-of-Two Stride Disaster": {
+   "skills": [
+    "lines-and-sets"
+   ],
+   "lessons": [
+    "40.3"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Hardware Prefetchers and Ulrich Drepper's Working-Set Curves": {
+   "skills": [
+    "how-far-down"
+   ],
+   "lessons": [
+    "40.4"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Virtual Memory, Multi-Level Page Tables, and the TLB": {
+   "skills": [
+    "through-the-pages"
+   ],
+   "lessons": [
+    "40.5"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The x86-64 4-Level Page Table Walk": {
+   "skills": [
+    "through-the-pages"
+   ],
+   "lessons": [
+    "40.5"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > The TLB and Huge Pages": {
+   "skills": [
+    "through-the-pages"
+   ],
+   "lessons": [
+    "40.5"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Inside the Core and Across Cores: Pipeline Execution and MESI False Sharing": {
+   "skills": [
+    "who-waits",
+    "several-cores"
+   ],
+   "lessons": [
+    "40.6",
+    "40.7"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Out-of-Order Superscalar Execution and Dependency Chains": {
+   "skills": [
+    "who-waits"
+   ],
+   "lessons": [
+    "40.6"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Branch Prediction Penalties and Branchless Code": {
+   "skills": [
+    "who-waits"
+   ],
+   "lessons": [
+    "40.6"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Multicore Coherence and the MESI False Sharing Trap": {
+   "skills": [
+    "several-cores"
+   ],
+   "lessons": [
+    "40.7"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Store Buffers, Memory Ordering, and Memory Barriers": {
+   "skills": [
+    "several-cores"
+   ],
+   "lessons": [
+    "40.7"
+   ]
+  },
+  "40-systems-architecture-and-memory.tex > Summary: Hardware-Conscious Algorithm Design": {
+   "skip": "summary of the chapter"
+  },
+  "41-compilers-from-source-to-silicon.tex > History and Overview": {
+   "skip": "pure history, nothing to practise"
+  },
+  "41-compilers-from-source-to-silicon.tex > Stage 1: Lexing --- From Character Streams to Tokens via Finite Automata": {
+   "skills": [
+    "longest-piece"
+   ],
+   "lessons": [
+    "41.1"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Maximal Munch Principle": {
+   "skills": [
+    "longest-piece"
+   ],
+   "lessons": [
+    "41.1"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Scanning via Deterministic Finite Automata": {
+   "skills": [
+    "longest-piece"
+   ],
+   "lessons": [
+    "41.1"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Stage 2: Parsing --- From Flat Tokens to an Abstract Syntax Tree": {
+   "skills": [
+    "one-tree"
+   ],
+   "lessons": [
+    "41.3"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Why Finite Automata Cannot Parse Code": {
+   "skills": [
+    "cannot-count"
+   ],
+   "lessons": [
+    "41.2"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Trap of Grammar Ambiguity": {
+   "skills": [
+    "one-tree"
+   ],
+   "lessons": [
+    "41.3"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Resolving Ambiguity: Recursive Descent and Operator Precedence Climbing": {
+   "skills": [
+    "one-tree"
+   ],
+   "lessons": [
+    "41.3"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Abstract Syntax Tree (AST)": {
+   "skills": [
+    "one-tree"
+   ],
+   "lessons": [
+    "41.3"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Stage 3: Semantic Analysis --- Scoped Symbol Tables and Type Lowering": {
+   "skills": [
+    "which-one-is-meant"
+   ],
+   "lessons": [
+    "41.4"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Scoped Symbol Tables as a Stack of Hash Tables": {
+   "skills": [
+    "which-one-is-meant"
+   ],
+   "lessons": [
+    "41.4"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Type Checking and Lowering": {
+   "skills": [
+    "which-one-is-meant"
+   ],
+   "lessons": [
+    "41.4"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Stage 4: Intermediate Representation, Control-Flow Graphs, and SSA Form": {
+   "skills": [
+    "one-name-one-value"
+   ],
+   "lessons": [
+    "41.5"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Three-Address Code and the Control-Flow Graph": {
+   "skills": [
+    "one-name-one-value"
+   ],
+   "lessons": [
+    "41.5"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Mutable Variable Dilemma and Static Single Assignment (SSA)": {
+   "skills": [
+    "one-name-one-value"
+   ],
+   "lessons": [
+    "41.5"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The \\texorpdfstring{$\\phi$}{Phi} (Phi) Function at Control-Flow Joins": {
+   "skills": [
+    "one-name-one-value"
+   ],
+   "lessons": [
+    "41.5"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Four Classic Optimizations Simplified by SSA": {
+   "skills": [
+    "same-result-less-work"
+   ],
+   "lessons": [
+    "41.6"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Stage 5: The Backend --- Instruction Selection, Liveness, and Register Allocation": {
+   "skills": [
+    "few-registers"
+   ],
+   "lessons": [
+    "41.7"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Liveness Analysis: Working Backward Through Time": {
+   "skills": [
+    "few-registers"
+   ],
+   "lessons": [
+    "41.7"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Register Interference Graph and Chaitin's Graph Coloring": {
+   "skills": [
+    "few-registers"
+   ],
+   "lessons": [
+    "41.7"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > The Emitted Machine Code": {
+   "skills": [
+    "few-registers",
+    "same-result-less-work"
+   ],
+   "lessons": [
+    "41.7",
+    "41.6"
+   ]
+  },
+  "41-compilers-from-source-to-silicon.tex > Summary: The Pipeline of Transformations": {
+   "skip": "a summary that only repeats the chapter"
+  },
+  "42-quantum-computing-from-the-ground-up.tex > A Single Qubit as a 2D Unit Vector": {
+   "skills": [
+    "arrow-and-shadow"
+   ],
+   "lessons": [
+    "42.1"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Unwrapping Dirac's notation": {
+   "skills": [
+    "arrow-and-shadow"
+   ],
+   "lessons": [
+    "42.1"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Real amplitudes on the 2D unit circle": {
+   "skills": [
+    "arrow-and-shadow"
+   ],
+   "lessons": [
+    "42.1"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Measurement and the Born Rule": {
+   "skills": [
+    "arrow-and-shadow"
+   ],
+   "lessons": [
+    "42.1"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Quantum Gates as Rotations and Reflections": {
+   "skills": [
+    "gates-as-mirrors"
+   ],
+   "lessons": [
+    "42.2"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Conservation of probability and unitary matrices": {
+   "skills": [
+    "gates-as-mirrors"
+   ],
+   "lessons": [
+    "42.2"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Elementary quantum gates": {
+   "skills": [
+    "gates-as-mirrors"
+   ],
+   "lessons": [
+    "42.2"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Tracing the Hadamard gate by hand: The Two-Coin-Flip experiment": {
+   "skills": [
+    "paths-that-cancel"
+   ],
+   "lessons": [
+    "42.3"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Multiple Qubits, Tensor Products, and Entanglement": {
+   "skills": [
+    "two-qubits"
+   ],
+   "lessons": [
+    "42.4"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Two qubits: A 4D vector space": {
+   "skills": [
+    "two-qubits"
+   ],
+   "lessons": [
+    "42.4"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > The CNOT Gate: Conditional interaction": {
+   "skills": [
+    "two-qubits"
+   ],
+   "lessons": [
+    "42.4"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Creating the Bell State: An entangled pair": {
+   "skills": [
+    "two-qubits"
+   ],
+   "lessons": [
+    "42.4"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > What entanglement does, and what it cannot do": {
+   "skills": [
+    "two-qubits"
+   ],
+   "lessons": [
+    "42.4"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Deutsch's Algorithm and the Phase-Kickback Trick": {
+   "skills": [
+    "one-question"
+   ],
+   "lessons": [
+    "42.5"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > The problem: Constant vs. balanced": {
+   "skills": [
+    "one-question"
+   ],
+   "lessons": [
+    "42.5"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > The quantum oracle and Phase Kickback": {
+   "skills": [
+    "one-question"
+   ],
+   "lessons": [
+    "42.5"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Tracing Deutsch's algorithm step-by-step": {
+   "skills": [
+    "one-question"
+   ],
+   "lessons": [
+    "42.5"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Grover's Search as 2D Plane Geometry": {
+   "skills": [
+    "turn-to-the-answer"
+   ],
+   "lessons": [
+    "42.6"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > The 2D Grover plane": {
+   "skills": [
+    "turn-to-the-answer"
+   ],
+   "lessons": [
+    "42.6"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Two reflections make a rotation": {
+   "skills": [
+    "turn-to-the-answer",
+    "gates-as-mirrors"
+   ],
+   "lessons": [
+    "42.6",
+    "42.2"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > How many steps to find the needle?": {
+   "skills": [
+    "turn-to-the-answer"
+   ],
+   "lessons": [
+    "42.6"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Shor's Algorithm, BQP Complexity, and Fault Tolerance": {
+   "skills": [
+    "find-the-period",
+    "what-stays-hard"
+   ],
+   "lessons": [
+    "42.7",
+    "42.8"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Shor's algorithm and the Quantum Fourier Transform": {
+   "skills": [
+    "find-the-period"
+   ],
+   "lessons": [
+    "42.7"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Does a quantum computer solve NP-complete problems?": {
+   "skills": [
+    "what-stays-hard"
+   ],
+   "lessons": [
+    "42.8"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > The Complexity Class BQP: Where Quantum Sits": {
+   "skills": [
+    "what-stays-hard"
+   ],
+   "lessons": [
+    "42.8"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Quantum Error Correction and the No-Cloning Theorem": {
+   "skills": [
+    "what-stays-hard"
+   ],
+   "lessons": [
+    "42.8"
+   ]
+  },
+  "42-quantum-computing-from-the-ground-up.tex > Summary": {
+   "skip": "a summary that only repeats the chapter"
+  }
+ }
+}

@@ -1,0 +1,122 @@
+// Chapter 32: geometry with the sign of one number.
+import { clamp, comma, dp, during, lesson, lg, link, mid, mix, now, plate, slide, step, upto, words } from './b-lib.js';
+
+const say = (g, s, o = {}) => mid(g, s, 200, 274, { size: 16, bold: true, c: 'yellow', ...o });
+const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const sg = (x, d = 0) => (Math.abs(x) < 0.5 * 10 ** -d ? '0' : dp(x, d));
+
+const turn = lesson('Which way does it bend?', [
+  'Walk from A to B, and then on to C. Do you turn left or right? We see it at once. A program has only the coordinates.',
+  'Draw two arrows from A: one to B, that is (5, 1), and one to C, that is (1, 4).',
+  'They span a slanted box. Its area is $5 \\cdot 4 - 1 \\cdot 1 = 19$: across times up, less up times across.',
+  'Now turn the arrow to C towards the other. The box gets flat, and on the line it is 0. Beyond it, the number is negative. So its sign says left or right.',
+  'There is no division. So a vertical line is no trouble, and with whole numbers nothing is ever rounded.',
+  'If B and C are exchanged, the sign changes. If we only begin at another corner, A, B, C or B, C, A, it stays the same.',
+  'Move C. Where is the number 0? And where does it keep its value?',
+], [slide('x', 'C across', -2, 7, 1), slide('y', 'C up', -3, 5, 4)], (g, at, v) => {
+  const k = now(at, 7), S = 26, X = (p) => [84 + p[0] * S, 176 - p[1] * S], A = [0, 0], B = [5, 1]; let C = [1, 4];
+  if (k === 0) C = [mix(1, 4, 0.5 - 0.5 * Math.cos(at(0) * 2 * Math.PI)), mix(4, -2, 0.5 - 0.5 * Math.cos(at(0) * 2 * Math.PI))]; if (k === 3) { const t = mix(Math.atan2(4, 1), -0.45, at(3)), l = Math.hypot(1, 4); C = [l * Math.cos(t), l * Math.sin(t)]; } if (k === 6) C = [Math.round(v.x), Math.round(v.y)];
+  if (k === 4) { [['steepness', '3 / 0', 'not possible', 'red'], ['turn number', '0 · 2 − 3 · 4 = −12', 'a right turn', 'green']].forEach(([a, b, c, h], i) => { const o = step(at(4), i, 2), y = 80 + i * 100; g.line([[50, 210], [50, 60]], { c: 'blue', w: 4 }); g.arrow([50, 210], [50, 58], { c: 'blue', w: 4 }); g.arrow([50, 210], [130, 165], { c: 'pink', w: 4 }); words(g, a, 160, y - 24, { c: 'soft', size: 14, o }); words(g, b, 160, y, { size: 19, o }); words(g, c, 160, y + 24, { size: 15, c: h, o }); }); mid(g, '(0, 3)', 60, 42, { c: 'blue', size: 14 }); mid(g, '(4, 2)', 118, 148, { c: 'pink', size: 14 }); return; }
+  const n = cross(A, B, C), col = Math.abs(n) < 0.3 ? 'soft' : n > 0 ? 'green' : 'red', o = k === 2 || k === 6 ? at(k) : k > 2 ? 1 : 0;
+  if (k === 5) { const t = at(5), i = Math.min(2, Math.floor(t * 3)), L = [[A, B, C, 'A, B, C: 19'], [A, C, B, 'A, C, B: −19'], [B, C, A, 'B, C, A: 19']][i], c = i === 1 ? 'red' : 'green'; g.poly([A, B, C].map(X), { c, fill: 0.2, w: 1 }); const f = clamp((t * 3 - i) * 1.5) * 3; [[0, 1], [1, 2], [2, 0]].forEach(([p, q], j) => link(g, X(L[p]), X(L[q]), { r: 14, c, w: 4, o: clamp(f - j) })); [['A', A], ['B', B], ['C', C]].forEach(([s, p]) => g.node(s, X(p), { c: 'blue', r: 13, size: 14 })); say(g, L[3], { c }); return; }
+  if (k === 0) { g.arrow(X(A), X(B), { c: 'blue', w: 4 }); link(g, X(B), X(C), { r: 13, c: col, w: 4 }); [['A', A], ['B', B], ['C', C]].forEach(([s, p]) => g.node(s, X(p), { c: 'blue', r: 13, size: 14 })); say(g, Math.abs(n) < 0.9 ? 'straight on' : n > 0 ? 'left' : 'right', { c: col }); return; }
+  if (o) g.poly([A, B, [B[0] + C[0], B[1] + C[1]], C].map(X), { c: col, fill: 0.25 * o, w: 1.2, o }); g.arrow(X(A), X(B), { c: 'blue', w: 4, upto: k === 1 ? step(at(1), 0, 2) : 1 }); g.arrow(X(A), X(C), { c: 'pink', w: 4, o: k === 1 ? step(at(1), 1, 2) : 1 }); g.dot(X(A), { c: 'ink', r: 5 }); mid(g, 'A', X(A)[0] - 14, X(A)[1] + 12, { size: 15 }); mid(g, 'B', X(B)[0] + 14, X(B)[1], { size: 15, c: 'blue' }); const Q = X(C), l = Math.hypot(...C) || 1; mid(g, 'C', Q[0] + (14 * C[0]) / l, Q[1] - (14 * C[1]) / l, { size: 15, c: 'pink' });
+  if (k === 1) say(g, '(5, 1) and (1, 4)', { o: at(1) }); if (k === 2) say(g, '5 · 4 − 1 · 1 = 19', { c: 'green', o: at(2) }); if (k === 3) say(g, `${sg(n)}: ${Math.abs(n) < 0.5 ? 'on the line' : n > 0 ? 'left' : 'right'}`, { c: col }); if (k === 6) say(g, `5 · ${C[1] < 0 ? `(−${-C[1]})` : C[1]} − 1 · ${C[0] < 0 ? `(−${-C[0]})` : C[0]} = ${sg(n)}`, { c: col });
+});
+
+const straddle = lesson('Two questions, both ways', [
+  'Do two segments meet? Lengthen AB to a whole line. C lies on one side of it and D on the other. So CD crosses this line.',
+  'That isn’t enough. Here too C and D are on different sides, but CD crosses the line beyond B. The segments don’t meet.',
+  'So ask the other way round as well: are A and B on different sides of the line CD? Here they are not.',
+  'If both answers are yes, they meet. For each segment crosses the other’s line, and two lines have only one point in common.',
+  'Each “which side?” is one turn number. So four of them settle it, and nobody has to work out where they meet.',
+  'If one of the four is 0, a point lies on the other line. Then look whether it lies between the ends: do the segments touch, or not?',
+  'Move the lower end of CD. When do all signs change over?',
+], [slide('x', 'D across', 0, 10, 3, 0.5, (x) => dp(x))], (g, at, v) => {
+  const k = now(at, 7), X = (p) => [40 + p[0] * 32, 236 - p[1] * 28], A = [1, 3], B = [6, 5]; let C = [3, 7.4], D = [4, 1];
+  if (k === 1) { C = [mix(3, 8.4, during(at(1), 0, 0.6)), 7.4]; D = [mix(4, 9, during(at(1), 0, 0.6)), 2.4]; } if (k === 2) { C = [8.4, 7.4]; D = [9, 2.4]; } if (k === 5) { C = [3, 7.4]; D = [mix(4, 3.5, 0), mix(1, 4, during(at(5), 0, 0.45))]; if (at(5) > 0.5) { const t = during(at(5), 0.5, 0.95); C = [mix(3, 8, t), 7.4]; D = [mix(3.5, 8.5, t), mix(4, 6, t)]; } } if (k === 6) { C = [3, 7.4]; D = [mix(4, v.x, at(6)), 1]; }
+  const ext = (p, q, c, o) => { const d = [q[0] - p[0], q[1] - p[1]], a = [p[0] - d[0] * 2, p[1] - d[1] * 2], b = [q[0] + d[0] * 2, q[1] + d[1] * 2]; const clip = (s) => { let lo = 0, hi = 1; [[0, -0.9, 11], [1, 0.1, 8.1]].forEach(([i, m, M]) => { const dd = b[i] - a[i]; if (Math.abs(dd) < 1e-9) return; const [u, w] = [(m - a[i]) / dd, (M - a[i]) / dd].sort((x, y) => x - y); lo = Math.max(lo, u); hi = Math.min(hi, w); }); const f = s ? hi : lo; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }; g.line([X(clip(0)), X(clip(1))], { c, w: 1.5, dash: true, o }); };
+  const n = [cross(A, B, C), cross(A, B, D), cross(C, D, A), cross(C, D, B)], one = n[0] * n[1] < 0, two = n[2] * n[3] < 0; if (k !== 2) ext(A, B, 'blue', k === 0 ? at(0) : 1); if (k >= 2 && k !== 5) ext(C, D, 'pink', k === 2 ? at(2) : 1);
+  g.line([X(A), X(B)], { c: 'blue', w: 5 }); g.line([X(C), X(D)], { c: 'pink', w: 5 }); const tag = (s, p, c, side) => { g.node(s, X(p), { c: side === undefined ? c : side > 1e-9 ? 'green' : side < -1e-9 ? 'red' : 'yellow', r: 12, size: 13 }); }; const f = (i) => (k === 0 || k === 1 ? (i < 2 ? n[i] : undefined) : k === 2 ? (i < 2 ? undefined : n[i]) : n[i]); tag('A', A, 'blue', f(2)); tag('B', B, 'blue', f(3)); tag('C', C, 'pink', f(0)); tag('D', D, 'pink', f(1));
+  if (k === 4) { const w = [['A, B, C', n[0]], ['A, B, D', n[1]], ['C, D, A', n[2]], ['C, D, B', n[3]]]; w.forEach(([s, x], i) => words(g, `${s}: ${x > 0 ? '+' : '−'}`, 292, 150 + i * 24, { size: 16, c: x > 0 ? 'green' : 'red', o: step(at(4), i, 4) })); }
+  say(g, k === 0 ? 'C and D: different sides' : k === 1 ? 'different sides, and yet they miss' : k === 2 ? 'A and B: the same side' : k === 5 ? (at(5) < 0.5 ? 'D on the line, between A and B' : 'D on the line, but beyond B') : one && two ? 'both yes: they meet' : `C, D: ${one ? 'yes' : 'no'}. A, B: ${two ? 'yes' : 'no'}`, { c: k === 1 || k === 2 || (k === 5 && at(5) >= 0.5) || (k === 6 && !(one && two)) ? 'red' : 'green', o: k > 4 ? 1 : at(k) });
+});
+
+const SEG = { A: [[20, 50], [290, 80]], B: [[45, 105], [150, 100]], C: [[70, 170], [285, 44]], D: [[95, 222], [260, 196]], E: [[180, 236], [300, 160]] };
+const hgt = ([a, b], x) => mix(a[1], b[1], (x - a[0]) / (b[0] - a[0]));
+const line = lesson('A line that sweeps', [
+  'Do any two of these segments cross? With 5 there are 10 pairs to test. With 100,000 there are 5 thousand million.',
+  'So push a vertical line from left to right. At each moment it cuts a few segments, in an order from top to bottom.',
+  'Just before two segments cross, there is nothing between them. So they must be neighbours in this order first.',
+  'So only neighbours are tested. When a segment begins, test it with the one above and the one below.',
+  'When one ends, the two around it become neighbours. So test those. Here B ends, and A and C are found, long before the line gets there.',
+  'With $n$ segments there are $2n$ ends. Each costs a few steps in a balanced tree and at most two tests. So about $n \\lg n$ in all.',
+  'Move the line. Which segments are neighbours, and when does the order change?',
+], [slide('x', 'line', 20, 300, 120, 5)], (g, at, v) => {
+  const k = now(at, 7);
+  if (k === 5) { [[1000, 'n = 1,000'], [100000, 'n = 100,000']].forEach(([n, s], i) => { const a = (n * (n - 1)) / 2, b = n * lg(n), y = 40 + i * 120, o = step(at(5), i, 2); words(g, s, 30, y, { size: 16, bold: true, o }); [[a, 'red', 'all pairs'], [b, 'green', 'n lg n']].forEach(([x, c, t], j) => { g.rect(30, y + 16 + j * 34, (lg(x) / 33) * 180, 24, { c, fill: 0.4, w: 1, o }); words(g, `${t}: ${comma(x)}`, 40 + (lg(x) / 33) * 180, y + 28 + j * 34, { size: 13, c, o }); }); }); return; }
+  const x = k === 0 ? -9 : k === 1 ? mix(20, 160, at(1)) : k === 2 ? mix(160, 232, at(2)) : k === 3 ? mix(20, 72, at(3)) : k === 4 ? mix(72, 151, during(at(4), 0, 0.6)) : k === 6 ? mix(20, v.x, at(6)) : 0, on = Object.keys(SEG).filter((s) => SEG[s][0][0] <= x && x < SEG[s][1][0]).sort((p, q) => hgt(SEG[p], x) - hgt(SEG[q], x));
+  const pairs = Object.keys(SEG).flatMap((a, i, L) => L.slice(i + 1).map((b) => [a, b])), hot = k === 0 ? pairs[Math.min(9, Math.floor(at(0) * 10))] : k === 2 ? ['A', 'C'] : k === 3 && at(3) > 0.95 ? ['B', 'C'] : k === 4 && at(4) > 0.55 ? ['A', 'C'] : [];
+  Object.entries(SEG).forEach(([s, [a, b]]) => { const c = hot.includes(s) ? 'yellow' : on.includes(s) ? 'blue' : 'soft'; g.line([a, b], { c, w: hot.includes(s) ? 5 : 3 }); mid(g, s, a[0] - 11, a[1], { size: 14, c }); }); if (k > 0) g.line([[x, 16], [x, 252]], { c: 'orange', w: 3 });
+  if (k === 2 || (k === 4 && at(4) > 0.7)) g.circle([233.5, 73.7], 12, { c: 'red', w: 3 }); if (k > 0) { words(g, 'on the line', 316, 24, { size: 13, c: 'soft' }); on.forEach((s, i) => { g.dot([x, hgt(SEG[s], x)], { c: 'orange', r: 5 }); g.node(s, [352, 56 + i * 40], { c: hot.includes(s) ? 'yellow' : 'blue', r: 15, size: 15 }); }); }
+  say(g, k === 0 ? `pair ${Math.min(10, Math.floor(at(0) * 10) + 1)} of 10` : k === 3 ? (at(3) > 0.95 ? 'C begins: test C with B' : 'wait for a segment to begin') : k === 4 ? (at(4) > 0.55 ? 'B has ended: test A with C' : 'B lies between A and C') : k === 2 ? 'A and C are neighbours' : on.length ? on.join(', ') : 'nothing', { size: 15 });
+});
+
+const NAIL = [[60, 150], [110, 60], [130, 190], [170, 120], [210, 45], [215, 225], [250, 150], [300, 90], [330, 190], [285, 215], [150, 80]];
+const WRAP = (() => { const out = [0]; let p = 0; do { let q = p === 0 ? 1 : 0; NAIL.forEach((r, i) => { if (i !== p && cross(NAIL[p], NAIL[q], r) > 0) q = i; }); p = q; out.push(p); } while (p !== 0); return out; })();
+const wrapping = lesson('Wrapping and sorting', [
+  'There is another way to the band. Stand at the leftmost nail, it is surely a corner. Which corner is next?',
+  'Take any nail as a guess. Then go through all the others. If one lies on the outer side of the ray, take that one instead.',
+  'After one pass no nail is left outside. So this ray is an edge of the band. Go to its end, and do the same there.',
+  'So each corner costs one pass through all $n$ nails. With $h$ corners that is $n \\cdot h$ steps: quick if there are few corners, and $n^2$ if all lie on a circle.',
+  'Could a band be found much faster than sorting? Take any numbers $x$, and put a nail at $(x, x^2)$ for each.',
+  'All of them lie on a bowl. So the band touches each one, and runs along the bowl from left to right. It has sorted them. So no: finding bands is as hard as sorting.',
+  '1,024 nails. Choose the number of corners. Which method is faster?',
+], [slide('h', 'corners', 3, 30, 6)], (g, at, v) => {
+  const k = now(at, 7), pts = NAIL.map((p) => [p[0], p[1]]);
+  if (k === 6) { const h = Math.round(v.h), a = 1024 * h, b = 10240; [['wrapping', a, `1,024 · ${h}`], ['sorting first', b, '1,024 · 10']].forEach(([s, x, t], i) => { const win = x <= Math.min(a, b), y = 60 + i * 96; words(g, `${s}: ${t} = ${comma(x)}`, 30, y, { size: 16 }); g.rect(30, y + 16, (x / 30720) * 340 * Math.max(0.02, at(6)), 28, { c: win ? 'green' : 'red', fill: 0.45, w: 1.5 }); }); say(g, h < 10 ? 'wrapping is faster' : h === 10 ? 'the same' : 'sorting is faster'); return; }
+  if (k >= 4) { const xs = [2, -3, 1, 4, -1, 3], X = (x, y) => [180 + x * 38, 236 - y * 12.5]; g.line(upto(61).map((i) => { const x = mix(-3.6, 4.15, i / 60); return X(x, x * x); }), { c: 'soft', w: 1.5, o: k === 4 ? at(4) : 0.6 }); const L = [...xs].sort((a, b) => a - b); if (k === 5) L.slice(1).forEach((x, i) => g.line([X(L[i], L[i] ** 2), X(x, x * x)], { c: 'orange', w: 4, upto: clamp(at(5) * 5.5 - i) })); xs.forEach((x, i) => { const o = k === 4 ? step(at(4), i, 6) : 1, p = X(x, x * x); g.dot(p, { c: 'yellow', r: 6, o }); mid(g, x < 0 ? `−${-x}` : x, p[0], 253, { size: 14, o, c: 'yellow' }); }); say(g, k === 4 ? '2, −3, 1, 4, −1, 3' : L.slice(0, Math.max(1, Math.ceil(at(5) * 5.5) + (at(5) > 0 ? 1 : 0))).map((x) => (x < 0 ? `−${-x}` : x)).join(', '), { c: k === 5 ? 'green' : 'yellow' }); return; }
+  const E = WRAP.length - 1, done = k < 2 ? 0 : k === 2 ? at(2) * 1.99 : at(3) * E, cur = Math.min(E - 1, Math.floor(done)); let i = -1, q = 5;
+  if (k === 1) { i = Math.min(NAIL.length, Math.floor(at(1) * (NAIL.length + 0.99))); upto(i).forEach((j) => { if (j && cross(NAIL[0], NAIL[q], NAIL[j]) > 0) q = j; }); g.arrow(NAIL[0], NAIL[q], { c: 'orange', w: 4 }); if (i < NAIL.length && i) g.line([NAIL[0], NAIL[i]], { c: 'soft', w: 2, dash: true }); }
+  if (k > 1) upto(E).forEach((e) => { const f = clamp(done - e); if (f > 0) g.line([NAIL[WRAP[e]], NAIL[WRAP[e + 1]]], { c: 'green', w: 4, upto: f }); }); if (k === 2 && done < 1) NAIL.forEach((p, j) => { if (j && j !== WRAP[1]) g.line([NAIL[0], p], { c: 'soft', w: 1, o: 0.6 }); });
+  pts.forEach((p, j) => g.dot(p, { c: j === 0 ? 'yellow' : k > 1 && WRAP.slice(0, cur + 1).includes(j) ? 'green' : k === 1 && j === q ? 'orange' : 'blue', r: k === 0 && j === 0 ? 5 + 5 * at(0) : 7 })); if (k === 3) say(g, `${Math.min(E, Math.floor(done) + (done % 1 ? 1 : 0))} corners, ${Math.min(E, Math.ceil(done))} · 11 = ${Math.min(E, Math.ceil(done)) * 11} steps`); if (k === 1) say(g, i >= NAIL.length ? 'nothing left outside' : 'the best so far', { c: 'orange' }); if (k === 0) say(g, 'the leftmost nail', { o: at(0) });
+});
+
+const CLOUD = [[25, 60], [60, 180], [95, 105], [130, 215], [150, 40], [172, 140], [188, 214], [214, 150], [222, 78], [252, 30], [280, 196], [310, 110], [350, 60], [365, 220]];
+const strip = lesson('Only seven neighbours', [
+  'Which two points are closest? Comparing all pairs takes about $n^2/2$ steps. So divide: a vertical line, with half of the points on each side.',
+  'Solve both halves in the same way. The smaller of the two distances is $\\delta$. Only a pair across the line can still be closer.',
+  'Such a pair has both points less than $\\delta$ from the line. So only look into this strip.',
+  'But all points could lie in the strip. So go up in it by height. A partner of $p$ must be less than $\\delta$ higher: it lies in this box.',
+  'Cut the box into 8 squares with the side $\\delta/2$. Their diagonal is about $0.71\\,\\delta$. So no square holds two points, for points on one side are at least $\\delta$ apart.',
+  'So at most 8 points are in the box, and $p$ is one of them. It is enough to compare each point with the next 7 by height.',
+  'So joining costs $n$ steps, as in merge sort: $n \\lg n$ in all. But sort by height only once, at the start. Sorting again in each call costs a further factor $\\lg n$.',
+  'Move the line’s strip. How many points are still in question?',
+], [slide('d', 'δ', 10, 120, 50, 5)], (g, at, v) => {
+  const k = now(at, 8), M = 200;
+  if (k === 3 || k === 4 || k === 5) { const D = 92, y0 = 232, x0 = 200 - D; g.line([[200, 12], [200, 252]], { c: 'yellow', w: 2 }); g.rect(x0 - 0, 12, 2 * D, 240, { c: 'soft', fill: 0.05, w: 1 }); g.rect(x0, y0 - D, 2 * D, D, { c: 'green', fill: 0.12, w: 2.5, o: k === 3 ? at(3) : 1 }); if (k > 3) { upto(8).forEach((i) => { const o = k === 4 ? step(at(4), i, 10) : 1, x = x0 + (i % 4) * (D / 2), y = y0 - D + Math.floor(i / 4) * (D / 2); g.rect(x, y, D / 2, D / 2, { c: i % 4 < 2 ? 'blue' : 'pink', fill: 0.18, w: 1.5, o }); }); if (k === 4) { g.line([[x0, y0], [x0 + D / 2, y0 - D / 2]], { c: 'orange', w: 4, o: during(at(4), 0.8, 1) }); words(g, '0.71 δ', 22, y0 - 18, { c: 'orange', size: 15, o: during(at(4), 0.8, 1) }); } }
+    mid(g, 'δ', x0 + D / 2, y0 + 14, { size: 16 }); mid(g, 'δ', 200 + D / 2, y0 + 14, { size: 16 }); mid(g, 'δ', 200 + D + 14, y0 - D / 2, { size: 16 }); g.node('p', [176, y0], { c: 'yellow', r: 11, size: 14 }); const Q = [[118, 198], [122, 150], [172, 146], [226, 224], [270, 206], [214, 148], [282, 152]]; if (k === 5) Q.forEach((p, i) => { const o = step(at(5), i, 7); link(g, [176, y0], p, { r: 11, c: 'soft', o }); g.node(i + 1, p, { c: p[0] < 200 ? 'blue' : 'pink', r: 11, size: 13, o }); }); if (k === 3) { g.dot([228, 180], { c: 'pink', r: 7, o: at(3) }); g.dot([160, 90], { c: 'blue', r: 7 }); g.dot([240, 50], { c: 'pink', r: 7 }); words(g, 'too high', 300, 50, { c: 'soft', size: 13 }); } return; }
+  if (k === 6) { upto(4).forEach((l) => { const n = 2 ** l, w = 340 / n, o = step(at(6), l, 4); upto(n).forEach((i) => g.rect(30 + i * w + 2, 24 + l * 50, w - 4, 32, { c: 'blue', fill: 0.25, w: 1.2, o })); }); say(g, 'n on each level, lg n levels', { o: at(6) }); return; }
+  const near = (L) => { let b = [1e9]; L.forEach((p, i) => L.slice(i + 1).forEach((q) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < b[0]) b = [d, p, q]; })); return b; }, lo = near(CLOUD.filter((p) => p[0] < M)), hi = near(CLOUD.filter((p) => p[0] > M)), dl = Math.min(lo[0], hi[0]), d = k === 7 ? v.d * at(7) : dl;
+  if (k === 2 || k === 7) g.rect(M - d, 14, 2 * d, 238, { c: 'yellow', fill: 0.12 * (k === 2 ? at(2) : 1), w: 1, o: k === 2 ? at(2) : 1 }); g.line([[M, 14], [M, 252]], { c: 'yellow', w: 3, upto: k === 0 ? at(0) : 1 }); if (k === 1 || k === 2) [lo, hi].forEach((b, i) => { const o = k === 1 ? step(at(1), i, 3) : 1; g.line([b[1], b[2]], { c: b[0] === dl ? 'green' : 'soft', w: 4, o }); });
+  let c = 0; CLOUD.forEach((p) => { const inn = Math.abs(p[0] - M) < d && (k === 2 || k === 7); if (inn) c++; g.dot(p, { c: inn ? 'yellow' : p[0] < M ? 'blue' : 'pink', r: 7, o: (k === 2 || k === 7) && !inn ? 0.4 : 1 }); }); say(g, k === 0 ? '7 points on each side' : k === 1 ? 'green: the smaller distance δ' : `${c} of 14 points`, { o: k === 7 ? 1 : at(k) });
+});
+
+const beyond = lesson('Out of the plane', [
+  'Computers round. Then a point almost on a line can be called left one time and right the next, and the band ties itself in knots. So work exactly when the number is near 0.',
+  'In space three points always lie in one plane. So the question is new: on which side of the plane is the fourth?',
+  'Again the sign of one number answers, now a $3 \\times 3$ determinant: the volume of a slanted box. If it is 0, all four lie in one plane.',
+  'In the plane a band round $n$ points has at most $n$ edges. In 4 dimensions the skin can have about $n^2$ faces, in 10 about $n^5$. Just writing it down takes too long.',
+  'On a globe, a straight way is an arc. London to Tokyo runs past the Arctic. So maps and flight routes need other formulas.',
+  'These tests are at work everywhere: do two wires on a chip touch? Does the robot’s arm hit something? Is the van inside the zone?',
+  'Choose the number of dimensions. What happens when the points double?',
+], [slide('d', 'dimensions', 2, 12, 4)], (g, at, v) => {
+  const k = now(at, 7);
+  if (k === 0) { g.line([[30, 220], [370, 60]], { c: 'blue', w: 3 }); const t = at(0) * 6, i = Math.floor(t), P = [204 + 3 * Math.sin(i * 2.4), 138 + 7 * Math.sin(i * 3.1 + 0.6)], L = i % 2; g.dot([204, 138], { c: 'soft', r: 4 }); g.circle([204, 138], 22, { c: 'soft', w: 1.5, dash: true }); g.dot(P, { c: L ? 'green' : 'red', r: 7 }); mid(g, L ? 'left' : 'right', 204, 100, { size: 20, bold: true, c: L ? 'green' : 'red' }); say(g, 'rounded once this way, once that way', { size: 15 }); return; }
+  if (k === 1 || k === 2) { const Z = (p) => [150 + p[0] * 60 - p[1] * 34, 148 + p[0] * 14 + p[1] * 22 - p[2] * 42], t = at(k), z = k === 1 ? 1.3 * Math.cos(t * Math.PI) : 1.9, D = [1.2, 0.9, z], c = Math.abs(z) < 0.15 ? 'yellow' : z > 0 ? 'green' : 'red'; const pl = [[-1, -0.8, 0], [3.2, -0.8, 0], [3.2, 2.2, 0], [-1, 2.2, 0]].map(Z); g.poly(pl, { c: 'blue', fill: 0.18, w: 1 }); if (k === 2) { const u = [2, 0, 0], w = [0, 1.6, 0], a = (...L) => L.reduce((s, p) => s.map((x, i) => x + p[i]), [0, 0, 0]), F = [[a(), a(u), a(u, w), a(w)], [a(), a(u), a(u, D), a(D)], [a(D), a(u, D), a(u, w, D), a(w, D)], [a(w), a(u, w), a(u, w, D), a(w, D)]]; F.forEach((f, i) => g.poly(f.map(Z), { c, fill: 0.1, w: 1.5, o: step(t, i, 4) })); } [['A', [0, 0, 0]], ['B', [2, 0, 0]], ['C', [0, 1.6, 0]]].forEach(([s, p]) => g.node(s, Z(p), { c: 'blue', r: 12, size: 13 })); g.line([Z([D[0], D[1], 0]), Z(D)], { c, w: 2, dash: true }); g.node('D', Z(D), { c, r: 12, size: 13 }); say(g, k === 1 ? (c === 'yellow' ? 'in the plane: 0' : z > 0 ? 'on this side: +' : 'on the other side: −') : 'the volume of this box, with a sign', { c }); return; }
+  if (k === 4) { const M = [200, 140], R = 108; g.circle(M, R, { c: 'blue', w: 2, fill: 0.12 }); [0.35, 0.7].forEach((s) => g.line(upto(41).map((i) => { const a = (i / 40) * Math.PI * 2; return [M[0] + R * Math.cos(a) * Math.sqrt(1 - s * s), M[1] - R * s + 14 * Math.sin(a) * Math.sqrt(1 - s * s)]; }), { c: 'soft', w: 1, o: 0.6 })); const a = [118, 92], b = [288, 96]; g.line([a, b], { c: 'soft', w: 2, dash: true }); g.line(upto(41).map((i) => { const s = i / 40; return [mix(a[0], b[0], s), mix(a[1], b[1], s) - 4 * 46 * s * (1 - s)]; }), { c: 'yellow', w: 4, upto: at(4) }); g.dot(a, { c: 'ink', r: 6 }); g.dot(b, { c: 'ink', r: 6 }); plate(g, 'London', 98, 112, { size: 14 }); plate(g, 'Tokyo', 300, 116, { size: 14 }); say(g, 'yellow: the shortest way', { o: at(4) }); return; }
+  if (k === 5) { const o = (i) => step(at(5), i, 3); g.line([[40, 60], [110, 60], [110, 110], [180, 110]], { c: 'orange', w: 5, o: o(0) }); g.line([[70, 30], [70, 130]], { c: 'blue', w: 5, o: o(0) }); g.circle([70, 60], 13, { c: 'red', w: 3, o: o(0) }); mid(g, 'two wires', 104, 156, { size: 15, o: o(0) }); g.line([[230, 130], [262, 70], [330, 56]], { c: 'green', w: 7, o: o(1) }); g.dot([262, 70], { c: 'soft', r: 7, o: o(1) }); g.poly([[338, 84], [372, 96], [362, 128], [330, 122]], { c: 'red', fill: 0.3, w: 2, o: o(1) }); mid(g, 'arm and obstacle', 300, 156, { size: 15, o: o(1) }); g.poly([[150, 190], [230, 178], [262, 220], [206, 250], [140, 236]], { c: 'yellow', fill: 0.15, w: 2, o: o(2) }); g.dot([200, 214], { c: 'green', r: 7, o: o(2) }); g.dot([286, 200], { c: 'red', r: 7, o: o(2) }); mid(g, 'inside or outside', 200, 272, { size: 15, o: o(2) }); return; }
+  if (k === 3) { [[2, 100, 'n = 100'], [4, 1e4, '100² = 10,000'], [6, 1e6, '100³ = 1,000,000'], [10, 1e10, '100⁵ = 10,000,000,000']].forEach(([d, x, s], i) => { const o = step(at(3), i, 4), y = 40 + i * 58; words(g, `${d} dimensions`, 20, y, { size: 15, o }); g.rect(140, y - 13, Math.log10(x) * 9, 26, { c: i > 2 ? 'red' : 'blue', fill: 0.45, w: 1.5, o }); words(g, s, 150 + Math.log10(x) * 9, y, { size: 14, o }); }); return; }
+  const d = Math.round(v.d), e = Math.floor(d / 2); upto(11).forEach((i) => { const D = i + 2, h = Math.floor(D / 2) * 32 * during(at(6), 0, 0.6), x = 26 + i * 33; g.rect(x, 232 - h, 26, h, { c: D === d ? 'yellow' : 'soft', fill: 0.4, w: 1 }); mid(g, D, x + 13, 246, { size: 13, c: D === d ? 'yellow' : 'soft' }); }); say(g, `d = ${d}: up to 2${['', '', '²', '³', '⁴', '⁵', '⁶'][e]} = ${2 ** e} times as many faces`);
+});
+export default { 32.1: turn, 32.2: straddle, 32.3: line, 32.4: wrapping, 32.5: strip, 32.6: beyond };

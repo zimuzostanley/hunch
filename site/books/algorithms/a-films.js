@@ -1,0 +1,22 @@
+// Which lesson teaches each first-pass skill of chapters 1 to 21.
+export const FILM_A = {
+  'binary-search-trace': '1', 'search-bug': '1', 'break-even': '1.5',
+  'insertion-count': '2', 'loop-invariant': '1.1',
+  'growth-order': '3.6', 'loop-count': '3.4', 'witness': '3.1',
+  'master': '4.3', 'recursion-tree': '4.6', 'combine-step': '4.4',
+  'indicators': '5.3', 'shuffle': '5.4', 'coupon': '5.5',
+  'heapify': '6.2', 'priority-queue': '6.1', 'partition': '7.2', 'quicksort-comparisons': '7',
+  'decision-tree': '8', 'counting-radix': '8.3', 'bucket-sort': '8.5',
+  'quickselect': '9.3', 'selection-cost': '9.2',
+  'addresses': '10.1', 'stacks-queues': '10.2',
+  'probing': '11.4', 'chaining-load': '11.2', 'universal': '11.5',
+  'bst-operations': '12.3', 'random-bst': '12.5',
+  'rb-insert': '13.3', 'rb-bounds': '13.2',
+  'order-statistics': '14.1', 'interval-tree': '14.4',
+  'lcs': '15.5', 'interval-dp': '15.4', 'one-row-dp': '15.7',
+  'activity-selection': '16', 'huffman': '16.5', 'greedy-fails': '16.2', 'exchange': '16.8',
+  'btree-size': '18.3', 'btree-updates': '18.6',
+  'union-by-rank': '19.7', 'union-cost': '19.2',
+  'consolidate': '20.2', 'fibonacci-degree': '20.5', 'high-low': '21.2', 'veb-recurrence': '21.3',
+  'binary-counter': '17.2', 'multipop': '17.4', 'table-doubling': '17.6',
+};

@@ -41,8 +41,11 @@ export const nth = (n) => ['', 'first', 'second', 'third', 'fourth', 'fifth'][n]
 // ---------- Problems. Answers that aren't exact to 2 decimal places say so.
 export const exact = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-7;
 export const tidy = (x) => (exact(x) ? round(x, 2) : x);
-export const N = (ask, answer, steps, more = {}) => ({ kind: 'num', ask: ask + (exact(answer) || more.near ? '' : ' Give your answer to 2 decimal places.'), answer: more.near ? answer : tidy(answer), ...(exact(answer) ? {} : { near: 0.015 }), steps, ...more });
-export const F = (ask, fields, steps, more = {}) => { const ok = fields.every(([, x]) => exact(x)); return { kind: 'nums', ask: ask + (ok ? '' : ' Give each answer to 2 decimal places.'), fields: fields.map(([label, x]) => ({ label, answer: tidy(x), ...(exact(x) ? {} : { near: 0.015 }) })), steps, ...more }; };
+/** How many decimal places to ask for: 2, and more when an answer is so small that 2 would let a wrong one pass. */
+export const places = (xs) => { const low = Math.min(...xs.filter((x) => !exact(x)).map(Math.abs)); let k = 2; while (k < 7 && low < 10 ** (1 - k)) k++; return k; };
+const margin = (k) => Number(`1.5e-${k}`), sharp = (steps, k, said) => { const say = said.filter(([, x]) => !steps.some((s) => s.includes(x))).map(([label, x]) => `${label}${x}`); return k < 3 || !say.length ? steps : [...steps.slice(0, 5), ...(steps.length > 5 ? [`${steps.slice(5).join('. ')}. To ${k} decimal places: ${say.join(', ')}`] : [`To ${k} decimal places: ${say.join(', ')}`])]; };
+export const N = (ask, answer, steps, more = {}) => { if (more.near || exact(answer)) return { kind: 'num', ask, answer: more.near ? answer : tidy(answer), steps, ...more }; const k = places([answer]); return { kind: 'num', ask: `${ask} Give your answer to ${k} decimal places.`, answer, near: margin(k), steps: sharp(steps, k, [['', answer.toFixed(k)]]), ...more }; };
+export const F = (ask, fields, steps, more = {}) => { const ok = fields.every(([, x]) => exact(x)), k = ok ? 2 : places(fields.map(([, x]) => x)); return { kind: 'nums', ask: ask + (ok ? '' : ` Give each answer to ${k} decimal places.`), fields: fields.map(([label, x]) => ({ label, answer: tidy(x), ...(exact(x) ? {} : { near: Math.abs(x) < 1 ? margin(k) : 0.015 }) })), steps: ok ? steps : sharp(steps, k, fields.filter(([, x]) => !exact(x)).map(([label, x]) => [`${label} is `, x.toFixed(Math.abs(x) < 1 ? k : 2)])), ...more }; };
 export const xs = (x, names = X) => x.map((a, i) => [`$${names[i]}$`, a]);
 
 // ---------- Chapters 1 to 5: vectors and machines

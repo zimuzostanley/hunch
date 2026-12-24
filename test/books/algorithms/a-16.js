@@ -1,0 +1,55 @@
+// Checks for the third pass, chapter 16. All sets, all payments, all trees and all orders are tried out.
+import assert from 'node:assert/strict';
+import { only, ordered, read } from './a-01.js';
+import { add, grab, ints, judgeFlaw, perm, plain, rows, sorted, upto } from './kit.js';
+
+const subsets = (n) => upto(2 ** n).map((m) => upto(n).filter((i) => (m >> i) & 1));
+const clash = (a, b) => Math.max(a[0], b[0]) < Math.min(a[1], b[1]);
+const most = (A, v = A.map(() => 1)) => Math.max(...subsets(A.length).filter((s) => s.every((i) => s.every((j) => i === j || !clash(A[i], A[j])))).map((s) => add(s.map((i) => v[i]))));
+/** Takes one at a time from those that still fit, the smallest key first. */
+const again = (A, key) => { let left = upto(A.length); const out = []; while (left.length) { const m = left.reduce((a, b) => { const p = key(a), q = key(b); return q < p || (q === p && A[b][1] < A[a][1]) ? b : a; }); out.push(m); left = left.filter((i) => i !== m && !clash(A[i], A[m])); } return out; };
+const pay = (cs, top) => { const need = [0]; for (let n = 1; n <= top; n++) need.push(1 + Math.min(...cs.filter((c) => c <= n).map((c) => need[n - c]))); return need; };
+const largest = (cs, n) => { let k = 0; while (n) { n -= Math.max(...cs.filter((c) => c <= n)); k++; } return k; };
+/** All shapes of code trees with n leaves, as depth lists, once each up to order. */
+const shapes = (n) => { const S = new Map(), go = (L) => { const k = L.join(); if (S.has(k) || L.length > n) return; S.set(k, L); L.forEach((d, i) => go(sorted([...L.slice(0, i), ...L.slice(i + 1), d + 1, d + 1]))); }; go([1, 1]); return [...S.values()].filter((L) => L.length === n); };
+const cheapest = (F) => { const f = sorted(F).reverse(); return Math.min(...shapes(F.length).map((L) => add(L.map((d, i) => d * f[i])))); };
+const cases = (q) => rows(q).map((x) => x[1]);
+
+export default {
+  'finish-proof': [
+    (q) => { const [a, f] = grab(q.claim, /activities, (\w) is over first, at (\d+)/), [b, g] = grab(q.lines[0], /first: (\w), at (\d+)/); assert.ok(a !== b && f <= g); assert.ok(q.lines[1].includes(`begin at ${g} or later`)); return ordered(q, [q.needs[2].includes(1), 'later beginnings are used'], [q.needs[3].includes(2), 'no clash rests on the end of the new one']); },
+    (q) => { const [a, f] = grab(q.claim, /activities, (\w) is over first, at (\d+)/), [b, g] = grab(q.lines[0], /Let (\w) be the one in M that is over first, at (\d+)/); assert.ok(f <= g && a !== b);
+      return judgeFlaw(q, [[/^Take a largest set/, true], [/^The others in M/, (m, l) => l.includes(`begin at ${g} or later`), /beginning once/], [/So it clashes with none/, (m, l) => new RegExp(`^${a} is over at ${f}`).test(l), /When it begins says nothing/], [/^Put \w/, (m, l) => /in the place of/.test(l) && /as many activities as M/.test(l), /Only the exchange is safe/], [/^So (one of the|every) largest/, (m) => m[1] === 'one of the', /it did without/]]); }],
+  'rule-breakers': [
+    (q) => { const key = /takes the shortest/.test(q.ask) ? (x) => x[1] - x[0] : (x) => x[0]; assert.ok(/shortest|starts first/.test(q.ask)); const C = cases(q).map((s) => s.split(', ').map((x) => x.split('–').map(Number))); return only(q, (o, i) => again(C[i], (k) => key(C[i][k])).length < most(C[i])); },
+    (q) => { const A = rows(q).map((x) => x.slice(1).map(Number)), k = A.map((x, i) => A.filter((y, j) => j !== i && clash(x, y)).length); return [again(A, (i) => k[i]).length, most(A)]; }],
+  'coin-rules': [
+    (q) => { const [a, b, n] = grab(q.ask, /coins of 1, (\d+) and (\d+), as.*amount (\d+) is/); return [largest([1, a, b], n), pay([1, a, b], n)[n]]; },
+    (q) => { const C = cases(q).map(ints); return only(q, (o, i) => { const need = pay(C[i], 200); return need.every((k, n) => largest(C[i], n) === k); }); }],
+  'coin-proof': [
+    (q) => { const [a, b, c, N] = grab(q.ask, /coins of 1, (\d+), (\d+) and (\d+)\..*coins pay (\d+)\?/), T = c * 4, need = pay([1, a, b, c], T); let ones = 0, top = 0; for (let z = 0; z * c <= T; z++) for (let y = 0; z * c + y * b <= T; y++) for (let x = 0; z * c + y * b + x * a <= T; x++) for (let u = 0; u < 2 * a + 2; u++) { const n = z * c + y * b + x * a + u; if (n > T || need[n] !== u + x + y + z) continue; ones = Math.max(ones, u); if (!z) top = Math.max(top, n); } return [ones, top, need[N]]; },
+    (q) => { const [a, b] = grab(q.claim, /coins of 1, (\d+) and (\d+), nobody/), need = pay([1, a, b], 4 * b); let ones = 0, mid = 0, small = 0; for (let x = 0; x * a <= 3 * b; x++) for (let u = 0; u <= 2 * a; u++) if (need[x * a + u] === x + u) { ones = Math.max(ones, u); mid = Math.max(mid, x); small = Math.max(small, x * a + u); }
+      return judgeFlaw(q, [[/^A best payment holds at most (\d+) coins of 1/, (m) => Number(m[1]) === ones, /already be exchanged/], [/^It holds at most (\w+) coins? of/, (m) => (m[1] === 'one' ? 1 : Number(m[1])) === mid, /is not/], [/are worth at most (\d+)/, (m) => Number(m[1]) === small, /one less/], [/^So an amount of/, true], [/^For the rest/, (m, l) => /argument is used again/.test(l), /made again/]]); }],
+  'prefix-codes': [
+    (q) => { const T = rows(q), [b] = plain(q.ask).match(/[01]{11,}/); const go = (s) => (s ? T.flatMap(([l, w]) => (s.startsWith(w) ? go(s.slice(String(w).length)).map((x) => l + x) : [])) : ['']); const all = go(b); assert.equal(all.length, 1); return all[0]; },
+    (q) => { const C = cases(q).map((s) => s.split(', ')); return only(q, (o, i) => C[i].every((a, j) => C[i].every((b, k) => j === k || b.slice(0, a.length) !== a))); },
+    (q) => { const [ws, k] = grab(q.ask, /bit words (.*?) are already given.*exactly (\d+) bits/), W = plain(q.ask).match(/bit words (.*?) are/)[1].split(/, | and /); void ws; return upto(2 ** k).filter((n) => { const s = n.toString(2).padStart(k, '0'); return !W.some((w) => s.startsWith(w)); }).length; }],
+  'merge-rarest': [
+    (q) => { const F = ints(q.ask.match(/come up (.*?) times/)[1]), [k] = grab(q.ask, /after (\d+) merges/), L = [...F]; for (let i = 0; i < k; i++) { let s = 0; for (let j = 0; j < 2; j++) { const m = Math.min(...L); s += m; L.splice(L.indexOf(m), 1); } L.push(s); } return sorted(L).join(' '); },
+    (q) => { const [n, f] = grab(q.ask, /has (\d+) different letters, and each comes up (\d+) times/); /* words of two lengths k and k + 1 fill the tree exactly */ const L = upto(n).map(() => 0); let items = L.map((_, i) => ({ w: f, m: [i] })); while (items.length > 1) { items.sort((a, b) => a.w - b.w); const [a, b, ...r] = items; [...a.m, ...b.m].forEach((i) => L[i]++); items = [...r, { w: a.w + b.w, m: [...a.m, ...b.m] }]; } return [L.filter((x) => x === Math.min(...L)).length, add(L) * f]; },
+    (q) => { const F = ints(q.ask.match(/come up (.*?) times/)[1]); let L = F.map((f) => ({ f, d: [[f, 0]] })); while (L.length > 1) { L.sort((a, b) => b.f - a.f); const [a, b, ...r] = L; L = [...r, { f: a.f + b.f, d: [...a.d, ...b.d].map(([x, y]) => [x, y + 1]) }]; } return [add(L[0].d.map(([x, y]) => x * y)), cheapest(F)]; }],
+  'rare-deep': [
+    (q) => { const T = rows(q).map((x) => x.slice(1).map(Number)), c = (t) => add(t.map(([f, d]) => f * d)); let b = 0; for (let i = 0; i < T.length; i++) for (let j = 0; j < i; j++) { const U = T.map((x) => [...x]); [U[i][1], U[j][1]] = [U[j][1], U[i][1]]; b = Math.max(b, c(T) - c(U)); } return b; },
+    (q) => { const [x, y, f, g] = grab(q.claim, /^(\w) and (\w) are the two rarest letters, with (\d+) and (\d+) uses/); assert.ok(f < g && q.lines[1].includes(`${x} is the rarest`) && q.lines[1].includes(`at least ${f} times`) && q.lines[3].includes(`${y} and`) && q.lines[3].includes(`at least ${g} times`)); return ordered(q, [q.needs[4].includes(3), 'both exchanges are needed'], [q.needs[3].includes(2), 'one after the other']); },
+    (q) => { const [p, r, s] = grab(q.claim, /with (\d+) and (\d+) uses\. Let \w stand for both, with (\d+) uses/); assert.equal(p + r, s); const extra = (d) => p * (d + 1) + r * (d + 1) - s * d; assert.ok(upto(9).every((d) => extra(d) === s));
+      return judgeFlaw(q, [[/has d bits, then/, (m, l) => /get d \+ 1 bits/.test(l), /one level lower/], [/^So splitting makes/, (m, l) => l.includes(`exactly ${s} bits`), /paid before/], [/^Suppose some tree/, (m, l) => /We may take one/.test(l), /Not all need to/], [/That saves (\d+) bits/, (m) => Number(m[1]) === s, /lose one bit per use/], [/^Both trees became shorter by the same (\d+)/, (m) => Number(m[1]) === s]]); }],
+  matroids: [
+    (q) => { const T = rows(q).map((x) => x.slice(1).map(Number)); return [add(again(T, (i) => -T[i][2]).map((i) => T[i][2])), most(T, T.map((x) => x[2]))]; },
+    (q) => { const C = cases(q).map((s) => s.split(', ').map((w) => [...w].reduce((m, c) => m | (1 << 'abcde'.indexOf(c)), 0))), bits = (m) => upto(5).filter((i) => (m >> i) & 1).length; return only(q, (o, i) => { const ok = (m) => C[i].some((t) => (m & t) === m), I = upto(32).filter(ok); return I.every((a) => I.every((b) => bits(a) >= bits(b) || upto(5).some((e) => (b >> e) & 1 && !((a >> e) & 1) && ok(a | (1 << e))))); }); },
+    (q) => { const T = rows(q), can = (s) => { const byEnd = [...s].sort((a, b) => T[a][1] - T[b][1]); return byEnd.every((i, k) => k + 1 <= Number(T[i][1])); }; const all = subsets(T.length).map((s) => [add(s.map((i) => Number(T[i][2]))), s]).filter(([, s]) => can(upto(T.length).filter((i) => !s.includes(i)))), b = Math.min(...all.map((x) => x[0])), hit = all.filter((x) => x[0] === b); assert.equal(hit.length, 1); return hit[0][1].map((i) => T[i][0]).join(' '); },
+    (q) => { const [k] = grab(q.lines[0], /with (\d+) elements/); return judgeFlaw(q, [[/^Let B be a best set/, true], [/^As long as A has fewer than (\d+) elements/, (m, l) => Number(m[1]) === k && /some element of B/.test(l), /not that each/], [/^In the end A holds/, (m, l) => l.includes(`and ${k - 1} elements of B`), /only as long as it is the larger/], [/weighs no more than/, (m, l) => !/lightest/.test(l), /choose which element/], [/^So A weighs/, (m, l) => /at least as much/.test(l), /may weigh the same/]]); }],
+  'neighbour-swaps': [
+    (q) => { const J = rows(q).map((x) => x.slice(1).map(Number)), c = (K) => K.reduce(([t, s], [p, w]) => [t + p, s + (t + p) * w], [0, 0])[1]; return Math.max(...upto(J.length - 1).map((i) => c(J) - c(J.map((x, k) => (k === i ? J[i + 1] : k === i + 1 ? J[i] : x))))); },
+    (q) => { const J = rows(q).map((x) => x.slice(1).map(Number)), ends = (K) => K.map((_, i) => add(K.slice(0, i + 1).map((x) => x[0]))), a = q.ask; const val = /sum of the moments/.test(a) ? (K) => add(ends(K)) : /its weight times/.test(a) ? (K) => add(ends(K).map((e, i) => e * K[i][1])) : /largest lateness/.test(a) ? (K) => Math.max(...ends(K).map((e, i) => e - K[i][2])) : (K) => Math.max(...ends(K).map((e, i) => e + K[i][3])); const b = Math.min(...perm(J).map(val)); const key = { 'shortest time first': (j) => j[0], 'smallest time per weight first': (j) => j[0] / j[1], 'earliest deadline first': (j) => j[2], 'longest cooling first': (j) => -j[3] }; return only(q, (o) => val([...J].sort((x, y) => key[o](x) - key[o](y))) === b); }],
+};
+void read;
