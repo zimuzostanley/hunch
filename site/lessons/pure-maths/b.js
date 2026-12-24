@@ -1,5 +1,5 @@
 // Lessons of the deeper pass, chapters 6 to 9.
-import { PIX, clamp, during, fix, int, link, mix, polar, rad, range, show, steps, turn } from './lib.js';
+import { PIX, clamp, during, fix, int, link, mix, plate, polar, rad, range, show, steps, turn } from './lib.js';
 
 const PR = [2, 3, 5, 7];
 export default {
@@ -42,7 +42,7 @@ export default {
       g.poly([A, B, D], { c: 'blue', w: 0, fill: 0.25, o: show(at, 1, 4) }); g.poly([B, C, D], { c: 'yellow', w: 0, fill: 0.25, o: show(at, 1, 4) }); g.line([B, D], { c: 'ink', w: 2, dash: true, upto: at(1), o: 1 - 0.8 * at(4) });
       P.forEach((p, i) => { const q = P[(i + 1) % 4]; g.line([p, q], { c: 'ink', w: 4 }); const m = mix(p, q, 0.5), n = [-(q[1] - p[1]) / s, (q[0] - p[0]) / s]; g.line([[m[0] - 0.14 * n[0], m[1] - 0.14 * n[1]], [m[0] + 0.14 * n[0], m[1] + 0.14 * n[1]]], { c: 'green', w: 3 }); });
       [[A, B, D, C], [A, D, B, C]].forEach(([p, q, r, t], i) => { const col = i ? 'pink' : 'red'; [[p, q], [r, t]].forEach(([e, f]) => { const m = mix(e, f, 0.72), h = mix(e, f, 0.6); g.arrow(h, m, { c: col, w: 3, o: par * (1 - at(4)) }); }); });
-      const ang = [d, 180 - d, d, 180 - d], from = [0, d, 180, 180 + d], o = at(3); P.forEach((p, i) => { const right = Math.abs(ang[i] - 90) < 0.5, col = i === 0 ? 'yellow' : right ? 'green' : 'soft', st = i === 1 ? 180 - ang[1] : i === 3 ? 180 + d : from[i]; void st; const a0 = [0, d, 180, 180 + d][i]; g.circle(p, 0.42, { from: a0, to: a0 + ang[i], c: col, w: 2.5, o: i === 0 ? Math.max(o, 0.6) : o * turn(o, i, 4) }); const mid = a0 + ang[i] / 2; g.text(`${Math.round(ang[i])}°`, [p[0] + 0.85 * Math.cos(rad(mid)), p[1] + 0.85 * Math.sin(rad(mid))], { size: 13, c: col, o: o * turn(o, i, 4) }); });
+      const ang = [d, 180 - d, d, 180 - d], from = [0, d, 180, 180 + d], o = at(3); P.forEach((p, i) => { const right = Math.abs(ang[i] - 90) < 0.5, col = i === 0 ? 'yellow' : right ? 'green' : 'soft', st = i === 1 ? 180 - ang[1] : i === 3 ? 180 + d : from[i]; void st; const a0 = [0, d, 180, 180 + d][i]; g.circle(p, 0.42, { from: a0, to: a0 + ang[i], c: col, w: 2.5, o: i === 0 ? Math.max(o, 0.6) : o * turn(o, i, 4) }); const mid = a0 + ang[i] / 2, spot = [p[0] + 0.85 * Math.cos(rad(mid)), p[1] + 0.85 * Math.sin(rad(mid))], lo = o * turn(o, i, 4); if (i % 2) plate(g, spot, 30, 16, { o: lo }); g.text(`${Math.round(ang[i])}°`, spot, { size: 13, c: col, o: lo }); });
       g.text('4 equal sides', [-3, 4.3], { align: 'left', size: 13, c: 'green', o: 1 }); g.text('opposite sides parallel', [-3, 3.9], { align: 'left', size: 13, c: 'pink', o: at(2) }); g.text('neighbours add to 180°', [-3, 3.5], { align: 'left', size: 13, c: 'soft', o: at(3) }); g.text(Math.abs(d - 90) < 0.5 ? 'a square' : 'not a square', [0.4, -0.9], { size: 16, bold: true, c: Math.abs(d - 90) < 0.5 ? 'green' : 'red', o: at(4) });
     },
   },

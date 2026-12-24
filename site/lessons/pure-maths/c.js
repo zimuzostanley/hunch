@@ -40,12 +40,13 @@ export default {
     ],
     controls: [{ id: 'n', label: 'elements', min: 0, max: 5, step: 1, value: 3 }],
     draw(g, at, v) {
-      const last = at(5) > 0, n = last ? steps(at(5), [1, 2, 4, 3], v.n) : 3, X = (d, i) => 200 + (i - (2 ** d - 1) / 2) * (376 / 2 ** d), Y = (d) => 34 + d * (n > 3 ? 40 : 62);
+      const last = at(5) > 0, n = last ? steps(at(5), [1, 2, 4, 3], v.n) : 3, wide = n > 3 ? 340 : 376, X = (d, i) => (n > 3 ? 214 : 200) + (i - (2 ** d - 1) / 2) * (wide / 2 ** d), Y = (d) => 34 + d * (n > 3 ? 40 : 62);
       const vis = last ? range(0, n).map(() => 1) : [at(0), at(1), during(at(2), 0, 0.5), during(at(2), 0.5, 1)];
       range(0, n).forEach((d) => range(0, 2 ** d - 1).forEach((i) => { const p = [X(d, i), Y(d)]; if (d) { const q = [X(d - 1, i >> 1), Y(d - 1)]; g.line([q, mix(q, p, vis[d])], { c: i % 2 ? 'soft' : 'blue', w: i % 2 ? 1.5 : 2.5, o: vis[d] > 0.02 ? 1 : 0 }); } g.dot(p, { c: 'ink', r: d === n ? 3 : 4, o: vis[d] }); }));
       const names = (i) => { const s = range(1, n).filter((k) => !((i >> (n - k)) & 1)); return s.length ? `{${s.join(',')}}` : '∅'; }, pick = at(4) * (last ? 0 : 1);
       range(0, n - 1).forEach((d) => g.text(`${d + 1}?`, [14, (Y(d) + Y(d + 1)) / 2], { size: 13, c: 'soft', align: 'left', o: vis[d + 1] })); if (!last) { g.text('in', [mix(X(0, 0), X(1, 0), 0.5) - 12, mix(Y(0), Y(1), 0.5) - 12], { size: 12, c: 'blue', o: at(1) }); g.text('out', [mix(X(0, 0), X(1, 1), 0.5) + 16, mix(Y(0), Y(1), 0.5) - 12], { size: 12, c: 'soft', o: at(1) }); }
       if (n <= 3) range(0, 2 ** n - 1).forEach((i) => { const hot = pick && (i === 7 || i === 1), t = last ? 1 : turn(at(3), i, 8), f = n === 3 && names(i).length > 5 ? 11.5 : 13; g.text(names(i), [X(n, i), Y(n) + 20], { size: f, c: hot ? 'yellow' : 'ink', bold: Boolean(hot), o: t }); if (hot) g.circle([X(n, i), Y(n)], 8, { c: 'yellow', w: 2, o: pick }); });
+      if (n === 4) { range(0, 15).forEach((i) => { const s = range(1, 4).filter((k) => !((i >> (4 - k)) & 1)); (s.length ? s : ['∅']).forEach((k, j) => g.text(String(k), [X(4, i), Y(4) + 15 + 13 * j], { size: 12 })); }); g.text('each column is one subset', [214, 262], { size: 12, c: 'soft' }); } if (n === 5) g.text('32 ends, too many to name here', [214, 254], { size: 12, c: 'soft' });
       g.text('1 is not an end', [200, 276], { size: 14, c: 'red', o: pick }); g.text(`2^${n}`.replace('^0', '⁰').replace('^1', '¹').replace('^2', '²').replace('^3', '³').replace('^4', '⁴').replace('^5', '⁵') + ` = ${2 ** n} ${n ? 'subsets' : 'subset'}`, [200, 282], { size: 17, c: 'green', o: last ? 1 : 0 });
     },
   },

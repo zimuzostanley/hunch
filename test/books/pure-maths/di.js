@@ -85,12 +85,12 @@ proofs('ten-readiness-proofs', [...comp,
   { claim: R`$(A \setminus B) \cup (A \cap B) = A$`, models: () => abc().map(({ A, B }) => ({ A, B })), el: [0, 1, 2] },
 ]);
 proofs('gaps-in-the-ten', [...comp,
-  { claim: R`$\sqrt{#}$ is irrational.`, words: [null, /\^2\$\.$/, /with it \$a|\$, and with it \$(\w)\$\. Write \$\1 = .*divides|divides \$(\w)\^2\$, and with it \$\2\$/, /\$\d+\w\^2 = \w\^2\$/, null] },
+  { claim: R`$\sqrt{#}$ is irrational.`, words: [null, /\^2\$\.$/, /divides \$(\w)\^2\$, and with it \$\1\$\. Write \$\1 = /, /\$\d+\w\^2 = \w\^2\$/, null] },
   { claim: R`If $a \equiv b \pmod{n}$ and $b \equiv c \pmod{n}$, then $a \equiv c \pmod{n}$.`, models: () => [2, 3].flatMap((n) => triple(({ a, b, c }) => (a - b) % n === 0 && (b - c) % n === 0)().map((m) => ({ ...m, n }))), el: span(-6, 6) },
   { claim: R`$1 + 2 + \dots + n = \frac{n(n + 1)}{2}$ for all $n \ge 1$.`, words: [null, /for one/, /^Add \$\w \+ 1\$: .*\(\w \+ 1\)\$\.$/, /\+ 2\)/] },
   { claim: R`$f^{-1}(S \cup T) = f^{-1}(S) \cup f^{-1}(T)$`, words: [/means \$\w\(\w\) \\in/, / or /, /\$(\w) \\in \w\^\{-1\}\(\w\)\$ or \$\1/, null] },
   { claim: R`If $# \mid a$ and $# \mid b$, then $# \mid a - b$.`, models: (q) => tuples(span(-3, 3), 2).map((v) => ({ a: v[0] * digits(q.claim)[0], b: v[1] * digits(q.claim)[0] })), el: span(-3, 3), gaps: [/is positive/] },
-], { n: 120 });
+], { n: 260 });
 
 // ---------- 27
 const rows = (V) => tuples([true, false], V.length).map((v) => Object.fromEntries(V.map((x, i) => [x, v[i]]))), LETTERS = (s) => [...new Set(s.replace(/\\[a-zA-Z]+/g, '').match(/[A-Z]/g))];

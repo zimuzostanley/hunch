@@ -1,5 +1,5 @@
 // Lessons that go with chapters 36 to 41.
-import { PIX, box, clamp, during, fix, int, link, mix, mod, polar, range, show, steps, tour, turn } from './lib.js';
+import { PIX, box, clamp, during, fix, int, link, mix, mod, plate, polar, range, show, steps, tour, turn } from './lib.js';
 
 /** The six motions of a triangle: k turns by 120 degrees, after a flip if f is 1. (k, f)(l, h) means: second one first. */
 const times = ([k, f], [l, h]) => [mod(k + (f ? -l : l), 3), f ^ h], same = (a, b) => a[0] === b[0] && a[1] === b[1], SIX = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
@@ -117,7 +117,7 @@ export default {
       const ax = during(at(0), 0.3, 0.8); g.line([E(-3 / st, 0), E(5.1 / st, 0)], { c: 'soft', w: 2, o: ax }); g.line([E(0, -2.2), E(0, 4.4)], { c: 'soft', w: 2, o: ax }); range(-2, 5).forEach((k) => { if (k && k * st <= 5 && k * st >= -3) g.line([E(k, -0.12), E(k, 0.12)], { c: 'soft', w: 2, o: ax }); if (k && k > -3) g.line([E(-0.12 / st, k), E(0.12 / st, k)], { c: 'soft', w: 2, o: k > 4 ? 0 : ax }); });
       const d = during(at(0), 0.7, 1); g.line([T, E(u, 0)], { c: 'yellow', w: 2, dash: true, o: d }); g.line([T, E(0, w)], { c: 'pink', w: 2, dash: true, o: d }); g.dot(E(u, 0), { c: 'yellow', r: 5, o: d }); g.dot(E(0, w), { c: 'pink', r: 5, o: d }); g.arrow(O, T, { c: 'blue', w: 4, upto: during(at(0), 0, 0.3) });
       const R = 342; g.text(`u = ${fix(u)}`, [R, 60], { size: 16, c: 'yellow', o: d }); g.text(`v = ${fix(w)}`, [R, 84], { size: 16, c: 'pink', o: d }); const s = end ? 1 : at(2); g.tex('u^2 + v^2', [R, 124], { size: 15, o: s }); g.text(`= ${fix(u * u + w * w)}`, [R, 146], { size: 16, c: Math.abs(st - 1) < 0.01 ? 'green' : 'red', o: s }); const q = show(at, 3, 4); g.tex('4u^2 + v^2', [R, 176], { size: 15, o: q * during(at(3), 0.5, 0.8) }); g.text(`= ${fix(4 * u * u + w * w)}`, [R, 198], { size: 16, c: 'green', o: q * during(at(3), 0.95, 1) });
-      const k = end ? 1 : at(4); g.text('lines crossed', [R, 222], { size: 14, c: 'soft', o: k }); g.text(fix(V[0] * 0.8 + V[1] * 0.6), [R, 244], { size: 16, c: 'green', o: k }); if (k && !end) { const t = at(5) > 0 ? at(5) : at(4); g.dot(mix(O, T, t), { c: 'ink', r: 6 }); } const m = show(at, 5, 6); if (m) g.text('f goes in, a rate comes out', [130, 288], { size: 14, c: 'blue', o: m * during(at(5), 0.3, 0.8) });
+      const k = end ? 1 : at(4); g.text('lines crossed', [R, 222], { size: 14, c: 'soft', o: k }); g.text(fix(V[0] * 0.8 + V[1] * 0.6), [R, 244], { size: 16, c: 'green', o: k }); if (k && !end) { const t = at(5) > 0 ? at(5) : at(4); g.dot(mix(O, T, t), { c: 'ink', r: 6 }); } const m = show(at, 5, 6); if (m) { const o = m * during(at(5), 0.3, 0.8); plate(g, [136, 274], 190, 24, { o }); g.text('f goes in, a rate comes out', [136, 274], { size: 14, c: 'blue', o }); }
     },
   },
   38.2: {

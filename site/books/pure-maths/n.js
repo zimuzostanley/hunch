@@ -14,6 +14,7 @@ import j from './j.js';
 import k from './k.js';
 import l from './l.js';
 import m from './m.js';
+import { HARD } from './p.js';
 
 const only = (s, why, what) => ['', [s, why, what]], br = (x) => (x < 0 ? `(${x})` : `${x}`), mixedUp = (its) => its.some((x) => x[1]) && its.some((x) => !x[1]);
 const list = (its, yes = 'Yes', no = 'No') => its.map((x, n) => `(${n + 1}) ${x[1] ? yes : no}: ${x[2]}.`);
@@ -104,5 +105,5 @@ const paper = (S, kind) => (r) => { const s = pick(r, S), q = s.make(r); return 
 const Sk = (id, name, lesson, rungs) => ({ id, name, lesson, rungs });
 export default {
   40: [Sk('which-line-is-a-proof', 'Which line is a proof?', '40', forwards), Sk('does-the-witness-work', 'Does the witness work?', '40', witness), Sk('write-it-forwards', 'Write it forwards', '40', written), Sk('scratch-paper-traps', 'Find the trap in the draft', '40', traps)],
-  41: [Sk('repair-the-claim', 'Repair a false claim', '41', repair), Sk('four-checks', 'Types, scope, order, definitions', '41', audit), Sk('prove-for-the-exam', 'The big proofs of the exam', '41', exam), Sk('exam-judge-statements', 'Exam: judge the statements', '41', [[1800, 110, paper(PAPERS.text, 'text')]]), Sk('exam-order-a-proof', 'Exam: put a proof in order', '41', [[1800, 130, paper(PAPERS.order1, 'order')], [2000, 140, paper(PAPERS.order2, 'order')]]), Sk('exam-judge-a-proof', 'Exam: judge a proof', '41', [[2050, 130, paper(PAPERS.flaw1, 'flaw')], [2250, 150, paper(PAPERS.flaw2, 'flaw')]])],
+  41: [Sk('repair-the-claim', 'Repair a false claim', '41', repair), Sk('four-checks', 'Types, scope, order, definitions', '41', audit), Sk('prove-for-the-exam', 'The big proofs of the exam', '41', exam), Sk('exam-judge-statements', 'Exam: judge the statements', '41', [[1800, 110, paper(PAPERS.text, 'text')]]), Sk('exam-order-a-proof', 'Exam: put a proof in order', '41', [[1700, 130, paper(PAPERS.order1, 'order')], [1800, 140, paper(PAPERS.order2, 'order')]]), Sk('exam-judge-a-proof', 'Exam: judge a proof', '41', [[1850, 130, paper(PAPERS.flaw1, 'flaw')], [1950, 150, paper(PAPERS.flaw2, 'flaw')], [2250, 200, HARD.flaw]])],
 };

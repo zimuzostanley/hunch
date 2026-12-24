@@ -11,6 +11,8 @@ import g from './pure-maths/g.js';
 import h from './pure-maths/h.js';
 import i from './pure-maths/i.js';
 import j from './pure-maths/j.js';
+import k from './pure-maths/k.js';
+import l from './pure-maths/l.js';
 
-const all = Object.assign({}, v1, a, b, c, d, e, f, g, h, i, j);
+const all = Object.assign({}, v1, a, b, c, d, e, f, g, h, i, j, k, l);
 export default Object.fromEntries(Object.keys(all).sort((x, y) => Number(x) - Number(y)).map((k) => [k, all[k]]));

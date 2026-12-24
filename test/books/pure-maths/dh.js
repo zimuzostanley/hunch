@@ -88,7 +88,7 @@ each('prove-on-curved-spaces', (q) => {
 });
 each('gaps-on-curved-spaces', byTable([
   [/^One chart is enough/, [null, null, NO, null]], [/^An ant on a paper tube/, [null, null, NO, null]], [/^Two places/, [null, null, NO]],
-  [/three right angles/, [/\\frac\{3\\pi\}\{2\}\$\.$/, /- \\pi = \\frac\{\\pi\}\{2\}/, /K = \\frac\{1\}\{(4|9|16|25|36|49|64|81|100|121|144|169|196|225|256|289|324|361|400|441|484|529|576|625|676|729|784|841|900)\}\$, so \$\w\$ has area \$\1 /, null]], [/do not belong to one smooth atlas/, [/which is smooth/, /\\sqrt/, null, null]],
+  [/three right angles/, [/\\frac\{3\\pi\}\{2\}\$\.$/, /- \\pi = \\frac\{\\pi\}\{2\}/, (ls, q) => { const n = n0(get(q.claim, /radius \$(\d+)\$/)[0]), [k, a] = get(ls[2], /K = \\frac\{1\}\{(\d+)\}\$, so \$\w\$ has area \$(\d+) /); return n0(k) === n * n && n0(a) === n * n; }, null]], [/do not belong to one smooth atlas/, [/which is smooth/, /\\sqrt/, null, null]],
 ]), 90);
 
 // ---------- 24

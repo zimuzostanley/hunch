@@ -63,7 +63,7 @@ proofs('prove-in-analysis', [
   { claim: R`Every convergent sequence $a_1, a_2, a_3, \dots$ of real numbers is a Cauchy sequence.`, words: true }, { claim: R`If $f$ is uniformly continuous and $x_1, x_2, \dots$ is a Cauchy sequence, then $f(x_1), f(x_2), \dots$ is one, too.`, words: true },
   { claim: R`Nested closed intervals $[a_1, b_1] \supseteq [a_2, b_2] \supseteq \dots$ have a common point.`, words: true }, { claim: R`If the lengths $b_n - a_n$ of closed intervals $[a_n, b_n]$ go to $0$, then they have at most one common point.`, words: true },
   { claim: R`$f(x) = \frac{#}{x}$ is not uniformly continuous on $(0, 1)$.`, words: true }, { claim: R`If continuous functions $f_n$ converge uniformly to $f$ on $[0, #]$, then $\int_0^{#} f_n$ converges to $\int_0^{#} f$.`, words: true },
-  { claim: R`The least upper bound of the numbers $# - \frac{#}{n}$ with $n \ge 1$ is $#$.`, words: true }, { claim: R`$x^2$ tends to $#$ as $x$ tends to $#$.`, words: true }, { claim: R`$x^2 + x$ tends to $#$ as $x$ tends to $#$.`, words: true, rare: true }, { claim: R`$x^2 + #x$ tends to $#$ as $x$ tends to $#$.`, words: true },
+  { claim: R`The least upper bound of the numbers $# - \frac{#}{n}$ with $n \ge 1$ is $#$.`, words: true }, { claim: R`$x^2$ tends to $#$ as $x$ tends to $#$.`, words: true, rare: true }, { claim: R`$x^2 + x$ tends to $#$ as $x$ tends to $#$.`, words: true, rare: true }, { claim: R`$x^2 + #x$ tends to $#$ as $x$ tends to $#$.`, words: true },
 ], { n: 120 });
 each('prove-in-analysis', (q) => {
   let m; if ((m = q.claim.match(/^\$((\w)\^2.*?)\$ tends to \$(\d+)\$ as \$\w\$ tends to \$(\d+)\$/))) { // the δ of the proof really works, and the factorization is right

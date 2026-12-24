@@ -98,7 +98,7 @@ function check(q, r) {
     if (t === 'map') { const m = new Map(elems(e, a).map((x) => [x, rand(r, elems(e, b))])); m.cod = elems(e, b); return m; } return rand(r, DOM(t, d)); };
   const eqFor = (v, list) => list.flatMap((t) => t.split('\\land')).map((t) => t.trim()).filter((t) => t.startsWith(`${v} = `)).map((t) => t.slice(v.length + 3).split(/ = | \\ne | \\le /)[0]);
   /** Extend models by new letters, keeping those where the statements hold. */
-  const bring = (models, vars, list) => { let ms = models; const todo = [...vars];
+  const bring = (models, vars, list, most = 160) => { let ms = models; const todo = [...vars];
     if (finite || grp) { const out = [], f = conj(list, fns), first = !models.length; for (let i = 0; i < 9000 && out.length < 350; i++) { const e = first ? fresh() : { ...rand(r, models) }; for (const v of todo) e[v] = one(e, v); if (f(e)) out.push(e); } return out; }
     if (!ms.length) ms = [{}]; let guard = 0;
     while (todo.length && guard++ < 9) { const k = todo.findIndex((v) => eqFor(v, list).some((t) => { try { read(t, fns)(ms[0]); return true; } catch { return false; } })), free = todo.findIndex((v) => !eqFor(v, list).length), v = todo.splice(k >= 0 ? k : Math.max(0, free), 1)[0];
@@ -106,7 +106,7 @@ function check(q, r) {
       else if (ty[v] === 'near') ms = ms.flatMap((e) => [0, 0.1, 0.5, 0.9, 0.99, 0.999].flatMap((s) => [s, -s]).map((s) => ({ ...e, [v]: d.x.at + s * e.d })));
       else if (ty[v] === 'any') ms = ms.map((e) => ({ ...e, [v]: read(d.x[v], fns)(e) }));
       else { const D = DOM(ty[v], d); assert.ok(D, `no domain for ${v}: ${q.lines}`); ms = cap(r, ms, Math.ceil(20000 / D.length)).flatMap((e) => D.map((x) => ({ ...e, [v]: x }))); } }
-    return cap(r, ms.filter(conj(list, fns)), Object.values(ty).includes('Q3') ? 6000 : 160); };
+    return cap(r, ms.filter(conj(list, fns)), Object.values(ty).includes('Q3') ? 6000 : most); };
   /** Is there a value of these letters making the statements true in this model? */
   const witness = (e, vars, list) => { const f = conj(list, fns); if (finite) { const go = (i, m) => (i === vars.length ? (f(m) ? m : null) : (() => { for (const x of elems(e, ty[vars[i]].split(' ')[1])) { const g = go(i + 1, { ...m, [vars[i]]: x }); if (g) return g; } return null; })()); return go(0, e); }
     let m = { ...e }; for (const v of vars) { const direct = eqFor(v, list)[0]; if (direct) { const x = read(direct, fns)(m); if (!Number.isFinite(x)) return null; m[v] = x; continue; }
@@ -117,8 +117,8 @@ function check(q, r) {
     if (s.t === 'note') { unread++; assert.ok(!isBad, `the bad line is not checked: ${where()}`); return; }
     if (s.t === 'let') { models = bring(models, s.v.filter(Boolean).concat(d.x?.free && Array.isArray(d.x.free) && !models.length && !s.v.filter(Boolean).length ? d.x.free : []), list); assert.ok(models.length, `no models at ${where()}`); if (s.then) ok = models.every(read(s.then, fns)); }
     if (s.t === 'get') { const next = models.map((e) => witness(e, s.v, list)); ok = next.every(Boolean); if (ok) models = next; }
-    if (s.t === 'show') { if (d.x?.free && !models.length) models = bring([], Array.isArray(d.x.free) ? d.x.free : [], []); if (s.def) models = models.map((e) => ({ ...e, [s.def[0]]: read(s.def[1], fns)(e) })); assert.ok(list.length, `nothing to check: ${where()}`); assert.ok(models.length, `no models at ${where()}`); ok = models.every(conj(list, fns)); }
-    if (s.t === 'claim') { const a = s.a ? read(s.a, fns) : () => true, b = read(s.b, fns); let ms = s.v.length ? bring([], s.v, s.a ? [s.a] : []) : models.length ? models : [{}]; ms = ms.filter(a); if (!ms.length) vacuous++; ok = ms.every(b); }
+    if (s.t === 'show') { if (d.x?.free && !models.length) models = bring([], Array.isArray(d.x.free) ? d.x.free : [], [], 6000); if (s.def) models = models.map((e) => ({ ...e, [s.def[0]]: read(s.def[1], fns)(e) })); assert.ok(list.length, `nothing to check: ${where()}`); assert.ok(models.length, `no models at ${where()}`); ok = models.every(conj(list, fns)); }
+    if (s.t === 'claim') { const a = s.a ? read(s.a, fns) : () => true, b = read(s.b, fns); let ms = s.v.length ? bring([], s.v, s.a ? [s.a] : [], 6000) : models.length ? models : [{}]; ms = ms.filter(a); if (!ms.length) vacuous++; ok = ms.every(b); }
     if (s.t === 'solutions') { const f = read(s.eq, fns), sols = DOM('R', d).concat(span(-60, 60)).filter((x) => { const m = { [s.v]: x }; try { return f(m) && s.eq.split(' = ').every((t) => Number.isFinite(read(t, fns)(m))); } catch { return false; } }); ok = key(new Set(sols)) === key(new Set(s.set)); for (const x of s.set) assert.ok(line.includes(String(x)), where()); }
     if (s.t === 'sum') { const t = read(s.term), F = read(s.F); let S = 0; for (let n = 1; n <= 9; n++) { S += t({ i: n }); if (!near(S, F({ n }))) ok = false; } assert.ok(q.claim.includes(s.term) && q.claim.includes(s.F), where()); }
     if (s.t === 'rec') ok = s.seq.every((x, j) => (s.div ? x % s.div === 0 : near(x, read(s.F)({ n: j + 1 }))));

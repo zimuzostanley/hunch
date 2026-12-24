@@ -60,8 +60,8 @@ each('limit-proofs-in-order', (q) => {
 each('which-contract', (q) => {
   const body = q.ask.slice(4, q.ask.indexOf('. Which')), a = get(body, /^\$(\w)_n/)[0], P = [...body.matchAll(/\$\w_n = ([^$]*?)\$(?: for (?:(even|odd) \$n\$|\$n (<|\\ge) (\d+)\$))?/g)].map((m) => [kit.read(m[1], ''), m[2], m[3], n0(m[4] ?? 0)]);
   const f = (n) => { const p = P.find(([, par, c, s]) => (par ? (par === 'even') === (n % 2 === 0) : c ? (c === '<' ? n < s : n >= s) : true)); return Math.abs(p[0]({ n })); }, late = [...span(1000, 1050), ...span(100000, 100050), ...span(1e7, 1e7 + 50)].map((n) => [n, f(n)]), end = late.slice(-51).map((x) => x[1]);
-  const kinds = { AEA: end.every((v) => v < 1e-5), EAA: end.every((v) => v === 0), AAE: end.some((v) => v < 1e-5), EEA: Math.max(...end) <= Math.max(...late.slice(0, 51).map((x) => x[1])) + 1 };
+  const kinds = { AEA: end.every((v) => v < 1e-5), EAA: end.every((v) => v === 0), AAE: end.some((v) => v < 1e-5), EEA: Math.max(...end) <= Math.max(...late.slice(0, 51).map((x) => x[1])) + 1, AEB: [1, 7, 60, 900].every((N) => Number.isFinite(Math.max(...span(1, N).map(f)))) };
   assert.ok(q.ask.includes(`with $e > 0$ and $S$ short for $|${a}_n| < e$`));
-  str(q, items(q).map((s) => { const t = maths(s)[0].replace(/\\forall e/, 'A').replace(/\\exists e/, 'E').replace(/\\exists N/, 'E').replace(/\\forall N/, 'A').replace(/\\forall n \\ge N/, 'A').replace(/\\exists n \\ge N/, 'E'), key = t.split(':')[0].replace(/\\;|\s/g, ''); assert.ok(key in kinds && t.endsWith(': S'), t); return kinds[key] ? 'T' : 'F'; }).join(''));
+  str(q, items(q).map((s) => { const t = maths(s)[0].replace(/\\forall e/, 'A').replace(/\\exists e/, 'E').replace(/\\exists N/, 'E').replace(/\\forall N/, 'A').replace(/\\forall n \\ge N/, 'A').replace(/\\exists n \\ge N/, 'E').replace(/\\forall n \\le N/, 'B'), key = t.split(':')[0].replace(/\\;|\s/g, ''); assert.ok(key in kinds && t.endsWith(': S'), t); return kinds[key] ? 'T' : 'F'; }).join(''));
 }, 80);
 covered(17, 20);

@@ -170,13 +170,13 @@ const RULES = (r) => {
 const isFunction = [[1400, 90, (r) => { const its = []; for (let i = 0; i < 30 && its.length < 3; i++) { const x = RULES(r); if (!its.some((y) => y[2].slice(0, 12) === x[2].slice(0, 12) || y[0][1] === x[0][1])) its.push(x); } return its.length < 3 || uniq(its.map((x) => x[1])).length < 2 ? null : sort(r, 'Does each rule define a function?', 'F function, M some input has no output in the codomain, S some input gets several outputs', its.map((x) => [x[0], x[1]]), ['Every input needs an output in the codomain, and only one.', ...its.map((x, i) => `(${i + 1}) ${{ F: 'A function', M: 'An output is missing', S: 'An input splits' }[x[1]]}: ${x[2]}.`)]); }]];
 
 const recast = (f) => (q) => q && { ...q, ask: f(q.ask), options: q.options.map(f), steps: q.steps.map(f) };
-/** Rules on fractions, from their names. */
-const FR = (r) => { const a = int(r, 1, 12), b = int(r, 1, 12), c = int(r, 2, 12); return pick(r, [
-  [`\\frac{${a === 1 ? '' : a}p + ${b}q}{q}`, (p, q) => [a * p + b * q, q]], [`\\frac{p + ${b}}{q + ${c}}`, (p, q) => [p + b, q + c]], [`\\frac{p^2 + ${b === 1 ? '' : b}q^2}{q^2}`, (p, q) => [p * p + b * q * q, q * q]], [`\\frac{p + ${b}}{q}`, (p, q) => [p + b, q]], [`\\frac{p^2}{${c}q}`, (p, q) => [p * p, c * q]], [`\\frac{${c}pq}{p^2 + q^2}`, (p, q) => [c * p * q, p * p + q * q]], [`\\frac{p + q^2}{q}`, (p, q) => [p + q * q, q]], [`\\frac{${a === 1 ? '' : a}p}{p + ${c}q}`, (p, q) => [a * p, p + c * q]],
+/** Rules on fractions, from their names. The third entry says whether the rule is well defined. It is when top and bottom are homogeneous of one degree in p and q, for then a common factor cancels. The other rules fail for some fraction, and the question shows one. */
+const FR = (r) => { const a = int(r, 1, 20), b = int(r, 1, 20), c = int(r, 2, 20); return pick(r, [
+  [`\\frac{${a === 1 ? '' : a}p + ${b}q}{q}`, (p, q) => [a * p + b * q, q], true], [`\\frac{p + ${b}}{q + ${c}}`, (p, q) => [p + b, q + c], false], [`\\frac{p^2 + ${b === 1 ? '' : b}q^2}{q^2}`, (p, q) => [p * p + b * q * q, q * q], true], [`\\frac{p + ${b}}{q}`, (p, q) => [p + b, q], false], [`\\frac{p^2}{${c}q}`, (p, q) => [p * p, c * q], false], [`\\frac{${c}pq}{p^2 + q^2}`, (p, q) => [c * p * q, p * p + q * q], true], [`\\frac{p + q^2}{q}`, (p, q) => [p + q * q, q], false], [`\\frac{${a === 1 ? '' : a}p}{p + ${c}q}`, (p, q) => [a * p, p + c * q], true],
 ]); };
 const eqv = ([a, b], [c, d]) => a * d === b * c;
 const wdFractions = [[1600, 100, (r) => {
-  const [tx, f] = FR(r), p = int(r, 1, 8), q = int(r, 2, 9), k = int(r, 2, 5); if (gcd(p, q) > 1) return null; const u = f(p, q), v = f(k * p, k * q), ok = eqv(u, v), n = pick(r, ['f', 'g', 'h', 'k']);
+  const [tx, f, ok] = FR(r), p = int(r, 1, 8), q = int(r, 2, 9), k = int(r, 2, 5); if (gcd(p, q) > 1) return null; const u = f(p, q), v = f(k * p, k * q), n = pick(r, ['f', 'g', 'h', 'k']); if (eqv(u, v) !== ok) return null;
   const F = (x) => `$${frac(...x)}$`; const right = ok ? 'It is well defined: every name of a fraction gives the same output' : `It is not: the inputs $\\frac{${p}}{${q}}$ and $\\frac{${k * p}}{${k * q}}$ give ${F(u)} and ${F(v)}`, w = f(p + 1, q);
   const wrongs = [[ok ? `It is not: the inputs $\\frac{${p}}{${q}}$ and $\\frac{${p + 1}}{${q}}$ give ${F(u)} and ${F(w)}` : 'It is well defined: every name of a fraction gives the same output', ok ? 'Those are two different fractions. They are allowed to have different outputs.' : 'Try one fraction under two names.'], [`It is not: $p$ and $q$ must be in lowest terms before the rule can be used`, 'The rule was given for all names. The question is whether it respects them.'], [ok ? 'It is not: two different fractions can give the same output' : `It is not: the inputs $\\frac{${p}}{${q}}$ and $\\frac{${p + 1}}{${q}}$ give ${F(u)} and ${F(w)}`, ok ? 'That is a failure to be injective, which a function may have.' : 'Those are two different fractions. They are allowed to have different outputs.']];
   if (eqv(u, w)) return null;
@@ -190,7 +190,7 @@ const IMG = [
   (r) => { const a = int(r, 2, 9), b = nonzero(r, -9, 9), c = int(r, 1, 9), s = b < 0 ? '-' : '+', B = Math.abs(b), k = b + a * c; return k ? cast(r, { f: 'f', e: 'x' }, { claim: `The function $f: \\mathbb{R} \\setminus \\{${c}\\} \\to \\mathbb{R}$, $f(x) = \\frac{${a}x ${s} ${B}}{x - ${c}}$, never takes the value $${a}$.`, rows: [`Suppose $f(x) = ${a}$ for some $x$ in the domain.`, `Then $f(x) = ${a}$ gives $${a}x ${s} ${B} = ${a}(x - ${c})$.`, `Expanding $${a}x ${s} ${B} = ${a}(x - ${c})$ and cancelling the terms in $x$ leaves $${b} = ${-a * c}$.`, `But $${b} = ${-a * c}$ is false, so there is no such $x$.`], steps: ['To show that a value is never taken, suppose that it is and follow the equation to something impossible.'] }) : null; },
 ];
 const autoOrder = (T) => prove([{ v: {}, ...T }]);
-const imageProofs = [[1550, 90, (r) => { const T = pick(r, IMG)(r); return T ? autoOrder(T)(r) : null; }]];
+const imageProofs = [[1550, 90, (r) => { const T = pick(r, IMG)(r), q = T ? autoOrder(T)(r) : null; return q && /(?<![\d.])1[a-z]/.test([q.claim, ...q.lines].join(' ')) ? null : q; }]]; // never "1y"
 
 const equalFns = [[1500, 80, (r) => {
   const a = int(r, 1, 9), b = int(r, 2, 6), n = int(r, 2, 4), z = `\\{0, 1\\}`, its = shuffle(r, [

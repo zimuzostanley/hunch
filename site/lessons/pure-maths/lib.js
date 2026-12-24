@@ -22,6 +22,8 @@ export const link = (g, a, b, gap, o = {}) => { const d = Math.hypot(b[0] - a[0]
 export const verdict = (g, ok, words, p, o = {}) => g.text(`${words}: ${ok ? 'yes' : 'no'}`, p, { c: ok ? 'green' : 'red', size: 14, ...o });
 /** A labelled box with a word in it, centred at p (pixels). */
 export const box = (g, s, p, { w = 90, t = 28, size = 13, c = 'soft', textc = 'ink', o = 1, fill = 0.12, tex = false } = {}) => { g.rect(p[0] - w / 2, p[1] - t / 2, w, t, { c, w: 1.5, fill, o }); if (s) (tex ? g.tex(s, p, { size, c: textc, o }) : g.text(s, p, { size, c: textc, o })); };
+/** A patch of the background, w by t pixels, that keeps lines from running through a label. Same p, dx and dy as the label. */
+export const plate = (g, p, w, t, { dx = 0, dy = 0, o = 1 } = {}) => { const kx = g.X(1) - g.X(0), ky = g.Y(0) - g.Y(1); g.rect(p[0] + (dx - w / 2) / kx, p[1] - (dy + t / 2) / ky, w / kx, t / ky, { c: 'back', w: 0, fill: 0.92, o }); };
 /** Fade in with beat i and out with beat j. */
 export const show = (at, i, j) => at(i) * (j === undefined ? 1 : 1 - at(j));
 export const polar = (c, r, deg) => [c[0] + r * Math.cos(rad(deg)), c[1] - r * Math.sin(rad(deg))];

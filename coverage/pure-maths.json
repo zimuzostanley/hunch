@@ -75,7 +75,8 @@
     "name-the-result"
    ],
    "lessons": [
-    "1"
+    "1",
+    "2.2"
    ]
   },
   "02-mathematical-sentences-statements-predicates-and-claims.tex > Mathematical Sentences: Statements, Predicates, and Claims": {
@@ -416,10 +417,12 @@
   },
   "07-if-then-statements-and-proof-strategy.tex > Vacuous truth: promises about empty conditions": {
    "skills": [
-    "truth-of-implications"
+    "truth-of-implications",
+    "nothing-to-check"
    ],
    "lessons": [
-    "5"
+    "5",
+    "7.2"
    ]
   },
   "08-proof-by-contradiction-power-and-danger.tex > Proof by Contradiction: Power and Danger": {
@@ -507,7 +510,8 @@
     "matrix-counterexamples"
    ],
    "lessons": [
-    "9"
+    "9",
+    "9.1"
    ]
   },
   "09-examples-non-examples-and-counterexamples.tex > Why set theory provides the shared framework": {
@@ -713,11 +717,13 @@
    "skills": [
     "choose-the-boxes",
     "pigeonhole-proofs",
-    "count-in-two-ways"
+    "count-in-two-ways",
+    "fullest-box"
    ],
    "lessons": [
     "13.2",
-    "13.3"
+    "13.3",
+    "13.4"
    ]
   },
   "13-injective-surjective-bijective.tex > Injective, Surjective, Bijective": {
@@ -870,7 +876,8 @@
     "relation-properties"
    ],
    "lessons": [
-    "15"
+    "15",
+    "15.4"
    ]
   },
   "15-relations-and-equivalence.tex > The Boundary of Equivalence: Why We Need Orders": {
@@ -879,7 +886,8 @@
     "relation-properties"
    ],
    "lessons": [
-    "16"
+    "16",
+    "15.4"
    ]
   },
   "15-relations-and-equivalence.tex > The Three Axioms of Equivalence": {
@@ -926,7 +934,8 @@
     "prove-with-orders"
    ],
    "lessons": [
-    "16"
+    "16",
+    "15.4"
    ]
   },
   "16-orders-another-kind-of-relation.tex > Partial Versus Total Orders": {
@@ -936,16 +945,19 @@
     "linear-extensions"
    ],
    "lessons": [
-    "16.1"
+    "16.1",
+    "16.2"
    ]
   },
   "16-orders-another-kind-of-relation.tex > Visualizing Posets: Hasse Diagrams": {
    "skills": [
     "divisibility-order",
-    "linear-extensions"
+    "linear-extensions",
+    "covering-pairs"
    ],
    "lessons": [
-    "16"
+    "16",
+    "16.2"
    ]
   },
   "16-orders-another-kind-of-relation.tex > Where Orders Matter and Where We Go Next": {
@@ -974,7 +986,8 @@
    "skills": [
     "steps-with-spare-algebra",
     "where-to-start",
-    "check-inductions"
+    "check-inductions",
+    "a-claim-that-carries"
    ],
    "lessons": [
     "17"
@@ -1062,7 +1075,8 @@
   "18-strong-induction-and-recursive-thinking.tex > Why Strong Induction Is Not an Extra Axiom": {
    "skills": [
     "strong-steps",
-    "cases-by-hand"
+    "cases-by-hand",
+    "no-new-axiom"
    ],
    "lessons": [
     "18.1"
@@ -1129,7 +1143,8 @@
     "safe-diagonal-rules",
     "prove-countability",
     "check-countability",
-    "gaps-about-infinite-sets"
+    "gaps-about-infinite-sets",
+    "no-map-onto-the-subsets"
    ],
    "lessons": [
     "19.1"
@@ -1156,10 +1171,12 @@
    "skills": [
     "find-delta",
     "limit-proofs-in-order",
-    "build-limit-proofs"
+    "build-limit-proofs",
+    "a-limit-at-every-point"
    ],
    "lessons": [
-    "20.1"
+    "20.1",
+    "20.2"
    ]
   },
   "20-real-analysis-preview-epsilon-as-a-contract.tex > Quantifier Order and Variable Scoping in Analysis": {
@@ -1295,10 +1312,12 @@
    "skills": [
     "open-closed-both-neither",
     "real-line-sets",
-    "prove-with-open-sets"
+    "prove-with-open-sets",
+    "interior-closure"
    ],
    "lessons": [
-    "22"
+    "22",
+    "22.4"
    ]
   },
   "22-topology-preview-continuity-without-rulers.tex > The origin: from Königsberg bridges to the three-body problem": {
@@ -1316,7 +1335,8 @@
     "prove-with-open-sets"
    ],
    "lessons": [
-    "22"
+    "22",
+    "22.5"
    ]
   },
   "22-topology-preview-continuity-without-rulers.tex > Topology Preview: Continuity Without Rulers": {
@@ -1446,12 +1466,14 @@
     "gaps-in-ideal-proofs"
    ],
    "lessons": [
-    "24.3"
+    "24.3",
+    "24.5"
    ]
   },
   "24-algebraic-geometry-preview-equations-as-shapes.tex > The bridge: from Descartes and Bézout to algebraic geometry": {
    "skills": [
-    "where-curves-meet"
+    "where-curves-meet",
+    "how-often-they-meet"
    ],
    "lessons": [
     "24.1",
@@ -1771,7 +1793,8 @@
     "proofs-as-programs"
    ],
    "lessons": [
-    "30.1"
+    "30.1",
+    "30.3"
    ]
   },
   "30-second-pass-proofs-as-programs-with-human-readers.tex > The human compiler: managing cognitive stack depth": {
@@ -1837,7 +1860,8 @@
    ],
    "lessons": [
     "31",
-    "31.1"
+    "31.1",
+    "31.2"
    ]
   },
   "32-second-pass-functions-as-maps-of-structure.tex > Commutative Diagrams: The Language of Compatibility": {
@@ -1940,7 +1964,8 @@
   },
   "33-second-pass-relations-classification-and-quotients.tex > The First Isomorphism Theorem": {
    "skills": [
-    "prove-on-quotients"
+    "prove-on-quotients",
+    "a-map-on-the-classes"
    ],
    "lessons": [
     "32.1",
@@ -1952,7 +1977,8 @@
     "does-the-name-matter",
     "is-it-well-defined",
     "check-well-defined",
-    "gaps-on-quotients"
+    "gaps-on-quotients",
+    "product-of-classes"
    ],
    "lessons": [
     "33"
@@ -1994,7 +2020,8 @@
   "34-second-pass-induction-beyond-formulas.tex > The Minimal Counterexample: Dominoes in Reverse": {
    "skills": [
     "is-there-a-smallest",
-    "gaps-in-building-proofs"
+    "gaps-in-building-proofs",
+    "least-combination"
    ],
    "lessons": [
     "34.1"
@@ -2043,17 +2070,20 @@
     "nested-intervals",
     "sup-and-inf",
     "infinite-unions",
-    "cauchy-or-not"
+    "cauchy-or-not",
+    "small-steps-far-away"
    ],
    "lessons": [
-    "35"
+    "35",
+    "35.2"
    ]
   },
   "35-second-pass-analysis-as-quantifier-discipline.tex > The Quantifier Game: Pointwise versus Uniform": {
    "skills": [
     "check-analysis",
     "prove-in-analysis",
-    "gaps-in-analysis"
+    "gaps-in-analysis",
+    "too-steep-for-one-delta"
    ],
    "lessons": [
     "28.1",
@@ -2079,10 +2109,12 @@
    "skills": [
     "normal-or-not",
     "prove-by-the-rules",
-    "unlawful-steps"
+    "unlawful-steps",
+    "conjugation"
    ],
    "lessons": [
-    "36.2"
+    "36.2",
+    "36.3"
    ]
   },
   "36-second-pass-algebra-as-lawful-manipulation.tex > Second Pass: Algebra as Lawful Manipulation": {
@@ -2125,7 +2157,8 @@
     "finite-subcovers"
    ],
    "lessons": [
-    "37"
+    "37",
+    "37.2"
    ]
   },
   "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Connectedness and Compactness": {
@@ -2134,11 +2167,13 @@
     "compact-or-not",
     "are-finitely-many-enough",
     "prove-with-covers",
-    "gaps-with-covers"
+    "gaps-with-covers",
+    "pull-the-cover-back"
    ],
    "lessons": [
     "37",
-    "37.1"
+    "37.1",
+    "37.2"
    ]
   },
   "37-second-pass-topology-as-the-study-of-stable-nearness.tex > Continuity Without Rulers: Pulling Back Open Sets": {
@@ -2187,7 +2222,8 @@
     "prove-about-manifolds"
    ],
    "lessons": [
-    "38.2"
+    "38.2",
+    "38.4"
    ]
   },
   "38-second-pass-geometry-coordinates-and-what-is-real.tex > Second Pass: Geometry, Coordinates, and What Is Real": {
@@ -2205,10 +2241,12 @@
    "skills": [
     "what-survives-new-axes",
     "change-of-chart",
-    "gaps-about-manifolds"
+    "gaps-about-manifolds",
+    "is-it-a-tangent-vector"
    ],
    "lessons": [
-    "38.1"
+    "38.1",
+    "38.3"
    ]
   },
   "38-second-pass-geometry-coordinates-and-what-is-real.tex > Transition Maps: Where Calculus Lives": {
@@ -2229,11 +2267,13 @@
     "no-common-zero",
     "check-ideals",
     "real-complex-or-nowhere",
-    "gaps-in-the-dictionary"
+    "gaps-in-the-dictionary",
+    "ideal-or-radical"
    ],
    "lessons": [
     "39",
-    "39.1"
+    "39.1",
+    "24.5"
    ]
   },
   "39-second-pass-algebraic-geometry-as-translation.tex > Second Pass: Algebraic Geometry as Translation": {
@@ -2270,7 +2310,8 @@
     "prime-or-maximal"
    ],
    "lessons": [
-    "39.1"
+    "39.1",
+    "39.2"
    ]
   },
   "39-second-pass-algebraic-geometry-as-translation.tex > The Two Worlds: Varieties and Ideals": {
