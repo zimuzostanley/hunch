@@ -1,5 +1,5 @@
 {
- "sources": ["../hunch-work/syllabus/parts/cpp-1-6.md", "../hunch-work/syllabus/parts/cpp-7-9.md"],
+ "sources": ["../hunch-work/syllabus/parts/cpp-1-6.md", "../hunch-work/syllabus/parts/cpp-7-9.md", "../hunch-work/syllabus/parts/cpp-10-12.md"],
  "sections": {
   "cpp-1-6.md > 1. From source to a running program": { "skills": ["build-stages"], "lessons": ["1"] },
   "cpp-1-6.md > Preprocess, compile, link": { "skills": ["build-stages"], "lessons": ["1"] },
@@ -69,6 +69,32 @@
   "cpp-7-9.md > Padding and the order of members": { "skills": ["padding"], "lessons": ["9.3"] },
   "cpp-7-9.md > Class layout by the Itanium ABI": { "skills": ["object-layout"], "lessons": ["9.4"] },
   "cpp-7-9.md > Tables of virtual functions and several bases": { "skills": ["vtables"], "lessons": ["9.5"] },
-  "cpp-7-9.md > Casts and strict aliasing": { "skills": ["casts-aliasing"], "lessons": ["9.6"] }
+  "cpp-7-9.md > Casts and strict aliasing": { "skills": ["casts-aliasing"], "lessons": ["9.6"] },
+  "cpp-10-12.md > 10. Templates": { "skills": ["deduction"], "lessons": ["10"] },
+  "cpp-10-12.md > Deduction": { "skills": ["deduction"], "lessons": ["10"] },
+  "cpp-10-12.md > Reference collapsing and forwarding": { "skills": ["forwarding"], "lessons": ["10.1"] },
+  "cpp-10-12.md > Specialisation, full and partial": { "skills": ["specialisation"], "lessons": ["10.2"] },
+  "cpp-10-12.md > What is instantiated": { "skills": ["instantiation"], "lessons": ["10.3"] },
+  "cpp-10-12.md > Templates and the linker": { "skills": ["template-linking"], "lessons": ["10.4"] },
+  "cpp-10-12.md > Templates beside plain functions": { "skills": ["template-overloads"], "lessons": ["10.5"] },
+  "cpp-10-12.md > Parameter packs and folds": { "skills": ["packs"], "lessons": ["10.6"] },
+  "cpp-10-12.md > if constexpr and concepts": { "skills": ["constraints"], "lessons": ["10.7"] },
+  "cpp-10-12.md > 11. Operators, conversions, exceptions": { "skills": ["own-operators"], "lessons": ["11"] },
+  "cpp-10-12.md > Operators of your own": { "skills": ["own-operators"], "lessons": ["11"] },
+  "cpp-10-12.md > Conversions, silent and explicit": { "skills": ["conversions"], "lessons": ["11.1"] },
+  "cpp-10-12.md > Overload resolution": { "skills": ["overload-ranks"], "lessons": ["11.2"] },
+  "cpp-10-12.md > Comparisons and the spaceship": { "skills": ["comparisons"], "lessons": ["11.3"] },
+  "cpp-10-12.md > Unwinding": { "skills": ["unwinding"], "lessons": ["11.4"] },
+  "cpp-10-12.md > Handlers, terminate and noexcept": { "skills": ["handlers"], "lessons": ["11.5"] },
+  "cpp-10-12.md > Guarantees": { "skills": ["guarantees"], "lessons": ["11.6"] },
+  "cpp-10-12.md > 12. Threads and memory": { "skills": ["thread-start"], "lessons": ["12"] },
+  "cpp-10-12.md > Starting and ending threads": { "skills": ["thread-start"], "lessons": ["12"] },
+  "cpp-10-12.md > Data races": { "skills": ["data-races"], "lessons": ["12.1"] },
+  "cpp-10-12.md > Interleavings": { "skills": ["interleavings"], "lessons": ["12.2"] },
+  "cpp-10-12.md > Mutexes and deadlock": { "skills": ["mutexes"], "lessons": ["12.3"] },
+  "cpp-10-12.md > Condition variables": { "skills": ["condition-variables"], "lessons": ["12.4"] },
+  "cpp-10-12.md > Atomic operations and their cost": { "skills": ["atomic-operations"], "lessons": ["12.5"] },
+  "cpp-10-12.md > Release and acquire": { "skills": ["release-acquire"], "lessons": ["12.6"] },
+  "cpp-10-12.md > Sequential consistency and fences": { "skills": ["sequential-consistency", "fences"], "lessons": ["12.7", "12.8"] }
  }
 }

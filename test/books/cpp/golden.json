@@ -1,1 +1,1 @@
-{"seed":3,"draws":12,"byRule":["behaviour-kinds[0]","behaviour-kinds[2]","behaviour-kinds[3]","after-move[0]","casts-aliasing[2]"]}
+{ "seed": 3, "draws": 12, "byRule": ["behaviour-kinds[0]", "behaviour-kinds[2]", "behaviour-kinds[3]", "after-move[0]", "casts-aliasing[2]", "thread-start[0]", "interleavings[0]", "interleavings[1]", "condition-variables[0]", "release-acquire[0]", "sequential-consistency[0]", "sequential-consistency[1]", "fences[0]"] }

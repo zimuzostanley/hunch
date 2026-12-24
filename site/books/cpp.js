@@ -1,4 +1,4 @@
-// C++, for someone who knows C. One file per chapter in cpp/, helpers in cpp/lib.js and cpp/more.js.
+// C++, for someone who knows C. One file per chapter in cpp/, helpers in cpp/lib.js, cpp/more.js and cpp/memory.js.
 import c01 from './cpp/c01.js';
 import c02 from './cpp/c02.js';
 import c03 from './cpp/c03.js';
@@ -8,4 +8,7 @@ import c06 from './cpp/c06.js';
 import c07 from './cpp/c07.js';
 import c08 from './cpp/c08.js';
 import c09 from './cpp/c09.js';
-export default { id: 'cpp', name: 'C++', chapters: [c01, c02, c03, c04, c05, c06, c07, c08, c09] };
+import c10 from './cpp/c10.js';
+import c11 from './cpp/c11.js';
+import c12 from './cpp/c12.js';
+export default { id: 'cpp', name: 'C++', chapters: [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12] };
