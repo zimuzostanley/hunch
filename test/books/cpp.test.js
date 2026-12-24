@@ -26,4 +26,5 @@ for (const ch of book.chapters) {
     for (const s of [11, 12, 13]) for (let i = 0; i < 20; i++) { const p = draw(make, seeded(s * 1009 + i * 31 + at)); assert.equal(shownIn(p), null, `${name}: the code shown is not the code compiled`); }
   }));
 }
+test('from chapter 7 on every question says what its answer depends on: a standard or the platform', () => { for (const ch of book.chapters.filter((c) => c.n > 6)) for (const k of ch.skills) k.rungs.forEach(([, , make], at) => { for (let i = 0; i < 40; i++) { const p = draw(make, seeded(i * 97 + at)); assert.match(p.ask, /C\+\+(11|14|17|20|23)|64-bit Linux/, `${k.id}[${at}]: ${p.ask}`); } }); });
 test('every skill names a lesson of its own chapter', () => { for (const ch of book.chapters) for (const k of ch.skills) { assert.ok(lessons[k.lesson], `${k.id} names lesson ${k.lesson}`); assert.equal(String(k.lesson).split('.')[0], String(ch.n), k.id); } });

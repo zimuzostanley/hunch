@@ -1,5 +1,5 @@
 {
- "sources": ["../hunch-work/syllabus/parts/cpp-1-6.md"],
+ "sources": ["../hunch-work/syllabus/parts/cpp-1-6.md", "../hunch-work/syllabus/parts/cpp-7-9.md"],
  "sections": {
   "cpp-1-6.md > 1. From source to a running program": { "skills": ["build-stages"], "lessons": ["1"] },
   "cpp-1-6.md > Preprocess, compile, link": { "skills": ["build-stages"], "lessons": ["1"] },
@@ -46,6 +46,29 @@
   "cpp-1-6.md > A comparison that is an order": { "skills": ["strict-weak-order"], "lessons": ["6.2"] },
   "cpp-1-6.md > Lambda captures": { "skills": ["lambda-captures"], "lessons": ["6.3"] },
   "cpp-1-6.md > What a lambda is": { "skills": ["lambda-objects"], "lessons": ["6.4"] },
-  "cpp-1-6.md > Searching sorted ranges": { "skills": ["sorted-search"], "lessons": ["6.5"] }
+  "cpp-1-6.md > Searching sorted ranges": { "skills": ["sorted-search"], "lessons": ["6.5"] },
+  "cpp-7-9.md > 7. Memory and who owns it": { "skills": ["new-delete"], "lessons": ["7"] },
+  "cpp-7-9.md > new, delete and what goes wrong": { "skills": ["new-delete"], "lessons": ["7"] },
+  "cpp-7-9.md > Every way out of a function": { "skills": ["raii-exits"], "lessons": ["7.1"] },
+  "cpp-7-9.md > unique_ptr, one owner": { "skills": ["unique-owner"], "lessons": ["7.2"] },
+  "cpp-7-9.md > shared_ptr and its count": { "skills": ["shared-count"], "lessons": ["7.3"] },
+  "cpp-7-9.md > Sharing gone wrong, and the control block": { "skills": ["control-block"], "lessons": ["7.4"] },
+  "cpp-7-9.md > weak_ptr and cycles": { "skills": ["weak-ptr"], "lessons": ["7.5"] },
+  "cpp-7-9.md > Deleters and what they cost": { "skills": ["deleters"], "lessons": ["7.6"] },
+  "cpp-7-9.md > 8. Copying, moving, destroying": { "skills": ["value-kinds"], "lessons": ["8"] },
+  "cpp-7-9.md > Lvalue, prvalue, xvalue": { "skills": ["value-kinds"], "lessons": ["8"] },
+  "cpp-7-9.md > When copies are made": { "skills": ["count-copies"], "lessons": ["8.1"] },
+  "cpp-7-9.md > Elision": { "skills": ["elision"], "lessons": ["8.2"] },
+  "cpp-7-9.md > The rule of three, five and zero": { "skills": ["special-members"], "lessons": ["8.3"] },
+  "cpp-7-9.md > Classes that own like values": { "skills": ["owning-classes"], "lessons": ["8.4"] },
+  "cpp-7-9.md > Move constructors and assignment": { "skills": ["after-move"], "lessons": ["8.5"] },
+  "cpp-7-9.md > 9. Inheritance, and objects under the hood": { "skills": ["virtual-calls"], "lessons": ["9"] },
+  "cpp-7-9.md > Virtual functions": { "skills": ["virtual-calls"], "lessons": ["9"] },
+  "cpp-7-9.md > Building and destroying in a hierarchy": { "skills": ["build-order"], "lessons": ["9.1"] },
+  "cpp-7-9.md > Slicing": { "skills": ["slicing"], "lessons": ["9.2"] },
+  "cpp-7-9.md > Padding and the order of members": { "skills": ["padding"], "lessons": ["9.3"] },
+  "cpp-7-9.md > Class layout by the Itanium ABI": { "skills": ["object-layout"], "lessons": ["9.4"] },
+  "cpp-7-9.md > Tables of virtual functions and several bases": { "skills": ["vtables"], "lessons": ["9.5"] },
+  "cpp-7-9.md > Casts and strict aliasing": { "skills": ["casts-aliasing"], "lessons": ["9.6"] }
  }
 }
