@@ -11,7 +11,7 @@ export default {
   '26.1': {
     title: 'More room, fewer returns',
     beats: [
-      { say: 'A fair walk on a line. Each red dot is a return to the start.' },
+      { say: 'A fair walk on a line, picked because it comes home often. Each red dot is a return to the start.' },
       { say: 'How likely is it to be home at step 2, 4, 6, …? The chances shrink, but slowly.' },
       { say: 'Add them up: the total is the expected number of visits home. On a line it grows without end, so the walk always comes back.' },
       { say: 'On a grid in the plane the chances are smaller. Their total still grows without end, but very slowly. It comes back too.', move: 2 },

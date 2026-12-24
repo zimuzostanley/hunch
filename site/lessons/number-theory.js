@@ -6,4 +6,6 @@ import c from './number-theory/l03.js'; import c2 from './number-theory/l03b.js'
 import d from './number-theory/l04.js'; import d2 from './number-theory/l04b.js';
 import e from './number-theory/l05.js'; import e2 from './number-theory/l05b.js';
 import f from './number-theory/l06.js'; import f2 from './number-theory/l06b.js';
-export default films({ ...a, ...a2, ...b, ...b2, ...b3, ...c, ...c2, ...d, ...d2, ...e, ...e2, ...f, ...f2 });
+import h from './number-theory/l07.js'; import h2 from './number-theory/l07b.js';
+import j from './number-theory/l08.js'; import j2 from './number-theory/l08b.js';
+export default films({ ...a, ...a2, ...b, ...b2, ...b3, ...c, ...c2, ...d, ...d2, ...e, ...e2, ...f, ...f2, ...h, ...h2, ...j, ...j2 });

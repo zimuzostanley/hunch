@@ -477,7 +477,7 @@ const FIRST = {
       });
       if (split > 0) g.panel([40, 176, 344, 86], [0, 400, -80, 80], () => { g.line([[0, 0], [400, 0]], { c: 'soft', w: 1.5, dash: true, o: split }); range(0, 11).forEach((r) => g.line(some(0).map((k) => [k, RUNS[r][k]]), { c: r ? 'blue' : 'yellow', w: r ? 1.5 : 2.5, o: split * (r ? 0.6 : 1), upto: split })); [1, -1].forEach((s) => g.plot((x) => s * sd * Math.sqrt(x), 0, 400, { c: 'red', w: 2.5, upto: split, o: split })); });
       g.view(PIX, true); [2, 3, 4, 5].forEach((y) => g.text(String(y), [27, 20 + ((5.8 - y) / 4.6) * top], { size: 12, c: 'soft', o: at(0) })); g.text('average so far', [380, 30], { size: 13, align: 'right', o: at(0) }); g.text('total, less 3.5 a roll', [46, 184], { size: 13, align: 'left', o: during(split, 0.5, 1) }); g.text('0', [27, 219], { size: 12, c: 'soft', o: split });
-      [100, 200, 300, 400].forEach((x) => g.text(String(x), [40 + x * 0.86 - (x === 400 ? 6 : 0), 274], { size: 12, c: 'soft', o: at(0) })); g.text(end > 0 ? `${12 - out} of 12 inside the band after ${n} rolls` : 'rolls', [40 + 172, 290], { size: 12, c: end > 0 ? 'green' : 'soft', o: at(0) });
+      [100, 200, 300, 400].forEach((x) => g.text(String(x), [40 + x * 0.86 - (x === 400 ? 6 : 0), 271], { size: 12, c: 'soft', o: at(0) })); g.text(end > 0 ? `${12 - out} of 12 inside the band after ${n} rolls` : 'rolls', [40 + 172, 291], { size: 12, c: end > 0 ? 'green' : 'soft', o: at(0) });
     },
   },
   21: {

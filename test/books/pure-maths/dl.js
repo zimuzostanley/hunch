@@ -78,7 +78,7 @@ proofs('gaps-in-analysis', [
   { claim: R`If continuous functions $f_n$ tend to a continuous $f$ at every point of $[0, #]$, then the areas $\int_0^{#} f_n$ tend to $\int_0^{#} f$.`, words: [null, /^(?!As .* at every point)/, null] },
   { claim: R`If $a_n < #$ for every $n$, then the least upper bound of the $a_n$ is less than $#$.`, words: [null, null, /^(?!It is not equal)/, null] },
   { claim: R`$f(x) = \frac{#}{x}$ is not uniformly continuous on $(0, 1)$.`, words: [null, /\{n\} < \\delta/, null, /^(?!.*= \\frac)/, (l) => /any/.test(l[0])] },
-], { n: 150 });
+], { n: 300 });
 
 // ---------- 36. Groups as tables.
 const table = (E, mul) => { const id = new Map(E.map((x, i) => [x.join(), i])), M = E.map((a) => E.map((b) => id.get(mul(a, b).join()))), e = M.findIndex((row) => row.every((x, i) => x === i)); return { n: E.length, M, e, inv: M.map((row) => row.indexOf(e)), E }; };
@@ -124,6 +124,6 @@ proofs('unlawful-steps', [
   { claim: R`Let $H$ be any subgroup, $c = ah$ and $d = bk$ with $h, k \in H$. Then $cd \in abH$.`, words: [null, /^(?!Exchange)/, null, null] },
   { claim: R`In every group, $a^{#} = e$ and $b^{#} = e$ give $(ab)^{#} = e$.`, words: [null, /^(?!Collect)/, null] }, { claim: R`If a $2 \times 2$ matrix has $A^{#} = 0$, then $A = 0$.`, words: [null, /^(?!A product is)/, null] },
   { claim: 'In a ring, let $a$ have an inverse. If $ba = 0$, then $b = 0$.', words: [/on the right by .*: \$\(/, /^Regroup: \$\w\(/, / is \$1\$/] },
-], { n: 150 });
+], { n: 300 });
 each('unlawful-steps', (q) => { const m = q.claim.match(/^In \$\\mathbb\{Z\}_\{(\d+)\}\$, \$(\d+)/); if (!m) return; const [n, a] = m.slice(1).map(n0), [x, y] = get(q.steps[0], /\\cdot (\d+) = (\d+)\$/).map(n0); assert.equal(a * x, y); assert.ok(y % n === 0 && x % n !== 0); });
 void R; covered(34, 36);

@@ -53,7 +53,7 @@ export default {
     },
   },
   'chains-on-purpose': { 0: (r) => {
-    const items = range(1, 4).map(() => { const w = int(r, 1, 12), v = int(r, 1, 12), p = int(r, 1, 9) / 10, q = r() < 0.35 ? p : int(r, 1, 9) / 10, a = v * q, b = w * p; return Math.abs(a - b) < 0.05 && r() < 0.7 ? null : [`weight ${w} to weight ${v}, proposed with probability ${p}, the way back with ${q}`, a >= b - 1e-9, `$${v} \\cdot ${q} = ${tidy(a)}$ against $${w} \\cdot ${p} = ${tidy(b)}$.`, ['sure', w, v, p, q]]; });
+    const items = range(1, 4).map(() => { const w = int(r, 1, 12), v = int(r, 1, 12), p = int(r, 1, 9) / 10, q = r() < 0.35 ? p : int(r, 1, 9) / 10, a = v * q, b = w * p; return Math.abs(a - b) < 0.05 && r() < 0.7 ? null : [`weight ${w} to weight ${v}, proposed with probability ${p}, the way back with ${q}`, a >= b - 1e-9, v === w && p === q ? `The same flow both ways, ${tidy(a)}.` : `$${v} \\cdot ${q} = ${tidy(a)}$ against $${w} \\cdot ${p} = ${tidy(b)}$.`, ['sure', w, v, p, q]]; });
     if (items.some((x) => !x)) return null;
     return truths(r, 'A chain is built by the Metropolis-Hastings rule, so that its long-run shares are in proportion to given weights. Which of these proposed moves are accepted for certain?', items, { head: 'From', yes: 'is certain', no: 'is not', end: 'Compare the flow back with the flow there. A move is held up only when it would carry more than the way back does. The total of all weights is never needed.', data: { items: items.map((x) => x[3]) } });
   } },
@@ -267,6 +267,8 @@ export default {
       ['Let $x$ and $y$ change places.', 0, 'The angle is the same from both sides.', { x: y, y: x }],
       [`Replace each $y$ by $y + ${m === 1 ? '' : m}x$.`, 1, 'The arrow of $y$ turns towards that of $x$.', { y: y.map((z, i) => z + m * x[i]) }],
       [`Replace each $y$ by $y - ${m === 1 ? '' : m}x$.`, -1, 'The arrow of $y$ turns away from that of $x$.', { y: y.map((z, i) => z - m * x[i]) }],
+      [`Replace each $x$ by $x + ${m === 1 ? '' : m}y$.`, 1, 'The arrow of $x$ turns towards that of $y$.', { x: x.map((z, i) => z + m * y[i]) }],
+      [`Replace each $x$ by $x - ${m === 1 ? '' : m}y$.`, -1, 'The arrow of $x$ turns away from that of $y$.', { x: x.map((z, i) => z - m * y[i]) }],
     ], { x, y }, { end: 'The correlation is the cosine of the angle between the two vectors with their means taken away.' });
   } },
 };

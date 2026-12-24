@@ -1,6 +1,6 @@
 // Chapter 21, second pass: what standardising does, whole numbers against a smooth curve, planning with the bell, and when it fails.
 import { int, pick, sample, round, choose } from '../kit.js';
-import { Q, T, val, mul, sub, tidy, num, dp, nums, claims, truths, faulty, S, Phi, plural } from './tools.js';
+import { Q, T, val, mul, sub, tidy, num, dp, nums, claims, truths, faulty, S, Phi, plural, fig } from './tools.js';
 
 const bell = (z) => Phi(round(z, 2));
 const scale = [
@@ -25,7 +25,7 @@ const scale = [
 const plan = [
   [1550, 110, (r) => {
     const nA = 100 * int(r, 5, 80), nB = r() < 0.6 ? nA : 100 * int(r, 5, 80), a = int(r, 40, 300) / 1000, b = tidy(a + (int(r, 4, 40) * pick(r, [1, 1, -1])) / 1000), se = Math.sqrt((a * (1 - a)) / nA + (b * (1 - b)) / nB), z = (b - a) / se; if (Math.abs(z) > 5 || b < 0.02) return null; const [what, act] = pick(r, [['page', 'buy'], ['leaflet', 'reply'], ['email', 'click'], ['advert', 'sign up']]);
-    return dp(`Of ${nA} people shown ${what} A, a share ${a} ${act}. Of ${nB} shown ${what} B, a share ${b} ${act}. How many standard errors is B’s share above A’s? Count below as negative, and use the two observed shares for the variances.`, z, 2, [`Each share is an average of 0s and 1s, with variance $\\frac{p(1 - p)}{n}$.`, `For the difference the variances add: $\\frac{${a} \\times ${tidy(1 - a)}}{${nA}} + \\frac{${b} \\times ${tidy(1 - b)}}{${nB}}$, so the standard error is about ${round(se, 5)}.`, `$z = \\frac{${tidy(b - a)}}{${round(se, 5)}} \\approx ${round(z, 2)}$. ${Math.abs(z) > 1.96 ? 'Luck alone gives a gap this large less than 5% of the time.' : 'Luck alone gives a gap this large more than 5% of the time.'}`], { near: 0.011, data: { nA, nB, a, b } });
+    return dp(`Of ${nA} people shown ${what} A, a share ${a} ${act}. Of ${nB} shown ${what} B, a share ${b} ${act}. How many standard errors is B’s share above A’s? Count below as negative, and use the two observed shares for the variances.`, z, 2, [`Each share is an average of 0s and 1s, with variance $\\frac{p(1 - p)}{n}$.`, `For the difference the variances add: $\\frac{${a} \\times ${tidy(1 - a)}}{${nA}} + \\frac{${b} \\times ${tidy(1 - b)}}{${nB}}$, so the standard error is about ${fig(se, 6)}.`, `$z = \\frac{${tidy(b - a)}}{${fig(se, 6)}} \\approx ${round(z, 2)}$. ${Math.abs(z) > 1.96 ? 'Luck alone gives a gap this large less than 5% of the time.' : 'Luck alone gives a gap this large more than 5% of the time.'}`], { near: 0.011, data: { nA, nB, a, b } });
   }],
   [1700, 120, (r) => {
     const m = int(r, 20, 90), s = int(r, 5, 25), [z, pc] = pick(r, [[1.28, 10], [1.645, 5], [1.96, 2.5], [2.326, 1]]), L = m * int(r, 5, 60) + int(r, 0, m), x = ((-z * s + Math.sqrt(z * z * s * s + 4 * m * L)) / (2 * m)) ** 2, n = Math.floor(x); if (x - n < 0.02 || x - n > 0.98) return null; const [load, thing, unit] = pick(r, [['A lift', 'people', 'kg'], ['A ferry deck', 'crates', 'kg'], ['A day of a clinic', 'visits', 'minutes'], ['A disk', 'files', 'MB'], ['A shelf', 'boxes', 'kg']]);

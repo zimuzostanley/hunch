@@ -63,8 +63,8 @@ export const prove = (bank) => (r) => {
   const bad = link.findIndex((x, i) => i && !x); if (bad > 0) throw new Error(`line ${bad + 1} quotes nothing new from line ${bad}: ${T.claim} / ${L[bad]}`);
   return order(r, T.claim, L.map((l, i) => [l, link[i + 1] ? `$${link[i + 1]}$` : null, link[i] ? `$${link[i]}$` : null]), T.steps);
 };
-/** A proof from a bank, perhaps with one broken line. */
-export const crack = (bank) => (r) => { const B = pick(r, bank), T = cast(r, B.v, { claim: B.claim, rows: B.rows.map((x) => (Array.isArray(x) ? x : [x])), steps: B.steps, extra: B.extra ?? [], sound: B.sound ?? B.steps }); return spot(r, T); };
+/** A proof from a bank, perhaps with one broken line. `also` holds other proofs of the same claim, which break elsewhere: { rows, extra }. */
+export const crack = (bank) => (r) => { const E = pick(r, bank), B = E.also ? { ...E, ...pick(r, [{}, ...E.also]) } : E, T = cast(r, B.v, { claim: B.claim, rows: B.rows.map((x) => (Array.isArray(x) ? x : [x])), steps: B.steps, extra: B.extra ?? [], sound: B.sound ?? B.steps }); return spot(r, T); };
 /** Bank entries marked `bad` have false claims: their broken line is always shown. */
 export const crackAny = (bank) => (r) => { const B = pick(r, bank), q = crack([B])(r); return q && B.bad && q.bad < 0 ? null : q; };
 /** Judge several general statements from a bank of [statement, true?, reason], with fresh letters. */

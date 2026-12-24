@@ -21,4 +21,5 @@ import './pure-maths/dm.js';
 import './pure-maths/dn.js';
 import './pure-maths/dp.js';
 import './pure-maths/dq.js';
+import './pure-maths/ds.js';
 import './pure-maths/fair.js';

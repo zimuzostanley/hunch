@@ -25,7 +25,7 @@ export default {
     controls: [{ id: 'k', label: 'tosses seen', min: 0, max: 3, step: 1, value: 1, format: (x) => String(x) }],
     draw(g, at, v) {
       g.view(PIX, true);
-      const end = at(5), k = end > 0 ? tour(end, v.k, 3) : at(1) + at(3), gap = (d) => 9 * clamp(k - d), X = (i) => 34 + i * 39 + gap(0) * (i >> 2) + gap(1) * (i >> 1) + gap(2) * i * 0.6, seen = Math.round(k), size = 2 ** (3 - seen);
+      const end = at(5), k = end > 0 ? tour(end, v.k, 3) : at(1) + at(3), gap = (d) => 9 * clamp(k - d), X = (i) => 30 + i * 38 + gap(0) * (i >> 2) + gap(1) * (i >> 1) + gap(2) * i * 0.6, seen = Math.round(k), size = 2 ** (3 - seen);
       const list = end > 0 ? QUESTIONS : at(4) > 0 ? [] : QUESTIONS.slice(1, 2);
       range(0, 2 ** seen - 1).forEach((b) => { const x0 = X(b * size) - 17, x1 = X(b * size + size - 1) + 17; g.rect(x0, 44, x1 - x0, 46, { c: HUES[seen === 0 ? 0 : (b * (seen === 3 ? 1 : 1)) % 4], fill: 0.32, w: 2, o: at(0) }); });
       OUT.forEach((w, i) => g.text(w, [X(i), 67], { size: 11.5, bold: true, c: 'ink', o: clamp(at(0) * 3 - i / 5) }));

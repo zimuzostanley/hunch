@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import book from '../../../site/books/pure-maths.js';
 import { seeded } from '../../../site/books/kit.js';
 import { kit } from './v1.js';
+import { fresh } from './fresh.js';
 
 export { assert, kit };
 export const { read, span, ints, gcd, prime, tuples, near } = kit;
@@ -17,11 +18,11 @@ export function each(id, check, n = 40) {
   test(id, () => {
     assert.ok(skills[id], `no skill ${id}`);
     skills[id].rungs.forEach(([, , make], at) => {
-      for (let i = 0; i < n; i++) {
+      for (let i = 0, old = 0; old < n && i < 3 * n; i++) { // n problems besides those of the last pass, which fresh() checks
         const r = seeded(i * 104729 + 17 * at + 5 + SHIFT); let q = null; for (let k = 0; !q && k < 5000; k++) q = make(r); assert.ok(q, id);
         if (q.kind === 'pick') { const t = q.options[q.right]; assert.ok(t !== undefined); if (t.length > 3) assert.ok(!q.ask.includes(t), `the question gives the answer away: ${q.ask}`); }
         if (q.kind === 'flaw') assert.ok(q.bad < 0 ? q.right === -1 : q.because[q.right], 'flaw without a reason');
-        check(q, at, r);
+        if (!fresh(q)) { old++; check(q, at, r); } // the proofs that the last pass added have their own table
       }
     });
   });

@@ -42,5 +42,6 @@ import c40 from './c40.js';
 import deepA from './deep-a.js';
 import deepB from './deep-b.js';
 import deepC from './deep-c.js';
-const SECOND = { 1: c01, 2: c02, 3: c03, 4: c04, 5: c05, 6: c06, 7: c07, 8: c08, 9: c09, 10: c10, 11: c11, 12: c12, 13: c13, 14: c14, 15: c15, 16: c16, 17: c17, 18: c18, 19: c19, 20: c20, 21: c21, 22: c22, 23: c23, 24: c24, 25: c25, 26: c26, 27: c27, 28: c28, 29: c29, 30: c30, 31: c31, 32: c32, 33: c33, 34: c34, 35: c35, 36: c36, 37: c37, 38: c38, 39: c39, 40: c40 }, DEEP = { ...deepA, ...deepB, ...deepC };
-export default Object.fromEntries(Object.entries(SECOND).map(([n, skills]) => [n, [...skills, ...(DEEP[n] ?? [])]]));
+import deepD from './deep-d.js';
+const SECOND = { 1: c01, 2: c02, 3: c03, 4: c04, 5: c05, 6: c06, 7: c07, 8: c08, 9: c09, 10: c10, 11: c11, 12: c12, 13: c13, 14: c14, 15: c15, 16: c16, 17: c17, 18: c18, 19: c19, 20: c20, 21: c21, 22: c22, 23: c23, 24: c24, 25: c25, 26: c26, 27: c27, 28: c28, 29: c29, 30: c30, 31: c31, 32: c32, 33: c33, 34: c34, 35: c35, 36: c36, 37: c37, 38: c38, 39: c39, 40: c40 }, DEEP = [deepA, deepB, deepC, deepD];
+export default Object.fromEntries(Object.entries(SECOND).map(([n, skills]) => [n, [...skills, ...DEEP.flatMap((d) => d[n] ?? [])]]));

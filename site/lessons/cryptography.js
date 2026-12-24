@@ -1,5 +1,6 @@
 import { clamp, during, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
+import partA from './cryptography/a-index.js'; import partB from './cryptography/b-index.js';
 
 // Most of these are drawn straight in stage pixels: x to the right, y down.
 const px = (g) => g.view([0, 400, 300, 0], true);
@@ -24,7 +25,7 @@ const PIC = 18, RING = (x, y) => { const d = Math.hypot(x - 8.5, y - 8.5); retur
 const noise = (seed) => { const r = seeded(seed); return range(PIC * PIC, () => (r() < 0.5 ? 1 : 0)); }, PAD = noise(5), PAD2 = noise(77);
 const SHAPE = (x, y) => { const d = Math.hypot(x - 7.5, y - 6.2); return (d < 5.4 && !(Math.abs(x - 5.5) < 1 && Math.abs(y - 5.5) < 1) && !(Math.abs(x - 9.5) < 1 && Math.abs(y - 5.5) < 1)) || (y > 10 && y < 15 && Math.abs(x - 7.5) < 2.6) ? 200 : 40; }, E8 = perm(256, 9);
 
-export default {
+const first = {
   1: {
     title: 'Why one more bit beats a faster attacker',
     beats: [
@@ -525,12 +526,12 @@ export default {
     title: 'Signing with a secret stride',
     beats: [
       { say: 'Walk round a ring of 23 points. Picture that anyone can see where you stop, but not how many steps you took.' },
-      { say: 'Your secret key is a stride: 5 steps. Everyone may see the point it reaches, but not that it’s 5.' },
+      { say: 'Your secret key is a stride: 5 steps. Everyone may see the point it reaches, but not that it is 5.' },
       { say: 'To sign, first take a random number of steps, here 4. Show that point as well.' },
       { say: 'The message, mixed with that point in a hash, picks a number: 3. Your reply is $s = 4 + 3 \\times 5 = 19$.' },
       { say: 'Anyone can check it. Walk 19 steps from the start, or go to your point and add your stride 3 times. Same place.', move: 4 },
-      { say: 'Change the message and the hash gives another number, say 2. Now the two walks end apart, so it’s rejected.' },
-      { say: 'Choose the random start and the number. Use one random start for two messages, and the key falls out by subtracting.' },
+      { say: 'Change the message and the hash gives another number, say 2. Now the two walks end apart, so it is rejected.' },
+      { say: 'Choose the random start and the number. Whatever you pick, the two walks meet, because $s$ was built from the key. Only the key holder can build it.' },
     ],
     controls: [{ id: 'r', label: 'random', min: 0, max: 22, step: 1, value: 9 }, { id: 'e', label: 'number', min: 0, max: 22, step: 1, value: 4 }],
     draw(g, at, v) {
@@ -570,8 +571,8 @@ export default {
       { say: 'Just to open a connection takes a trip there and a trip back.' },
       { say: 'Older TLS 1.2 then needs two more round trips to agree on keys. Only after that can you ask for the page.', move: 3.5 },
       { say: 'TLS 1.3 guesses which kind of key the server wants, and sends its half at once. That saves a whole round trip.', move: 3 },
-      { say: 'If you’ve been there before, your request can travel with the very first TLS message.' },
-      { say: 'An attacker could record that early request and send it twice. So it’s only for requests that are harmless to repeat.' },
+      { say: 'If you have been there before, your request can travel with the very first TLS message.' },
+      { say: 'An attacker could record that early request and send it twice. So it is only for requests that are harmless to repeat.' },
       { say: 'Move the server further away. No faster computer helps here: only fewer trips do.' },
     ],
     controls: [{ id: 'ms', label: 'one way, ms', min: 5, max: 150, step: 5, value: 60 }],
@@ -808,3 +809,4 @@ export default {
     },
   },
 };
+export default { ...first, ...partA, ...partB };

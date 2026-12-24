@@ -25,9 +25,9 @@ export default {
       g.view(PIX, true);
       const end = at(5), a = end > 0 ? v.a : 3, c = end > 0 ? tour(end, v.c, v.c > 0 ? -1 : 2) : at(4), xs = range(-a, a), n = xs.length, top = (x) => 200 + (x * 150) / a;
       const lin = landing(xs, (x) => 2 * x + 1), sq = landing(xs, (x) => Math.round((x - c) * (x - c) * 1e6) / 1e6), pl = scale(lin.map((p) => p.y)), ps = scale(sq.map((p) => p.y)), fold = end > 0 ? 1 : at(2), go = end > 0 ? 1 : at(1);
-      g.line([[20, 62], [380, 62]], { c: 'soft', w: 1.5, o: at(0) }); g.text('X', [14, 44], { size: 14, bold: true, c: 'blue', o: at(0) });
+      g.line([[20, 62], [380, 62]], { c: 'soft', w: 1.5, o: at(0) }); g.text('X', [11, 62], { size: 14, bold: true, c: 'blue', o: at(0) });
       xs.forEach((x) => g.text(String(x).replace('-', '−'), [top(x), 76], { size: n > 9 ? 11 : 12, c: 'soft', o: at(0) }));
-      g.line([[20, 236], [380, 236]], { c: 'soft', w: 1.5, o: at(1) }); g.text('Y', [14, 216], { size: 14, bold: true, c: 'yellow', o: at(1) });
+      g.line([[20, 236], [380, 236]], { c: 'soft', w: 1.5, o: at(1) }); g.text('Y', [11, 236], { size: 14, bold: true, c: 'yellow', o: at(1) });
       const label = (pts, pos, o) => { let last = -99; [...new Set(pts.map((p) => p.y))].sort((p, q) => p - q).forEach((y) => { if (pos(y) - last < 22) return; last = pos(y); g.text(String(Math.round(y * 100) / 100).replace('-', '−'), [pos(y), 250], { size: 11, c: 'soft', o }); }); };
       if (fold < 0.5) label(lin, pl, at(1) * (1 - 2 * fold)); else label(sq, ps, 2 * fold - 1);
       xs.forEach((x, i) => { const tx = mix(pl(lin[i].y), ps(sq[i].y), fold), ty = 226 - mix(lin[i].k, sq[i].k, fold) * 15, px = mix(top(x), tx, go), py = mix(52, ty, go), stacked = sq.filter((p) => p.y === sq[i].y).length > 1; g.line([[top(x), 58], [px, py + 6]], { c: 'soft', w: 1, o: at(1) * 0.35 }); g.rect(px - 9, py - 6, 18, 12, { c: fold > 0.5 && stacked ? 'yellow' : 'blue', w: 1.5, fill: 0.6, o: at(0) * clamp(at(0) * (n + 2) - i) }); });
@@ -36,7 +36,7 @@ export default {
       g.text('values of Y', [330, 270], { align: 'right', size: 12, c: 'soft', o: at(3) }); g.text(String(values), [338, 270], { align: 'left', size: 14, bold: true, c: 'ink', o: at(3) });
       g.text('stacked', [200, 270], { align: 'right', size: 12, c: 'yellow', o: at(3) }); g.text(String(values - single), [208, 270], { align: 'left', size: 14, bold: true, c: 'yellow', o: at(3) });
       g.text('single', [90, 270], { align: 'right', size: 12, c: 'blue', o: at(3) }); g.text(String(single), [98, 270], { align: 'left', size: 14, bold: true, c: 'blue', o: at(3) });
-      g.text(end > 0 || at(4) > 0 ? `fold at ${fix(c, 1)}` : fold > 0.5 ? 'fold at 0' : '', [386, 40], { align: 'right', size: 12, c: 'yellow', o: Math.max(at(2), end) });
+      g.text(end > 0 || at(4) > 0 ? `fold at ${String(Math.round(c * 10) / 10 || 0).replace('-', '−')}` : fold > 0.5 ? 'fold at 0' : '', [386, 40], { align: 'right', size: 12, c: 'yellow', o: Math.max(at(2), end) });
     },
   },
   '6.2': {

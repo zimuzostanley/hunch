@@ -86,11 +86,11 @@ export default [
   ]),
   S('birthday', 'Birthday collisions', [
     [1300, 70, (r) => {
-      const D = r() < 0.06 ? pick(r, [7, 12, 365]) : int(r, 5, 900), [what, each] = D === 12 ? ['birth months', 'months'] : D === 7 ? ['the days of the week of their birthdays this year', 'days'] : D === 365 ? ['birthdays', 'days'] : [`tickets, each drawn from that person's own shuffled book of tickets numbered 1 to ${D}`, 'numbers'], n = int(r, 2, D > 170 ? 3 : D > 30 ? 4 : Math.min(5, D - 1)), share = r() < 0.5, p = Q(perm(D, n), D ** n);
+      const D = r() < 0.06 ? pick(r, [7, 12, 365]) : int(r, 5, 900), [what, each] = D === 12 ? ['birth months', 'months'] : D === 7 ? ['the days of the week of their birthdays this year', 'days'] : D === 365 ? ['birthdays', 'days'] : [`tickets, each drawn from that person's own shuffled book of tickets numbered 1 to ${D}`, 'numbers'], n = int(r, 3, D > 170 ? 3 : D > 30 ? 4 : Math.min(5, D - 1)), share = r() < 0.5, p = Q(perm(D, n), D ** n);
       return exact(`${n} people compare ${what}. Treat all ${D} ${each} as equally likely and the people as independent. What is the probability that ${share ? 'at least two of them match' : 'they are all different'}?`, share ? [p[1] - p[0], p[1]] : p, ['Count the lists with no repeat: the choices fall by one each time.', `$\\dfrac{${fall(D, n)}}{${D}^{${n}}} = ${T(p)}$ is the chance that all differ.`, ...(share ? [`A match is the opposite event: $1 - ${T(p)} = ${T([p[1] - p[0], p[1]])}$.`] : [])], { data: { D, n, share } }, 1e9);
     }],
     [1600, 100],
-    [1900, 120, (r) => {
+    [1650, 120, (r) => {
       const m = int(r, 8, 50), s = int(r, 2, 40), b = 2 * m - 1 + s;
       return num(`A hash gives each input one of $2^b$ equally likely values. You will hash $2^{${m}}$ inputs and want the chance of any collision below $2^{-${s}}$. Using $P(\\text{collision}) \\approx \\frac{n^2}{2N}$ for $n$ inputs and $N$ values, what is the smallest whole number $b$ that meets the target (equality counts)?`, b, [`Put $n = 2^{${m}}$ and $N = 2^b$: the chance is about $\\dfrac{2^{${2 * m}}}{2 \\cdot 2^b} = 2^{${2 * m - 1} - b}$.`, `That is at most $2^{-${s}}$ when $${2 * m - 1} - b \\le -${s}$, so $b \\ge ${b}$.`, `The number of pairs, about $n^2/2$, sets the scale: doubling the number of inputs costs two more bits, not one.`], { data: { m, s } });
     }],

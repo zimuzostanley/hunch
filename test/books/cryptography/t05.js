@@ -1,0 +1,24 @@
+// Checks for chapter 5, the deeper pass.
+import { all, assert, check, eq, gcd, md, mul, ord, prime, pw, range, ticks } from './kit.js';
+
+/** A finite set with an operation is a group: all four axioms by brute force. */
+const group = (els, op) => { const has = (x) => els.includes(x); if (!els.every((a) => els.every((b) => has(op(a, b))))) return false; if (!els.every((a) => els.every((b) => els.every((c) => op(op(a, b), c) === op(a, op(b, c)))))) return false; const e = els.find((x) => els.every((a) => op(x, a) === a && op(a, x) === a)); return e !== undefined && els.every((a) => els.some((b) => op(a, b) === e && op(b, a) === e)); };
+const unitsOf = (n) => all(n, (a) => gcd(a, n) === 1);
+const maxOrder = (n) => Math.max(...unitsOf(n).map((a) => ord(a, n)));
+check('group-axioms:1250', (v) => ticks(v, (k) => { const [kind, n, T] = k; if (kind === 'nonzero') return group(range(n).slice(1), (a, b) => (a * b) % n); if (kind === 'allmul') return group(range(n), (a, b) => (a * b) % n); if (kind === 'add') return group(range(n), (a, b) => (a + b) % n); if (kind === 'units') return group(unitsOf(n), (a, b) => (a * b) % n);
+  if (kind === 'multiples') return true; if (kind === 'odd') return false; if (kind === 'subset') return group(T, (a, b) => (a * b) % n); if (kind === 'addsubset') return group(T, (a, b) => (a + b) % n); throw new Error(kind); }));
+check('group-axioms:1250', ({ data }) => { for (const x of data.st) { const m = /^\$\\\{([\d, ]+)\\\}\$ under (multiplication|addition) mod (\d+)$/.exec(x.s); if (m) { assert.deepEqual(m[1].split(', ').map(Number), x.k[2]); eq(Number(m[3]), x.k[1]); eq(m[2] === 'addition', x.k[0] === 'addsubset'); } } });
+check('element-orders:1200', ({ a, g }) => { const [n, k] = g(/\\mathbb\{Z\}_\{(\d+)\}\$, the order.*order of (\d+)\?/); let m = 1, s = k % n; while (s) { s = (s + k) % n; m++; } eq(a, m); });
+check('cyclic-or-not:1500', (v) => ticks(v, (k, x) => { const n = Number(x.s); return maxOrder(n) === unitsOf(n).length; }));
+check('cyclic-or-not:1700', ({ a, g }) => { const [n] = g(/\\mathbb\{Z\}_\{(\d+)\}\^\*/); // the largest order, by taking the lcm of orders over all units
+  if (n < 2500) eq(a, maxOrder(n)); else { const l = (x, y) => x * y / gcd(x, y); let L = 1; for (let u = 2; u < 400; u++) if (gcd(u, n) === 1) L = l(L, ord(u, n)); eq(a, L); } }, 8);
+check('cosets:1450', ({ a, g }) => { const [n, gen, c] = g(/\\mathbb\{Z\}_\{(\d+)\}\^\*\$, let \$H\$ be the subgroup of powers of (\d+)\. List the coset \$(\d+)H\$/), H = new Set(); let x = 1; do { H.add(x); x = (x * gen) % n; } while (x !== 1); eq(a, [...H].map((h) => (c * h) % n).sort((p, q) => p - q).join(' ')); assert.ok(!H.has(c)); });
+check('cosets:1600', ({ p }) => { const [, a, E, n] = /^\$(\d+)\^\{(\d+)\} \\equiv 1 \\pmod\{(\d+)\}\$/.exec(p.claim).map(Number), L = p.lines, F = Number(/= (\d+)\$ elements/.exec(L[0])[1]), u = gcd(a, n) === 1, o = u ? range(n).slice(1).find((e) => pw(a, e, n) === 1) : 0;
+  // each line read as a statement about these numbers: the group size, membership, which way the divisibility runs, and the exponent of line 4
+  const E4 = Number(/^So \$\d+\^\{(\d+)\}\$/.exec(L[3])[1]), ok = [F === unitsOf(n).length, u, u && (/divides the order/.test(L[2]) ? o % F === 0 : F % o === 0), u && E4 % o === 0], first = ok.indexOf(false); eq(E4, E);
+  eq(p.bad, first); eq(p.right >= 0, first >= 0); if (first < 0) eq(pw(a, E, n), 1); if (first === 1) assert.ok(range(unitsOf(n).length + 1).slice(1).every((e) => pw(a, e, n) !== 1)); if (first === 3) assert.notEqual(pw(a, E, n), 1); });
+check('cosets:1650', ({ a, g }) => { const [p, top, d] = g(/\\mathbb\{Z\}_\{(\d+)\}\^\*\$ is cyclic with (\d+) elements\. How many of them satisfy \$x\^\{(\d+)\} = 1/); assert.ok(prime(p)); eq(top, p - 1); eq(a, all(p, (x) => pw(x, d, p) === 1, 1).length); }, 25);
+check('rings-and-fields:1350', (v) => ticks(v, (k) => { const [kind, n, c] = k; const inv = (a) => range(n).some((b) => (a * b) % n === 1);
+  if (kind === 'field') return range(n).slice(1).every(inv); if (kind === 'exists') { const p = all(n + 1, (d) => n % d === 0, 2)[0]; let t = n; while (t % p === 0) t /= p; return t === 1; } if (kind === 'cancel') return range(n).every((x) => range(n).every((y) => (c * x) % n !== (c * y) % n || x === y));
+  if (kind === 'addgen') return new Set(range(n).map((i) => (i * c) % n)).size === n; if (kind === 'unitcount') return unitsOf(n).length === n - 1; if (kind === 'dichotomy') return range(n).slice(1).every((a) => inv(a) || range(n).slice(1).some((b) => (a * b) % n === 0)); if (kind === 'addinv') return range(n).every((a) => range(n).some((b) => (a + b) % n === 0)); throw new Error(kind); }));
+check('rings-and-fields:1350', ({ data }) => { for (const x of data.st) { const nums = [...x.s.matchAll(/\d+/g)].map((m) => Number(m[0])); assert.ok(nums.includes(x.k[1]), x.s); if (x.k[2] !== undefined) assert.ok(nums.includes(x.k[2]), x.s); } });

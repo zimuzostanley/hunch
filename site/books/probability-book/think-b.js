@@ -1,7 +1,7 @@
 // Levels that ask for a judgement instead of a number: chapters 1 to 12.
 // Keyed by skill, then by the position of the level in its skill. The level's rating and time stand in the skill itself.
 import { int, pick, sample, shuffle, round, choose, fact, gcd } from '../kit.js';
-import { Q, T, val, range, tidy, truths, changes, either, ranking, oneTrue, faulty, plural, list, weighted } from './tools.js';
+import { Q, T, val, range, tidy, truths, changes, either, ranking, oneTrue, faulty, plural, list, weighted, pr } from './tools.js';
 
 const hund = (r, a, b) => int(r, a, b) / 100, sgn = (x) => (Math.abs(x) < 1e-9 ? 0 : Math.sign(x));
 /** Chance that a player who needs a more wins gets them before the other gets b. */
@@ -88,7 +88,7 @@ export default {
   // ---------- Chapter 4
   conditioning: { 1: (r) => {
     const p = Q(1, int(r, 2, 6)), c = Q(1, int(r, 2, 9)), d = Q(1, int(r, 10, 40)), P = val(p), g = (x) => (P * (2 - x)) / (2 - P * x);
-    const items = sample(r, [['You learn nothing.', P * P, ['none'], `$${T(p)}^{2}$, about ${round(P * P, 3)}`], ['At least one of them is red.', P / (2 - P), ['some', 1], `about ${round(P / (2 - P), 3)}. One red counter leaves open which one it is.`], ['At least one of them is red and chipped.', g(val(c)), ['some', val(c)], `about ${round(g(val(c)), 3)}. Two red counters have two chances to show a chipped red one.`], ['At least one of them is red and signed.', g(val(d)), ['some', val(d)], `about ${round(g(val(d)), 3)}. The rarer the detail, the more it points at one counter.`], ['The first of them is red.', P, ['first'], `$${T(p)}$, about ${round(P, 3)}. Only the second is open.`]], 4);
+    const items = sample(r, [['You learn nothing.', P * P, ['none'], `$${pr(p)}^{2}$, about ${round(P * P, 3)}`], ['At least one of them is red.', P / (2 - P), ['some', 1], `about ${round(P / (2 - P), 3)}. One red counter leaves open which one it is.`], ['At least one of them is red and chipped.', g(val(c)), ['some', val(c)], `about ${round(g(val(c)), 3)}. Two red counters have two chances to show a chipped red one.`], ['At least one of them is red and signed.', g(val(d)), ['some', val(d)], `about ${round(g(val(d)), 3)}. The rarer the detail, the more it points at one counter.`], ['The first of them is red.', P, ['first'], `$${T(p)}$, about ${round(P, 3)}. Only the second is open.`]], 4);
     return ranking(r, `Two counters are made independently. Each is red with probability $${T(p)}$, and separately chipped with probability $${T(c)}$ and signed with probability $${T(d)}$. Put these pieces of news in order, by how likely they make it that both are red, most likely first.`, items, { gap: 1.01, head: 'News', end: 'Ask in how many ways each pair could have produced the news.', data: { p: P } });
   } },
   'total-probability': { 0: (r) => {

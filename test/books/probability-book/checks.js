@@ -14,6 +14,8 @@ import THINK from './think.js';
 import { slipped, lentTruly } from './tools.js';
 import BACK from './back.js';
 import { inOrder } from './orders.js';
+import { equations } from './equations.js';
+import { wide } from './wide.js';
 import LEVELS from '../../../site/books/probability-book/back.js';
 
 // ---------- Tools
@@ -414,8 +416,8 @@ export const check = (from, to) => { for (const chapter of book.chapters) if (ch
   assert.equal(CHECK[skill.id]?.length, mine.length, `${skill.id} needs one check for each rung`); assert.equal(BACK[skill.id]?.length ?? 0, extra.length); assert.equal(all.length, skill.rungs.length);
   for (const [make, k] of all) shape(skill.id, k, make);
   for (const [make, k, key, test] of all) { for (let i = 0; i < 40; i++) {
-    const r = seeded(50021 + 7919 * i + k + SHIFT); let q; while (!(q = make(r))); reads(key, q);
-    if (q.data?.slip !== undefined) { slipped(q); continue; } if (q.kind === 'flaw') lentTruly(q); if (q.kind === 'order') inOrder(key, q);
+    const r = seeded(50021 + 7919 * i + k + SHIFT); let q; while (!(q = make(r))); if (!q.data?.wide) reads(key, q); equations(key, q);
+    if (q.data?.slip !== undefined) { slipped(q); continue; } if (q.data?.wide) { if (q.kind === 'flaw') lentTruly(q); wide(q); continue; } if (q.kind === 'flaw') lentTruly(q); if (q.kind === 'order') inOrder(key, q);
     const again = test(q, r), say = `${key} ${q.ask}${q.show ? ` ${JSON.stringify(q.show)}` : ''}`;
     if (typeof again === 'boolean') { assert.ok(again, `${say}\nbook: ${q.kind === 'pick' ? q.options[q.right] : q.kind === 'flaw' ? q.bad : answer(q)}`); continue; }
     const { v, tol = 1e-7, abs = 0 } = again !== null && typeof again === 'object' && !Array.isArray(again) ? again : { v: again }, want = [v].flat(), have = answer(q); assert.equal(have.length, want.length, say);

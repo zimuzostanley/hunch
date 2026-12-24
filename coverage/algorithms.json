@@ -1,8 +1,30 @@
 {
  "sources": [
-  "computer-science-curriculum/src/parts/*.tex"
+  "computer-science-curriculum/src/parts/*.tex",
+  "../hunch-work/algorithms-gaps/gaps-syllabus.md"
  ],
  "sections": {
+  "gaps-syllabus.md > Backtracking and pruning": { "skills": ["prune-search"], "lessons": ["43.1"] },
+  "gaps-syllabus.md > Sets as bits": { "skills": ["subsets-as-bits"], "lessons": ["43.2"] },
+  "gaps-syllabus.md > Tables over sets": { "skills": ["mask-tables"], "lessons": ["43.3"] },
+  "gaps-syllabus.md > Two pointers and windows": { "skills": ["moving-window"], "lessons": ["43.4"] },
+  "gaps-syllabus.md > Binary search on the answer": { "skills": ["answer-by-search"], "lessons": ["43.5"] },
+  "gaps-syllabus.md > Fenwick trees": { "skills": ["changing-sums"], "lessons": ["43.6"] },
+  "gaps-syllabus.md > Segment trees": { "skills": ["tree-of-ranges"], "lessons": ["43.7"] },
+  "gaps-syllabus.md > Square-root blocks": { "skills": ["root-blocks"], "lessons": ["43.8"] },
+  "gaps-syllabus.md > Suffix arrays and matching": { "skills": ["sorted-endings"], "lessons": ["43.9"] },
+  "gaps-syllabus.md > Nim": { "skills": ["heaps-to-take"], "lessons": ["43.10"] },
+  "gaps-syllabus.md > Grundy numbers": { "skills": ["value-of-a-game"], "lessons": ["43.11"] },
+  "gaps-syllabus.md > Technique from the limits": { "skills": ["what-limits-tell"], "lessons": ["43.12"] },
+  "gaps-syllabus.md > Meet in the middle": { "skills": ["two-halves"], "lessons": ["43.13"] },
+  "gaps-syllabus.md > Patterns to state machines": { "skills": ["pattern-to-machine", "fewest-states"], "lessons": ["44.1"] },
+  "gaps-syllabus.md > First and follow sets": { "skills": ["begins-with"], "lessons": ["44.2"] },
+  "gaps-syllabus.md > Recursive descent and precedence": { "skills": ["function-per-rule"], "lessons": ["44.3"] },
+  "gaps-syllabus.md > Shift and reduce": { "skills": ["push-or-join"], "lessons": ["44.4"] },
+  "gaps-syllabus.md > Liveness as dataflow": { "skills": ["needed-later"], "lessons": ["44.5"] },
+  "gaps-syllabus.md > Register allocation as colouring": { "skills": ["colours-for-registers"], "lessons": ["44.6"] },
+  "gaps-syllabus.md > Mark and sweep": { "skills": ["mark-and-sweep"], "lessons": ["44.7"] },
+  "gaps-syllabus.md > Reference counts and cycles": { "skills": ["counting-pointers"], "lessons": ["44.8"] },
   "00-preface.tex > Who this book is for": {
    "skip": "preface: whom the book is for"
   },

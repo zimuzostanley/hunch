@@ -2,7 +2,7 @@
 // many arms leave a point), polynomial claims are evaluated at points, ideals are tested by factoring conics.
 // Not checked by machine: proofs in words (marked words: true, only their links and order are checked); the broken
 // line of a flawed proof in words is found by a second hand-made table.
-import { assert, covered, each, get, items, kit, maths, span, str, tf } from './dkit.js';
+import { assert, brokenAt, covered, each, get, items, kit, maths, span, str, tf } from './dkit.js';
 import { proofs } from './model.js';
 
 const R = String.raw, n0 = Number, digits = (s) => (s.match(/-?\d+/g) ?? []).map(n0), near = (a, b, t = 1e-7) => Math.abs(a - b) <= t * (1 + Math.abs(a)), rd = (s) => kit.read(s);
@@ -51,7 +51,7 @@ proofs('prove-with-covers', [{ claim: R`Let $f: X \to Y$ be continuous and onto,
 const badK = [null, null, null, /^(?!Therefore it is compact)/];
 proofs('gaps-with-covers', [{ claim: 'In every metric space, a closed set $K$ inside a ball of radius $#$ is compact.', words: [null, /^(?!The ball of radius)/, null, null] }, { claim: 'The interval $(#, #)$ is compact.', words: badK }, { claim: 'The interval $(-#, #)$ is compact.', words: badK }, { claim: 'The interval $(-#, -#)$ is compact.', words: badK },
   { claim: R`Let $f: X \to Y$ be continuous and onto, and let $Y$ be connected. Then $X$ is connected.`, words: [null, null, /^(?!As \$\w\$ is continuous)/, null] }, { claim: R`If $A$ and $B$ are connected, then so is $A \cup B$.`, words: [null, null, /^(?!So both of them lie in the same)/, null] },
-  ...['#, #', '-#, #', '-#, -#'].map((e) => ({ claim: `Every cover of $[${e}]$ by open sets has a finite part that is enough. (Call $t$ reachable if finitely many sets of the cover cover $[${e.split(',')[0]}, t]$.)`, words: [null, /\\le/, /^Finitely/, null] })),
+  ...['#, #', '-#, #', '-#, -#'].map((e) => ({ claim: `Every cover of $[${e}]$ by open sets has a finite part that is enough. (Call $t$ reachable if finitely many sets of the cover cover $[${e.split(',')[0]}, t]$.)`, words: [null, /\\le/, null, (l) => /^Finitely/.test(l[2])] })),
   { claim: R`If $f: X \to Y$ is continuous and bijective, then $f^{-1}$ is continuous.`, words: [null, null, /^(?!Preimages of open sets under)/] }, { claim: R`Let $f: X \to Y$ be continuous and onto, and let $X$ be compact. Then $Y$ is compact.`, words: [/^Take any/, null, /^As \$(\w)\$ is compact, finitely many of the \$\w\^\{-1\}/, null] }], { n: 250 });
 
 // ---------- 38
@@ -75,8 +75,8 @@ each('is-it-a-tangent-vector', (q) => {
     return T.every((f) => near(v(f.map((a) => 3 * a)), 3 * v(f)) && T.every((g) => near(v(sum(f, g)), v(f) + v(g)) && near(v(pm(f, g)), ev(f, P) * v(g) + ev(g, P) * v(f)))); })));
 }, 150);
 each('prove-about-manifolds', (q) => { kit.checkOrder(q); const m = q.claim.match(/frac\{(\d+)(\w)\}.*frac\{(\d+)\(/); if (m) { const u = 1.7, x = (m[1] * u) / (u * u + 1), y = (m[3] * (u * u - 1)) / (u * u + 1); assert.ok(near(Math.hypot(x, y), n0(m[3]))); assert.ok(q.claim.includes(`radius $${m[3]}$`)); } }, 200);
-const flawWords = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const L = hit[0][1]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, L.findIndex((re, i) => re && !re.test(q.lines[i])), q.lines.join('\n')); };
-each('gaps-about-manifolds', flawWords([[/^Let \$\w\$ be linear/, [/= \w\(1\) \+ \w\(1\)\$/, /^Take/, / = 0\$\.$/]], [/^The half-line/, [null, null, null, /^(?!So the half-line itself)/]], [/^A tube/, [null, null, /^(?!So all distances)/]], [/^Let \$\w\$ be the curve/, [null, null, /^(?!A map that is continuous)/]], [/^The formulas/, [null, null, /^(?!So the two surfaces)/]], [/^No piece of a ball/, [null, /shortest paths, that is/, null, /more than/]], [/^One chart/, [null, null, /^(?!So the angle maps)/]]]), 200);
+const flawWords = (table) => (q) => { const hit = table.filter(([re]) => re.test(q.claim)); assert.equal(hit.length, 1, q.claim); const L = hit[0][1]; assert.equal(L.length, q.lines.length, q.claim); assert.equal(q.bad, brokenAt(L, q), q.lines.join('\n')); };
+each('gaps-about-manifolds', flawWords([[/^Let \$\w\$ be linear/, [/= \w\(1\) \+ \w\(1\)\$/, /^Take/, / = 0\$\.$/]], [/^The half-line/, [null, null, null, /^(?!So the half-line itself)/]], [/^A tube/, [null, null, /^(?!So all distances)/, null]], [/^Let \$\w\$ be the curve/, [null, null, /^(?!A map that is continuous)/, null]], [/^The formulas/, [null, null, /^(?!So the two surfaces)/, null]], [/^No piece of a ball/, [null, /shortest paths, that is/, null, /more than/]], [/^One chart/, [null, null, /^(?!So the angle maps)/, null]]]), 200);
 
 // ---------- 39
 each('same-function-on-the-curve', (q) => {
@@ -101,5 +101,5 @@ each('prove-with-the-dictionary', (q) => {
   kit.checkOrder(q); let m; if ((m = q.claim.match(/^The equations \$(\d+)x = y\$ and \$(\d+)x\^2 - y\^2 = (\d+)\$/))) { const [k, kk, c] = m.slice(1).map(n0); assert.equal(k * k, kk); const id = get(q.lines[1], /we have \$(.*) = \d+\$/)[0], [, f, g] = get(id, /^(\((.*)x \+ y\))(\w) - (\w)$/).slice(0, 4).filter((_, i) => i !== 1); void f; void g; const x = 3, y = 5; assert.equal((k * x + y) * (k * x - y) - (kk * x * x - y * y - c), c); }
   if ((m = q.claim.match(/generated by \$x\^2 \+ (\d+)y\^2\$/))) { const k = n0(get(q.lines[2], /x = (\d+)i/)[0]); assert.equal(k * k, n0(m[1])); }
 }, 200);
-each('gaps-in-the-dictionary', flawWords([[/^Let \$\w\$ and \$\w\$ be ideals of \$\\mathbb\{C\}/, [null, null, /^(?!So \$\w\$ is in)/]], [/^Let \$J\$ be the ideal of/, [null, /^(?!By Hilbert)/, null]], [/\\cap .*\\subseteq V/, [null, /^(?!So every polynomial in)/, null, null]], [/^The union of/, [null, null, /^(?!So if we multiply)/]], [/^The circle/, [null, null, /^(?!So putting)/, null]], [/^Let \$\w\w\$ be the ideal generated/, [null, /some/, /f?\w\w\$ is in/, /for every/]], [/prime ideals/, [null, null, /^(?!So \$)/]]]), 200);
+each('gaps-in-the-dictionary', flawWords([[/^Let \$\w\$ and \$\w\$ be ideals of \$\\mathbb\{C\}/, [null, null, /^(?!So \$\w\$ is in)/]], [/^Let \$J\$ be the ideal of/, [null, /^(?!By Hilbert)/, null]], [/\\cap .*\\subseteq V/, [null, /^(?!So every polynomial in)/, null, null]], [/^The union of/, [null, null, /^(?!So if we multiply)/]], [/^The circle/, [null, null, /^(?!So putting)/, null]], [/^Let \$\w\w\$ be the ideal generated/, [null, /some/, /, \$\w\w\$ is in|Then \$\w\w\$ is in/, (l) => /^For every/.test(l[2])]], [/prime ideals/, [null, null, /^(?!So \$)/]]]), 200);
 void R; covered(37, 39);

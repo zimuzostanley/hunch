@@ -75,7 +75,7 @@ const mixes = [
   }],
   [1850, 120, (r) => {
     const a = [int(r, 50, 95), int(r, 10, 49)], b = [a[0] - int(r, 1, 15), a[1] - int(r, 1, 9)], w = int(r, 11, 19) * 5; if (b[0] <= a[1] || b[1] <= 0) return null; const W = Q(w, 100), pb = add(mul(W, b[0]), mul(sub(1, W), b[1])), x = div(sub(pb, a[1]), a[0] - a[1]); if (val(x) <= 0.02 || val(x) >= 0.98) return null; const [g, h, c] = scene(r);
-    return exact(`On ${g} ${c} A succeeds in ${a[0]}% and B in ${b[0]}%. On ${h} ones A succeeds in ${a[1]}% and B in ${b[1]}%. ${w}% of B’s ${c} were ${g}. A does better overall only if more than what fraction of its own were ${g}?`, x, [`B overall: $${w / 100} \\times ${b[0]} + ${tidy(1 - w / 100)} \\times ${b[1]} = ${round(val(pb), 3)}\\%$`, `A overall, with share $x$: $${a[0]}x + ${a[1]}(1 - x)$ percent.`, `They tie when $x = \\frac{${round(val(pb), 3)} - ${a[1]}}{${a[0]} - ${a[1]}} = ${T(x)} \\approx ${round(val(x), 3)}$.`, 'Below that, A looks worse overall although it is better in both groups.'], { data: { a, b, w } }, 99999);
+    return exact(`On ${g} ${c} A succeeds in ${a[0]}% and B in ${b[0]}%. On ${h} ones A succeeds in ${a[1]}% and B in ${b[1]}%. ${w}% of B’s ${c} were ${g}. A does better overall only if more than what fraction of its own were ${g}?`, x, [`B overall, in percent: $${w / 100} \\times ${b[0]} + ${tidy(1 - w / 100)} \\times ${b[1]} = ${round(val(pb), 3)}$`, `A overall, with share $x$: $${a[0]}x + ${a[1]}(1 - x)$ percent.`, `They tie when $x = \\frac{${round(val(pb), 3)} - ${a[1]}}{${a[0]} - ${a[1]}} = ${T(x)} \\approx ${round(val(x), 3)}$.`, 'Below that, A looks worse overall although it is better in both groups.'], { data: { a, b, w } }, 99999);
   }],
 ];
 

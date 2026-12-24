@@ -1,7 +1,7 @@
 // Chapter 13, second pass: reading a joint table, what margins leave open, seeing dependence in the shape of a region, slices,
 // draws without replacement, mixed pairs, and probability as an area.
 import { int, pick, sample, shuffle, gcd, round, texMatrix } from '../kit.js';
-import { Q, T, val, add, mul, sub, div, sum, tidy, num, dp, nums, exact, split, claims, truths, proof, faulty, S, chance, co, range, pr } from './tools.js';
+import { Q, T, val, add, mul, sub, div, sum, tidy, num, dp, nums, exact, split, claims, truths, proof, faulty, S, chance, co, range, pr, inUnit } from './tools.js';
 
 const tables = [
   [1250, 90, (r) => {
@@ -11,7 +11,7 @@ const tables = [
       ['cond', (v) => `$P(Y = ${j} \\mid X = ${i}) = ${v}$`, Q(M[i][j], row[i]), [Q(M[i][j], n), Q(M[i][j], col[j])], `Keep only row ${i}, which totals ${row[i]}, and rescale it: $\\frac{${M[i][j]}}{${row[i]}}$.`],
       ['le', (v) => `$P(X \\le Y) = ${v}$`, Q(le, n), [Q(lt, n), Q(n - lt, n)], `Add the diagonal and everything above it: $\\frac{${le}}{${n}}$.`],
       ['tot', (v) => `$P(X + Y = ${k}) = ${v}$`, Q(tot, n), [Q(M[0][k % 3], n)], `Add the cells on one slanting line: $\\frac{${tot}}{${n}}$.`],
-      ['max', (v) => `$P(\\max(X, Y) \\le 1) = ${v}$`, Q(mx, n), [Q(row[0] + row[1], n), Q(n - row[2] - col[2], n)], `Both must be at most 1: the upper left block of four cells, $\\frac{${mx}}{${n}}$.`],
+      ['max', (v) => `$P(\\max(X, Y) \\le 1) = ${v}$`, Q(mx, n), inUnit([Q(row[0] + row[1], n), Q(n - row[2] - col[2], n)]), `Both must be at most 1: the upper left block of four cells, $\\frac{${mx}}{${n}}$.`],
       ['ind', '$X$ and $Y$ are independent', M.every((x, a) => x.every((v, b) => v * n === row[a] * col[b])), (() => { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (M[a][b] * n !== row[a] * col[b]) return `One mismatch is enough: $P(X = ${a})P(Y = ${b}) = ${T(Q(row[a] * col[b], n * n))}$, but the cell is $${T(Q(M[a][b], n))}$.`; return 'Every cell is the product of its margins.'; })()],
     ], { data: { M, i, j, k, n } });
   }],

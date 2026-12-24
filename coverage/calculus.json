@@ -1,8 +1,30 @@
 {
  "sources": [
-  "pure-mathematics-curriculum/books/calculus/src/parts/*.tex"
+  "pure-mathematics-curriculum/books/calculus/src/parts/*.tex",
+  "../hunch-work/syllabus/active-calculus.md"
  ],
  "sections": {
+  "active-calculus.md > 1.1 Velocity from distances": { "skills": ["average-to-instant", "speed-graphs", "instant-reasoning"], "lessons": ["10", "1.1"] },
+  "active-calculus.md > 1.2 What a limit is": { "skills": ["read-limits", "limit-meaning", "zero-over-zero"], "lessons": ["5", "7"] },
+  "active-calculus.md > 1.3 The derivative at one point": { "skills": ["first-principles", "tangent-lines", "corners-and-gaps"], "lessons": ["10", "10.4"] },
+  "active-calculus.md > 1.4 The derivative as a function": { "skills": ["slopes-from-graphs", "shape-from-slope-graph", "corners-and-gaps"], "lessons": ["16", "10.4"] },
+  "active-calculus.md > 1.5 What a derivative says, and estimating it": { "skills": ["derivative-in-words"], "lessons": ["10.3"] },
+  "active-calculus.md > 1.6 The second derivative": { "skills": ["speeding-or-slowing", "inflections", "shape-from-slope-graph"], "lessons": ["16.2", "16"] },
+  "active-calculus.md > 1.7 Limit, continuous, differentiable": { "skills": ["corners-and-gaps", "classify-break", "where-smooth", "what-has-a-slope"], "lessons": ["10.4", "10.2"] },
+  "active-calculus.md > 1.8 The tangent line as a stand-in": { "skills": ["tangent-estimates", "how-wrong-is-the-line"], "lessons": ["14"] },
+  "active-calculus.md > 2.1 First rules": { "skills": ["slips-with-rules", "growth-and-slope"], "lessons": ["11"] },
+  "active-calculus.md > 2.2 Sine and cosine": { "skills": ["round-the-circle", "slopes-of-transcendentals"], "lessons": ["12"] },
+  "active-calculus.md > 2.3 Products and quotients": { "skills": ["rules-from-data", "rules-with-units"], "lessons": ["11.2", "11.3"] },
+  "active-calculus.md > 2.4 The other trigonometric functions": { "skills": ["round-the-circle", "slopes-of-transcendentals"], "lessons": ["12", "12.1"] },
+  "active-calculus.md > 2.5 The chain rule": { "skills": ["chain-powers", "rules-with-units", "rules-from-data"], "lessons": ["11.1", "11.3"] },
+  "active-calculus.md > 2.6 Inverse functions": { "skills": ["inverse-slopes-proved", "slopes-of-transcendentals", "rules-from-data"], "lessons": ["12.1"] },
+  "active-calculus.md > 2.7 Curves given by an equation": { "skills": ["implicit-slope", "staying-on-the-curve"], "lessons": ["13.1"] },
+  "active-calculus.md > 2.8 Limits by derivatives": { "skills": ["lhopital-ratios", "open-forms", "growth-race"], "lessons": ["18", "9.1"] },
+  "active-calculus.md > 3.1 Finding extremes": { "skills": ["slope-signs", "false-alarms", "inflections", "shape-from-slope-graph"], "lessons": ["16"] },
+  "active-calculus.md > 3.2 Families of functions": { "skills": ["families-of-curves"], "lessons": ["16.1"] },
+  "active-calculus.md > 3.3 Global extremes": { "skills": ["global-extremes", "does-a-best-exist"], "lessons": ["16", "17"] },
+  "active-calculus.md > 3.4 Best shapes in practice": { "skills": ["best-shape", "best-path", "set-up-the-objective", "best-proportions"], "lessons": ["17", "17.1"] },
+  "active-calculus.md > 3.5 Related rates": { "skills": ["related-rates", "rates-in-shapes", "rates-with-a-twist"], "lessons": ["13"] },
   "00-preface.tex > Understanding before memorizing": {
    "skip": "about the book: why it explains before it states, nothing to learn yet"
   },

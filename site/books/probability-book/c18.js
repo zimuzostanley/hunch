@@ -1,6 +1,6 @@
 // Chapter 18, second pass: reading a distribution off its transform, telling one from its fingerprint, spinning averages, family lines.
 import { int, pick, sample, shuffle, round } from '../kit.js';
-import { Q, T, val, add, mul, sub, pow, sum, tidy, num, dp, nums, exact, claims, truths, proof, faulty, S, chance, split, plural, range, list } from './tools.js';
+import { Q, T, val, add, mul, sub, pow, sum, tidy, num, dp, nums, exact, claims, truths, proof, faulty, S, chance, split, plural, range, list, inUnit } from './tools.js';
 
 const poly = (w, D, ks, z = 's') => ks.map((k, i) => `${T(Q(w[i], D))}${k ? `${z}${k > 1 ? `^{${k}}` : ''}` : ''}`).join(' + ');
 const coef = (c) => (c === 1 ? '' : c === -1 ? '-' : tidy(c));
@@ -12,7 +12,7 @@ const racks = [
     return claims(r, `$X$ has probability generating function $G(s) = ${poly(w, D, ks)}$. Which statements are true?`, [
       ['zero', (v) => `$P(X = 0) = ${v}$`, zero, [Q(w[0], D), Q(1), Q(w[1], D)], `$P(X = 0) = G(0) = ${T(zero)}$, the term without $s$.`],
       ['flip', (v) => `$G(-1) = ${v}$`, at(-1), [Q(1), Q(-1), even], `Odd powers change sign, so $G(-1)$ is $P(\\text{even}) - P(\\text{odd})$.`],
-      ['even', (v) => `$X$ is even with probability $${v}$`, even, [Q(1, 2), sub(1, even), at(-1)], 'Add the coefficients of the even powers. This is $\\frac{1 + G(-1)}{2}$.'],
+      ['even', (v) => `$X$ is even with probability $${v}$`, even, inUnit([Q(1, 2), sub(1, even), at(-1)]), 'Add the coefficients of the even powers. This is $\\frac{1 + G(-1)}{2}$.'],
       ['mean', (v) => `The mean of $X$ is $${v}$`, mean, [Q(sum(ks.map((k) => Q(k)))[0], n), at(2), sum([mean, Q(1)])], 'The mean is $G\'(1)$: each power times its coefficient.'],
       ['pair', (v) => `Two independent copies of $X$ add to ${two} with probability $${v}$`, pair, [Q(w[i] * w[j], D * D), Q(w[i] + w[j], D)], `It is the coefficient of $s^{${two}}$ in $G(s)^2$, and every way of making ${two} counts, in either order.`],
       ['deg', (v) => `$G(s)^3$ has degree ${v}`, 3 * top, [top + 3, top ** 3], `Exponents add: three copies reach at most $3 \\times ${top}$.`],

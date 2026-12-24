@@ -135,10 +135,10 @@ export default [
       return exact(`Start the doubling map $x \\mapsto 2x \\bmod 1$ at $x_0 = \\frac{${a}}{${B}}$ and record H whenever $x_n \\ge \\frac12$. What fraction of the record is H in the long run?`, Q(heads, per), [`Follow the numerator over ${B}: $${o.slice(0, start + per + 1).join(' \\to ')}$.`, j ? `After ${plural(j, 'step')} it enters a loop of length ${per}; the start does not affect a long-run fraction.` : `It returns to where it began after ${per} steps, so the record repeats with period ${per}.`, `In one loop, ${heads} of the ${per} values ${heads === 1 ? 'is' : 'are'} at least $\\frac12$: the fraction is $${T(Q(heads, per))}$.`, 'A fair-coin record needs a typical start. A fraction has repeating binary digits, so its record repeats, and need not be half H.'], { data: { a, B } });
     }],
     [1600, 150, (r) => {
-      const lo = int(r, 1, 998), w = pick(r, [1, 2, 5]); let a = lo, b = lo + w, n = 0, seen = '';
+      const lo = int(r, 1, 998), w = pick(r, [1, 2, 5, 10, 20, 40]); if (lo + w > 999) return null; let a = lo, b = lo + w, n = 0, seen = '';
       // Thousandths. The letter is certain while the whole interval is below 1/2, or from 1/2 up to but not reaching 1.
       while (n < 14 && (b < 500 || (a >= 500 && b < 1000))) { const h = a >= 500; seen += h ? 'H' : 'T'; a = 2 * a - (h ? 1000 : 0); b = 2 * b - (h ? 1000 : 0); n++; }
-      if (n < 3 || n > 10 || (n === 8 && r() < 0.5)) return null;
+      if (n < 3 || n > 10 || ((n === 8 || n === 7 || n === 3) && r() < 0.4)) return null;
       return num(`A measurement says only that $x_0$ lies between ${(lo / 1000).toFixed(3)} and ${((lo + w) / 1000).toFixed(3)}. Under $x \\mapsto 2x \\bmod 1$, record H when $x_n \\ge \\frac12$, T otherwise. For how many values $n = 0, 1, 2, \\dots$ is the letter certain before the first one that is not?`, n, ['Double both ends of the interval at each step, dropping the same whole number from both. The letter is certain while the interval lies on one side of $\\frac12$ and has not wrapped past 1.', `Letters fixed so far: ${seen}.`, `At step ${n} the interval is from ${(a / 1000).toFixed(3)} to ${(b / 1000).toFixed(3)}, which ${a >= 500 ? 'reaches past 1' : 'straddles $\\frac12$'}.`, `Its width has grown from ${w / 1000} to ${(w * 2 ** n) / 1000}: each step doubles what you do not know. That is how a fixed rule turns a small ignorance into a coin flip.`], { data: { lo, w } });
     }],
   ], '1.2'),

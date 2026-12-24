@@ -31,7 +31,7 @@ export default {
       const base = 262, H = 108, gap = 340 / (nR + 1);
       g.line([[32, base - H / 2], [390, base - H / 2]], { c: 'yellow', w: 1, dash: true, o: at(1) * 0.8 }); g.text('1/2', [18, base - H / 2], { size: 12, c: 'yellow', o: at(1) });
       for (let j = 0; j <= Math.floor(nR + 1e-9); j++) { const left = (1 - p) ** j, a = (j / (nR + 1)) * 0.7; g.rect(40 + j * gap, base - H * left, gap * 0.8, H * left, { c: 'red', w: 0, fill: 0.8, o: during(at(1), a, a + 0.3) }); }
-      g.text(fix((1 - p) ** nR, 3), [40 + Math.floor(nR + 1e-9) * gap + gap * 0.4, base - H * (1 - p) ** nR - 10], { size: 12, c: 'red', o: at(2) });
+      g.text(fix((1 - p) ** nR, 3), [40 + Math.floor(nR + 1e-9) * gap + gap * 0.4, Math.abs((1 - p) ** nR + 10 / H - 0.5) < 0.09 ? base - H / 2 - 10 : base - H * (1 - p) ** nR - 10], { size: 12, c: 'red', o: at(2) });
       g.text('games still without a success, try by try', [210, 282], { size: 12, c: 'soft', o: at(1) });
     },
   },

@@ -2,6 +2,7 @@
 import { int, pick, gcd, shuffle, sample, round, frac, choices } from '../kit.js';
 import { polish } from './polish.js';
 import { slips } from './slip.js';
+import { beside } from './because.js';
 
 // ---------- Exact fractions, as [top, bottom] in lowest terms.
 export const Q = (n, d = 1) => { const g = (gcd(n, d) || 1) * (d < 0 ? -1 : 1); return [n / g, d / g]; };
@@ -20,14 +21,20 @@ export const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_
 export const tidy = (x) => Math.round(x * 1e9) / 1e9 || 0;
 export const num = (ask, answer, steps, more = {}) => ({ kind: 'num', ask, answer: tidy(answer), steps, ...more });
 /** A decimal answer: says how many places it wants, and allows for hand rounding. */
-export const dp = (ask, x, d, steps, more = {}) => num(`${ask} Give ${d} decimal place${d > 1 ? 's' : ''}.`, x, steps, { near: 1.5 * 10 ** -d, ...more });
+export const dp = (ask, x, places, steps, more = {}) => { const d = places === 3 && x && Math.abs(x) < 0.03 && !more.near ? 4 : places; return num(`${ask} Give ${d} decimal place${d > 1 ? 's' : ''}.`, x, steps, { near: 1.5 * 10 ** -d, ...more }); };
+/** Three significant figures, for answers of very different size. */
+export const sig = (ask, x, steps, more = {}) => num(`${ask} Give 3 significant figures.`, x, steps, { near: Math.abs(x) * 0.0075, ...more });
+/** Of these fractions, those that could be a probability. */
+export const inUnit = (xs) => xs.filter((x) => val(x) >= 0 && val(x) <= 1);
+/** A number to k significant figures, for a step that goes on calculating with it. */
+export const fig = (x, k = 5) => String(Number(x.toPrecision(k)));
 export const nums = (ask, fields, steps, more = {}) => ({ kind: 'nums', ask, fields: fields.map(([label, a, near]) => ({ label, answer: tidy(a), ...(near ? { near } : {}) })), steps, ...more });
 /** A fraction, typed as top and bottom. A whole number is asked for plainly. */
 export const exact = (ask, x, steps, more = {}, big = 9999) => { const [n, d] = q(x); if (d > big || Math.abs(n) > 10 * big) return null; return d === 1 ? num(ask, n, steps, more) : nums(`${ask} Give a fraction in lowest terms.`, [['Numerator', n], ['Denominator', d]], steps, more); };
 export const fraction = (ask, x, steps, more, big) => (q(x)[1] === 1 ? null : exact(ask, x, steps, more, big));
 export const choice = (r, ask, right, wrongs, steps, more = {}) => { const c = choices(r, right, wrongs); return c && { kind: 'pick', ask, ...c, steps, ...more }; };
-/** Three reasons to choose from. The wrong ones are first of all the reasons that would be right for another fault, so neither length nor habit gives the answer away. Faults with the same `clash` never swap reasons, because each would be true of the other. */
-const reasons = (r, f, faults, decoys) => { const lent = [...new Set(faults.filter((x) => x.why && !(f?.clash && x.clash === f.clash)).map((x) => x.why))].filter((w) => w !== f?.why), n = f ? 2 : 3, on = sample(r, lent, Math.min(n, lent.length)); return shuffle(r, [...(f ? [f.why] : []), ...on, ...sample(r, decoys, n - on.length)]); };
+/** Three reasons to choose from. The wrong ones are first of all the reasons that would be right for another fault, so neither length nor habit gives the answer away. Faults with the same `clash` never swap reasons, because each would be true of the other. `beside` keeps the length of the right one from giving it away. */
+const reasons = (r, f, faults, decoys) => { const lent = [...new Set(faults.filter((x) => x.why && !(f?.clash && x.clash === f.clash)).map((x) => x.why))].filter((w) => w !== f?.why); if (f) return shuffle(r, beside(r, [f.why], [lent, [...lent, ...decoys]])); const on = sample(r, lent, Math.min(3, lent.length)); return shuffle(r, [...on, ...sample(r, decoys, 3 - on.length)]); };
 /** A proof with at most one planted fault. fault = { at, lines: replacement lines from `at` on, why }; decoys are false of every version. */
 export function flawed(r, { ask = 'Find the first line that does not follow, or say the proof is sound.', claim, lines, faults, decoys, steps, data }) {
   const f = r() < 0.2 ? null : pick(r, faults), shown = f ? [...lines.slice(0, f.at), ...f.lines, ...lines.slice(f.at + f.lines.length)] : lines;

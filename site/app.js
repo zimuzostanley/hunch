@@ -1,8 +1,9 @@
 import { addBook, again, exact, fmt, fresh, judge, make, mastered, inMix, merge, mine, next, open, record, rung, skills, subjects, endless } from './core.js';
-import { lessons, load, loadLessons } from './books/index.js';
+import { lessons, loadAll, want } from './books/index.js';
 import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
+import { forAI, lessonForAI } from './share.js';
 import * as sketch from './sketch.js';
 import { board, h, matrix, picture, tex, views } from './views.js';
 
@@ -75,9 +76,23 @@ const bookOf = (k) => (k.subject === 'mental' ? 'mental' : k.id.split('/')[0]);
 const filmOf = (k) => { const book = bookOf(k), own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined || book === 'mental' || filmsOf(book, k.n).length !== 1 ? null : filmsOf(book, k.n)[0]; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
 /** A picture that draws itself. Tap it to see it again. */
 function drawing(p) { let t = 0; const b = board((g, w, k) => sketch.draw(g, w, k, t, p), 'A picture of the sum'), go = () => b.play(sketch.long(p), (x) => { t = x; }); b.el.classList.add('sketch'); b.el.title = 'Play again'; b.el.onclick = go; return { el: b.el, go }; }
+/** Puts text on the clipboard, in old browsers and inside frames too. */
+async function toClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* not allowed here: the old way */ }
+  const box = h('textarea', { readOnly: true, style: 'position:fixed;top:0;opacity:0' }); box.value = text; document.body.append(box); box.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { box.remove(); }
+}
+function copyButton(text, what = 'problem') {
+  let back = 0; const said = h('span', { role: 'status' }), el = h('button', { type: 'button', class: 'copy', title: 'Copy for an AI', 'aria-label': `Copy this ${what} for an AI`, onclick: async () => {
+    const ok = await toClipboard(text()); clearTimeout(back); el.classList.toggle('done', ok); el.replaceChildren(icon(ok ? 'check' : 'copy'), said); said.textContent = ok ? 'Copied. Paste it into any AI.' : 'Your browser doesn’t allow copying here.';
+    back = setTimeout(() => { el.classList.remove('done'); el.replaceChildren(icon('copy'), said); said.textContent = ''; }, 2600);
+  } }, icon('copy'), said);
+  return el;
+}
 function problem(raw, { drill, retry, then, answered }) {
   const q = typeset(raw);
   const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
+  const state = { done: false, given: null, right: false, hints: 0 }, before = met?.last.slice(-6);
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
   const hide = () => { away ||= document.hidden; }; document.addEventListener('visibilitychange', hide);
   const go = h('button', { type: 'button', class: 'go', disabled: true, onclick: () => enter?.() }, 'Check');
@@ -86,14 +101,14 @@ function problem(raw, { drill, retry, then, answered }) {
   if (v.ready) go.disabled = false; if (v.check) go.textContent = v.check(); (v.inner ?? []).forEach((x) => { x.disabled = true; });
   const tips = h('div');
   const help = h('div', { class: 'help' },
-    q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); if (hints >= q.steps.length - 1) e.currentTarget.remove(); } }, icon('hint'), 'Hint') : null,
+    q.steps.length > 1 && !['bet', 'flaw', 'next', 'order'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { helped = true; tips.append(list([q.steps[hints++]])); state.hints = hints; if (hints >= q.steps.length - 1) e.currentTarget.remove(); } }, icon('hint'), 'Hint') : null,
     ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: ({ currentTarget }) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); currentTarget.remove(); } }, icon('example'), 'Example') : null,
     filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, icon('watch'), 'Watch') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, icon('show'), 'Show me'));
   const foot = !v.keyed && !v.typing, panel = h('div', { class: `panel ${v.keyed ? 'keyed' : foot ? 'asking' : ''}` }, tips, v.panel, ...(foot ? [h('div', { class: 'foot' }, go, help)] : [go, help]));
   async function finish(given) {
     if (done) return; done = true; document.removeEventListener('visibilitychange', hide);
-    const ms = performance.now() - t0, right = judge(q, given), slow = right && q.kind === 'num' && !away && ms > q.secs * 1000 * (q.wordy ? 3 : 2);
+    const ms = performance.now() - t0, right = Object.assign(state, { done: true, given, right: judge(q, given) }).right, slow = right && q.kind === 'num' && !away && ms > q.secs * 1000 * (q.wordy ? 3 : 2);
     const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.(right);
     rating.replaceChildren(String(Math.round(mine(s, sub))), h('i', null, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''));
     go.replaceChildren('Next', icon('next')); go.disabled = false; panel.classList.remove('keyed', 'asking');
@@ -112,7 +127,7 @@ function problem(raw, { drill, retry, then, answered }) {
   }
   const was = mastered(s, q.skill);
   main.replaceChildren(h('div', { class: 'work', 'data-s': sub },
-    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', { class: 'tint' }, tex(k.name)), retry ? h('small', null, 'Same idea again') : null), rating),
+    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', { class: 'tint' }, tex(k.name)), retry ? h('small', null, 'Same idea again') : null), rating, copyButton(() => forAI(q, { subject: subjects[sub], chapter: k.chapter, skill: k.name, rating: Math.round(mine(s, sub)), last: before }, state))),
       v.title ? h('h1', { class: 'ask long', style: 'margin:0' }, [v.title].flat().map((x) => (typeof x === 'string' ? tex(x) : x)), v.sub ? h('p', null, v.sub) : null, v.extra ? h('p', { style: 'font-size:30px;font-weight:700' }, v.extra) : null) : null, v.field),
     panel));
   main.scrollTop = 0; enter = check;
@@ -133,7 +148,7 @@ function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s
 const inSub = (sub) => Object.values(skills).filter((k) => k.subject === sub);
 const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
 const dots = (sub) => { const all = inSub(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${all.length} skills${n ? `, ${n} mastered` : ''}`; };
-const GROUPS = [['Maths', ['mental', 'bits', 'words', 'algebra', 'trig', 'linear', 'chance', 'statistics']], ['Pure maths', ['proof', 'topology', 'abstract-algebra', 'number-theory', 'real-analysis']], ['Computing', ['algorithms', 'graphs', 'cryptography', 'signals', 'networking', 'databases', 'languages', 'systems', 'deep-learning', 'cpp']], ['Money and music', ['finance', 'music']]];
+const GROUPS = [['Maths', ['mental', 'bits', 'words', 'algebra', 'trig', 'linear', 'chance', 'statistics']], ['Pure maths', ['proof', 'topology', 'abstract-algebra', 'number-theory', 'real-analysis', 'complex-analysis', 'manifolds']], ['Computing', ['algorithms', 'graphs', 'cryptography', 'signals', 'networking', 'databases', 'languages', 'systems', 'deep-learning', 'cpp', 'booting']], ['Money and music', ['finance', 'music']]];
 function skillsPage() {
   enter = null;
   main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Pick anything'), h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), open().filter((sub) => list.includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), inMix(s).includes(sub) ? '' : '. Not in Train'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))))));
@@ -149,8 +164,8 @@ function subjectPage(sub) {
 }
 function lessonPage(key) {
   const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div');
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
-  mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), copyButton(() => lessonForAI(L, { subject: subjects[sub], chapter: here[0]?.chapter }, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
+  const stage = mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };
 // ---------- Progress: one chart per subject, all over the same stretch of time
@@ -208,8 +223,8 @@ function show() {
   const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-(.+)$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || name === 'skills' ? '#skills' : name === 'progress' ? '#progress' : '#train';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
-  if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key]) return lessonPage(key); if (ready) return skillsPage(); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
-  if ((id && !Object.hasOwn(skills, id)) || (sub && !open().includes(sub[2]))) { if (!ready) { enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the books…')); return; } return skillsPage(); }
+  if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key]) return lessonPage(key); if (ready) return skillsPage(); want(film[1]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
+  if ((id && !Object.hasOwn(skills, id)) || (sub && !open().includes(sub[2]))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
   if (id) drill(id); else if (sub) (sub[1] === 'train' ? trainOne : subjectPage)(sub[2]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
@@ -230,4 +245,4 @@ new MutationObserver(awake).observe(main, { childList: true });
 setInterval(awake, 60e3);
 let ready = false;
 show();
-Promise.all([load(addBook), loadLessons()]).then(() => { ready = true; if (/^#(skill|subject|lesson)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });
+loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (/^#(skill|subject|lesson)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });

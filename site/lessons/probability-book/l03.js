@@ -78,13 +78,13 @@ export default {
       g.view(PIX, true);
       const end = at(5), k = end > 0 ? tour(end, v.k, v.k === 3 ? 0 : 3) : at(4) > 0 ? 1 + at(4) : at(1), K = Math.round(k), j = end > 0 ? v.j : 4, w = 40, [asked, holds] = ASKED[j - 1];
       const level = (i) => (i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3), gap = (i) => 8 * clamp(k - level(i) + 1), xs = []; let x = 0; range(0, 7).forEach((i) => { if (i) x += gap(i); xs.push(x); x += w; }); const x0 = 200 - x / 2;
-      range(0, 7).forEach((i) => { const inE = holds(OUT[i]), o = at(0) * clamp(at(0) * 10 - i); g.rect(x0 + xs[i] + 2, 96, w - 4, 34, { c: inE && at(3) > 0 ? 'yellow' : 'soft', w: 1.5, fill: inE ? 0.12 + 0.4 * at(3) : 0.12, o }); range(0, 2).forEach((c) => g.text(OUT[i][c], [x0 + xs[i] + 10 + c * 10, 113], { size: 13, mono: true, c: c < K ? 'blue' : 'soft', bold: c < K, o })); });
+      range(0, 7).forEach((i) => { const inE = holds(OUT[i]), o = at(0) * clamp(at(0) * 10 - i); g.rect(x0 + xs[i] + 2, 96, w - 4, 34, { c: inE && at(3) > 0 ? 'yellow' : 'soft', w: 1.5, fill: inE ? 0.12 + 0.4 * at(3) : 0.12, o }); range(0, 2).forEach((c) => g.text(OUT[i][c], [x0 + xs[i] + 10 + c * 10, 113], { size: 13, mono: true, c: c < K ? 'blue' : inE && at(3) > 0 ? 'ink' : 'soft', bold: c < K, o })); });
       const size = 8 >> K, blocks = range(0, (1 << K) - 1).map((b) => range(b * size, b * size + size - 1)), split = blocks.filter((b) => { const m = b.filter((i) => holds(OUT[i])).length; return m > 0 && m < b.length; }).length;
       blocks.forEach((b) => g.rect(x0 + xs[b[0]] - 2, 90, xs[b.at(-1)] - xs[b[0]] + w + 4, 46, { c: 'blue', w: 2, fill: 0.05, o: at(1) }));
       g.text(`flips seen: ${K}`, [20, 30], { align: 'left', size: 14, bold: true, c: 'blue', o: at(1) }); g.text(`blocks: ${1 << K}`, [150, 30], { align: 'left', size: 14, c: 'blue', o: at(1) }); g.text(`events: ${2 ** (1 << K)}`, [262, 30], { align: 'left', size: 14, bold: true, c: 'ink', o: at(2) });
       g.text('one outcome per box; a blue frame is a block', [20, 62], { align: 'left', size: 12, c: 'soft', o: at(1) });
       const four = at(2) * (1 - at(4)) * (end > 0 ? 0 : 1); ['nothing', 'first flip is H', 'first flip is T', 'everything'].forEach((s, i) => g.text(s, [40 + (i % 2) * 180, 226 + Math.floor(i / 2) * 22], { align: 'left', size: 13, c: 'ink', o: four * clamp(at(2) * 5 - i) }));
-      g.text(`"${asked}"`, [20, 170], { align: 'left', size: 14, c: 'yellow', o: at(3) });
+      g.text(`“${asked}”`, [20, 170], { align: 'left', size: 14, c: 'yellow', o: at(3) });
       g.text(split ? `cuts through ${split} block${split > 1 ? 's' : ''}: not an event` : 'a union of blocks: an event', [20, 192], { align: 'left', size: 14, bold: true, c: split ? 'red' : 'green', o: at(3) });
     },
   },

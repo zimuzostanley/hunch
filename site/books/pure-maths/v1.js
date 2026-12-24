@@ -42,7 +42,7 @@ const coefs = (p) => Object.entries(p).filter(([k]) => k).map(([, c]) => c);
 
 // ---------- Proofs with a planted error, or none
 // One convention for the whole book: what a line asserts can fail there, a chosen value fails only where it is used.
-const ASK = 'Find the first line that does not follow, or say that every line holds. A badly chosen value fails where it is used. An assumption that is not granted, an unknown letter or a choice from nothing fails at once.';
+const ASK = 'Find the first line that does not follow, or say that every line holds. A line with a wrong reason does not follow, even if what it says is true. A badly chosen value fails where it is used. An assumption that is not granted, an unknown letter or a choice from nothing fails at once.';
 const L = (v, f) => ({ t: 'let', v: v.split(' '), ...(f ? { f } : {}) }), G = (v, f) => ({ t: 'get', v: v.split(' '), ...(f ? { f } : {}) });
 const S = (f) => ({ t: 'show', ...(f ? { f } : {}) }), Q = (v, a, b) => ({ t: 'claim', v: v ? v.split(' ') : [], a, b }), NOTE = { t: 'note' };
 /** Two wrong reasons to stand beside the right one, chosen so that its length says nothing: it is the longest, the middle or the shortest equally often, as far as the pool allows. */

@@ -1,0 +1,69 @@
+// Chapter 9, the deeper pass: what perfect secrecy demands, Shannon's bound as an argument, and where the pad stops.
+import { FOUR, Fl, Or, S, bn, hx, int, num, pick, plainText, primes, range, sample, shuffle, skill, text, tick } from './lib.js';
+
+const code = (w) => [...w].map((c) => c.charCodeAt(0));
+const letters = (b) => b.every((v) => v >= 0x41 && v <= 0x5a);
+
+export default [
+  skill('perfect-secrecy', 'What perfect secrecy demands', 9, [
+    [1100, 40, (r) => {
+      const n = int(r, 5, 8), c = int(r, 1, 2 ** n - 1), m = int(r, 0, 2 ** n - 1); if (m === c) return null;
+      return text(`A one-time pad ciphertext is ${bn(c, n)}. Eve wonders whether the message was ${bn(m, n)}. Which key would make that so?`, bn(m ^ c, n), `${n} bits`, [`$m \\oplus k = c$, so $k = m \\oplus c$`, `${bn(m, n)} ⊕ ${bn(c, n)} = ${bn(m ^ c, n)}`, `Every candidate message has exactly one such key, and all keys are equally likely. So the ciphertext favours no message: that is the whole proof in one line`]);
+    }],
+    [1450, 80, (r) => {
+      const q = int(r, 5, 40), n = pick(r, [8, 16, 32, 64, 128]), p = pick(r, primes(5, 61)), t = int(r, 2, 6), pr = pick(r, [0.4, 0.45, 0.55, 0.6, 0.7]), st = [];
+      st.push(S(`One symbol, $c = (m + k) \\bmod ${q}$, with $k$ uniform over all ${q} residues.`, 1, `For any $m$ and $c$ exactly one key works, $k = c - m$, with probability $1/${q}$ whatever $m$ is.`, ['shift1', q]));
+      st.push(S(`Two symbols, each encrypted as $c_i = (m_i + k) \\bmod ${q}$ with the same uniform $k$.`, 0, `$c_1 - c_2 = m_1 - m_2$ leaks. There are ${q} keys for ${q * q} messages.`, ['shift2', q]));
+      st.push(S(`$c = m \\oplus k$ on ${n}-bit strings, with $k$ uniform over every string except all zeros.`, 0, `Seeing $c$ rules out $m = c$, so the posterior of that message drops to 0.`, ['nozero', n]));
+      st.push(S(`$c = m \\oplus k$ on ${n}-bit strings, where the last bit of $k$ is always 0.`, 0, `The last message bit is sent in the clear. Only $2^{${n - 1}}$ keys for $2^{${n}}$ messages.`, ['short', n]));
+      st.push(S(`$c = mk \\bmod ${p}$, with $m$ and $k$ both from 1 to ${p - 1} and $k$ uniform.`, 1, `The non-zero residues form a group: exactly one key, $k = c/m$, for each pair.`, ['mulp', p]));
+      st.push(S(`$c = mk \\bmod ${p}$, with $m$ from 0 to ${p - 1} and $k$ uniform from 1 to ${p - 1}.`, 0, `$m = 0$ always gives $c = 0$, and nothing else does.`, ['mulall', p]));
+      st.push(S(`$c = m \\oplus k_1 \\oplus k_2$ on ${n}-bit strings, with two independent uniform keys.`, 1, `$k_1 \\oplus k_2$ is itself uniform, so this is a one-time pad.`, ['two', n]));
+      st.push(S(`$c = m \\oplus k$ on ${n}-bit strings, where each key bit is 1 with probability ${pr}.`, 0, `The ciphertext bit then leans towards ${pr > 0.5 ? 'the opposite of the message bit' : 'the message bit itself'}. Every message stays possible, but not equally likely.`, ['biased', pr]));
+      st.push(S(`One symbol, $c = (m + k) \\bmod ${q}$, with $k$ uniform from 0 to ${t * q - 1}.`, 1, `$k \\bmod ${q}$ is uniform, since the range is ${t} full turns. Extra keys do no harm.`, ['bigkey', q, t]));
+      st.push(S(`One symbol, $c = (m + k) \\bmod ${q}$, with $k$ uniform from 0 to ${q - 2}.`, 0, `Seeing $c$ rules out the message $m = c + 1$: fewer keys than messages.`, ['smallkey', q]));
+      st.push(S(`One symbol, $c = (k - m) \\bmod ${q}$, with $k$ uniform over all ${q} residues.`, 1, `Exactly one key, $k = c + m$, for each pair.`, ['sub', q]));
+      return tick(r, 'A scheme is perfectly secret when the ciphertext has the same distribution whatever the message. Which of these schemes are perfectly secret?', shuffle(r, st), { head: 'Scheme', words: ['is perfectly secret', 'is not'] });
+    }],
+    [1700, 90, (r) => {
+      const n = int(r, 4, 8), m = int(r, 0, 2 ** n - 1), c = int(r, 0, 2 ** n - 1);
+      return Or(`With a uniform ${n}-bit pad, the ciphertext ${bn(c, n)} is exactly as likely when the message is ${bn(m, n)} as when it is any other message.`, [
+        `Encrypting ${bn(m, n)} gives ${bn(c, n)} exactly when $${bn(m, n)} \\oplus K = ${bn(c, n)}$.`,
+        `XOR both sides with the message: that happens exactly when $K = ${bn(m ^ c, n)}$.`,
+        `$K$ is uniform over the ${2 ** n} strings of ${n} bits, so this one value has probability $1/${2 ** n}$.`,
+        `The same steps with any other message end at a different single key, again of probability $1/${2 ** n}$.`,
+        `So the chance of seeing ${bn(c, n)} does not depend on the message, which is perfect secrecy.`,
+      ], [`Turn the event about the ciphertext into an event about the key alone`, `A uniform key gives every single key value the same probability`, `Nothing here used how Eve computes: the argument is about distributions, so it holds against unlimited computing power`]);
+    }],
+    [1850, 110, (r) => {
+      const kind = pick(r, ['valid', 'otp', 'cover', 'cover', 'likely', 'likely', 'reuse', 'reuse']), a = int(r, 3, 999), b = kind === 'valid' ? a + int(r, 1, 999) : int(r, 2, a), s = int(r, 3, 200), p = pick(r, [0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]);
+      if (kind === 'valid') return Fl(r, `No cipher with ${a} keys and ${b} messages is perfectly secret.`, [`Fix a ciphertext $c$ that can occur. Decrypting $c$ under each of the ${a} keys gives at most ${a} different messages.`, `There are ${b} messages, which is more, so some message $m^*$ is not among them.`, `No key encrypts $m^*$ to $c$, since decryption would have to bring it back. So $\\Pr[M = m^* \\mid C = c] = 0$.`, `Under a uniform prior $\\Pr[M = m^*] = 1/${b} > 0$, so seeing $c$ changed a probability.`], -1, ['two keys may decrypt $c$ to the same message', 'the prior need not be uniform', '$c$ might never occur'], ['Every line holds: this is Shannon\'s bound', `Each key explains at most one message, so ${a} keys leave at least ${b - a} of the ${b} messages ruled out`, `Perfect secrecy needs at least as many keys as messages, however the cipher is built`], { data: { kind, a, b } });
+      if (kind === 'cover') return Fl(r, `Every cipher with ${a} keys and ${b} messages is perfectly secret.`, [`Fix a ciphertext $c$. Decrypting $c$ under each of the ${a} keys gives at most ${a} different messages.`, `There are only ${b} messages, so every message is the decryption of $c$ under some key.`, `So no message is ruled out by seeing $c$.`, `So the posterior of every message equals its prior.`], 1, ['"at most" is not "at least": several keys may decrypt $c$ to the same message, leaving others uncovered', 'a ciphertext cannot be decrypted under every key', `${a} keys are too few for ${b} messages`], ['Line 2 fails: "at most" is not "at least". Several keys may decrypt $c$ to the same message', `Enough keys is necessary and not sufficient. A cipher that ignores part of its key has the same key count`, `Even if every message stays possible, they must also stay in the same proportions`], { data: { kind, a, b } });
+      if (kind === 'otp') return Fl(r, `The pad $c = m \\oplus k$ on ${s}-bit strings, with a uniform key, is perfectly secret.`, [`Each ${s}-bit key has probability $2^{-${s}}$.`, `For any message $m$ and ciphertext $c$, exactly one key, $m \\oplus c$, turns one into the other.`, `So $\\Pr[C = c \\mid M = m] = 2^{-${s}}$, whatever $m$ is.`, `That does not depend on $m$, so by Bayes the posterior of every message equals its prior.`], -1, ['several keys may turn $m$ into $c$', 'the prior on messages need not be uniform', 'Bayes needs the ciphertext to be uniform'], ['Every line holds: this is the one-time pad theorem', 'The key point is line 3: the chance of $c$ is the same under every message, so $c$ carries no evidence', 'It needs a uniform key used once: a biased key breaks line 1, and a reused key breaks the setting'], { data: { kind, s } });
+      if (kind === 'reuse') return Fl(r, `Encrypting two ${s}-bit messages with the same uniform pad, $c_1 = m_1 \\oplus k$ and $c_2 = m_2 \\oplus k$, keeps the pair perfectly secret.`, [`$c_1$ alone is a one-time pad on $m_1$, so it is perfectly secret.`, `$c_2$ alone is a one-time pad on $m_2$, so it is perfectly secret too.`, `So the pair $(c_1, c_2)$ reveals nothing about the pair $(m_1, m_2)$.`, `So the posterior of every pair of messages equals its prior.`], 2, ['two secret parts need not make a secret whole: $c_1 \\oplus c_2 = m_1 \\oplus m_2$', 'a pad is perfectly secret only for messages shorter than the key', `$c_2$ is not uniform once $c_1$ is known`], ['Line 3 fails: $c_1 \\oplus c_2 = m_1 \\oplus m_2$, so the pair rules out every pair of messages with a different XOR', `Of the $2^{${2 * s}}$ message pairs, only $2^{${s}}$ stay possible after seeing $(c_1, c_2)$`, 'Secrecy of each part does not add up to secrecy of the whole: the parts share a key'], { data: { kind, s } });
+      return Fl(r, `The pad $c = m \\oplus k$ on ${s}-bit strings is perfectly secret even if each key bit is 1 with probability ${p}.`, [`Every ${s}-bit key has positive probability, since each bit can still be 0 or 1.`, `For any message $m$ and ciphertext $c$, the key $m \\oplus c$ turns one into the other.`, `So after seeing $c$, every message is still possible.`, `A ciphertext that leaves every message possible leaves every probability unchanged.`], 3, ['possible is not equally likely: the keys $m \\oplus c$ have different probabilities for different $m$', 'some keys have probability zero', 'the key $m \\oplus c$ might not exist'], ['Line 4 fails: possible is not equally likely', `The message whose key is all ones has weight $${p}^{${s}}$, and the one whose key is all zeros has weight $${Math.round((1 - p) * 100) / 100}^{${s}}$. Seeing $c$ shifts belief towards the first`, `Perfect secrecy asks for the same distribution, not merely the same support`], { data: { kind, s, p } });
+    }],
+  ]),
+  skill('otp-limits', 'Where the one-time pad stops', 9, [
+    [1500, 70, (r) => {
+      const n = pick(r, [64, 128, 256]), mb = int(r, 2, 900), j = int(r, 2, 9), st = [], v = (x, y) => (r() < 0.5 ? x : y);
+      let x = v(0, 1); st.push(S(`Eve, knowing one message and its ciphertext, can compute the pad that was used${x ? ', which breaks perfect secrecy for that message' : ', and this does not contradict perfect secrecy'}.`, !x, `$k = m \\oplus c$. Perfect secrecy says the ciphertext alone reveals nothing: it promises nothing to someone who already has the message.`, ['known', x]));
+      x = v(0, 1); st.push(S(`Without the key, an attacker ${x ? 'cannot change' : 'can flip any chosen bit of'} the message that a one-time pad ciphertext decrypts to.`, !x, `Flipping a ciphertext bit flips the same plaintext bit. Perfect secrecy says nothing about tampering.`, ['malleable', x]));
+      x = v(0, 1); st.push(S(`A ${n}-bit key stretched by a generator into a pad for a ${mb}-megabyte file gives ${x ? 'perfect' : 'at best computational'} secrecy.`, !x, `There are only $2^{${n}}$ pads for far more messages, so Shannon's bound rules out perfect secrecy.`, ['stretch', x]));
+      x = v(0, 1); st.push(S(`A pad ${j} times as long as a message can protect ${x ? j + 1 : j} messages of that length with perfect secrecy.`, !x, `Each message bit consumes one fresh key bit: ${j} messages and no more.`, ['budget', j, x ? j + 1 : j]));
+      x = v(0, 1); st.push(S(`If one pad encrypts two messages, Eve learns ${x ? 'nothing unless she also knows one of the messages' : 'the XOR of the two messages'}.`, !x, `$c_1 \\oplus c_2 = m_1 \\oplus m_2$: the pad cancels, with no knowledge needed.`, ['reuse', x]));
+      x = v(0, 1); st.push(S(`Perfect secrecy holds against an attacker with ${x ? 'at most polynomial' : 'unlimited'} computing time${x ? ', and fails beyond that' : ''}.`, !x, `It is a statement about probabilities, with no limit on computation.`, ['unbounded', x]));
+      x = v(0, 1); st.push(S(`With perfect secrecy, Eve's best guess of the message after seeing the ciphertext is ${x ? 'a uniformly random guess' : 'the same as her best guess before'}.`, !x, `Posterior equals prior. If the prior was lopsided, her guess is still as good as it was.`, ['prior', x]));
+      x = v(0, 1); st.push(S(`Fixing reuse by XORing a message counter into the pad before each use ${x ? 'keeps' : 'does not keep'} perfect secrecy.`, !x, `The keys are still only as numerous as one message's worth. It defines a new cipher needing its own, computational, argument.`, ['patch', x]));
+      return tick(r, 'Which of these statements about the one-time pad are true?', st, { head: 'Statement', words: ['is true', 'is false'] });
+    }],
+  ]),
+  skill('pad-reuse', null, 9, [
+    [1600, 150, (r) => {
+      const [w1, w2, crib] = sample(r, FOUR, 3), at0 = r() < 0.5, m1 = w1 + w2, m2 = at0 ? crib + plainText(r, 4) : plainText(r, 4) + crib, d = code(m1).map((v, i) => v ^ code(m2)[i]), o = at0 ? 0 : 4;
+      const slide = range(5, (i) => code(crib).map((v, j) => v ^ d[i + j])); if (range(5).some((i) => i !== o && letters(slide[i]))) return null;
+      const show = (b) => b.map((v) => (v >= 0x41 && v <= 0x5a ? String.fromCharCode(v) : '?')).join('');
+      return text(`Two 8-letter messages were encrypted with the same pad, and $c_1 \\oplus c_2$ = ${d.map((v) => hx(v)).join(' ')} in hex. One message contains the word ${crib}. The other is two ordinary 4-letter words. Slide ${crib} along the XOR: which word of the other message does it reveal? In ASCII, A = 41 to Z = 5A.`, at0 ? w1 : w2, 'four capital letters', [`${crib} is ${code(crib).map((v) => hx(v)).join(' ')}. XOR it against each window of four bytes`, `Offsets 0 to 4 give ${slide.map(show).join(', ')}, writing ? for a byte that is not a letter`, `Only offset ${o} gives a word: ${at0 ? w1 : w2}`, `Where the guess is right, $m_1 \\oplus m_2 \\oplus m_2 = m_1$ appears as readable text. Where it is wrong, junk appears. The pad itself is never needed`], { data: { m1, m2 } });
+    }],
+  ]),
+];

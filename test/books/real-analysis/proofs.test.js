@@ -1,10 +1,11 @@
-// node --test test/books/real-analysis-proofs.test.js   Every proof of real analysis: every written question can be asked, and the orders it accepts fit its lines.
-// CH=3 looks at one chapter.
+// node --test test/books/real-analysis-proofs.test.js   Every proof of real analysis: every written question can be asked, and the orders it accepts are the right ones.
+// CH=21 looks at one chapter.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import book from '../../../site/books/real-analysis.js';
 import { proof } from '../../../site/books/real-analysis/lib.js';
 import { seeded } from '../../../site/books/kit.js';
+import { ORDERS } from './orders.js';
 
 const DRAWS = 6, all = book.chapters.filter((c) => !process.env.CH || String(c.n) === process.env.CH).flatMap((c) => c.skills.flatMap((s) => [...new Set(s.rungs.flatMap((x) => x[2].specs ?? []))].map((spec, i) => ({ at: `chapter ${c.n}, ${s.id}, proof ${i + 1}`, spec }))));
 /** Some draws of a proof, whether it is written as an object or as a function. */
@@ -16,7 +17,6 @@ export const ordersOf = (needs) => { const out = [], go = (done) => { if (done.l
 
 test('every written question of every proof can be asked, and fits', () => {
   const bad = [];
-  assert.ok(all.length > 0, 'no proofs found');
   for (const { at, spec } of all) {
     const list = drawn(spec, DRAWS); if (!list.length) { bad.push(`${at}: never drawn`); continue; }
     list.forEach((s, d) => {
@@ -29,13 +29,15 @@ test('every written question of every proof can be asked, and fits', () => {
 });
 
 test('the orders that are accepted', () => {
-  const bad = [];
+  const bad = [], found = new Set();
   for (const { at, spec } of all) for (const s of drawn(spec, 1)) {
     const needs = needsOf(s), n = s.lines.length; if (needs.length !== n || needs.some((x, i) => x.some((k) => !(k >= 0 && k < n && k !== i)))) { bad.push(`${at}: needs do not fit the lines`); continue; }
     if (s.noOrder) continue; const orders = ordersOf(needs).map((o) => o.map((k) => k + 1).join('')), written = needs.map((_, i) => i + 1).join('');
     if (!orders.includes(written)) bad.push(`${at}: the written order is refused`);
     // A line that begins like this speaks about something said before it.
     s.lines.forEach((l, i) => { if (/^(So|Then|Therefore|Hence|Thus|This|These|But|Integrate|Insert|Divide|Add|Multiply|Together|It|They)\b/.test(l) && i && !needs[i].length) bad.push(`${at}: line ${i + 1} begins "${l.slice(0, 40)}" and may stand first`); });
+    for (const [skill, k, what, good] of ORDERS) if (at.endsWith(`, ${skill}, proof ${k}`)) { found.add(skill); if (orders.sort().join(' ') !== good.split(' ').sort().join(' ')) bad.push(`${at}, ${what}: accepts ${orders.join(' ')}, and not ${good}`); }
   }
+  if (!process.env.CH) for (const [skill] of ORDERS) if (!found.has(skill)) bad.push(`no proof found for ${skill}`);
   assert.ok(!bad.length, bad.join('\n'));
 });

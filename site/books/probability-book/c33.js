@@ -1,6 +1,6 @@
 // Chapter 33, second pass: surprise as a currency, what one thing tells about another, and the price of a wrong model.
 import { int, pick, round } from '../kit.js';
-import { Q, T, val, tidy, dp, nums, num, exact, claims, faulty, proof, S, range, split } from './tools.js';
+import { Q, T, val, tidy, dp, nums, num, exact, claims, faulty, proof, S, range, split, par } from './tools.js';
 
 const lb = Math.log2;
 /** Entropy in bits of a list of weights. */
@@ -71,7 +71,7 @@ const model = [
   }],
   [1700, 110], [1800, 110, (r) => {
     const p = int(r, 1, 19) / 20, q = int(r, 1, 19) / 20, D = p * lb(p / q) + (1 - p) * lb((1 - p) / (1 - q)); if (p === q || D < 0.003) return null;
-    if (r() < 0.55) { const F = pick(r, [10, 20, 100, 1000, 10000, 1000000]), x = lb(F) / D, n = Math.ceil(x - 1e-9); if (n > 5000) return null; return num(`A coin shows heads with probability ${p}. Someone claims ${q}. After $n$ flips, look at how many times as likely the results are under ${p} as under ${q}, and take $\\log_2$. From which $n$ on is the expected value of this at least $\\log_2 ${F}$?`, n, [`Each flip adds $\\log_2\\frac{${p}}{${q}}$ for heads or $\\log_2\\frac{${tidy(1 - p)}}{${tidy(1 - q)}}$ for tails.`, `On average: $${p} \\times ${round(lb(p / q), 4)} + ${tidy(1 - p)} \\times ${round(lb((1 - p) / (1 - q)), 4)} \\approx ${round(D, 5)}$ bits. This is the divergence of ${q} from ${p}.`, `$n \\ge \\frac{\\log_2 ${F}}{${round(D, 5)}} \\approx ${round(x, 2)}$`, 'So the divergence is the speed at which the truth pulls away from the false claim.'], { near: n > 400 ? 1 : 0, data: { p, q, F } }); }
+    if (r() < 0.55) { const F = pick(r, [10, 20, 100, 1000, 10000, 1000000]), x = lb(F) / D, n = Math.ceil(x - 1e-9); if (n > 5000) return null; return num(`A coin shows heads with probability ${p}. Someone claims ${q}. After $n$ flips, look at how many times as likely the results are under ${p} as under ${q}, and take $\\log_2$. From which $n$ on is the expected value of this at least $\\log_2 ${F}$?`, n, [`Each flip adds $\\log_2\\frac{${p}}{${q}}$ for heads or $\\log_2\\frac{${tidy(1 - p)}}{${tidy(1 - q)}}$ for tails.`, `On average: $${p} \\times ${round(lb(p / q), 6)} + ${tidy(1 - p)} \\times ${par(round(lb((1 - p) / (1 - q)), 6))} \\approx ${round(D, 6)}$ bits. This is the divergence of ${q} from ${p}.`, `$n \\ge \\frac{\\log_2 ${F}}{${round(D, 6)}} \\approx ${round(x, 1)}$`, 'So the divergence is the speed at which the truth pulls away from the false claim.'], { near: n > 400 ? 1 : 0, data: { p, q, F } }); }
     const x = 1 - H([p, 1 - p]) - D; return dp(`A game pays back double what you put on the right side of a coin. Heads has probability ${p}. You think it is ${q}, and each round you split all your money: the share ${q} on heads and the rest on tails. By how many doublings does your money grow per round, on average? A negative number means that it shrinks.`, x, 3, [`Heads multiplies your money by $2 \\times ${q}$, tails by $2 \\times ${tidy(1 - q)}$.`, `Average of $\\log_2$: $1 + ${p}\\log_2 ${q} + ${tidy(1 - p)}\\log_2 ${tidy(1 - q)} \\approx ${round(x, 4)}$`, `With the right share ${p} it would be $1 - ${round(H([p, 1 - p]), 4)} \\approx ${round(1 - H([p, 1 - p]), 4)}$.`, `The wrong belief costs the difference, ${round(D, 4)}, the divergence.`], { data: { p, q } });
   }],
   [1950, 110, (r) => {

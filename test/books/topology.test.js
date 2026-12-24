@@ -13,7 +13,7 @@ import { split } from './topology/lib.js';
 /** BOOK=<path> tests a book that is not published yet. */
 const book = (await import(process.env.BOOK ?? '../../site/books/topology.js')).default;
 const seeds = (process.env.SEEDS ?? '1,2,3').split(',').map(Number), rng = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const parts = {}, claims = {}, byHand = new Set(); for (const f of readdirSync(new URL('./topology/', import.meta.url)).filter((x) => /^t\d+\w*\.js$/.test(x))) { const m = await import(`./topology/${f}`); Object.assign(parts, m.default); Object.assign(claims, m.claims ?? {}); for (const x of m.byHand ?? []) byHand.add(x); }
+const parts = {}, claims = {}, lineTrue = {}, byHand = new Set(); for (const f of readdirSync(new URL('./topology/', import.meta.url)).filter((x) => /^t\d+\w*\.js$/.test(x))) { const m = await import(`./topology/${f}`); Object.assign(parts, m.default); Object.assign(claims, m.claims ?? {}); Object.assign(lineTrue, m.lineTrue ?? {}); for (const x of m.byHand ?? []) byHand.add(x); }
 const squash = (s) => String(s).toLowerCase().replace(/\s/g, ''), near = (a, b, e = 1e-6) => Math.abs(a - b) <= e, settled = {};
 function proof(q, where) {
   const { sound, mode, proof: id } = q.data; assert.ok(claims[id] || byHand.has(id), `${where}: the claim ${id} is neither checked nor listed as read by hand`); if (claims[id]) assert.equal(settled[id] ??= claims[id](q.data.claim), true, `${where}: the claim fails: ${id}`);
@@ -50,5 +50,11 @@ for (const ch of book.chapters) for (const k of ch.skills) if (!only || only.inc
 test('every proof gives every question that was written for it', () => {
   const never = [], r = rng(77); for (const ch of book.chapters) for (const k of ch.skills) for (const [, , make] of k.rungs) for (const s of make.specs ?? []) for (const mode of make.kinds) { let first = null, got = 0; for (let n = 0; n < (got ? 24 : 120); n++) { const q = askProof(r, s, mode); if (q) got++; first ??= typeof s === 'function' ? s(r) : s; } if (!first) continue; if (!got && !(mode === 'use' && !first.uses?.length) && !(mode === 'drop' && !first.drops?.length) && !(mode === 'order' && first.noOrder)) never.push(`${first.id} ${mode}`); }
   assert.deepEqual([...tooLongAsks], []); assert.deepEqual([...refused], []); assert.deepEqual(never, []);
+});
+/** The marked lines of these proofs were once true in a small case (n = 2, p = 2, rank = index) or only weaker. Each is worked out for many draws. */
+test('a line that is marked wrong is wrong in the small cases too', () => {
+  const r = rng(91), seen = {}; for (const ch of book.chapters) for (const k of ch.skills) for (const [, , make] of k.rungs) for (const s of make.specs ?? []) { let first = null; for (let n = 0; n < 200 && !first; n++) first = typeof s === 'function' ? s(r) : s; const id = first?.id; if (!lineTrue[id]) continue; seen[id] ??= 0;
+    for (let n = 0; n < 600; n++) { const q = askProof(r, s, 'flaw'); if (!q || q.bad < 0) continue; const t = lineTrue[id](q.lines[q.bad], q.data.claim); if (t === undefined) continue; seen[id]++; assert.equal(t, false, `${id}: marked wrong, but true: ${q.lines[q.bad]}\n${q.data.claim}`); } }
+  for (const id of Object.keys(lineTrue)) assert.ok(seen[id] > 50, `${id}: only ${seen[id]} marked lines were worked out`);
 });
 test('every skill names a lesson of its own chapter', async () => { const L = (await import('../../site/lessons/topology.js')).default; for (const ch of book.chapters) for (const k of ch.skills) { assert.ok(L[k.lesson], `${k.id} names lesson ${k.lesson}`); assert.equal(String(k.lesson).split('.')[0], String(ch.n), k.id); } });

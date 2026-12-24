@@ -148,7 +148,7 @@ export default {
     { say: 'The same on the right. So near the curve there are just two sides.', move: 5 },
     { say: 'From any point go straight to the nearest point of the curve: you arrive in one of the two strips. So there are at most two regions.', move: 4 },
     { say: 'With the parity from before: exactly two. This is the Jordan curve theorem for polygons. The inside with its curve is even a disc (Schoenflies, not proved here).' },
-    { say: 'For wild curves there is no strip to walk in; some even have positive area. Still a closed curve makes two regions, and an arc never cuts the plane. The proofs wait for chapter 12.', move: 4 },
+    { say: 'For wild curves there is no strip to walk in; some even have positive area. Still a closed curve makes two regions, and an arc never cuts the plane. Both need homology (not proved here).', move: 4 },
     { say: 'How often does the curve wind round a point? Outside 0 times. Each crossing changes it by 1. So inside it is 1 or −1.', move: 5 },
     { say: 'With self-crossings more is possible. Move the point through this curve.' },
   ], controls: [slider('x', 'point', 0, 100, 1, 55), slider('y', 'height', -40, 40, 1, 0)],

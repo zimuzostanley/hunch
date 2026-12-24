@@ -5,6 +5,7 @@ import { Q, q, add, mul, sub, div, pow, sum, val, T, range, tidy, num, dp, nums,
 import MORE from './probability-book/more.js';
 import THINK from './probability-book/think.js';
 import BACK from './probability-book/back.js';
+import { widen } from './probability-book/wide.js';
 
 const atLeastOne = [
   [1200, 50, (r) => {
@@ -432,7 +433,7 @@ const tails = [
 ];
 const expBounds = [
   [1650, 85],
-  [1900, 120, (r) => {
+  [1700, 120, (r) => {
     const k = int(r, 0, 2);
     if (k === 0) { const n = 10 * int(r, 2, 20), p = chance(r, [2, 3, 4, 5]), a = int(r, Math.floor(n * val(p)) + 2, Math.min(n - 1, Math.ceil(n * val(p) + 0.25 * n))), x = div(mul(a, sub(1, p)), mul(n - a, p)); return exact(`X is the number of successes in ${n} independent trials, each with probability $${T(p)}$. For which value of $e^t$ is the Chernoff bound $P(X \\ge ${a}) \\le e^{-${a}t}\\,E[e^{tX}]$ smallest?`, x, [`$E[e^{tX}] = \\left(${T(sub(1, p))} + ${T(p)}e^t\\right)^{${n}}$. Take logs and differentiate in $t$.`, `$${n} \\cdot \\dfrac{${T(p)}e^t}{${T(sub(1, p))} + ${T(p)}e^t} = ${a}$: the tilted mean must equal ${a}.`, `$e^t = \\dfrac{${a} \\cdot ${T(sub(1, p))}}{${n - a} \\cdot ${T(p)}} = ${T(x)}$`], { data: { t: 'bin', n, p: val(p), a } }); }
     if (k === 1) { const l = int(r, 2, 12), a = l + int(r, 1, 20), p = int(r, 2, 6); if (a % p === 0) return null; return fraction(`X is the sum of ${p} independent Poisson counts, each with mean ${l}. For which value of $e^t$ is the Chernoff bound $P(X \\ge ${p * l + a}) \\le e^{-${p * l + a}t}\\,E[e^{tX}]$ smallest?`, Q(p * l + a, p * l), [`X is Poisson with mean ${p * l}, so $E[e^{tX}] = e^{${p * l}(e^t - 1)}$.`, `Minimise $${p * l}(e^t - 1) - ${p * l + a}t$: set $${p * l}e^t = ${p * l + a}$.`, `$e^t = ${T(Q(p * l + a, p * l))}$`], { data: { t: 'poi', l: p * l, a: p * l + a } }); }
@@ -573,7 +574,7 @@ const jumpRates = [
     const R = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? 0 : int(r, 0, 6)))), G = R.map((row, i) => row.map((x, j) => (i === j ? -row.reduce((a, b) => a + b) : x))); if (G.some((_, i) => !G[i][i])) return null; const i = int(r, 0, 2), [j, k] = [0, 1, 2].filter((x) => x !== i), kind = int(r, 0, 1), t = r() < 0.5 ? j : k; if (!R[i][t]) return null;
     // Expected time to reach t from i.
     const o = 3 - i - t, D = sub(mul(-G[i][i], -G[o][o]), R[i][o] * R[o][i]); if (!D[0] || !R[i][o]) return null; const hit = div(add(-G[o][o], R[i][o]), D), ans = hit;
-    return exact(`The table is the generator of a continuous-time Markov chain, with rates per hour. It is in state ${i + 1}. What is the expected time in hours until it first reaches state ${t + 1}?`, ans, [`From state ${i + 1} it leaves after a mean of $\\frac{1}{${-G[i][i]}}$, going to state ${o + 1} with probability $\\frac{${R[i][o]}}{${-G[i][i]}}$. From state ${o + 1} the same with $\\frac{1}{${-G[o][o]}}$ and $\\frac{${R[o][i]}}{${-G[o][o]}}$.`, `With $h$ and $k$ the two expected times: $${-G[i][i]}h = 1 + ${R[i][o]}k$ and $${-G[o][o]}k = 1 + ${R[o][i]}h$.`, `$h = ${T(ans)}$`], { show: { table: { head: ['from \\ to', '1', '2', '3'], rows: G.map((row, x) => [x + 1, ...row]) } }, data: { i, t } });
+    return exact(`The table is the generator of a continuous-time Markov chain, with rates per hour. It is in state ${i + 1}. What is the expected time in hours until it first reaches state ${t + 1}?`, ans, [`From state ${i + 1} it leaves after a mean of $\\frac{1}{${-G[i][i]}}$, going to state ${o + 1} with probability $\\frac{${R[i][o]}}{${-G[i][i]}}$. From state ${o + 1} the same with $\\frac{1}{${-G[o][o]}}$ and $\\frac{${R[o][i]}}{${-G[o][o]}}$.`, `With $h$ and $k$ the two expected times: $${-G[i][i]}h = 1 + ${R[i][o]}k$ and $${-G[o][o]}k = 1${R[o][i] ? ` + ${R[o][i]}h` : ''}$.`, `$h = ${T(ans)}$`], { show: { table: { head: ['from \\ to', '1', '2', '3'], rows: G.map((row, x) => [x + 1, ...row]) } }, data: { i, t } });
   }],
   [1800, 110],
 ];
@@ -666,7 +667,7 @@ const divergence = [
     const n = pick(r, [2, 4, 8]), lg = Math.log2(n), kind = int(r, 0, 2), h = (x) => (x <= 0 || x >= 1 ? 0 : -x * Math.log2(x) - (1 - x) * Math.log2(1 - x));
     if (kind === 0) { const e = int(r, 1, 49) / 100, m = int(r, 1, 9), x = m * (1 - h(e)); return dp(`A fair bit is sent through a channel that flips it with probability ${e}. ${m === 1 ? 'What is' : `This is done for ${m} independent fair bits, with independent flips. What is`} the mutual information, in bits, between what is sent and what arrives?`, x, 3, ['What arrives is also fair, so its entropy is 1 bit.', `Given what was sent, the only doubt is the flip: $h(${e}) = -${e}\\log_2 ${e} - ${tidy(1 - e)}\\log_2 ${tidy(1 - e)} = ${h(e).toFixed(4)}$`, `$1 - ${h(e).toFixed(4)} = ${(1 - h(e)).toFixed(4)}$${m > 1 ? `, times ${m}: ${x.toFixed(4)}` : ''}`], { data: { e, m } }); }
     if (kind === 1) { const e = pick(r, [10, 20, 25, 30, 40, 50, 60, 75, 80]) / 100, m = int(r, 1, 9), x = m * lg * (1 - e); return num(`Each symbol sent is one of ${n}, all equally likely. The channel delivers it intact, or, with probability ${e}, loses it, and the receiver can see that it was lost. For ${m === 1 ? 'one symbol' : `${m} independent symbols`}, what is the mutual information, in bits, between what is sent and what is received?`, x, [`Before, the doubt is $\\log_2 ${n} = ${lg}$ bits a symbol.`, `After, it is 0 if delivered and still ${lg} if lost: on average $${e} \\times ${lg} = ${tidy(e * lg)}$.`, `$${m > 1 ? `${m} \\times ` : ''}(${lg} - ${tidy(e * lg)}) = ${tidy(x)}$`], { data: { er: e, n, m } }); }
-    const a = [[4, 0], [0, 4], [2, 2]], rows = shuffle(r, a).slice(0, 2), t = [pick(r, [[1, 1], [1, 3], [3, 1]])][0], j = rows.map((row, i) => row.map((x) => (x * t[i]) / (4 * (t[0] + t[1])))), col = [0, 1].map((c) => j[0][c] + j[1][c]), H = (xs) => -xs.filter((x) => x > 0).reduce((s, x) => s + x * Math.log2(x), 0), x = H(t.map((u) => u / (t[0] + t[1]))) + H(col) - H(j.flat()); const s = shuffle(r, ['rain', 'delay', 'alarm', 'fault', 'traffic', 'fog', 'strike', 'power cut']).slice(0, 2); return dp(`The table gives the joint probabilities of two yes-or-no events, ${s[0]} (down the side) and ${s[1]} (across the top). What is their mutual information in bits?`, x, 3, [`Margins: ${s[0]} ${t.map((u) => u / (t[0] + t[1])).join(', ')} and ${s[1]} ${col.join(', ')}.`, `$H(\\text{side}) = ${H(t.map((u) => u / (t[0] + t[1]))).toFixed(4)}$, $H(\\text{top}) = ${H(col).toFixed(4)}$, joint $= ${H(j.flat()).toFixed(4)}$`, `Side + top - joint: ${x.toFixed(4)}`], { show: { table: { head: ['', 'yes', 'no'], rows: j.map((row, i) => [['yes', 'no'][i], ...row]) } } });
+    const j = (() => { const c = split(r, 20, 4); return [[c[0] / 20, c[1] / 20], [c[2] / 20, c[3] / 20]]; })(), side = j.map((row) => tidy(row[0] + row[1])), col = [0, 1].map((c) => tidy(j[0][c] + j[1][c])), H = (xs) => -xs.filter((x) => x > 0).reduce((s, x) => s + x * Math.log2(x), 0), x = H(side) + H(col) - H(j.flat()); if (x < 0.01) return null; const s = shuffle(r, ['rain', 'delay', 'alarm', 'fault', 'traffic', 'fog', 'strike', 'power cut']).slice(0, 2); return dp(`The table gives the joint probabilities of two yes-or-no events, ${s[0]} (down the side) and ${s[1]} (across the top). What is their mutual information in bits?`, x, 3, [`Margins: ${s[0]} ${side.join(', ')} and ${s[1]} ${col.join(', ')}.`, `$H(\\text{side}) \\approx ${H(side).toFixed(4)}$, $H(\\text{top}) \\approx ${H(col).toFixed(4)}$, joint $\\approx ${H(j.flat()).toFixed(4)}$`, `Side + top - joint: ${x.toFixed(4)}`], { show: { table: { head: ['', 'yes', 'no'], rows: j.map((row, i) => [['yes', 'no'][i], ...row]) } } });
   }],
 ];
 
@@ -682,7 +683,7 @@ const learning = [
   }],
   [1900, 130, (r) => {
     const n = int(r, 2, 6), h1 = int(r, 0, n), h2 = int(r, 0, n), a = pick(r, [[1, 2], [2, 3], [3, 4], [3, 5], [4, 5], [7, 10], [9, 10]]), b = pick(r, [[1, 3], [1, 4], [1, 5], [2, 5], [1, 2]]); if (h1 === h2 || val(a) <= val(b)) return null; const resp = (h) => { const u = mul(pow(a, h), pow(sub(1, a), n - h)), v = mul(pow(b, h), pow(sub(1, b), n - h)); return div(u, add(u, v)); }, g1 = resp(h1), g2 = resp(h2), x = val(div(add(mul(g1, h1), mul(g2, h2)), mul(n, add(g1, g2))));
-    return dp(`Coins A and B have unknown heads probabilities, guessed as $${T(a)}$ for A and $${T(b)}$ for B. Twice, one of them was picked with equal chance and tossed ${n} times, giving ${plural(h1, 'head')} and then ${h2}. After one step of the EM algorithm, what is the new estimate for coin A?`, x, 3, [`E step: how likely is each session to be coin A? $${val(g1).toFixed(4)}$ and $${val(g2).toFixed(4)}$, by Bayes.`, `M step: share out the heads and tosses with those weights.`, `$\\dfrac{${val(g1).toFixed(4)} \\times ${h1} + ${val(g2).toFixed(4)} \\times ${h2}}{${n}(${val(g1).toFixed(4)} + ${val(g2).toFixed(4)})} = ${x.toFixed(4)}$`], { near: 0.003, data: { n, h1, h2, a: val(a), b: val(b) } });
+    return dp(`Coins A and B have unknown heads probabilities, guessed as $${T(a)}$ for A and $${T(b)}$ for B. Twice, one of them was picked with equal chance and tossed ${n} times, giving ${plural(h1, 'head')} and then ${h2}. After one step of the EM algorithm, what is the new estimate for coin A?`, x, 3, [`E step: how likely is each session to be coin A? $${val(g1).toFixed(6)}$ and $${val(g2).toFixed(6)}$, by Bayes.`, `M step: share out the heads and tosses with those weights.`, `$\\dfrac{${val(g1).toFixed(6)} \\times ${h1} + ${val(g2).toFixed(6)} \\times ${h2}}{${n}(${val(g1).toFixed(6)} + ${val(g2).toFixed(6)})} = ${x.toFixed(4)}$`], { near: 0.003, data: { n, h1, h2, a: val(a), b: val(b) } });
   }],
 ];
 
@@ -793,7 +794,7 @@ const LESSONS = {
 };
 const LESSON_OF = Object.fromEntries(Object.entries(LESSONS).flatMap(([lesson, ids]) => ids.split(' ').map((id) => [id, lesson])));
 /** Names the lesson, and fills in the levels that have no maker of their own from the think files. */
-const tied = (s) => ({ ...s, lesson: LESSON_OF[s.id] ?? s.lesson, rungs: [...s.rungs.map(([rating, secs, make], k) => [rating, secs, make ?? neat(THINK[s.id][k])]), ...(BACK[s.id] ?? [])].sort((a, b) => a[0] - b[0]) });
+const tied = (s) => ({ ...s, lesson: LESSON_OF[s.id] ?? s.lesson, rungs: [...s.rungs.map(([rating, secs, make], k) => [rating, secs, widen(`${s.id}#${k}`, make ?? neat(THINK[s.id][k]))]), ...(BACK[s.id] ?? [])].sort((a, b) => a[0] - b[0]) });
 const C = (n, title, ...skills) => ({ n, title, skills: [...skills, ...(MORE[n] ?? [])].map(tied) });
 export default {
   id: 'probability-book', name: 'Probability', chapters: [

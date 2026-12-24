@@ -101,14 +101,14 @@ export default {
       { say: 'Then balance the new picture: $0 \\cdot 0.3 + 1 \\cdot 0.5 + 4 \\cdot 0.2 = 1.3$.' },
       { say: 'The short way: leave the masses where they are. Give each outcome its new value, and weigh that with its old chance.' },
       { say: 'It is the same sum. The pile at 1 is only split again into the parts it came from: $1 \\cdot 0.5 = 1 \\cdot 0.2 + 1 \\cdot 0.3$.' },
-      { say: 'So $E[g(X)] = \\sum g(x)\\,P(X = x)$. But never put the mean itself into $g$: that gave only 0.25 here. Move the masses.' },
+      { say: 'So $E[g(X)] = \\sum g(x)\\,P(X = x)$. But never put the mean itself into $g$: that ignores the spread. Move the masses.' },
     ],
     controls: [{ id: 'a', label: 'chance of $-1$', min: 0, max: 0.5, step: 0.05, value: 0.2 }, { id: 'b', label: 'chance of 2', min: 0, max: 0.4, step: 0.05, value: 0.2 }],
     draw(g, at, v) {
       g.view(PIX, true);
-      const end = at(5), a = end > 0 ? tour(end, v.a, 0.5) : 0.2, b = end > 0 ? v.b : 0.2, z = (1 - a - b) / 2, xs = [[-1, a, 'pink'], [0, z, 'blue'], [1, z, 'green'], [2, b, 'yellow']], X = (x) => 104 + x * 60, mv = at(1) * (1 - at(3)), o = at(0), wt = Math.max(at(3), end);
+      const end = at(5), a = end > 0 ? tour(end, v.a, 0.5) : 0.2, b = end > 0 ? v.b : 0.2, z = (1 - a - b) / 2, xs = [[-1, a, 'pink'], [0, z, 'blue'], [1, z, 'green'], [2, b, 'yellow']], X = (x) => 104 + x * 60, mv = at(1) * (1 - at(3)), o = at(0), wt = Math.max(at(3), end), two = (q) => { const x = Math.round(q * 200) / 200; return fix(x, Math.abs(x * 100 - Math.round(x * 100)) > 1e-6 ? 3 : 2); };
       g.line([[20, 150], [380, 150]], { c: 'soft', w: 2 }); range(-1, 4).forEach((k) => say(g, String(k).replace('-', '−'), X(k), 164, 1, 'soft', 13, 'center')); const pile = {};
-      xs.forEach(([x, q, c], i) => { const y0 = pile[x * x] ?? 0; pile[x * x] = y0 + q; const px = mix(X(x), X(x * x), mv), h = q * 200; g.rect(px - 15, 150 - h - mix(0, y0 * 200, mv), 30, h, { c, w: 1, fill: 0.7, o }); if (mv < 0.05) say(g, fix(q, 2), px, 150 - h - 9, o * (1 - mv), c, 13, 'center', true); if (wt > 0) { g.arrow([X(x), 172], [X(x), 192], { c, w: 1.5, o: wt }); say(g, `${x * x} · ${fix(q, 2)}`, X(x), 204, wt, c, 13, 'center', true); } void i; });
+      xs.forEach(([x, q, c], i) => { const y0 = pile[x * x] ?? 0; pile[x * x] = y0 + q; const px = mix(X(x), X(x * x), mv), h = q * 200; g.rect(px - 15, 150 - h - mix(0, y0 * 200, mv), 30, h, { c, w: 1, fill: 0.7, o }); if (mv < 0.05) say(g, two(q), px, 150 - h - 9, o * (1 - mv), c, 13, 'center', true); if (wt > 0) { g.arrow([X(x), 172], [X(x), 192], { c, w: 1.5, o: wt }); say(g, `${x * x}·${two(q)}`, X(x), 204, wt, c, 13, 'center', true); } void i; });
       say(g, 'new values', X(3.2), 182, at(1) * (1 - at(2)), 'soft', 12, 'center'); const m = total(xs.map(([x, q]) => x * x * q)), mu = total(xs.map(([x, q]) => x * q)); const bal = Math.max(at(2) * (1 - at(3)), 0); g.poly([[X(m), 172], [X(m) - 8, 186], [X(m) + 8, 186]], { c: 'red', w: 0, fill: 1, o: bal }); say(g, `balances at ${fix(m, 2)}`, X(m) + 14, 186, bal, 'red', 14); say(g, `sum ${fix(m, 2)}`, 380, 204, Math.max(at(3), end), 'red', 15, 'right', true); say(g, 'long way: 0·0.3 + 1·0.5 + 4·0.2', 30, 240, at(4) * (1 - end), 'soft', 14); say(g, 'short way: 1·0.2 + 0·0.3 + 1·0.3 + 4·0.2', 30, 262, at(4) * (1 - end), 'ink', 14); say(g, `mean of X²: ${fix(m, 2)}`, 30, 244, end, 'red', 15, 'left', true); say(g, `square of the mean: ${fix(mu * mu, 2)}`, 30, 268, end, 'soft', 14);
     },
   },

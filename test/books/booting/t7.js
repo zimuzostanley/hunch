@@ -1,0 +1,16 @@
+import { assert, grab, hex, hexes, layered, little, rows, undump, which } from './kit.js';
+const TF = [[/^BL1 starts/], [/^BL1 loads BL2/], [/^BL2 starts/], [/^BL2 loads/], [/^BL2 asks/], [/^BL1 enters BL31/], [/^BL31 starts BL32/], [/^BL32 reports/], [/^BL31 enters BL33/], [/^BL33 loads/], [/^BL33 enters/], [/^The kernel asks/]];
+const BAD = [[/the virtual address/, /needs a physical address/], [/its own number/, /must name the core that is asleep/], [/gives core B work at once/, /means accepted/], [/before it has set/, /need tables before/], [/asks the sleeping/, /without power/]];
+export default {
+  'boot-stages': [layered(TF),
+    (q) => { const end = Number(grab(q.ask, /stops at (\d+)/)[0]), R = rows(q), yes = { 'at EL3': ['BL1', 'BL31'], 'at Secure EL1': ['BL2', 'BL32'], 'in Secure programs': ['BL1', 'BL2', 'BL31', 'BL32'] }[grab(q.ask, /was the core (at EL3|at Secure EL1|in Secure programs)/)[0]]; return R.reduce((s, [t, p], i) => s + (yes.includes(p) ? (R[i + 1]?.[0] ?? end) - t : 0), 0); },
+    (q) => { const seen = [...grab(q.ask, /these lines: (.+?)\. Then/)[0].matchAll(/(BL\d+) at/g)].map((m) => m[1]); return which(q, ([s]) => { if (/^BL1 and BL2 ran/.test(s)) return seen.includes('BL1') && seen.includes('BL2'); if (/^BL32 has finished/.test(s)) assert.ok(!seen.includes('BL33')); const m = s.match(/^(BL\d+) started$/); return !!m && seen.includes(m[1]); }); },
+    (q) => rows(q).filter((r) => /for ever|answers trusted apps|share it/.test(r[3])).reduce((s, r) => s + r[2], 0)],
+  'package-copy': [(q) => { const [p, o, n, d] = hex(q.ask); return [p + o, d + n - 1]; }, (q) => { const { at, bytes } = undump(q.show.code); assert.equal(at, hex(q.ask).at(-1)); const o = little(bytes.slice(16, 24)); return [o, o + little(bytes.slice(24, 32))]; },
+    (q) => { const [P, a, b] = hex(q.ask); return which(q, (r) => { const [o, n, d] = r.map(Number); return o + n <= P && d >= a && d + n <= b; }); },
+    (q) => { const [first, bs] = grab(q.ask, /at block (\d+) of a unit with blocks of (\d+)/).map(Number), [o, n] = hex(q.ask), need = new Set(); for (let i = o; i < o + n; i += 4) need.add(first + Math.floor(i / bs)); const a = Math.min(...need); return [a, need.size, first * bs + o - a * bs]; }],
+  'cpu-on': [(q) => { const [c, k, g] = grab(q.ask, /Target: core (\d+) of cluster (\d+) in group (\d+)/).map(Number); return [g * 65536 + k * 256 + c, hex(q.ask).at(-1)]; },
+    (q) => { const s = { 0: 'on' }, out = []; for (const [, e] of rows(q)) { const c = Number(grab(e, /core (\d+)/)[0]); if (/marks/.test(e)) { assert.equal(s[c], 'coming'); s[c] = 'on'; } else if (c > 7) out.push(-2); else if (s[c] === 'on') out.push(-4); else if (s[c]) out.push(-5); else { s[c] = 'coming'; out.push(0); } } return out.join(' '); },
+    (q) => { const [p, v, r] = hexes(q.ask); return p + r - v; },
+    (q) => { const hits = q.lines.flatMap((l, i) => BAD.filter((b) => b[0].test(l)).map((b) => [i, b[1]])); assert.ok(hits.length < 2); if (!hits.length) { assert.equal(q.bad, -1); assert.equal(q.right, -1); return true; } assert.equal(q.bad, hits[0][0]); assert.match(q.because[q.right], hits[0][1]); assert.equal(q.because.filter((x) => hits[0][1].test(x)).length, 1); return true; }],
+};

@@ -102,5 +102,5 @@ export function mount(root, lesson, { done } = {}) {
   root.append(box, h('div', { class: 'talk' }, say, bar, h('div', { class: 'play' }, back, toggle, on), hands));
   seek(0); if (still) { seek(endOf(0)); pause(); } else play();
   document.fonts?.load('14px KaTeX_Main').then(() => root.isConnected && paint(), () => {});
-  return { stop, seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };
+  return { stop, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };
 }

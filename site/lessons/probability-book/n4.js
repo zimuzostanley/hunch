@@ -218,7 +218,7 @@ export default {
       { say: 'The characteristic function $\\varphi(t) = E[e^{itX}]$ exists for every law, since each arrow has length 1. What can you get out of it?' },
       { say: 'Near 0 it holds the moments: $\\varphi(t) = 1 + itE[X] - \\frac{t^2}{2}E[X^2] + \\cdots$. For a law with mean 0 the real part starts as a cap, bent by the variance.' },
       { say: 'So $\\varphi\'(0) = iE[X]$ and $\\varphi\'\'(0) = -E[X^2]$, if the moments exist. A sharp point at 0, as for the Cauchy law, says there is no mean.' },
-      { say: 'And back: each $t$ hands you one wave, $\\varphi(t)\\cos(tx)$. Add up the waves over all $t$ and divide by $2\\pi$. That is the inversion formula.' },
+      { say: 'And back: each $t$ hands you one wave, for a symmetric law $\\varphi(t)\\cos(tx)$. Add up the waves over all $t$ and divide by $2\\pi$. That is the inversion formula.' },
       { say: 'With few waves you get a rough hill, with more the density itself. So $\\varphi$ holds everything: two laws with one $\\varphi$ are the same.' },
       { say: 'Move how far out you add up the waves.' },
     ],

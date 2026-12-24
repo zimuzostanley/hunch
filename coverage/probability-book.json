@@ -1499,10 +1499,12 @@
   "12-the-normal-distribution.tex > The Bivariate Normal, Briefly": {
    "skills": [
     "round-hill",
-    "normal-combinations"
+    "normal-combinations",
+    "given-the-total"
    ],
    "lessons": [
-    "12.5"
+    "12.5",
+    "14.9"
    ]
   },
   "12-the-normal-distribution.tex > What to Carry Forward": {
@@ -1814,9 +1816,11 @@
    "skills": [
     "first-step",
     "total-variance",
-    "random-parameters"
+    "random-parameters",
+    "race-of-patterns"
    ],
    "lessons": [
+    "15.8",
     "15.5",
     "15.6",
     "15.3",
@@ -1997,9 +2001,11 @@
   "16-transformations-of-random-variables.tex > Maximum and minimum: independence does the work": {
    "skills": [
     "sorted-samples",
-    "order-statistics"
+    "order-statistics",
+    "slowest-of-many"
    ],
    "lessons": [
+    "16.10",
     "16.8",
     "16.1"
    ]
@@ -3000,9 +3006,11 @@
    "skills": [
     "stationary",
     "flows-in-balance",
-    "chains-on-purpose"
+    "chains-on-purpose",
+    "settled-while-alive"
    ],
    "lessons": [
+    "24.10",
     "24.3",
     "24.1"
    ]
@@ -3149,10 +3157,14 @@
   "26-random-walks.tex > The Reflection Principle and the Ballot Problem": {
    "skills": [
     "reflection",
-    "coming-home"
+    "coming-home",
+    "last-tie",
+    "first-time-there"
    ],
    "lessons": [
-    "26"
+    "26",
+    "26.6",
+    "26.7"
    ]
   },
   "26-random-walks.tex > Gambler's Ruin": {
@@ -3277,7 +3289,8 @@
   },
   "27-continuous-time-markov-queues.tex > The M/M/$c$ queue: many servers": {
    "skills": [
-    "near-full-load"
+    "near-full-load",
+    "one-line-or-two"
    ],
    "lessons": [
     "27.4"
@@ -3453,9 +3466,11 @@
    "skills": [
     "the-extra-term",
     "touching-a-level",
-    "bridge-ito"
+    "bridge-ito",
+    "two-walls-and-a-wind"
    ],
    "lessons": [
+    "29.10",
     "29.7",
     "29.8",
     "29.3"
@@ -3581,7 +3596,16 @@
    ]
   },
   "30-estimation-mle.tex > Summary: Properties and Limitations of MLE": {
-   "skip": "A summary; the limits it names are practised in bias-that-pays and best-explanation."
+   "skills": [
+    "runaway-likelihood",
+    "unknowns-that-multiply",
+    "bias-that-pays",
+    "best-explanation"
+   ],
+   "lessons": [
+    "30.11",
+    "30.12"
+   ]
   },
   "31-bayesian-inference.tex > The Three Words: Prior, Likelihood, Posterior": {
    "skills": [
@@ -3778,9 +3802,11 @@
   "32-confidence-intervals-hypothesis-testing.tex > What the p-value is not": {
    "skills": [
     "evidence-against-chance",
-    "built-to-detect"
+    "built-to-detect",
+    "sure-or-large"
    ],
    "lessons": [
+    "32.8",
     "32.3"
    ]
   },
@@ -4244,7 +4270,8 @@
   "35-monte-carlo-methods.tex > Markov Chain Monte Carlo": {
    "skills": [
     "walks-that-sample",
-    "chains-on-purpose"
+    "chains-on-purpose",
+    "worth-of-a-chain"
    ],
    "lessons": [
     "35.8",

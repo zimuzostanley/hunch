@@ -1,4 +1,4 @@
-// Lessons for chapters 22 to 42.
+// Lessons for chapters 22 to 44.
 import b22 from './b-22.js';
 import b23 from './b-23.js';
 import b24 from './b-24.js';
@@ -20,5 +20,8 @@ import b39 from './b-39.js';
 import b40 from './b-40.js';
 import b41 from './b-41.js';
 import b42 from './b-42.js';
+import b43 from './b-43.js';
+import b43b from './b-43b.js';
+import b44 from './b-44.js';
 
-export default { ...b22, ...b23, ...b24, ...b25, ...b26, ...b27, ...b28, ...b29, ...b30, ...b31, ...b32, ...b33, ...b34, ...b35, ...b36, ...b37, ...b38, ...b39, ...b40, ...b41, ...b42 };
+export default { ...b22, ...b23, ...b24, ...b25, ...b26, ...b27, ...b28, ...b29, ...b30, ...b31, ...b32, ...b33, ...b34, ...b35, ...b36, ...b37, ...b38, ...b39, ...b40, ...b41, ...b42, ...b43, ...b43b, ...b44 };

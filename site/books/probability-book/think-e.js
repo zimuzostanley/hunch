@@ -94,7 +94,7 @@ export default {
       { bad: -1, claim: claim(mul(Q(W), one)), lines: [A, B, C(W, one)], says: says(W, one) },
       { bad: 0, claim: claim(mul(Q(all), one)), lines: [`The ${k} successes can lie anywhere among the ${n} places, in $\\binom{${n}}{${k}} = ${all}$ ways.`, B, C(all, one)], says: says(all, one), why: 'The last place is taken: the count ends with a success.' },
       { bad: 1, claim: claim(mul(Q(W), part)), lines: [A, `Each of these orders has ${k} successes, so its probability is $\\left(\\frac{${a}}{${d}}\\right)^{${k}} = ${T(part)}$.`, C(W, part)], says: says(W, part), why: 'The failures must happen too, and each of them has its own factor.' },
-    ].filter((v) => v.bad < 1 || W * val(part) <= 1), ['The orders overlap, so their probabilities can’t simply be added up.', 'After a success the next one is less likely, so the factors change.'], { data: { n, k, a, d } });
+    ].filter((v) => v.bad < 1 || W * val(part) <= 1), ['The tries are not independent.', 'The first try can’t be a success.', 'The orders overlap, so their probabilities can’t simply be added up.', 'After a success the next one is less likely, so the factors change.'], { data: { n, k, a, d } });
   } },
   // ---------- Chapter 8
   'doubling-games': { 0: (r) => {
@@ -154,7 +154,7 @@ export default {
       { bad: 1, claim: claim(P(Q(t, m - s))), lines: [A, `${plural(s, 'minute')} of the wait ${s === 1 ? 'is' : 'are'} over, so the time still to come has mean $${m} - ${s} = ${m - s}$.`, `So the probability is $${P(Q(t, m - s))}$.`], says: [['fresh', E], ['rest', m - s], ['p', Math.exp(-t / (m - s))]], why: `Nothing brings ${it} closer: waiting so far earns no credit.` },
       { bad: 1, claim: claim(P(Q(s + t, m))), lines: [A, `In all it must last more than $${s} + ${t} = ${s + t}$, so the probability now is $${P(Q(s + t, m))}$.`, `This is less than $${P(Q(t, m))}$, so ${it} is overdue.`], says: [['fresh', E], ['p', Math.exp(-(s + t) / m)], null], why: 'The part that is over is known, so its probability must be divided out.' },
       { bad: 0, claim: claim(`1 - ${P(Q(t, m))}`), lines: [`A fresh wait lasts more than ${plural(t, 'minute')} with probability $1 - ${P(Q(t, m))}$.`, `The exponential has no memory: the time still to come has mean ${m}, like a fresh wait.`, `So the probability is $1 - ${P(Q(t, m))}$.`], says: [['fresh', 1 - E], ['rest', m], ['p', 1 - E]], why: 'This is the chance of an earlier end. The tail is the other part.' },
-    ], ['A wait can’t have a mean, since it might never end.', 'The rate would have to be known, and the mean is not enough.'], { data: { m, s, t } });
+    ], ['A wait can’t have a mean, since it might never end.', 'The rate would have to be known, and the mean is not enough.', 'After such a long wait the time still to come is shorter on average than a wait that has just begun, so its mean has to be made smaller first.'], { data: { m, s, t } });
   } },
   'gamma-beta': { 1: (r) => {
     const v = [...range(2, 9).map((x) => x / 10), 1, ...range(3, 24).map((x) => x / 2), ...range(13, 20)], a = pick(r, v), b = pick(r, v), look = ([p, q]) => [p / (p + q), Math.sqrt((p * q) / ((p + q) ** 2 * (p + q + 1)))], [m, s] = look([a, b]), other = [[b, a], [0.5, 0.5], [1, 1], [0.5, 4], [4, 0.5], [2 * a, 2 * b], [a + 6, b + 6], ...range(1, 6).map(() => [pick(r, v), pick(r, v)])].filter((x) => { const [n, t] = look(x); return Math.abs(n - m) > 0.12 || Math.max(s / t, t / s) > 1.4; }), name = ([p, q]) => [`$\\text{Beta}(${p}, ${q})$`, [p, q]];
@@ -256,7 +256,7 @@ export default {
   // ---------- Chapter 40
   'key-integrals': { 1: (r) => {
     const c = int(r, 1, 9), d = int(r, 0, 12), b = int(r, 1, 6), pw = r() < 0.6, k = int(r, 2, 6), top = c * b * b + d, inner = `${c === 1 ? '' : c}x^2${d ? ` + ${d}` : ''}`, body = pw ? `u^{${k}}` : 'e^{-u}', f = pw ? k : 'exp', I = (coef, lo, hi) => [`$${coef[1] === 1 ? (coef[0] === 1 ? '' : coef[0]) : T(coef)}\\displaystyle\\int_{${lo}}^{${hi}} ${body}\\,du$`, [val(coef), lo, hi, f]], h = Q(1, 2 * c);
-    const right = I(h, d, top), wrong = uniq([I(h, 0, b), I(Q(2 * c), d, top), I(Q(1), d, top), I(Q(1, 2), d, top), I(Q(1, c), d, top), ...(pw && (d / top) ** (k + 1) < 1e-5 ? [] : [I(h, 0, top)]), I(h, d, b)].filter((x) => x[1][1] < x[1][2]), [right]); if (top > 99) return null;
+    const right = I(h, d, top), far = (c * b) ** 2 + d, wrong = uniq([I(h, 0, b), ...(r() < 0.4 ? [I(Q(2 * c), d, top)] : []), ...(r() < 0.4 ? [I(Q(1), d, top)] : []), I(Q(1, 2), d, top), I(Q(1, c), d, top), ...(pw && (d / top) ** (k + 1) < 1e-5 ? [] : [I(h, 0, top)]), I(h, d, b), ...(pw && c > 1 && far < 400 ? [I(h, d, far)] : []), ...(pw && c > 1 ? [I(Q(1, 4 * c), d, top)] : [])].filter((x) => x[1][1] < x[1][2]), [right]); if (top > 99) return null;
     return oneTrue(r, `Put $u = ${inner}$ into $\\displaystyle\\int_0^{${b}} ${pw ? `x\\left(${inner}\\right)^{${k}}` : `x\\,e^{-(${inner})}`}\\,dx$. What does it become?`, [right], wrong, [
       `$du = ${2 * c}x\\,dx$, so $x\\,dx = \\frac{1}{${2 * c}}\\,du$. The factor $x$ is just what is needed.`, `The limits change too. For $x = 0$, $u = ${d}$, and for $x = ${b}$, $u = ${top}$.`, 'Three things are replaced: the function, the small step and the limits.',
     ], { data: { c, d, b, f } });

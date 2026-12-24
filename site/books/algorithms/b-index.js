@@ -1,4 +1,4 @@
-// Chapters 22 to 42 of the second pass. Each part is [chapter, title, ...skills]; a chapter already in the book gets the skills added.
+// Chapters 22 to 44 of the second pass. Each part is [chapter, title, ...skills]; a chapter already in the book gets the skills added.
 import { FILM } from './films.js';
 import b22 from './b-22.js';
 import b23 from './b-23.js';
@@ -21,6 +21,9 @@ import b39 from './b-39.js';
 import b40 from './b-40.js';
 import b41 from './b-41.js';
 import b42 from './b-42.js';
+import b43 from './b-43.js';
+import b43b from './b-43b.js';
+import b44 from './b-44.js';
 
 /** Which lesson teaches each of the first-pass skills of these chapters. */
 Object.assign(FILM, { bfs: '22', dfs: '22.3', topological: '22.5', 'mst-trace': '23.2', 'mst-reasoning': '23.4' });
@@ -41,4 +44,4 @@ Object.assign(FILM, { 'finite-sums': '37.5', 'series-and-bounds': '37' });
 Object.assign(FILM, { 'counting': '38', 'probability': '38.5' });
 Object.assign(FILM, { 'walks': '39.4', 'degrees-and-logs': '39.3' });
 
-export default [b22, b23, b24, b25, b26, b27, b28, b29, b30, b31, b32, b33, b34, b35, b36, b37, b38, b39, b40, b41, b42];
+export default [b22, b23, b24, b25, b26, b27, b28, b29, b30, b31, b32, b33, b34, b35, b36, b37, b38, b39, b40, b41, b42, b43, b43b, b44];

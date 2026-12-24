@@ -31,7 +31,7 @@ export default {
       const B = Math.log10(bar), show = Math.max(at(2), end), hot = Math.max(at(3), end); if (show > 0) P.slice(1, 40).forEach((p) => { const k = p.findIndex((x) => x >= B), up = hot > 0 && k >= 0; const to = Math.floor(show * FLIPS), pts = []; for (let i = 0; i <= to; i += up ? 1 : 2) pts.push([X(i), Y(Math.max(p[i], -4.8))]); g.line(pts, { c: up ? 'yellow' : 'blue', w: up ? 1.9 : 1, o: up ? 1 : 0.42 }); });
       g.line(P[0].map((l, i) => [X(i), Y(l)]), { c: 'pink', w: 2.6, upto: at(0) });
       g.line([[50, Y(0)], [374, Y(0)]], { c: 'green', w: 3, upto: at(1) }); g.text('expected fortune: £1', [306, Y(0) - 11], { size: 12.5, bold: true, c: 'green', o: at(1) * (1 - at(2)) * (end > 0 ? 0 : 1) });
-      if (hot > 0) { g.line([[50, Y(B)], [374, Y(B)]], { c: 'red', w: 2.4, upto: end > 0 ? 1 : at(3) }); g.text(`£${bar}`, [360, Y(B) - 10], { size: 12.5, bold: true, c: 'red', o: hot }); }
+      if (hot > 0) { g.line([[50, Y(B)], [374, Y(B)]], { c: 'red', w: 2.4, upto: end > 0 ? 1 : at(3) }); g.text(`£${bar}`, [386, Y(B)], { size: 11, bold: true, c: 'red', o: hot }); }
       const t = Math.max(at(4), end); if (t > 0) { play(2000); const all = peaks, n = all.filter((x) => x >= B).length / all.length; g.text(`limit 1 in ${bar}: ${fix(100 / bar, 1)}%    2,000 players: ${fix(100 * n, 1)}% reached it`, [206, 288], { size: 12.5, bold: true, c: 'ink', o: t }); }
     },
   },

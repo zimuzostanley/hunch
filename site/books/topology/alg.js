@@ -54,4 +54,4 @@ export const abTex = (free, tors = []) => { const t = tors.filter((d) => d > 1),
 /** The abelian group given by generators and relations: rows of M are the relations, n generators. */
 export const quotient = (n, M) => { const s = M.length ? smith(M) : []; return { free: n - s.length, tors: s.filter((d) => d > 1) }; };
 /** A random matrix of determinant 1 or -1, by row steps. */
-export const unimodular = (r, n, steps = 4, dets = [1]) => { const A = eye(n); for (let s = 0; s < steps; s++) { const [i, j] = shuffle(r, range(n)), k = pick(r, [-1, 1, 1, 2]); A[i] = A[i].map((x, c) => x + k * A[j][c]); } if (pick(r, dets) < 0) A[0] = A[0].map((x) => -x); return A; };
+export const unimodular = (r, n, steps = 4, dets = [1]) => { const A = eye(n); for (let s = 0; n > 1 && s < steps; s++) { const [i, j] = shuffle(r, range(n)), k = pick(r, [-1, 1, 1, 2]); A[i] = A[i].map((x, c) => x + k * A[j][c]); } if (pick(r, dets) < 0) A[0] = A[0].map((x) => -x); return A; };

@@ -10,6 +10,7 @@ const LINES = {
   watch: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M10.3 8.8v6.4l5-3.2z'],
   show: ['M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z', 'M12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
+  copy: ['M8.5 5H7a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 17 5h-1.5', 'M10 3.5h4A1.5 1.5 0 0 1 15.5 5v1.5h-7V5A1.5 1.5 0 0 1 10 3.5z', 'M9 11.5h6', 'M9 15h4'],
 };
 const NS = 'http://www.w3.org/2000/svg';
 /** An icon by name. It's hidden from screen readers, so the button it sits in needs words or an aria-label. */

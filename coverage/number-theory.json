@@ -1,5 +1,5 @@
 {
- "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md"],
+ "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md", "../hunch-work/syllabus/parts/number-theory-7-8.md"],
  "sections": {
   "number-theory-1-6.md > 1 Divisibility and primes": { "skills": ["lifting", "lifting-proofs", "least-prime-factor", "always-divisible"], "lessons": ["1.11", "1.12", "1.13"] },
   "number-theory-1-6.md > Greatest common divisors and linear equations": { "skills": ["linear-equations", "bezout-proofs", "coin-amounts", "coin-proofs"], "lessons": ["1", "1.1", "1.2"] },
@@ -31,6 +31,16 @@
   "number-theory-1-6.md > Algebraic numbers and integers": { "skills": ["algebraic-integer", "reduce-powers", "integrality-proofs", "sum-polynomials", "integer-ring-proofs"], "lessons": ["6", "6.1", "6.2"] },
   "number-theory-1-6.md > Norm, trace and discriminant": { "skills": ["norm-and-trace", "norm-proofs", "units-by-norm", "unit-proofs", "integral-basis", "lattice-proofs", "index-discriminant", "index-proofs", "field-discriminants", "stickelberger-proofs"], "lessons": ["6.3", "6.4", "6.5", "6.6", "6.7"] },
   "number-theory-1-6.md > Quadratic fields": { "skills": ["quadratic-integers", "quadratic-proofs", "gaussian-division", "euclidean-proofs", "irreducible-numbers", "irreducible-proofs"], "lessons": ["6.8", "6.9", "6.10"] },
-  "number-theory-1-6.md > Cyclotomic integers": { "skills": ["cyclotomic-norms", "zeta-ring-proofs", "kronecker-proofs"], "lessons": ["6.11", "6.12"] }
+  "number-theory-1-6.md > Cyclotomic integers": { "skills": ["cyclotomic-norms", "zeta-ring-proofs", "kronecker-proofs"], "lessons": ["6.11", "6.12"] },
+  "number-theory-7-8.md > 7 Factoring ideals": { "skills": ["counting-ideals", "primes-as-norms", "norm-form-proofs", "frobenius-cycles", "ramification-to-order", "splitting-limits-proofs"], "lessons": ["7.15", "7.18", "7.19"] },
+  "number-theory-7-8.md > Dedekind domains and unique factorisation": { "skills": ["ideal-membership", "ideal-proofs", "ideal-arithmetic", "integer-ring-properties", "inverse-ideal-proofs", "ideal-factors", "unique-ideal-proofs", "fractional-ideals", "principal-proofs", "ideal-remainders", "two-generator-proofs"], "lessons": ["7", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6"] },
+  "number-theory-7-8.md > Norms of ideals and splitting of primes": { "skills": ["residue-fields", "ideal-norms", "ideal-norm-proofs", "classes-mod-number", "splitting-numbers", "primes-above-proofs", "splitting-types", "kummer-proofs", "ramified-primes", "ramification-proofs"], "lessons": ["7.7", "7.8", "7.9", "7.10", "7.11"] },
+  "number-theory-7-8.md > Splitting in quadratic and cyclotomic fields": { "skills": ["quadratic-splitting", "quadratic-splitting-proofs", "cyclotomic-splitting", "cyclotomic-splitting-proofs", "reciprocity-by-fields"], "lessons": ["7.12", "7.13", "7.14"] },
+  "number-theory-7-8.md > Galois action on primes": { "skills": ["galois-types", "galois-prime-proofs", "decomposition-groups", "frobenius-proofs", "frobenius-cycles"], "lessons": ["7.16", "7.17", "7.18"] },
+  "number-theory-7-8.md > 8 Class groups and units": { "skills": ["euler-primes", "euler-forty-one-proofs", "two-part", "two-part-proofs", "class-number-formula", "cubic-class-numbers", "cubic-proofs", "class-relations"], "lessons": ["8.11", "8.12", "8.17", "8.18"] },
+  "number-theory-7-8.md > Minkowski's theorem": { "skills": ["minkowski-radius", "minkowski-proofs", "minkowski-hypotheses", "lattice-squares", "lattice-square-proofs"], "lessons": ["8", "8.1", "8.2", "8.3"] },
+  "number-theory-7-8.md > The class group is finite": { "skills": ["ideal-classes", "field-lattices", "minkowski-bound", "bound-proofs", "finiteness-proofs", "smallest-discriminant", "discriminant-proofs"], "lessons": ["8.4", "8.5", "8.6", "8.7", "8.8"] },
+  "number-theory-7-8.md > Computing class groups": { "skills": ["class-numbers", "class-relations", "class-order-proofs", "ideals-and-forms", "form-ideal-proofs", "euler-primes"], "lessons": ["8.9", "8.10", "8.11"] },
+  "number-theory-7-8.md > Dirichlet's unit theorem": { "skills": ["unit-rank", "log-lattice", "unit-theorem-proofs", "fundamental-units", "norm-signs", "unit-sign-proofs"], "lessons": ["8.13", "8.14", "8.15", "8.16"] }
  }
 }

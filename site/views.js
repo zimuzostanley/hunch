@@ -57,8 +57,25 @@ export function tex(text) {
   });
 }
 const TAIL = /^[.,;:?!)”]+(?=\s|$)/;
+/** TeX never breaks a line inside \left( … \right). In a long formula the outer brackets become plain ones, so that it fits on a phone. */
+export const loose = (t) => {
+  if (t.length < 45 || !t.includes('\\left(') || t.includes('\\begin')) return t;
+  let out = '', deep = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (!deep && t.startsWith('\\left(', i)) {
+      let open = 0, end = -1; for (const m of t.slice(i).matchAll(/\\(left|right)(?![a-zA-Z])/g)) { open += m[1] === 'left' ? 1 : -1; if (!open) { end = i + m.index; break; } }
+      if (end > 0 && t.startsWith('\\right)', end)) {
+        const inner = t.slice(i + 6, end), tall = /\\([dt]?frac|sum|int|prod|left|binom)(?![a-zA-Z])/.test(inner), power = /^\^(\{[^{}]*\}|\w)/.exec(t.slice(end + 7))?.[0] ?? '';
+        out += `${tall ? '\\Bigl(' : '('}${inner}${tall ? '\\Bigr)' : ')'}${power}`; i = end + 6 + power.length; if (/^\s*(\\left)?\(/.test(t.slice(i + 1))) out += '\\allowbreak '; continue;
+      }
+    }
+    if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; }
+    deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i];
+  }
+  return out;
+};
 /** A long list may break after its commas. */
-const airy = (t) => { if (t.length < 26 || t.includes('\\begin') || t.includes('\\left')) return t; let deep = 0, out = ''; for (let i = 0; i < t.length; i++) { if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; } deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i] === ',' && !deep ? ',\\allowbreak ' : t[i]; } return out; };
+const airy = (raw) => { const t = loose(raw); if (t.length < 26 || t.includes('\\begin') || t.includes('\\left')) return t; let deep = 0, out = ''; for (let i = 0; i < t.length; i++) { if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; } deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i] === ',' && !deep ? ',\\allowbreak ' : t[i]; } return out; };
 const NS = 'http://www.w3.org/2000/svg', v = (tag, at, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(at)) el.setAttribute(k, x); el.append(...kids.filter((x) => x !== null)); return el; };
 function graphPicture({ nodes, edges, directed }) {
   const W = 340, H = 270, at = Object.fromEntries(nodes.map((n) => [n.id, [30 + n.x * (W - 60), 28 + n.y * (H - 56)]])), pairs = new Set(edges.map(([a, b]) => `${a}>${b}`));

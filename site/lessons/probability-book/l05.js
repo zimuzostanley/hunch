@@ -55,7 +55,7 @@ export default {
         g.rect(x - 46, 20, 92, 34, { c: 'soft', w: 1.5, fill: 0.1, o: at(0) }); range(0, 3).forEach((j) => g.dot([x - 30 + j * 20, 37], { c: j < gold[i] ? 'yellow' : 'soft', r: 7, o: at(0) * clamp(at(0) * 6 - i - j * 0.4) }));
         const prior = 1 / 3, like = gold[i] / 4, joint = prior * like, post = tot ? gold[i] / tot : 0, bars = [[prior, 'blue', at(1)], [like, 'pink', at(2)], [joint, 'green', at(3)], [post, 'yellow', at(4)]];
         bars.forEach(([h, c, o], j) => g.rect(x - 44 + j * 22, base - H * h * o, 18, H * h * o + 1.5, { c, w: 0, fill: 0.85, o: clamp(o * 4) }));
-        g.text(fix(post, 3), [x + 31, base - H * post - 10], { size: 13, bold: true, c: 'yellow', o: at(4) });
+        g.text(tot ? fix(post, 3) : '–', [x + 31, base - H * post - 10], { size: 13, bold: true, c: 'yellow', o: at(4) });
         g.text(`${sim[i]} gold`, [x, base + 34], { size: 12, c: 'soft', o: at(4) }); g.text(simTot ? fix(sim[i] / simTot, 3) : 'none', [x, base + 52], { size: 13, bold: true, c: 'ink', o: at(4) });
       });
       g.line([[20, base], [380, base]], { c: 'soft', w: 1.5, o: at(1) });

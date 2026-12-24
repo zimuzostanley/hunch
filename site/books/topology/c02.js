@@ -166,6 +166,6 @@ export default { n: 2, title: 'Connectedness and compactness', skills: [
   { id: 'long-line', name: 'The long line', lesson: '2.9', rungs: [[1700, 100, longQ]] },
   { id: 'one-point', name: 'Adding a point at infinity', lesson: '2.7', rungs: [[1500, 80, ends], [1700, 100, compactify]] },
   { id: 'proper-maps', name: 'Proper maps', lesson: '2.8', rungs: [[1700, 90, properQ], [1900, 110, extendsQ]] },
-  { id: 'compactness-proofs-2', name: 'A point at infinity, Baire, and uncountable spaces', lesson: '2.8', rungs: proofs(1850, 2150, ...MORE) },
+  { id: 'compactness-proofs-2', name: 'Proofs: one more point, Baire, uncountable', lesson: '2.8', rungs: proofs(1850, 2150, ...MORE) },
 ] };
 void oneOf;

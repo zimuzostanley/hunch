@@ -22,7 +22,7 @@ export default {
       { say: 'Its curve is $e^{-|t|}$, with a sharp corner at 0. That corner is the missing mean: there is no slope to read.' },
       { say: 'Choose a law and turn time yourself. Which one comes back to 1 again and again, and why?' },
     ],
-    controls: [{ id: 't', label: 'time', min: 0, max: 7, step: 0.1, value: 2 }, { id: 'k', label: 'law', min: 0, max: 2, step: 1, value: 0, format: (x) => ['two values', 'normal', 'Cauchy'][x] }],
+    controls: [{ id: 't', label: 'time', min: 0, max: 7, step: 0.1, value: 2 }, { id: 'k', label: 'law', min: 0, max: 2, step: 1, value: 0, format: (x) => ['two', 'normal', 'Cauchy'][x] }],
     draw(g, at, v) {
       g.view(PIX, true);
       const end = at(6), k = end > 0 ? Math.min(2, Math.max(0, Number(v.k) || 0)) : at(4) > 0 ? 2 : 1, L = LAWS[k], t = end > 0 ? tour(end, v.t, 6.3) : at(4) > 0 ? mix(3, 0, clamp(at(4) * 4)) * (at(4) < 0.25 ? 1 : 0) + (at(4) >= 0.25 ? 2.4 * clamp((at(4) - 0.25) / 0.75) : 0) + 0.6 * at(5) : 0.9 * at(1) + 1.1 * at(2) + 1 * at(3), O = [100, 128], R = 82;

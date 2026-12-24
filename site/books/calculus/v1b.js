@@ -304,7 +304,7 @@ export default [
       }],
     [1700, 100, (r) => {
         if (r() < 0.45) {
-          const p = nonzero(r, -5, 5), k = nonzero(r, -4, 6), t = int(r, 0, 3); const [g, g0, g1, g2] = t === 0 ? [`${co(k)}e^{${co(p)}x}`, k, k * p, k * p * p / 2] : t === 1 ? [`${co(k)}\\cos ${co(Math.abs(p))}x${sg(p)}x`.replace(/([+-])1x/, '$1x'), k, p, -k * p * p / 2] : t === 2 ? [`${co(4 * k)}\\sqrt{1+${co(2 * Math.abs(p))}x}`, 4 * k, 4 * k * Math.abs(p), -2 * k * p * p] : [`${co(k)}\\ln(1+${co(Math.abs(p))}x)${sg(p)}`, p, k * Math.abs(p), -k * p * p / 2];
+          const p = nonzero(r, -6, 6), k = nonzero(r, -5, 7), t = int(r, 0, 3); const [g, g0, g1, g2] = t === 0 ? [`${co(k)}e^{${co(p)}x}`, k, k * p, k * p * p / 2] : t === 1 ? [`${co(k)}\\cos ${co(Math.abs(p))}x${sg(p)}x`.replace(/([+-])1x/, '$1x'), k, p, -k * p * p / 2] : t === 2 ? [`${co(4 * k)}\\sqrt{1+${co(2 * Math.abs(p))}x}`, 4 * k, 4 * k * Math.abs(p), -2 * k * p * p] : [`${co(k)}\\ln(1+${co(Math.abs(p))}x)${sg(p)}`, p, k * Math.abs(p), -k * p * p / 2];
           return nums(`$${lim(0)} \\frac{${g} - a - bx}{x^2}$ exists and equals $L$. Find $a$, $b$ and $L$.`, [['a', g0], ['b', g1], ['L', g2]], [`The top must tend to 0, so $a = g(0) = ${g0}$, where $g(x) = ${g}$`, `After one step the limit is that of $\\frac{g'(x)-b}{2x}$, so $b = g'(0) = ${g1}$`, `After another, $L = \\frac{g''(0)}{2} = ${g2}$`]);
         }
         const a = int(r, 2, 15), b = int(r, 1, 15), c = int(r, 1, 9), k = int(r, 0, 4), q = (to, t, n, d, s) => ratio(`Find $${lim(to)} \\left(${t}\\right)$.`, n, d, s);
