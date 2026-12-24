@@ -213,6 +213,21 @@ function show() {
   if (id) drill(id); else if (sub) (sub[1] === 'train' ? trainOne : subjectPage)(sub[2]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
+
+// The screen stays on while a problem or a lesson is open, until nothing has been touched for half an hour.
+const IDLE = 30 * 60e3;
+let lock = null, asking = false, touched = Date.now();
+async function awake() {
+  const want = () => !document.hidden && Date.now() - touched < IDLE && !!main.querySelector('.work, .lesson');
+  if (!want()) { const old = lock; lock = null; old?.release().catch(() => {}); return; }
+  if (lock || asking || !navigator.wakeLock) return;
+  asking = true;
+  try { const got = await navigator.wakeLock.request('screen'); lock = got; got.addEventListener('release', () => { if (lock === got) lock = null; }); if (!want()) awake(); } catch { /* refused, for example to save battery: the next touch asks again */ } finally { asking = false; }
+}
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); awake(); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) touched = Date.now(); awake(); });
+new MutationObserver(awake).observe(main, { childList: true });
+setInterval(awake, 60e3);
 let ready = false;
 show();
 Promise.all([load(addBook), loadLessons()]).then(() => { ready = true; if (/^#(skill|subject|lesson)/.test(location.hash) || document.querySelector('.wait')) { if (!document.querySelector('.work')) show(); } });
