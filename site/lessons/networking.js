@@ -2,25 +2,16 @@
 // measured in pixels, 400 across and 300 down, except where a panel says so.
 import { clamp, during, ease, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
-
-const L = {};
-/** One lesson. A beat is its words, or [words, seconds of movement]. */
-const lesson = (n, title, beats, controls, draw, more = {}) => { L[n] = { title, view: [0, 400, 300, 0], stretch: true, beats: beats.map((b) => (Array.isArray(b) ? { say: b[0], move: b[1] } : { say: b })), controls, draw, ...more }; };
-const slide = (id, label, min, max, value, step = 1, format) => ({ id, label, min, max, value, step, ...(format ? { format } : {}) });
-const upto = (n) => Array.from({ length: n }, (_, i) => i);
-const total = (l) => l.reduce((a, b) => a + b, 0);
-const comma = (x) => Math.round(x).toLocaleString('en-GB');
-const dp = (x, d = 1) => String(Math.round(x * 10 ** d) / 10 ** d);
-/** The place a fraction t of the way along a line of points. */
-const along = (pts, t) => { const d = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let s = clamp(t) * total(d), i = 0; while (i < d.length - 1 && s > d[i]) s -= d[i++]; return mix(pts[i], pts[i + 1], d[i] ? s / d[i] : 0); };
-/** A labelled box round a centre point. */
-const box = (g, p, w, t, s = '', { size = 12, textc = 'ink', ...o } = {}) => { g.rect(p[0] - w / 2, p[1] - t / 2, w, t, { fill: 0.2, w: 1.5, ...o }); if (s !== '') g.text(s, p, { size, c: textc, o: o.o ?? 1 }); };
-/** A packet part way along a path. Nothing before it leaves or after it lands. */
-const fly = (g, pts, t, s = '', { w = 26, t: tall = 16, ...o } = {}) => { if (t > 0 && t < 1) box(g, along(pts, t), w, tall, s, { c: 'yellow', fill: 0.85, textc: 'back', w: 0, ...o }); };
-/** How far a trip in beat i has got. It pauses just short of landing, so a still shows it, and is over once the next beat begins. */
-const trip = (at, i, next, stop = 0.88) => (next && at(next) > 0 ? 1 : at(i) * stop);
-const words = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 13, align: 'left', ...o });
-const cross = (g, p, r, o) => { g.line([[p[0] - r, p[1] - r], [p[0] + r, p[1] + r]], o); g.line([[p[0] - r, p[1] + r], [p[0] + r, p[1] - r]], o); };
+import './networking/ch01.js';
+import './networking/ch02.js';
+import './networking/ch03.js';
+import './networking/ch04.js';
+import './networking/ch05.js';
+import './networking/ch06.js';
+import './networking/ch07.js';
+import './networking/ch08.js';
+import './networking/ch09.js';
+import { L, lesson, slide, upto, total, comma, dp, along, box, fly, trip, words, cross } from './networking/lib.js';
 
 lesson(1, 'Why messages are cut into packets', [
   'A file must cross three links. Each router waits until a whole message has arrived, then sends it on.',
@@ -73,15 +64,15 @@ lesson(3, 'What changes at each hop, and what doesn’t', [
   'Ethernet wraps all of that for one link only. Its header is addressed just to the next machine, R1.',
   ['R1 throws the outer wrapper away, reads the IP header, and wraps the packet again for the next link.', 3.6],
   'It happens again at R2. The outer wrapper is new every time. What’s inside is carried through.',
-  'Move the packet along the path. Watch which header changes, and which hardly does.',
-], [slide('x', 'place', 0, 1, 0.5, 0.01, (x) => `${Math.round(x * 100)}%`)], (g, at, v) => {
+  'Move the packet and watch which header changes. Then let R1 translate addresses, as a home router does, and see which promise breaks.',
+], [slide('x', 'place', 0, 1, 0.5, 0.01, (x) => `${Math.round(x * 100)}%`), slide('nat', 'R1 translates', 0, 1, 0, 1, (x) => (x ? 'yes' : 'no'))], (g, at, v) => {
   const end = at(6), X = [40, 146, 254, 360], names = ['A', 'R1', 'R2', 'S'], y0 = 60, place = end ? mix(1, v.x, end) * 3 : during(at(3), 0.4, 1) * 0.5 + at(4) + at(5), link = Math.min(2, Math.floor(place - (place > 0 && Number.isInteger(place) && !end ? 1 : 0))), hop = Math.max(0, link);
   X.forEach((x, i) => { if (i < 3) g.line([[x, y0], [X[i + 1], y0]], { c: 'soft', w: 2, o: at(0) }); }); X.forEach((x, i) => g.node(names[i], [x, y0], { r: 15, c: i % 3 ? 'soft' : 'green', o: at(0) })); g.text('browser', [40, 88], { c: 'soft', size: 12, o: at(0) }); g.text('server', [360, 88], { c: 'soft', size: 12, o: at(0) });
   const px = X[0] + (Math.min(place, 3) * 320) / 3; if (at(3) > 0) { g.rect(px - 13, 18, 26, 16, { c: 'yellow', fill: 0.9, w: 0, o: at(3) }); g.line([[px, 34], [px, 44]], { c: 'yellow', o: at(3) }); }
   const y = 128, t = 50, near = Math.abs(place - Math.round(place)), swap = at(4) > 0 && !end ? 1 : 1, e = at(3) * swap, gap = near < 0.12 && place > 0.5 && place < 2.5 ? near / 0.12 : 1;
   const cell = (x, w, col, head, a, b, o, lift = 0) => { g.rect(x, y - lift, w, t, { c: col, fill: 0.22, o }); g.text(head, [x + w / 2, y + 11 - lift], { c: col, size: 12, o }); if (a) g.text(a, [x + w / 2, y + 28 - lift], { size: 12, o }); if (b) g.text(b, [x + w / 2, y + 42 - lift], { size: 12, o }); };
-  cell(300, 86, 'blue', 'request', 'GET /', 'index.html', at(0)); cell(206 - 30 * (1 - at(1)), 90, 'pink', 'TCP', 'from 50112', 'to 443', at(1)); cell(110 - 30 * (1 - at(2)), 92, 'green', 'IP', 'from A to S', `TTL ${64 - hop}`, at(2)); cell(14 - 20 * (1 - at(3)), 92, 'yellow', 'Ethernet', `from ${names[hop]}`, `to ${names[hop + 1]}`, e * gap, (1 - gap) * 26);
-  g.text('stays the same from end to end', [252, 196], { c: 'soft', size: 12, o: at(5) }); g.line([[112, 184], [386, 184]], { c: 'soft', w: 1.5, o: at(5) }); g.text('new on every link', [58, 196], { c: 'yellow', size: 12, o: at(5) });
+  cell(300, 86, 'blue', 'request', 'GET /', 'index.html', at(0)); const nat = end > 0 && v.nat === 1 && hop >= 1; cell(206 - 30 * (1 - at(1)), 90, 'pink', 'TCP', nat ? 'from 61001' : 'from 50112', 'to 443', at(1)); cell(110 - 30 * (1 - at(2)), 92, 'green', 'IP', nat ? 'from R1 to S' : 'from A to S', `TTL ${64 - hop}`, at(2)); cell(14 - 20 * (1 - at(3)), 92, 'yellow', 'Ethernet', `from ${names[hop]}`, `to ${names[hop + 1]}`, e * gap, (1 - gap) * 26);
+  g.text(nat ? 'rewritten in the middle: the server never sees A' : 'stays the same from end to end', [252, 196], { c: nat ? 'red' : 'soft', size: 12, o: at(5) }); g.line([[112, 184], [386, 184]], { c: 'soft', w: 1.5, o: at(5) }); g.text('new on every link', [58, 196], { c: 'yellow', size: 12, o: at(5) });
   upto(3).forEach((i) => { const o = i === 0 ? at(3) : i === 1 ? at(4) : at(5), on = hop === i, q = [80 + i * 120, 246]; box(g, q, 108, 40, '', { c: 'yellow', o, fill: on ? 0.45 : 0.08, w: on ? 2 : 1 }); g.text(`link ${i + 1}\n${names[i]} to ${names[i + 1]}`, q, { size: 12, o }); });
 });
 
@@ -91,7 +82,7 @@ lesson(4, 'Why a clean line carries more bits', [
   'With 16 points and the same average power, each symbol carries 4 bits. But the points have to stand closer together.',
   'The line adds noise, so what arrives is a cloud round each point. The receiver picks the nearest agreed point.',
   'Pack in 64 points and the clouds overlap. The red ones land nearer to a wrong point, so they’re misread.',
-  'Noise therefore sets a limit on bits per symbol, and Shannon found it. Turn the noise down and see how many points fit.',
+  'So noise limits bits per symbol. Shannon’s limit is the best that ideal error-correcting codes can reach; this plain grid needs more signal than that. Turn the noise down and see how many points fit.',
 ], [slide('b', 'bits', 2, 8, 6, 2), slide('s', 'noise', 0.01, 0.3, 0.07, 0.005, (x) => `${dp(x * 100, 1)}%`)], (g, at, v) => {
   const end = at(5), b = end ? v.b : 2 + 2 * (at(2) > 0) + 2 * (at(4) > 0), sig = end ? v.s : 0.07, m = 2 ** (b / 2), step = Math.sqrt(6 / (m * m - 1)) , pos = (i) => (i - (m - 1) / 2) * step, r = seeded(5), born = b === 4 && !end ? at(2) : b === 6 && !end ? at(4) : 1;
   const mPrev = m / 2, sPrev = Math.sqrt(6 / Math.max(3, mPrev * mPrev - 1)), from = (i) => (Math.floor(i / 2) - (mPrev - 1) / 2) * sPrev, spot = (i) => (b === 2 || born === 1 ? pos(i) : mix(from(i), pos(i), born)); let bad = 0, count = 0; const N = 900;
@@ -115,13 +106,13 @@ lesson(5, 'How a message can mend itself', [
 ], [slide('a', 'flip', 0, 7, 3, 1, (x) => (x ? `bit ${x}` : 'none')), slide('b', 'also', 0, 7, 0, 1, (x) => (x ? `bit ${x}` : 'none'))], (g, at, v) => {
   const end = at(5), C = [[150, 112], [234, 112], [192, 184]], R = 74, spots = [[192, 136], [192, 88], [148, 163], [236, 163], [112, 88], [272, 88], [192, 232]], inside = [[0, 1, 2], [0, 1], [0, 2], [1, 2], [0], [1], [2]], sent = [1, 0, 1, 1], odd = (bits, c) => total(bits.filter((_, i) => inside[i].includes(c))) % 2;
   for (let c = 0; c < 3; c++) sent.push(total(sent.filter((_, i) => i < 4 && inside[i].includes(c))) % 2);
-  const got = [...sent], hit = end ? [v.a, v.b].filter(Boolean) : at(2) > 0.5 ? [3] : []; hit.forEach((k) => { got[k - 1] ^= 1; }); const bad = [0, 1, 2].map((c) => odd(got, c)), blame = bad.some(Boolean) ? inside.findIndex((s) => bad.every((x, c) => !!x === s.includes(c))) : -1, look = end ? 1 : at(3), fixed = !end && at(4) > 0.75;
+  const got = [...sent], hit = end ? [...new Set([v.a, v.b].filter(Boolean))] : at(2) > 0.5 ? [3] : []; hit.forEach((k) => { got[k - 1] ^= 1; }); const bad = [0, 1, 2].map((c) => odd(got, c)), blame = bad.some(Boolean) ? inside.findIndex((s) => bad.every((x, c) => !!x === s.includes(c))) : -1, look = end ? 1 : at(3), fixed = !end && at(4) > 0.75;
   if (fixed) got[2] ^= 1;
   C.forEach((p, c) => { const red = bad[c] && look && !fixed; g.circle(p, R, { c: red ? 'red' : at(1) > 0.5 ? 'green' : 'soft', fill: red ? 0.2 * look : 0.07, o: at(0), w: 2.5 }); });
   spots.forEach((p, i) => { const o = i < 4 ? at(0) : at(1), flipped = hit.includes(i + 1) && !fixed; g.dot(p, { c: 'back', r: 14, o }); g.dot(p, { c: flipped && !end ? 'yellow' : i < 4 ? 'blue' : 'green', r: 14, ring: true, o }); g.text(String(got[i]), p, { size: 16, bold: true, o }); if (i === (end ? blame : 2) && at(4) > 0) g.dot(p, { c: 'yellow', r: 14 + 5 * Math.max(at(4), end), ring: true, o: Math.max(during(at(4), 0, 0.4), end) }); });
   const tag = [[52, 60], [334, 60], [276, 226]], sums = [0, 1, 2].map((c) => got.filter((x, i) => x && inside[i].includes(c)).length); tag.forEach((p, c) => g.text(`${sums[c]} ${sums[c] === 1 ? 'one' : 'ones'}\n${sums[c] % 2 ? 'odd' : 'even'}`, p, { size: 13, c: sums[c] % 2 ? 'red' : 'green', o: look, align: c === 1 || c === 2 ? 'left' : 'center' }));
   if (at(2) > 0 && at(3) < 0.5) { const t = at(2), p = mix([20, 280], spots[2], clamp(t * 2)); g.line([[20, 280], p], { c: 'red', w: 2, dash: true, o: 1 - at(3) * 2 }); }
-  words(g, blame < 0 ? 'nothing looks wrong' : `blames bit ${blame + 1}`, 24, 270, { c: 'yellow', size: 14, bold: true, o: end }); words(g, !hit.length || v.a === v.b ? '' : hit.length === 1 && blame + 1 === hit[0] ? 'right: it can be mended' : 'wrong: two flips fool it', 24, 288, { c: hit.length === 1 ? 'green' : 'red', o: end });
+  words(g, blame < 0 ? 'nothing looks wrong' : `blames bit ${blame + 1}`, 24, 270, { c: 'yellow', size: 14, bold: true, o: end }); words(g, !hit.length ? '' : hit.length === 1 && blame + 1 === hit[0] ? 'right: it can be mended' : 'wrong: two flips fool it', 24, 288, { c: hit.length === 1 ? 'green' : 'red', o: end });
   spots.forEach((p, i) => g.text(String(i + 1), [p[0] + 21, p[1] - 11], { size: 11, o: 0.85 * end }));
 });
 
@@ -133,25 +124,25 @@ lesson(6, 'Why a frame can be too short', [
   'A only connects the noise with its own frame if it’s still sending. So a frame must last at least one round trip.',
   'That’s why Ethernet has a smallest frame. Stretch the cable, or shorten the frame, until A misses the collision.',
 ], [slide('d', 'cable km', 500, 5000, 2500, 100, (x) => dp(x / 1000)), slide('b', 'frame bytes', 16, 100, 64)], (g, at, v) => {
-  const end = at(5), d = end ? v.d : 2500, b = end ? v.b : 64, tau = d / 200, T = b * 0.8, X = [70, 330], y0 = 46, k = 2.02, Y = (t) => y0 + t * k, bot = 260, late = 0.94 * tau, back = late + tau - (tau - late) / 2, meet = (tau + late) / 2, reach = (t) => Math.min(t, 90), xAt = (f) => X[0] + 260 * f;
+  const end = at(5), d = end ? v.d : 2500, b = end ? v.b : 64, tau = d / 200, T = b * 0.8, X = [70, 330], y0 = 46, k = 2.02, Y = (t) => y0 + t * k, bot = 260, late = 0.98 * tau, back = late + tau - (tau - late) / 2, meet = (tau + late) / 2, reach = (t) => Math.min(t, 90), xAt = (f) => X[0] + 260 * f;
   g.rect(X[0], y0 - 8, 260, 5, { c: 'soft', fill: 0.8, w: 0, o: at(0) }); g.node('A', [X[0], 22], { c: 'blue', o: at(0) }); g.node('B', [X[1], 22], { c: 'yellow', o: at(0) }); g.text(`${comma(d)} m of cable`, [200, 22], { c: 'soft', size: 12, o: at(0) });
   X.forEach((x) => g.line([[x, y0], [x, bot]], { c: 'faint', w: 1.5, o: at(0) }));
   const sent = T * (at(0) * 0.35 + at(1) * 0.15 + at(2) * 0.1 + at(3) * 0.4), front = tau * at(1), clip = (pts, o) => g.panel([X[0], y0, 260, bot - y0], [X[0], X[1], bot, y0], () => g.poly(pts, o));
   g.rect(X[0] - 12, y0, 12, Math.min(sent, 89) * k, { c: 'blue', fill: 0.9, w: 0 }); g.text('A\nsends', [34, Y(Math.min(T / 2, 30))], { c: 'blue', size: 12, o: at(0) });
   if (front > 0) clip([[X[0], Y(0)], [xAt(at(1)), Y(front)], [xAt(at(1)), Y(front + sent)], [X[0], Y(sent)]], { c: 'blue', w: 0, fill: 0.35 });
   const h = at(2); if (h > 0) { g.rect(X[1], Y(late), 12, Math.max(0, Math.min(T * h, 89 - late)) * k, { c: 'yellow', fill: 0.9, w: 0 }); const f = Math.max(at(3), 0.04 * h), len = tau * f; clip([[X[1], Y(late)], [xAt(1 - f), Y(late + len)], [xAt(1 - f), Y(late + len + 14)], [X[1], Y(late + 14)]], { c: 'red', w: 0, fill: 0.6 }); const p = [xAt(1 - (meet - late) / tau), Y(meet)]; g.dot(p, { c: 'red', r: 7 * during(h, 0.5, 1) }); g.text('collision', [p[0] - 14, p[1] - 2], { c: 'red', size: 13, bold: true, align: 'right', dy: -12, o: during(h, 0.5, 1) }); }
-  const home = late + tau, ok = T >= home, o = at(4); g.line([[X[0] - 12, Y(home)], [X[0] + 8, Y(home)]], { c: 'red', w: 3, o: at(3) });
+  const home = 2 * tau, ok = T >= home, o = at(4); g.line([[X[0] - 12, Y(home)], [X[0] + 8, Y(home)]], { c: 'red', w: 3, o: at(3) });
   g.line([[X[0] - 12, Y(T)], [X[0] + 8, Y(T)]], { c: 'blue', w: 3, o }); const yT = clamp(Y(T), 60, 250), yH = clamp(Y(home), 60, 250), apart = Math.abs(yT - yH) < 18; g.text('news arrives', [84, yH + (apart ? (ok ? -9 : 9) : 0)], { c: 'ink', size: 12, align: 'left', o: during(at(3), 0.8, 1) }); g.text('A stops sending', [84, yT + (apart ? (ok ? 9 : -9) : 0)], { c: 'ink', size: 12, align: 'left', o });
   words(g, `round trip ${dp(2 * tau)} µs, frame ${dp(T)} µs`, 16, 271, { o }); words(g, `needs ${Math.ceil(home / 0.8)} bytes or more`, 16, 288, { o: end, c: 'yellow' }); g.text(ok ? 'A notices' : 'A never knows', [386, 280], { size: 15, bold: true, c: ok ? 'green' : 'red', align: 'right', o });
 });
 
 lesson(7, 'How one switch becomes two', [
-  'Six machines share a switch. When one of them shouts to everybody, the switch copies the frame to all the others.',
+  'Six machines share a switch. When one sends a broadcast, a frame addressed to everybody, the switch copies it to all the others.',
   'Say three belong to accounts and three to guests. Give each port a colour: a VLAN number.',
-  'Shout again. The switch only copies the frame to ports of the same colour. One box now acts as two networks.',
+  'Broadcast again. The switch only copies the frame to ports of the same colour. One box now acts as two networks.',
   'Add a second switch, joined by one cable. Both colours have to cross it, so how can they be told apart?',
   'Each frame gets a small tag with its VLAN number for the crossing. The far switch reads it, then takes it off.',
-  'Choose who shouts. Then make the cable carry only VLAN 10, and see who gets cut off.',
+  'Choose who broadcasts. Then make the cable carry only VLAN 10, and see who gets cut off.',
 ], [slide('s', 'sender', 1, 10, 2), slide('t', 'cable', 0, 1, 1, 1, (x) => (x ? '10, 20' : '10'))], (g, at, v) => {
   const end = at(5), wide = at(3), vl = [10, 20, 10, 20, 10, 20, 20, 10, 20, 10], cx = mix(200, 110, wide), sw = [[cx, 150], [296, 150]], host = (i) => (i < 6 ? [cx + (i % 3 - 1) * mix(110, 72, wide), i < 3 ? 60 : 240] : [296 + ((i % 2) * 2 - 1) * 40, i < 8 ? 60 : 240]);
   const col = (i) => (at(1) > 0.4 ? (vl[i] === 10 ? 'blue' : 'yellow') : 'soft'), show = (i) => (i < 6 ? at(0) : wide), port = (i) => { const [c, y] = sw[i < 6 ? 0 : 1], h = host(i); return [c + (h[0] - c) * 0.3, y + (h[1] < y ? -16 : 16)]; };
@@ -161,7 +152,7 @@ lesson(7, 'How one switch becomes two', [
   if (end) send(v.s - 1, end, true, v.t === 1 || vl[v.s - 1] === 10); else if (at(4) > 0) send(1, at(4), true); else if (at(3) > 0) { fly(g, [[sw[0][0] + 50, 150], [sw[1][0] - 50, 150]], during(at(3), 0.4, 1) * 0.5, '?', { c: 'soft', w: 18 }); } else if (at(2) > 0) send(0, at(2), true); else if (at(1) === 0) send(0, at(0), false);
   g.rect(sw[0][0] - 50, 134, 100, 32, { c: 'soft', fill: 0.25, o: at(0) }); g.text('switch 1', sw[0], { size: 13, o: at(0) }); g.rect(246, 134, 100, 32, { c: 'soft', fill: 0.25, o: wide }); g.text('switch 2', sw[1], { size: 13, o: wide });
   upto(10).forEach((i) => { const p = host(i), s = i < 3 || i === 6 || i === 7 ? -24 : 24; g.node(String(i + 1), p, { c: col(i), o: show(i) }); g.text(`VLAN ${vl[i]}`, p, { dy: s, size: 12, c: col(i), o: Math.min(show(i), at(1)) }); });
-  const from = v.s - 1, crosses = v.t === 1 || vl[from] === 10; if (!crosses) cross(g, [203, 150], 8, { c: 'red', w: 3, o: end }); const heard = upto(10).filter((i) => i !== from && vl[i] === vl[from] && (crosses || (i < 6) === (from < 6))).length; g.text(`machine ${v.s} shouts on VLAN ${vl[from]}: ${heard} of the other 4 hear it`, [200, 290], { size: 13, o: end, c: heard < 4 ? 'red' : 'ink' });
+  const from = v.s - 1, crosses = v.t === 1 || vl[from] === 10; if (!crosses) cross(g, [203, 150], 8, { c: 'red', w: 3, o: end }); const heard = upto(10).filter((i) => i !== from && vl[i] === vl[from] && (crosses || (i < 6) === (from < 6))).length; g.text(`machine ${v.s} broadcasts on VLAN ${vl[from]}: ${heard} of the other 4 hear it`, [200, 290], { size: 13, o: end, c: heard < 4 ? 'red' : 'ink' });
 });
 
 const MESH = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
@@ -187,20 +178,22 @@ lesson(8, 'Why spare cables are dangerous', [
 
 lesson(9, 'Whose hardware address do you ask for?', [
   'A wants to send a packet to 10.0.0.7. Frames on this wire need a hardware address, and A doesn’t know one for it.',
-  'So A shouts to everyone on the wire: who has 10.0.0.7? Every machine has to listen.',
+  'So A broadcasts a question to everyone on the wire: who has 10.0.0.7? Every machine has to read it.',
   'Only the owner answers, and only to A. The answer carries its hardware address.',
-  'A writes it down, and the packet can go. For a while, no more shouting is needed.',
-  'What if the target is far away? Nobody on this wire owns 93.184.1.9. A shout can’t pass the router.',
-  'A can tell from its subnet that it’s far off. So it asks for the router’s hardware address, and hands the packet over.',
-  'Choose where to send. The packet’s IP address is always the real target. The hardware address is the next stop.',
-], [slide('d', 'to', 0, 3, 1, 1, (x) => ['host 1', 'host 2', 'host 3', 'far off'][x])], (g, at, v) => {
-  const end = at(6), ips = ['10.0.0.4', '10.0.0.7', '10.0.0.9', '10.0.0.1'], macs = ['4c', '7a', '9e', '01'], X = [130, 212, 294, 360], wire = 130, A = [44, 70], H = (i) => [X[i], i === 3 ? 130 : 190], d = end ? v.d : at(4) > 0 ? 3 : 1, far = d > 2, who = far ? 3 : d, ip = ['10.0.0.4', '10.0.0.7', '10.0.0.9', '93.184.1.9'][d];
-  g.line([[44, wire], [348, wire]], { c: 'soft', w: 3, o: at(0) }); g.line([A, [44, wire]], { c: 'soft', w: 2, o: at(0) }); upto(3).forEach((i) => g.line([[X[i], wire], H(i)], { c: 'soft', w: 2, o: at(0) })); g.node('A', A, { r: 16, c: 'blue', o: at(0) }); words(g, '10.0.0.2 / 24', 66, 70, { size: 12, c: 'soft', o: at(0) });
+  'A writes it down, and the packet can go. For a while, A need not ask again.',
+  'What if the target is on another network? Nobody on this wire owns 10.0.9.1, and a broadcast can’t pass the router.',
+  'A’s mask, /24, says that 10.0.9.1 is not on its own network. So it asks for the router’s hardware address, and hands the packet over.',
+  'Choose where to send, and compare the two addresses on the frame. Then widen A’s mask to /16 and send far off again.',
+], [slide('d', 'to', 0, 3, 1, 1, (x) => ['host 1', 'host 2', 'host 3', 'far off'][x]), slide('m', 'A’s mask', 0, 1, 0, 1, (x) => (x ? '/16' : '/24'))], (g, at, v) => {
+  const wide = at(6) > 0 && v.m === 1, lost = wide && v.d > 2;
+  const end = at(6), ips = ['10.0.0.4', '10.0.0.7', '10.0.0.9', '10.0.0.1'], macs = ['4c', '7a', '9e', '01'], X = [130, 212, 294, 360], wire = 130, A = [44, 70], H = (i) => [X[i], i === 3 ? 130 : 190], d = end ? v.d : at(4) > 0 ? 3 : 1, far = d > 2, who = far ? 3 : d, ip = ['10.0.0.4', '10.0.0.7', '10.0.0.9', '10.0.9.1'][d];
+  g.line([[44, wire], [348, wire]], { c: 'soft', w: 3, o: at(0) }); g.line([A, [44, wire]], { c: 'soft', w: 2, o: at(0) }); upto(3).forEach((i) => g.line([[X[i], wire], H(i)], { c: 'soft', w: 2, o: at(0) })); g.node('A', A, { r: 16, c: 'blue', o: at(0) }); words(g, `10.0.0.2 / ${wide ? 16 : 24}`, 66, 70, { size: 12, c: wide ? 'yellow' : 'soft', o: at(0) });
   const lit = (i) => (i === who && (at(2) > 0.1)) ? 'green' : 'soft'; upto(3).forEach((i) => { g.node(String(i + 1), H(i), { r: 14, c: lit(i), o: at(0) }); g.text(ips[i], [X[i], 216], { size: 12, c: i === who ? 'ink' : 'soft', o: at(0) }); }); g.rect(339, 115, 42, 30, { c: 'back', fill: 1, w: 0, o: at(0) }); box(g, H(3), 42, 30, 'router', { c: lit(3), o: at(0), fill: 0.35, size: 12 }); g.text('10.0.0.1', [354, 160], { size: 12, c: 'soft', o: at(0) });
   g.line([[360, 115], [360, 54]], { c: 'soft', w: 2, o: at(4) }); g.circle([360, 34], 20, { c: 'soft', fill: 0.2, o: at(4) }); g.text('far\naway', [360, 34], { size: 11, o: at(4) });
   const shout = (t, dead) => { if (t <= 0 || t >= 1) return; const f = during(t, 0.25, 1), x = mix(44, 338, f); fly(g, [A, [44, wire]], clamp(t * 4), 'who?', { w: 36 }); g.line([[44, wire], [x, wire]], { c: 'yellow', w: 5, o: 0.9 }); upto(3).forEach((i) => { if (x > X[i]) g.line([[X[i], wire], mix([X[i], wire], H(i), 0.75 * clamp((x - X[i]) / 40))], { c: 'yellow', w: 5, o: 0.9 }); }); if (dead) cross(g, [360, 92], 7 * during(t, 0.6, 0.9), { c: 'red', w: 3 }); };
   const wayBack = [H(who), [X[who], wire], [44, wire], A], out = [...wayBack].reverse();
-  if (!end) { shout(trip(at, 1, 2, 0.98)); fly(g, [H(1), [X[1], wire], [44, wire], A], trip(at, 2, 3), 'me: 7a', { c: 'green', w: 48 }); fly(g, [A, [44, wire], [X[1], wire], H(1)], at(4) > 0 ? 1 : 0.88 * during(at(3), 0.35, 1), 'packet', { w: 48, c: 'blue' }); shout(trip(at, 4, 5, 0.98), true); if (at(5) > 0) { fly(g, wayBack, during(at(5), 0, 0.45), 'me: 01', { c: 'green', w: 48 }); fly(g, [...out, [360, 54]], 0.9 * during(at(5), 0.5, 1), 'packet', { w: 48, c: 'blue' }); } } else { fly(g, far ? [...out, [360, 54]] : out, 0.86 * end, 'packet', { w: 48, c: 'blue' }); }
+  if (!end) { shout(trip(at, 1, 2, 0.98)); fly(g, [H(1), [X[1], wire], [44, wire], A], trip(at, 2, 3), 'me: 7a', { c: 'green', w: 48 }); fly(g, [A, [44, wire], [X[1], wire], H(1)], at(4) > 0 ? 1 : 0.88 * during(at(3), 0.35, 1), 'packet', { w: 48, c: 'blue' }); shout(trip(at, 4, 5, 0.98), true); if (at(5) > 0) { fly(g, wayBack, during(at(5), 0, 0.45), 'me: 01', { c: 'green', w: 48 }); fly(g, [...out, [360, 54]], 0.9 * during(at(5), 0.5, 1), 'packet', { w: 48, c: 'blue' }); } } else if (lost) { g.line([[44, wire], [338, wire]], { c: 'yellow', w: 5, o: 0.9 * end }); cross(g, [360, 92], 7, { c: 'red', w: 3, o: end }); words(g, 'A thinks 10.0.9.1 is on this wire and asks for it by name.\nNobody answers, so the packet is never sent.', 14, 252, { size: 13, c: 'red', o: end }); } else { fly(g, far ? [...out, [360, 54]] : out, 0.86 * end, 'packet', { w: 48, c: 'blue' }); }
+  if (lost) return;
   const note = Math.max(during(at(3), 0, 0.3), end), known = end || at(5) > 0.45, frame = Math.max(during(at(3), 0.2, 0.5) * (1 - during(at(4), 0, 0.3)), during(at(5), 0.4, 0.6)); words(g, 'A’s notes', 14, 240, { size: 12, c: 'green', o: note }); words(g, `${end && !far ? ip : '10.0.0.7'} is at ${end && !far ? macs[who] : '7a'}${known ? '\n10.0.0.1 is at 01' : ''}`, 14, known ? 266 : 258, { size: 13, o: note });
   box(g, [278, 262], 220, 50, '', { c: 'blue', o: frame, fill: 0.12 }); words(g, `to hardware address  ${macs[who]}${far ? '  (router)' : ''}`, 178, 252, { size: 12, c: 'yellow', o: frame }); words(g, `to IP address  ${ip}`, 178, 273, { size: 12, o: frame });
 });

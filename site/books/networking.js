@@ -1,62 +1,9 @@
 // Networking from the ground up: 42 chapters. Everything is generated from r; `data` is hidden raw data for the tests.
 // Units: kB = 1,000 bytes, KiB = 1,024 bytes, Mbps = 1,000,000 bits a second.
 import { int, pick, shuffle, sample, gcd, lcm, choose, round } from './kit.js';
+import deep, { FILM, MORE } from './networking/deep.js';
+import { n, an, N, F, T, tab, code, range, sum, by, uniq, list, AZ, hex, bin, bytes, ip, quad, size, net, inside, mask, cidr, fold, inv, private10, publicIp, six, full6, SPOT, drawn, mesh, nextTo, paths, route } from './networking/lib.js';
 
-// ---------- Shapes
-const n = (x, d = 2) => (round(x, d) || 0).toLocaleString('en-GB', { maximumFractionDigits: d }).replace('-', '−');
-/** "a 80 Mbps link" becomes "an 80 Mbps link". */
-const an = (s) => (Array.isArray(s) ? s.map(an) : s.replace(/\b([Aa]) (?=8[\d,.]*\b|1[18](?:,\d{3})?\b(?![\d,]))/g, '$1n '));
-const N = (ask, answer, steps, o = {}) => ({ kind: 'num', ask: an(ask), answer, steps: an(steps), ...o });
-const F = (ask, fields, steps, o = {}) => ({ kind: 'nums', ask: an(ask), fields: fields.map(([label, answer, near, unit]) => ({ label, answer, ...(near ? { near } : {}), ...(unit ? { unit } : {}) })), steps: an(steps), ...o });
-const T = (ask, answer, hint, steps, o = {}) => ({ kind: 'text', ask: an(ask), answer, hint, steps: an(steps), ...o });
-const tab = (head, rows) => ({ table: { head, rows } });
-const code = (lines) => ({ code: lines.join('\n') });
-const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const sum = (l) => l.reduce((a, b) => a + b, 0);
-const by = (f) => (a, b) => f(a) - f(b);
-const uniq = (l) => [...new Set(l)];
-const list = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
-const AZ = 'ABCDEFGHIJ';
-
-// ---------- Bits and addresses
-const hex = (x, w = 4) => x.toString(16).padStart(w, '0');
-const bin = (x, w) => x.toString(2).padStart(w, '0');
-const bytes = (h) => h.match(/../g).join(' ');
-const ip = (x) => [24, 16, 8, 0].map((s) => Math.floor(x / 2 ** s) % 256).join('.');
-const quad = (a, b, c, d) => a * 2 ** 24 + b * 65536 + c * 256 + d;
-const size = (p) => 2 ** (32 - p);
-const net = (x, p) => Math.floor(x / size(p)) * size(p);
-const inside = (x, base, p) => net(x, p) === base;
-const mask = (p) => ip(2 ** 32 - size(p));
-const cidr = (x, p) => `${ip(net(x, p))}/${p}`;
-const fold = (x) => { while (x > 0xffff) x = (x & 0xffff) + Math.floor(x / 65536); return x; };
-const inv = (x) => 0xffff - x;
-const private10 = (r) => quad(10, int(r, 0, 255), int(r, 0, 255), 0);
-const publicIp = (r) => quad(...pick(r, [[203, 0, 113], [198, 51, 100], [192, 0, 2]]), int(r, 1, 254));
-
-/** RFC 5952 text for eight 16-bit fields: longest run of two or more zeros, leftmost on a tie. */
-function six(f) {
-  let best = [0, 1]; for (let i = 0; i < 8; i++) { let j = i; while (j < 8 && !f[j]) j++; if (j - i > best[1]) best = [i, j - i]; }
-  const h = (l) => l.map((x) => x.toString(16)).join(':'); return best[1] < 2 ? h(f) : `${h(f.slice(0, best[0]))}::${h(f.slice(best[0] + best[1]))}`;
-}
-const full6 = (f) => f.map((x) => hex(x)).join(':');
-
-// ---------- Small networks to draw. A on the left, F on the right.
-const SPOT = { A: [0, 0.5], B: [0.3, 0], C: [0.3, 1], D: [0.72, 0], E: [0.72, 1], F: [1, 0.5] };
-const drawn = (ids, edges, directed = false) => ({ graph: { directed, nodes: ids.map((id) => ({ id, x: SPOT[id][0], y: SPOT[id][1] })), edges } });
-function mesh(r, size, count, weigh) {
-  const ids = [...AZ.slice(0, size)], cross = pick(r, [['B', 'E'], ['C', 'D']]);
-  const all = [['A', 'B'], ['A', 'C'], ['B', 'C'], ['B', 'D'], ['C', 'E'], cross, ['D', 'E'], ['D', 'F'], ['E', 'F']].filter((e) => e.every((x) => ids.includes(x)));
-  for (;;) { const edges = sample(r, all, count).map(([a, b]) => [a, b, weigh(r)]).sort((x, y) => (x[0] + x[1] < y[0] + y[1] ? -1 : 1)); if (Object.values(paths(ids, edges.map(([a, b]) => [a, b, 1]), 'A').d).every(Number.isFinite)) return { ids, edges }; }
-}
-const nextTo = (edges, a) => edges.flatMap(([x, y, w]) => (x === a ? [[y, w]] : y === a ? [[x, w]] : []));
-/** Dijkstra: distances, how many cheapest paths, every best previous node, and the order they settle. */
-function paths(ids, edges, from) {
-  const d = Object.fromEntries(ids.map((x) => [x, x === from ? 0 : Infinity])), ways = { [from]: 1 }, prev = Object.fromEntries(ids.map((x) => [x, []])), left = new Set(ids), order = [];
-  while (left.size) { const u = [...left].sort(by((x) => d[x]))[0]; left.delete(u); if (d[u] === Infinity) break; order.push(u); for (const [v, w] of nextTo(edges, u)) { const t = d[u] + w; if (t < d[v]) { d[v] = t; prev[v] = [u]; ways[v] = ways[u]; } else if (t === d[v] && left.has(v)) { prev[v].push(u); ways[v] += ways[u]; } } }
-  return { d, ways, prev, order };
-}
-const route = (p, to) => { const out = [to]; while (p.prev[out[0]].length) out.unshift(p.prev[out[0]][0]); return out; };
 
 const chapters = [];
 const ch = (n, title, ...skills) => chapters.push({ n, title, skills });
@@ -80,7 +27,7 @@ ch(1, 'What a network is, and why layers',
     }],
     [1850, 130, (r) => {
       const H = pick(r, [40, 50, 100]), P1 = pick(r, [200, 400, 500, 900, 1000, 1400]), R = pick(r, [1, 2, 4]), h = int(r, 2, 6), k = int(r, 5, 40), s = int(r, 5, 120), circuit = s + (k * P1 * 8) / (R * 1000), pkt = ((k + h - 1) * (P1 + H) * 8) / (R * 1000), a = circuit - pkt; if (Math.abs(a) < 0.5) return null;
-      return N(`${n(k * P1)} bytes cross ${h} links of ${R} Mbps. A circuit takes ${s} ms to set up, then streams the bytes end to end with no headers. Packets carry ${n(P1)} bytes plus a ${H}-byte header and are stored and forwarded at each router. Ignore propagation. How many ms earlier do the packets finish? Give a negative number if the circuit wins.`, a, [`Circuit: $${s} + ${n((k * P1 * 8) / (R * 1000), 3)} = ${n(circuit, 3)}$ ms.`, `There are ${k} packets, each taking $${(P1 + H) * 8} / ${R * 1e6}$ s $= ${n(((P1 + H) * 8) / (R * 1000), 3)}$ ms per link.`, `Packets: $(${k} + ${h - 1}) \\times ${n(((P1 + H) * 8) / (R * 1000), 3)} = ${n(pkt, 3)}$ ms.`, `Difference: ${n(a, 3)} ms.`], { unit: 'ms', near: 0.05 });
+      return N(`${n(k * P1)} bytes cross ${h} links of ${R} Mbps. A circuit takes ${s} ms to set up, then streams the bytes end to end with no headers. Packets carry ${n(P1)} bytes plus a ${H}-byte header and are stored and forwarded at each router. Ignore propagation. How many ms earlier do the packets finish, to 1 decimal place (negative if the circuit wins)?`, a, [`Circuit: $${s} + ${n((k * P1 * 8) / (R * 1000), 3)} = ${n(circuit, 3)}$ ms.`, `There are ${k} packets, each taking $${(P1 + H) * 8} / ${R * 1e6}$ s $= ${n(((P1 + H) * 8) / (R * 1000), 3)}$ ms per link.`, `Packets: $(${k} + ${h - 1}) \\times ${n(((P1 + H) * 8) / (R * 1000), 3)} = ${n(pkt, 3)}$ ms.`, `Difference: ${n(a, 3)} ms.`], { unit: 'ms', near: 0.06 });
     }]));
 
 ch(2, 'A short history of the internet',
@@ -93,7 +40,7 @@ ch(2, 'A short history of the internet',
       const [p, m, s1] = pick(r, [[10, 100, 3], [20, 25, 2], [50, 4, 1], [36, 625, 12], [90, 100, 3], [80, 25, 2]]), k = int(r, 1, p === 36 ? 2 : p === 50 ? 14 : 5), U = m * k * k, sd = s1 * k, mu = (U * p) / 100, u = int(r, 1, 5), K = mu + int(r, 1, 5 * sd); if (K >= U || U < 50) return null;
       return N(`${n(U)} independent users share a ${n(K * u)} Mbps link with no reservations. Each needs ${u} Mbps while active and is active with probability ${p / 100}. How many standard deviations above the mean number of active users is the number that exactly fills the link? Give 1 decimal place.`, (K - mu) / sd, [`The link holds $${K * u} / ${u} = ${K}$ active users.`, `The mean is $${U} \\times ${p / 100} = ${n(mu)}$.`, `The standard deviation is $\\sqrt{${U} \\times ${p / 100} \\times ${(100 - p) / 100}} = ${sd}$.`, `$(${K} - ${n(mu)}) / ${sd} = ${round((K - mu) / sd, 1)}$`], { near: 0.06 });
     }],
-    [1950, 130, (r) => {
+    [1750, 130, (r) => {
       const U = int(r, 4, 7), c = int(r, Math.max(1, U - 4), U - 1), p = pick(r, [10, 20, 25, 30, 40, 50]), u = int(r, 2, 9), C = c * u + int(r, 0, u - 1), q = p / 100, terms = range(c + 1, U).map((k) => [k, choose(U, k) * q ** k * (1 - q) ** (U - k)]), a = 100 * sum(terms.map((t) => t[1])); if (a < 0.5) return null;
       return N(`A ${C} Mbps link is shared by ${U} users with no reservations. Each is active with probability ${q}, independently, and needs ${u} Mbps while active. What is the probability that the active users need more than the link has? Give a percentage to 1 decimal place.`, a, [`$${C} / ${u}$ means at most ${c} can be active at once.`, `Overload means ${c + 1 === U ? `all ${U}` : `${c + 1} or more`} are active.`, terms.map(([k, x]) => `$P(${k}) = \\binom{${U}}{${k}} ${q}^{${k}} \\times ${round(1 - q, 2)}^{${U - k}} = ${round(x, 5)}$`).join(', '), `The total is ${round(a, 1)}%.`], { unit: '%', near: 0.1 });
     }]),
@@ -136,19 +83,19 @@ function hop(r, nat) {
 const QAM = { 4: 'QPSK', 16: '16-QAM', 64: '64-QAM', 256: '256-QAM', 1024: '1024-QAM' };
 ch(4, 'Signals and the physical layer',
   sk('channel-capacity', 'Nyquist and Shannon',
-    [1300, 50, (r) => {
+    [1100, 50, (r) => {
       const B = int(r, 3, 80), k = int(r, 1, 10), M = 2 ** k, C = 2 * B * k, what = int(r, 0, 2);
       if (what === 0) return N(`A noiseless channel has a bandwidth of ${B} kHz and uses ${n(M)} signal levels. What is its maximum bit rate, in kbit/s?`, C, [`$C = 2B\\log_2 M$ and $\\log_2 ${M} = ${k}$.`, `$2 \\times ${B} \\times ${k} = ${C}$ kbit/s`], { unit: 'kbit/s' });
       if (what === 1) return N(`A noiseless channel has a bandwidth of ${B} kHz. What is the smallest number of signal levels that lets it carry ${n(C)} kbit/s?`, M, [`$C = 2B\\log_2 M$, so $\\log_2 M = ${C} / ${2 * B} = ${k}$.`, `$M = 2^{${k}} = ${M}$`], { unit: 'levels' });
       return N(`A noiseless channel uses ${n(M)} signal levels. What bandwidth, in kHz, does it need to carry ${n(C)} kbit/s?`, B, [`Each symbol carries $\\log_2 ${M} = ${k}$ bits, so it needs ${n(C / k)} thousand symbols a second.`, `Nyquist allows $2B$ symbols a second, so $B = ${n(C / k)} / 2 = ${B}$ kHz.`], { unit: 'kHz' });
     }],
-    [1500, 70, (r) => {
+    [1250, 70, (r) => {
       const B = int(r, 2, 60), k = int(r, 2, 10), C = B * k, S = 2 ** k - 1;
       if (r() < 0.45) return N(`What is the smallest signal-to-noise ratio, as a plain ratio and not in decibels, that lets a ${B} MHz channel carry ${n(C)} Mbps without errors?`, S, [`Shannon: $C = B\\log_2(1 + S/N)$, so $\\log_2(1 + S/N) = ${C}/${B} = ${k}$.`, `$1 + S/N = 2^{${k}} = ${S + 1}$, so $S/N = ${S}$.`]);
       const N0 = pick(r, [0.5, 1, 2, 3, 4, 5, 8]);
       return N(`A ${B} MHz radio channel receives ${n(S * N0)} nW of signal and ${N0} nW of noise. What is its Shannon capacity, in Mbps?`, C, [`$S/N = ${round(S * N0, 1)} / ${N0} = ${S}$`, `$C = B\\log_2(1 + S/N) = ${B} \\times \\log_2 ${S + 1}$`, `$= ${B} \\times ${k} = ${C}$ Mbps`], { unit: 'Mbps' });
     }],
-    [1850, 110, (r) => {
+    [1550, 110, (r) => {
       const dB = int(r, 8, 58), B = int(r, 2, 40), s = 10 ** (dB / 10), k = Math.floor(Math.log2(1 + s) / 2 + 1e-9), edge = (Math.log2(1 + s) / 2) % 1; if (edge < 0.08 || edge > 0.92 || k < 1) return null;
       return F(`A channel has ${B} MHz of bandwidth and a signal-to-noise ratio of ${dB} dB. The number of signal levels must be a power of two. What is the largest number whose Nyquist rate stays within the Shannon limit, and what is that Nyquist rate in Mbps?`, [['Levels', 2 ** k], ['Rate', 2 * B * k, 0, 'Mbps']], [`${dB} dB is a ratio of $10^{${dB / 10}} \\approx ${n(s, 0).replaceAll(',', '{,}')}$.`, `$2B\\log_2 M \\le B\\log_2(1 + S/N)$ means $M \\le \\sqrt{1 + S/N} \\approx ${round(Math.sqrt(1 + s), 1)}$.`, `The largest power of two is $M = ${2 ** k}$.`, `$2 \\times ${B} \\times ${k} = ${2 * B * k}$ Mbps`]);
     }]),
@@ -175,7 +122,7 @@ ch(5, 'Encoding, framing and error detection',
     [1750, 130, (r) => { const g = pick(r, [...G4, '10101', '11111']), m = `1${bits(r, int(r, 8, 10))}`; return crcAsk(m, g); }],
     [2150, 220, (r) => {
       const g = pick(r, G4), k = int(r, 6, 10), m = `1${bits(r, k - 1)}`, sent = m + crc(m, g), i = int(r, 1, sent.length), got = [...sent].map((b, j) => (j === i - 1 ? 1 - b : b)).join(''), rem = work2(got, g);
-      return N(`Frames are protected by a CRC with generator ${g}, and a good frame divides exactly. The frame ${got} arrives with exactly one bit flipped. Which bit is wrong, counting the leftmost as bit 1?`, i, [`Divide the received frame by ${g} using XOR. The remainder is ${rem}, not 0000.`, 'The remainder depends only on the error, and a single flipped bit is a power of $x$.', `Working up from the right: $x^0$ leaves 0001, $x^1$ leaves 0010, and so on, reducing by ${g} each time.`, `$x^{${sent.length - i}}$ leaves ${rem}, so the error is ${sent.length - i} places from the right.`, `That is bit ${i} of ${sent.length}. The sent frame was ${sent}.`]);
+      return N(`Frames are protected by a CRC with generator ${g}, and a good frame divides exactly. The frame ${got} arrives with exactly one bit flipped. Which bit is wrong, counting the leftmost as bit 1?`, i, [`Divide the received frame by ${g} using XOR. The remainder is ${rem}, not 0000.`, 'The remainder depends only on the error, and a single flipped bit is a power of $x$.', `Working up from the right: $x^0$ leaves 0001, $x^1$ leaves 0010, and so on, reducing by ${g} each time.`, `$x^{${sent.length - i}}$ leaves ${rem}, so the error is ${sent.length - i === 1 ? 'one place' : `${sent.length - i} places`} from the right.`, `That is bit ${i} of ${sent.length}. The sent frame was ${sent}.`]);
     }]),
   sk('internet-checksum', 'The Internet checksum',
     [1450, 90, (r) => {
@@ -234,7 +181,7 @@ ch(6, 'The link layer and media access',
     }],
     [1700, 110, (r) => {
       const [E, a] = pick(r, [[80, 0.05], [50, 0.2], [40, 0.3], [25, 0.6], [62.5, 0.12]]), L = 10 * int(r, 10, 150), R = pick(r, [10, 20, 50, 100, 1000]), t = (L * 8) / R, d = a * t * 200;
-      return N(`CSMA/CD efficiency is about $1/(1 + 5a)$, where $a$ is propagation delay divided by frame transmission time. Frames are ${n(L)} bytes, the rate is ${n(R)} Mbps and signals travel at $2 \\times 10^8$ m/s. What is the longest cable, in metres, that keeps efficiency at ${E}% or more?`, d, [`$1 + 5a = 100/${E} = ${100 / E}$, so $a = ${a}$.`, `A frame takes $${L * 8} / ${R} = ${n(t).replaceAll(',', '')}$ µs to send.`, `Propagation may take $${a} \\times ${n(t).replaceAll(',', '')} = ${n(a * t, 3).replaceAll(',', '')}$ µs.`, `At 200 m per µs that is ${n(d)} m.`], { unit: 'm', near: 0.5 });
+      return N(`CSMA/CD efficiency is about $1/(1 + 5a)$, where $a$ is propagation delay divided by frame transmission time. Frames are ${n(L)} bytes, the rate is ${n(R)} Mbps and signals travel at $2 \\times 10^8$ m/s. What is the longest cable, to the nearest metre, that keeps efficiency at ${E}% or more?`, d, [`$1 + 5a = 100/${E} = ${100 / E}$, so $a = ${a}$.`, `A frame takes $${L * 8} / ${R} = ${n(t).replaceAll(',', '')}$ µs to send.`, `Propagation may take $${a} \\times ${n(t).replaceAll(',', '')} = ${n(a * t, 3).replaceAll(',', '')}$ µs.`, `At 200 m per µs that is ${n(d)} m.`], { unit: 'm', near: 0.5 });
     }]),
   sk('random-access', 'Random access and backoff',
     [1400, 70, (r) => {
@@ -337,7 +284,7 @@ ch(10, 'WiFi and wireless LANs',
       const [a, b] = sample(r, [5, 6, 10, 12, 20, 24, 25, 40, 50, 60, 100, 120, 150, 200, 300], 2), nA = int(r, 1, 3), nB = int(r, 1, 2), each = 1 / (nA / a + nB / b);
       return F(`${nA} client${nA > 1 ? 's' : ''} at ${a} Mbps and ${nB} at ${b} Mbps download from one access point. It sends each client equal-sized frames in turn. Ignore overhead. What throughput does each client get? What percentage of the airtime goes on frames sent at ${Math.min(a, b)} Mbps? Give both to 1 decimal place.`, [['Each client', each, 0.06, 'Mbps'], ['Airtime', (100 * (a < b ? nA / a : nB / b)) * each, 0.3, '%']], ['Equal frames in turn means equal throughput, not equal time.', `Sending 1 Mbit to each client takes $${nA}/${a} + ${nB}/${b} = ${round(1 / each, 4)}$ s.`, `So each gets $1 / ${round(1 / each, 4)} = ${round(each, 1)}$ Mbps.`, `Frames at ${Math.min(a, b)} Mbps take ${round((100 * (a < b ? nA / a : nB / b)) * each, 1)}% of the time.`]);
     }],
-    [1900, 130, (r) => {
+    [1700, 130, (r) => {
       const [s, f] = sample(r, [6, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 50, 60, 80, 100, 120, 150, 200, 300], 2).sort(by((x) => x)), ns = int(r, 1, 3), nf = int(r, 1, 5); if (f < 2 * s) return null; const eq = (ns + nf) / (ns / s + nf / f), fair = (ns * s + nf * f) / (ns + nf);
       return F(`An access point serves ${ns} client${ns > 1 ? 's' : ''} at ${s} Mbps and ${nf} at ${f} Mbps, all downloading. It now sends equal-sized frames in turn. It could give every client equal airtime instead. Ignore overhead. What is the total throughput each way, in Mbps, to 1 decimal place?`, [['Equal frames', eq, 0.1], ['Equal airtime', fair, 0.1]], [`Equal frames: 1 Mbit each takes $${ns}/${s} + ${nf}/${f} = ${round(ns / s + nf / f, 4)}$ s, for ${ns + nf} Mbit.`, `That is ${round(eq, 1)} Mbps in total.`, `Equal airtime: each client gets $1/${ns + nf}$ of its own rate.`, `$(${ns} \\times ${s} + ${nf} \\times ${f}) / ${ns + nf} = ${round(fair, 1)}$ Mbps`]);
     }]));
@@ -431,19 +378,19 @@ ch(14, 'NAT: network address translation',
       return F(`A home router keeps one public port for each private address and port, whatever the destination. It gives out new ports in order, starting from ${pub}. These packets leave in order, and no entry expires. Which public port does packet ${i + 1} use? How many entries are there at the end?`, [[`Port of packet ${i + 1}`, out[i]], ['Entries', map.size]], ['The key is the private address and port together. A new destination does not need a new entry.', `Public ports for packets 1 to 6: ${out.join(', ')}.`, `Packet ${i + 1} uses ${out[i]}, and there are ${map.size} entries.`], { show: tab(['', 'Private source', 'Destination'], fl.map(([a, p, d], j) => [j + 1, `${a}:${p}`, d])) });
     }],
     [1750, 110, (r) => {
-      const X = [7, 9, 12].map((k) => `203.0.113.${k + int(r, 0, 1) * 20}`), P = [443, 3478, 5000, 9000], sent = range(1, 2).map(() => [pick(r, X), pick(r, P)]), got = range(1, 6).map(() => (r() < 0.55 ? [pick(r, sent)[0], pick(r, P)] : [pick(r, X), pick(r, P)])); if (uniq([...got.map(String)]).length < 6 || String(sent[0]) === String(sent[1])) return null;
-      const kind = pick(r, ['full', 'address', 'port']), ok = got.filter(([a, p]) => kind === 'full' || sent.some(([x, y]) => x === a && (kind === 'address' || y === p))), say = { full: 'lets in packets from anyone once the mapping exists', address: 'lets in packets only from addresses this host has sent to, from any port', port: 'lets in packets only from an address and port this host has sent to' }[kind]; if (!ok.length) return null;
+      const X = [7, 9, 12].map((k) => `203.0.113.${k + int(r, 0, 1) * 20}`), P = [443, 3478, 5000, 9000], sent = range(1, 2).map(() => [pick(r, X), pick(r, P)]), pub = 40000 + int(r, 0, 999), other = pub + int(r, 1, 9), got = range(1, 6).map(() => [...(r() < 0.55 ? [pick(r, sent)[0], pick(r, P)] : [pick(r, X), pick(r, P)]), r() < 0.3 ? other : pub]); if (uniq([...got.map(String)]).length < 6 || String(sent[0]) === String(sent[1]) || !got.some((x) => x[2] === other)) return null;
+      const kind = pick(r, ['full', 'address', 'port']), ok = got.filter(([a, p, d]) => d === pub && (kind === 'full' || sent.some(([x, y]) => x === a && (kind === 'address' || y === p)))), say = { full: 'lets in packets from anyone once the mapping exists', address: 'lets in packets only from addresses this host has sent to, from any port', port: 'lets in packets only from an address and port this host has sent to' }[kind]; if (!ok.length) return null;
       const what = (a, p) => `${a}:${p}`;
-      return N(`From one local port, a host sends packets to ${what(...sent[0])} and ${what(...sent[1])}. Its NAT uses one public port for both, and ${say}. The six packets below then arrive at that public port. How many reach the host?`, ok.length, [`Contacted so far: ${what(...sent[0])} and ${what(...sent[1])}.`, kind === 'full' ? 'This NAT does not filter by source, so everything sent to the open port gets in.' : kind === 'address' ? 'Compare the address only, and ignore the port.' : 'Both the address and the port must match.', `Let in: ${ok.map((x) => what(...x)).join(', ')}.`, `So ${ok.length}.`], { show: code(got.map((x) => what(...x))), data: { kind, sent, got } });
+      return N(`From one local port, a host sends packets to ${what(...sent[0])} and ${what(...sent[1])}. Its NAT maps that local port to public port ${pub} for both, and ${say}. Six packets then arrive at the NAT, shown as source, then the public port they are sent to. How many reach the host?`, ok.length, [`Only port ${pub} has a mapping. A packet to ${other} matches nothing and is dropped, whatever the filter.`, kind === 'full' ? 'This NAT does not filter by source, so everything sent to the open port gets in.' : kind === 'address' ? 'Compare the address only, and ignore the port.' : 'Both the address and the port must match.', `Let in: ${ok.map((x) => what(...x)).join(', ')}.`, `So ${ok.length}.`], { show: code(got.map((x) => `${what(...x)} -> ${x[2]}`)), data: { kind, sent, got } });
     }]),
   sk('nat-capacity', 'Running out of ports',
-    [1500, 75, (r) => {
+    [1250, 75, (r) => {
       const ips = int(r, 2, 64), b = pick(r, [250, 256, 400, 500, 512, 600, 800, 1000, 1024, 1500, 2000, 2048, 3000, 4000]), use = 64512, per = Math.floor(use / b), subs = per * ips;
       const homes = subs * int(r, 1, 3) + int(r, 1, subs - 1);
       return r() < 0.5 ? N(`A carrier NAT has ${ips} public addresses. Each offers ports 1024 to 65535, handed to customers in fixed blocks of ${n(b)} ports. A block can't be split between two addresses. How many customers can it serve?`, subs, ['Each address has $65536 - 1024 = 64512$ usable ports.', `$64512 / ${b} = ${round(use / b, 2)}$, so ${per} whole blocks an address.`, `$${per} \\times ${ips} = ${n(subs).replaceAll(',', '')}$ customers.`], { unit: 'customers' })
         : N(`A carrier NAT hands each customer a fixed block of ${n(b)} ports. Each public address offers ports 1024 to 65535, and a block can't be split between two addresses. How many public addresses are needed for ${n(homes)} customers?`, Math.ceil(homes / per), ['Each address has $65536 - 1024 = 64512$ usable ports.', `That is $64512 / ${b}$, or ${per} whole blocks.`, `$${homes} / ${per} = ${round(homes / per, 2)}$, so ${n(Math.ceil(homes / per))} addresses.`], { unit: 'addresses' });
     }],
-    [1700, 90, (r) => {
+    [1450, 90, (r) => {
       const ips = int(r, 1, 6), ports = 1000 * int(r, 20, 60), life = pick(r, [2, 5, 8, 10, 20]), idle = pick(r, [30, 40, 60, 90, 120, 240]), a = Math.floor((ips * ports) / (life + idle)), one = r() < 0.5;
       return one ? N(`${ips === 1 ? 'A NAT with one public address' : `A NAT with ${ips} public addresses`} offers ${n(ports)} ports ${ips > 1 ? 'on each' : 'in all'}. Every connection goes to the same server address and port, so none can share a port. A connection lasts ${life} s on average, and its entry stays for ${idle} s more. What is the highest steady rate of new connections, in whole connections a second?`, a, [`Each connection holds a port for $${life} + ${idle} = ${life + idle}$ s.`, `Ports in use = rate × time held, so rate = $${ips * ports} / ${life + idle}$.`, `That is ${round((ips * ports) / (life + idle), 1)}, so ${n(a)} whole connections a second.`], { unit: 'a second' })
         : N(`Clients open ${n(a)} new connections a second through a NAT, all to one server address and port, so none can share a port. A connection lasts ${life} s on average, and its entry stays for ${idle} s more. Each public address offers ${n(ports)} ports. How many public addresses are needed on average load?`, Math.ceil((a * (life + idle)) / ports), [`Each connection holds a port for ${life + idle} s.`, `Ports in use: $${a} \\times ${life + idle} = ${a * (life + idle)}$.`, `$${a * (life + idle)} / ${ports} = ${round((a * (life + idle)) / ports, 2)}$, so ${Math.ceil((a * (life + idle)) / ports)}.`], { unit: 'addresses' });
@@ -451,20 +398,20 @@ ch(14, 'NAT: network address translation',
 
 ch(15, 'ICMP and diagnostics',
   sk('traceroute', 'Reading traceroute',
-    [1500, 80, (r) => {
+    [1250, 80, (r) => {
       const h = int(r, 7, 14), silent = sample(r, range(2, h - 1), int(r, 1, 4)).sort(by((x) => x)), q = pick(r, [2, 3, 3, 5]), w = pick(r, [1, 2, 3, 5]), stop = r() < 0.4, cap = 30, a = stop ? (cap - h + 1 + silent.length) * q * w : silent.length * q * w;
       return N(`Traceroute sends ${q} probes for each TTL, one at a time, and waits ${w} s for a reply before giving up on a probe. The destination is ${h} hops away. Routers at hop${silent.length > 1 ? 's' : ''} ${list(silent)} never answer${stop ? `, and nor does the destination. It gives up after TTL ${cap}` : '. All the others do'}. How many seconds does it spend waiting for probes that time out?`, a, [stop ? `Silent TTLs: ${silent.length} router${silent.length > 1 ? 's' : ''}, plus every TTL from ${h} to ${cap}, which all reach the silent destination.` : `Only the ${silent.length} silent hop${silent.length > 1 ? 's' : ''} cost${silent.length > 1 ? '' : 's'} time.`, ...(stop ? [`That is $${silent.length} + ${cap - h + 1} = ${silent.length + cap - h + 1}$ TTLs.`] : []), `Each costs $${q} \\times ${w} = ${q * w}$ s, so ${a} s in all.`], { unit: 's' });
     }],
-    [1750, 110, (r) => {
+    [1500, 110, (r) => {
       const pre = int(r, 1, 4), L = int(r, 2, 4), t = int(r, 20, 255), names = range(1, pre).map((i) => `R${i}`), loop = range(1, L).map((i) => `R${pre + i}`), at = (k) => (k <= pre ? names[k - 1] : loop[(k - pre - 1) % L]), a = at(t), R0 = loop[0], hits = range(1, t).filter((k) => at(k) === R0).length;
       return F(`A faulty route makes packets go ${[...names, ...loop].join(' to ')}, then back to ${R0} and round again for ever. A packet leaves the host with TTL ${t}. Each router takes 1 off the TTL and drops the packet if that leaves 0. Which router drops it, and how many times does it arrive at ${R0}? Give the router's number.`, [['Router number', +a.slice(1)], [`Arrivals at ${R0}`, hits]], [`The packet is dropped at its ${t}th arrival at a router.`.replace(/(\d+)th/, (_, d) => `${d}${/1[123]$/.test(d) ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[d % 10] || 'th'}`), `${pre} arrival${pre > 1 ? 's are' : ' is'} before the loop, leaving ${t - pre} inside it.`, `$${t - pre} = ${Math.floor((t - pre - 1) / L)} \\times ${L} + ${((t - pre - 1) % L) + 1}$, so it dies at router ${((t - pre - 1) % L) + 1} of the loop, ${a}.`, `It reaches ${R0} on every lap: ${hits} times.`]);
     }]),
   sk('path-mtu', 'Finding the path MTU',
-    [1450, 70, (r) => {
+    [1200, 70, (r) => {
       const m = range(1, 4).map(() => pick(r, [1280, 1400, 1420, 1450, 1454, 1476, 1492, 1500, 1500, 4000, 9000, int(r, 1300, 1499)])), v = pick(r, [4, 6]), lo = Math.min(...m), h = v === 4 ? 20 : 40;
       return F(`Four links on a path have MTUs of ${m.map((x) => n(x)).join(', ')} bytes. What is the largest number of data bytes a ping can carry over IPv${v} without fragmenting? What is the largest TCP segment payload, with no options? An ICMP echo header is 8 bytes.`, [['Ping data', lo - h - 8], ['TCP payload', lo - h - 20]], [`The path MTU is the smallest: ${n(lo)}.`, `Ping: $${lo} - ${h} - 8 = ${lo - h - 8}$.`, `TCP: $${lo} - ${h} - 20 = ${lo - h - 20}$.`]);
     }],
-    [1700, 100, (r) => {
+    [1450, 100, (r) => {
       const m = [pick(r, [1500, 9000]), ...range(1, 5).map(() => pick(r, [1280, 1400, 1420, 1450, 1476, 1492, 1500, 1500, 4000, 9000]))]; let s = m[0]; const said = []; m.forEach((x) => { if (x < s) { s = x; said.push(x); } }); if (said.length < 1) return null; const sent = (at) => { let c = 0, z = m[0]; for (;;) { const i = m.findIndex((x) => x < z); if (i < 0) return c + m.length; c += i; z = m[i]; } }, w = sent();
       return F(`The links on a path have MTUs ${m.join(', ')}, in order. The sender sets Don't Fragment and starts at its own link's MTU. A router that can't forward a packet reports the next link's MTU, and the sender retries at that size. How many errors come back? How many links do all the tries cross in total, ignoring errors?`, [['Errors', said.length], ['Link crossings', w]], [`Each try is stopped by the first link smaller than the packet.`, `Sizes tried: ${[m[0], ...said].map((x) => n(x)).join(', ')}, so ${said.length} error${said.length > 1 ? 's' : ''}.`, `Links crossed on each try: ${(() => { const o = []; let z = m[0]; for (;;) { const i = m.findIndex((x) => x < z); if (i < 0) { o.push(m.length); return o.join(' + '); } o.push(i); z = m[i]; } })()} = ${w}.`]);
     }]));
@@ -485,7 +432,7 @@ ch(16, 'Routing: finding paths through a graph',
       const g = mesh(r, 6, int(r, 7, 9), (q) => int(q, 1, 15)), p = paths(g.ids, g.edges, 'A'), to = 'F'; if (p.ways[to] > 1) return null; const w = route(p, to); if (w.length < 4) return null;
       return T('Routers flood their link costs and each runs Dijkstra. What is the cost of the cheapest path from A to F, and what is that path?', `${p.d[to]} ${w.join('')}`, 'like 14 ABDF', [`Distances from A settle in the order ${p.order.map((x) => `${x} (${p.d[x]})`).join(', ')}.`, `Trace back from F: it was reached from ${w.at(-2)}, which was reached from ${w.at(-3)}.`, `Path ${w.join('')}, cost ${p.d[to]}.`], { show: drawn(g.ids, g.edges) });
     }],
-    [1950, 160, (r) => {
+    [1750, 160, (r) => {
       const g = mesh(r, 6, int(r, 8, 9), (q) => int(q, 1, 15)), p = paths(g.ids, g.edges, 'A'); if (p.ways.F > 1) return null; const w = route(p, 'F'), i = int(r, 0, w.length - 2), cutE = [w[i], w[i + 1]].sort(), e2 = g.edges.filter((e) => e[0] !== cutE[0] || e[1] !== cutE[1]), q = paths(g.ids, e2, 'A'); if (!Number.isFinite(q.d.F) || q.ways.F > 1) return null; const v = route(q, 'F'), same = g.ids.filter((x) => q.d[x] === p.d[x]).length;
       return F(`Every router runs Dijkstra on this network. Then the link ${cutE.join('')} fails and all of them recompute. By how much does the cost of the cheapest path from A to F rise? To how many of the other five routers does A's distance change?`, [['Cost rises by', q.d.F - p.d.F], ['Distances changed', 6 - same]], [`Before: ${w.join('')} costs ${p.d.F}, and it uses ${cutE.join('')}.`, `After: ${v.join('')} costs ${q.d.F}, a rise of ${q.d.F - p.d.F}.`, `Distances from A before: ${g.ids.slice(1).map((x) => `${x} ${p.d[x]}`).join(', ')}.`, `After: ${g.ids.slice(1).map((x) => `${x} ${Number.isFinite(q.d[x]) ? q.d[x] : 'unreachable'}`).join(', ')}.`], { show: drawn(g.ids, g.edges) });
     }]));
@@ -493,7 +440,7 @@ ch(16, 'Routing: finding paths through a graph',
 ch(17, 'Interior routing: RIP and OSPF',
   sk('ospf-cost', 'Link costs from bandwidth',
     [1500, 80, (r) => {
-      const ref = pick(r, [100, 1000, 10000, 100000]), bw = [10, 25, 50, 100, 200, 400, 1000, 2500, 10000, 40000, 100000], cost = (b) => Math.max(1, Math.floor(ref / b)), p = range(1, 3).map((i) => sample(r, bw.filter((b) => ref / b <= 1000 && ref / b >= 0.05), Math.min(4, 1 + i))), t = p.map((l) => sum(l.map(cost))), m = Math.min(...t); if (t.filter((x) => x === m).length > 1 || p.some((l) => l.length < 2)) return null; const s = (l) => l.map((b) => (b >= 1000 ? `${b / 1000}G` : `${b}M`)).join(', ');
+      const ref = pick(r, [100, 1000, 10000, 100000]), bw = [10, 25, 50, 100, 200, 400, 1000, 2500, 10000, 40000, 100000], cost = (b) => Math.max(1, Math.floor(ref / b)), p = shuffle(r, range(1, 3).map((i) => sample(r, bw.filter((b) => ref / b <= 1000 && ref / b >= 0.05), Math.min(4, 1 + i)))), t = p.map((l) => sum(l.map(cost))), m = Math.min(...t); if (t.filter((x) => x === m).length > 1 || p.some((l) => l.length < 2)) return null; const s = (l) => l.map((b) => (b >= 1000 ? `${b / 1000}G` : `${b}M`)).join(', ');
       return F(`OSPF sets each link's cost to ${n(ref)} Mbps divided by the link's bandwidth, dropping any fraction, but never below 1. Three routes to one network cross links of the bandwidths shown. Which route is used, and at what cost?`, [['Route', t.indexOf(m) + 1], ['Cost', m]], [`Costs add along the route. Any link of ${n(ref)} Mbps or faster costs 1.`, ...p.map((l, i) => `Route ${i + 1}: $${l.map(cost).join(' + ')} = ${t[i]}$.`), `Route ${t.indexOf(m) + 1} wins with ${m}.`], { show: tab(['Route', 'Links in order'], p.map((l, i) => [i + 1, s(l)])) });
     }],
     [1700, 110, (r) => {
@@ -641,11 +588,11 @@ ch(23, 'TCP congestion control',
       const w = pick(r, [1, 2, 3, 4, 10]), th = int(r, 12, 70), k = int(r, 6, 16), { c } = reno(w, th, k); if (c.at(-1) <= th + 1) return null;
       return N(`A TCP Reno sender starts with a congestion window of ${w} segment${w > 1 ? 's' : ''} and a slow start threshold of ${th}. Nothing is lost. The window doubles each round trip but stops at the threshold, then grows by 1 each round trip. What is the window in round ${k}, counting the start as round 1?`, c.at(-1), [`Slow start: ${c.slice(0, c.indexOf(th) + 1).join(', ')}.`, `It reaches ${th} in round ${c.indexOf(th) + 1}.`, `Then it adds 1 for each of the next ${k - c.indexOf(th) - 1} rounds: $${th} + ${k - c.indexOf(th) - 1} = ${c.at(-1)}$.`], { unit: 'segments' });
     }],
-    [1800, 140, (r) => {
+    [1650, 140, (r) => {
       const w = pick(r, [1, 2, 4, 10]), th = int(r, 10, 40), a = int(r, 5, 8), b = a + int(r, 3, 6), k = b + int(r, 3, 6), ev = { [a]: pick(r, ['dup', 'time']), [b]: pick(r, ['dup', 'time']) }, { c, t } = reno(w, th, k, ev); if (ev[a] === ev[b] && r() < 0.5 || c[a - 1] < 4 || c[b - 1] < 4) return null;
       return F(`TCP Reno starts round 1 with window ${w} and threshold ${th}. The window doubles each round up to the threshold, then adds 1. Round ${a} ends in ${say(ev[a])}, round ${b} in ${say(ev[b])}. Each sets the threshold to half the window, rounded down. The window becomes that, or 1 after a timeout. What are both in round ${k}?`, [['Window', c.at(-1)], ['Threshold', t.at(-1)]], [`Rounds 1 to ${a}: ${c.slice(0, a).join(', ')}.`, `After ${say(ev[a])} the threshold is ${t[a]}. Rounds ${a + 1} to ${b}: ${c.slice(a, b).join(', ')}.`, `After ${say(ev[b])} the threshold is ${t[b]}. Rounds ${b + 1} to ${k}: ${c.slice(b).join(', ')}.`, `Window ${c.at(-1)}, threshold ${t.at(-1)}.`]);
     }],
-    [2000, 170, (r) => {
+    [1800, 170, (r) => {
       const w = pick(r, [1, 2, 4, 10]), th = int(r, 8, 40), l = int(r, 4, 9), kind = pick(r, ['dup', 'time']), S = int(r, 90, 420), { c } = reno(w, th, 60, { [l]: kind }); let k = 0, s = 0; while (s < S) s += c[k++]; if (k <= l + 1 || k > l + 10) return null;
       return F(`TCP Reno has ${S} segments to send. Round 1 has window ${w} and threshold ${th}. It sends a full window each round. The window doubles up to the threshold, then adds 1. After round ${l}, ${kind === 'dup' ? 'three duplicate ACKs set threshold and window to half the window' : 'a timeout sets the threshold to half the window and the window to 1'}, rounding down. Ignore resends. Which round is the last, and how many segments go in it?`, [['Round', k], ['Segments', S - (s - c[k - 1])]], [`Windows by round: ${c.slice(0, k).join(', ')}.`, `The first ${k - 1} rounds carry ${s - c[k - 1]} segments.`, `That leaves $${S} - ${s - c[k - 1]} = ${S - (s - c[k - 1])}$, which fit in round ${k}'s window of ${c[k - 1]}.`]);
     }]),
@@ -663,11 +610,11 @@ function say(e) { return e === 'dup' ? 'three duplicate ACKs' : 'a timeout'; }
 const SET = [['TCP with TLS 1.2', 3], ['TCP with TLS 1.3', 2], ['QUIC, first visit', 1], ['QUIC with 0-RTT data', 0]];
 ch(24, 'QUIC and modern transport',
   sk('quic-setup', 'Round trips before the answer',
-    [1400, 65, (r) => {
+    [1100, 65, (r) => {
       const [i, j] = sample(r, [0, 1, 2, 3], 2).sort(), R = int(r, 8, 240), srv = int(r, 5, 90), R2 = int(r, 8, 240), k = int(r, 1, 9), a = (SET[i][1] - SET[j][1]) * R;
       return F(`The round trip to a server is ${R} ms, and it takes ${srv} ms to prepare each answer. A client that has already looked up the name sends one request. How many milliseconds after it starts does the first byte of the answer arrive with ${SET[i][0]}? And with ${SET[j][0]}?`, [[SET[i][0], (SET[i][1] + 1) * R + srv, 0, 'ms'], [SET[j][0], (SET[j][1] + 1) * R + srv, 0, 'ms']], ['TCP takes 1 round trip to connect. TLS 1.2 adds 2 more and TLS 1.3 adds 1.', 'QUIC joins the two in 1 round trip. With 0-RTT the request travels in the first packet.', 'The request and answer then take 1 round trip plus the server time.', ...[i, j].map((q) => `${SET[q][0]}: $${SET[q][1] + 1} \\times ${R} + ${srv} = ${(SET[q][1] + 1) * R + srv}$ ms.`)]);
     }],
-    [1650, 100, (r) => {
+    [1350, 100, (r) => {
       const R = 10 * int(r, 2, 25), z = 5 * int(r, 2, 12), o = 5 * int(r, 2, 12), t = 100 - z - o; if (t < 5) return null; const m = (z * 1 + o * 2 + t * 3) / 100;
       return N(`A site is ${R} ms away, there and back. Of its visits, ${z}% use QUIC with 0-RTT data, ${o}% open a new QUIC connection, and the rest use TCP with TLS 1.3. Ignoring server time and name lookup, what is the average time in ms until the first byte of the answer?`, m * R, ['Counting the request itself: 0-RTT takes 1 round trip, new QUIC 2, and TCP with TLS 1.3 takes 3.', `The rest is ${t}%.`, `Average: $${z / 100} \\times 1 + ${o / 100} \\times 2 + ${t / 100} \\times 3 = ${round(m, 2)}$ round trips.`, `$${round(m, 2)} \\times ${R} = ${round(m * R, 1)}$ ms`], { unit: 'ms', near: 0.05 });
     }]),
@@ -687,7 +634,7 @@ ch(25, 'DNS: the internet’s phone book',
   sk('dns-cache', 'Caching and TTLs',
     [1500, 80, (r) => {
       const g = int(r, 2, 90), T0 = pick(r, [30, 60, 120, 300, 600, 900]), h = int(r, 2, 24), hold = Math.ceil(T0 / g); if (T0 < 2 * g) return null; const a = Math.ceil((h * 3600) / (hold * g));
-      return N(`A resolver starts with an empty cache. It is asked for one name every ${g} s for ${h} hours, first at time 0. The record's TTL is ${T0} s, and an entry that has been held for ${T0} s or more is no longer used. How many times does the resolver have to ask upstream? Ignore lookup time.`, a, [`After a lookup, later questions are answered from cache while the entry is under ${T0} s old.`, `Questions come at multiples of ${g} s. The first at ${T0} s or later is at $${hold} \\times ${g} = ${hold * g}$ s.`, `So it asks upstream every ${hold * g} s${hold * g === T0 ? '' : `, not every ${T0} s`}.`, `$${h * 3600} / ${hold * g} = ${round((h * 3600) / (hold * g), 2)}$, so ${n(a)} times, counting time 0.`]);
+      return N(`A resolver starts with an empty cache. It is asked for one name every ${g} s for ${h} hours: first at time 0, and for the last time just before the ${h}-hour mark. The record's TTL is ${T0} s, and an entry that has been held for ${T0} s or more is no longer used. How many times does the resolver have to ask upstream? Ignore lookup time.`, a, [`After a lookup, later questions are answered from cache while the entry is under ${T0} s old.`, `Questions come at multiples of ${g} s. The first at ${T0} s or later is at $${hold} \\times ${g} = ${hold * g}$ s.`, `So it asks upstream every ${hold * g} s${hold * g === T0 ? '' : `, not every ${T0} s`}.`, `$${h * 3600} / ${hold * g} = ${round((h * 3600) / (hold * g), 2)}$, so ${n(a)} times, counting time 0.`]);
     }],
     [1750, 120, (r) => {
       const a = pick(r, [60, 120, 300, 600]), b = pick(r, [20, 30, 60, 90]), q = sample(r, range(1, Math.floor((a * 1.6) / 5)), 6).map((x) => x * 5).sort(by((x) => x)); q.unshift(0); let ca = -1, cb = -1, up = 0, hit = 0; const log = q.map((t) => { let k = 0; if (t >= ca) { ca = t + a; k++; } if (t >= cb) { cb = t + b; k++; } up += k; if (!k) hit++; return k; }); if (!hit || q.length - hit < 3 || !log.includes(1)) return null;
@@ -712,18 +659,18 @@ ch(25, 'DNS: the internet’s phone book',
 const clock = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 ch(26, 'DHCP and network configuration',
   sk('dhcp-timers', 'Renewing a lease',
-    [1400, 65, (r) => {
+    [1150, 65, (r) => {
       const L = pick(r, [1, 2, 4, 6, 8, 10, 12, 16, 20, 24]) * 60, s = int(r, 0, 287) * 5, q = int(r, 0, 2), f = [0.5, 0.875, 1][q]; if ((L * f) % 1) return null; const a = s + L * f;
       return T(`A host gets a ${L / 60}-hour DHCP lease at ${clock(s)}, with the usual timers: T1 at 50% of the lease and T2 at 87.5%. The DHCP server then goes down for good. At what time does the host ${['first try to renew', 'start asking any server, by broadcast', 'have to stop using the address'][q]}? Use the 24-hour clock.`, clock(a), 'like 09:05', [q === 0 ? 'Renewal starts at T1, half way through.' : q === 1 ? 'Broadcast rebinding starts at T2, after seven eighths of the lease.' : 'It may use the address until the lease runs out.', `That is ${n(L * f)} minutes, or ${Math.floor((L * f) / 60)} h ${n((L * f) % 60)} min, after ${clock(s)}.`, `${clock(a)}${a >= 1440 ? ' the next day' : ''}`]);
     }],
-    [1750, 120, (r) => {
+    [1450, 120, (r) => {
       const L = 8 * int(r, 1, 21) * 60, T1 = L / 2, T2 = (7 * L) / 8, back = Math.round(T1 + ((T2 - T1) * int(r, 5, 96)) / 100), tries = [T1]; while (T2 - tries.at(-1) > 2) tries.push(tries.at(-1) + (T2 - tries.at(-1)) / 2); const hit = tries.find((x) => x >= back); if (hit === undefined || hit % 1 || tries.indexOf(hit) < 1 || tries.indexOf(hit) > 5) return null; const i = tries.indexOf(hit);
       return F(`A host has a ${L / 60}-hour DHCP lease. Its server goes down soon after, and comes back ${n(back)} minutes after the lease began. The host first tries to renew at 50% of the lease. After each failure it waits half the time left until 87.5% of the lease, then tries again. How many tries fail, and how many minutes into the lease does it succeed?`, [['Failed tries', i], ['Minutes', hit, 0, 'min']], [`The first try is at ${n(T1)} minutes. The 87.5% point is ${n(T2)} minutes.`, `The gap is ${n(T2 - T1)}, and each wait is half of what is left.`, `Tries at ${tries.slice(0, i + 1).map((x) => n(x)).join(', ')} minutes.`, `The first at or after ${n(back)} is ${n(hit)}, after ${i} failure${i > 1 ? 's' : ''}.`]);
     }]),
   sk('dhcp-pool', 'Sizing the pool',
     [1550, 80, (r) => {
       const p = int(r, 21, 26), res = int(r, 1, 20), pool = size(p) - 2 - res, per = int(r, 5, 200), a = pool / per; if (a < 0.4 || a > 72) return null; const stay = int(r, 5, 90);
-      if (r() < 0.5) return N(`A café WiFi gives out addresses from a /${p}, less the network and broadcast addresses and ${res} fixed ones. About ${per} new devices join each hour. They stay about ${stay} minutes and never release their address. What is the longest lease, in hours, that doesn't run out of addresses on average? Give 1 decimal place.`, a, [`The pool is $${size(p)} - 2 - ${res} = ${pool}$ addresses.`, 'Nobody releases, so an address is tied up for the whole lease, however short the visit.', `Addresses in use = arrivals per hour × lease, so the lease is $${pool} / ${per} = ${round(a, 1)}$ hours.`], { unit: 'hours', near: 0.06 });
+      if (r() < 0.5) return N(`A café WiFi gives out addresses from a /${p}, less the network and broadcast addresses and ${res} fixed ones. About ${per} new devices join each hour. They stay about ${stay} minutes and never release their address. What is the longest lease, in hours, that doesn't run out of addresses on average? Round down to 1 decimal place.`, Math.floor((10 * pool) / per) / 10, [`The pool is $${size(p)} - 2 - ${res} = ${pool}$ addresses.`, 'Nobody releases, so an address is tied up for the whole lease, however short the visit.', `Addresses in use = arrivals per hour × lease, so the lease is at most $${pool} / ${per} = ${round(a, 3)}$ hours.`, `Rounding up would run out, so round down: ${Math.floor((10 * pool) / per) / 10} hours.`], { unit: 'hours' });
       const lease = pick(r, [1, 2, 4, 6, 8, 12, 24]), use = per * lease + res + 2, q = 32 - Math.ceil(Math.log2(use)); if (q < 17) return null;
       return N(`About ${per} new devices join a café's WiFi each hour. They stay about ${stay} minutes and never release their address. Leases last ${lease} hour${lease > 1 ? 's' : ''}. The subnet also needs ${res} fixed addresses, a network address and a broadcast address. What is the longest prefix, as a number after the slash, that is big enough on average?`, q, ['Nobody releases, so an address is tied up for the whole lease, however short the visit.', `In use on average: $${per} \\times ${lease} = ${per * lease}$.`, `With the ${res + 2} others that is ${n(use)}.`, `$2^{${32 - q}} = ${size(q)}$ is the first power of two that is big enough: /${q}.`]);
     }]));
@@ -764,7 +711,7 @@ ch(28, 'HTTP/2 and HTTP/3',
       const s = range(1, 3).map(() => int(r, 2, 16)); if (uniq(s).length < 3) return null; const left = [...s], end = []; let t = 0; while (left.some(Boolean)) left.forEach((x, i) => { if (x) { t++; left[i]--; if (!left[i]) end[i] = t; } }); const f = s.map((_, i) => sum(s.slice(0, i + 1)));
       return F(`Responses A, B and C are ${list(s)} frames long, and one frame takes 1 ms to send. HTTP/2 sends one frame of each unfinished response in turn, starting with A. At what time in ms does each response finish?`, [['A', end[0]], ['B', end[1]], ['C', end[2]]], [`While all three are unfinished, a round takes 3 ms.`, ...[0, 1, 2].map((i) => i).sort(by((i) => s[i])).map((i) => `${AZ[i]} ends in round ${s[i]}. By then ${AZ[i]} has sent ${s[i]}${[0, 1, 2].filter((j) => j !== i).map((j) => ` and ${AZ[j]} ${Math.min(s[j], j < i ? s[i] : s[i] - 1)}`).join('')}: ${end[i]} ms.`)]);
     }],
-    [1900, 140, (r) => {
+    [1700, 140, (r) => {
       const k = int(r, 9, 14), st = range(1, k).map(() => pick(r, 'ABC')), i = int(r, 2, 5), late = k + int(r, 3, 12), lost = st[i - 1]; const hold3 = st.filter((x, j) => j >= i && x === lost).length, q = pick(r, [...'ABC'].filter((x) => x !== lost && st.includes(x))); if (!q || uniq(st).length < 3) return null; const lastQ = st.lastIndexOf(q) + 1; if (lastQ < i) return null; const lastL = st.lastIndexOf(lost) + 1; if (lastL <= i) return null;
       return F(`Packets carry one frame each and arrive 1 ms apart, the first at 1 ms. Their streams, in order, are ${st.join(' ')}. Packet ${i} is lost, and its replacement arrives at ${late} ms. When is stream ${q} complete at the application over HTTP/2 on TCP? Over HTTP/3 on QUIC? With HTTP/3, how many packets wait for the replacement?`, [['HTTP/2', late, 0, 'ms'], ['HTTP/3', lastQ, 0, 'ms'], ['Packets held', hold3]], [`TCP delivers bytes strictly in order, so everything after packet ${i} waits until ${late} ms, whichever stream it is on.`, `QUIC keeps order only within a stream. Packet ${i} belongs to ${lost}, so ${q} is not held up.`, `The last frame of ${q} is packet ${lastQ}, at ${lastQ} ms.`, `Only later packets of stream ${lost} wait: ${hold3}.`]);
     }]));
@@ -816,8 +763,8 @@ ch(30, 'Email: SMTP, IMAP and POP3',
       return F(`A ${n(b)}-byte file is attached to an email in base64. Every 3 bytes become 4 characters, and the end is padded with = signs. Lines hold 76 characters and every line, including the last, ends with CRLF. How many = signs are there, and how many bytes does the attachment take?`, [['Padding signs', pad], ['Total', c + 2 * l, 0, 'bytes']], [`$${b} / 3 = ${round(b / 3, 2)}$, so ${Math.ceil(b / 3)} groups and ${c} characters.`, `The last group holds ${b % 3 || 3} byte${b % 3 === 1 ? '' : 's'}, so ${pad} = sign${pad === 1 ? '' : 's'}.`, `$${c} / 76$ needs ${l} lines, each with 2 more bytes.`, `$${c} + 2 \\times ${l} = ${c + 2 * l}$ bytes`]);
     }],
     [1650, 90, (r) => {
-      const M = int(r, 5, 50), t = pick(r, [0, 20, 50, 100, 200, 300, 500]), k = int(r, 1, 6), a = ((M * 1000 - t) * (76 / 78) * 0.75) / k / 1000, near = Math.max(0.006, a * 0.004);
-      return N(`A mail server accepts messages of up to ${M} MB (1 MB = 1,000,000 bytes), as sent. The text and headers take ${t ? `${t} kB` : 'almost nothing'}. You attach ${k === 1 ? 'one file' : `${k} files of equal size`} in base64, with a CRLF after every 76 characters. What is the largest size ${k === 1 ? 'the file' : 'each file'} can be, in MB, to 2 decimal places?`, a, [`The attachments may take $${M} - ${t / 1000} = ${M - t / 1000}$ MB as sent.`, 'Of every 78 bytes sent, 76 are base64 characters, and 4 characters carry 3 bytes.', `So the useful share is $\\tfrac{76}{78} \\times \\tfrac34 = 0.7308$.`, `$${M - t / 1000} \\times 0.7308${k > 1 ? ` / ${k}` : ''} = ${round(a, 2)}$ MB`], { unit: 'MB', near });
+      const M = int(r, 5, 50), t = pick(r, [0, 20, 50, 100, 200, 300, 500]), k = int(r, 1, 6), room = Math.floor((M * 1e6 - t * 1000) / k), enc = (x) => { const c = 4 * Math.ceil(x / 3); return c + 2 * Math.ceil(c / 76); }; let b = Math.floor(room * (76 / 78) * 0.75) + 8; while (enc(b) > room) b--; if (b % 10000 < 300 || b % 10000 > 9700) return null; const a = Math.floor(b / 1e4) / 100;
+      return N(`A mail server accepts messages of up to ${M} MB (1 MB = 1,000,000 bytes), as sent. The text and headers take ${t ? `${t} kB` : 'almost nothing'}. You attach ${k === 1 ? 'one file' : `${k} files of equal size`} in base64, with a CRLF after every 76 characters. What is the largest size ${k === 1 ? 'the file' : 'each file'} can be, in MB, rounded down to 2 decimal places?`, a, [`The attachments may take $${M} - ${t / 1000} = ${M - t / 1000}$ MB as sent.`, 'Of every 78 bytes sent, 76 are base64 characters, and 4 characters carry 3 bytes.', `So the useful share is $\\tfrac{76}{78} \\times \\tfrac34 = 0.73077$. Keep five figures, or the second decimal can come out wrong.`, `$${M - t / 1000} \\times 0.73077${k > 1 ? ` / ${k}` : ''} = ${round(b / 1e6, 4)}$ MB at most.`, `Rounding up would not fit, so round down: ${a} MB.`], { unit: 'MB' });
     }]),
   sk('mx-order', 'Where the mail goes next',
     [1450, 80, (r) => {
@@ -865,11 +812,11 @@ ch(32, 'Congestion, queues and bufferbloat',
       return F(`An M/M/1 link serves ${n(mu)} packets a second on average and ${n(lam)} arrive. How long does a packet spend there on average, in ms? By what percentage can arrivals grow before that time becomes ${k} times as long? Give the percentage to 1 decimal place.`, [['Time', W, 0.006, 'ms'], ['Growth', 100 * (g / rho - 1), 0.1, '%']], [`$W = 1/(${mu} - ${lam}) = 1/${1000 / W}$ s $= ${W}$ ms.`, `For ${k} times as long, $\\mu - \\lambda$ must shrink to $${1000 / W} / ${k} = ${round(1000 / W / k, 2)}$.`, `Then $\\lambda = ${round(mu - 1000 / W / k, 1)}$.`, `That is ${round(100 * (g / rho - 1), 1)}% more than ${n(lam)}.`]);
     }]),
   sk('bufferbloat', 'Buffers and delay',
-    [1450, 70, (r) => {
+    [1200, 70, (r) => {
       const R = pick(r, [1, 2, 4, 5, 8, 10, 16, 20]), KiB = r() < 0.5, B = pick(r, [64, 100, 128, 200, 250, 256, 500, 512, 1000, 1024]), idle = int(r, 8, 60), bits = B * (KiB ? 1024 : 1000) * 8, q = bits / (R * 1000), f = int(r, 50, 100); if (q > 5000) return null; const a = idle + (q * f) / 100;
       return N(`A home router has a ${n(B)} ${KiB ? 'KiB buffer (1 KiB = 1,024 bytes)' : 'kB buffer (1 kB = 1,000 bytes)'} in front of a ${R} Mbps uplink. A ping takes ${idle} ms when the line is idle. During an upload the buffer stays ${f === 100 ? 'full' : `${f}% full`}. What does the ping take now, to the nearest ms?`, a, [`Queued: $${round((bits * f) / 100, 0)}$ bits.`, `At ${R} Mbps that takes $${n((q * f) / 100, 1).replaceAll(',', '')}$ ms to drain, and the ping waits behind it.`, `$${idle} + ${round((q * f) / 100, 1)} = ${round(a, 0)}$ ms`], { unit: 'ms', near: Math.max(0.6, a / 200) });
     }],
-    [1700, 100, (r) => {
+    [1450, 100, (r) => {
       const C = pick(r, [1, 2, 10, 20, 40, 100, 200, 400]), rtt = 10 * int(r, 1, 25), m = int(r, 10, 300), N0 = m * m, full = (C * 1e9 * rtt) / 1000 / 8 / 1e6, a = full / m, ms = rtt / m; if (a < 0.05) return null;
       return F(`A ${C} Gbps core link carries ${n(N0)} long TCP flows that are out of step, with a round trip of ${rtt} ms. The rule for its buffer is bandwidth × round trip / √N. How large is the buffer in MB (1 MB = $10^6$ bytes)? How long does it take to drain when full, in ms? Give both to 2 decimal places.`, [['Buffer', a, Math.max(0.006, a / 200), 'MB'], ['Drain time', ms, Math.max(0.006, ms / 200), 'ms']], [`Bandwidth × round trip: $${C} \\times 10^9 \\times ${rtt / 1000} / 8$ bytes = ${n(full)} MB.`, `$\\sqrt{${N0}} = ${m}$, so the buffer is $${full} / ${m} = ${round(a, 2)}$ MB.`, `It drains at the link rate: $${rtt} / ${m} = ${round(ms, 2)}$ ms.`]);
     }]),
@@ -894,29 +841,29 @@ ch(33, 'Quality of service and traffic management',
       const w = range(1, 4).map(() => pick(r, [1, 1, 2, 3, 4, 5])), C = 10 * int(r, 6, 30), d = w.map(() => int(r, 5, C)), got = [0, 0, 0, 0]; let left = C, live = [0, 1, 2, 3], rounds = 0; const say2 = []; while (live.length) { const u = left / sum(live.map((i) => w[i])), full = live.filter((i) => d[i] <= u * w[i]); rounds++; if (!full.length) { live.forEach((i) => { got[i] = u * w[i]; }); say2.push(`${list(live.map((i) => AZ[i]))} split the last ${round(left, 2)} by weight, ${round(u, 2)} for each unit.`); break; } say2.push(`At ${round(u, 2)} for each unit of weight, ${list(full.map((i) => AZ[i]))} need${full.length > 1 ? '' : 's'} no more than the share and get${full.length > 1 ? '' : 's'} all ${full.length > 1 ? 'they ask' : 'it asks'}.`); full.forEach((i) => { got[i] = d[i]; left -= d[i]; }); live = live.filter((i) => !full.includes(i)); } if (rounds < 2 || !live.length || sum(d) <= C || rounds > 4) return null; const i = pick(r, live);
       return N(`Weighted fair queueing shares a ${C} Mbps link between four classes. A class that doesn't need its share leaves the rest for the others, who split it by weight. How many Mbps does class ${AZ[i]} get, to 1 decimal place?`, got[i], [...say2, `${AZ[i]} gets ${round(got[i], 1)} Mbps.`], { show: tab(['Class', 'Weight', 'Wants (Mbps)'], w.map((x, j) => [AZ[j], x, d[j]])), unit: 'Mbps', near: 0.1 });
     }],
-    [1900, 140, (r) => {
+    [1700, 140, (r) => {
       const w = shuffle(r, pick(r, [[1, 2, 3], [1, 2, 4], [1, 1, 2], [1, 3, 4], [2, 3, 4], [1, 2, 6]])), q = range(0, 2).map(() => range(1, int(r, 2, 3)).map(() => 100 * int(r, 1, 15))), f = q.flatMap((l, i) => l.map((_, j) => ({ id: `${AZ[i]}${j + 1}`, f: sum(l.slice(0, j + 1)) / w[i], s: l[j] }))), o = [...f].sort(by((x) => x.f)); if (o.some((x, i) => i && x.f - o[i - 1].f < 1) || f.length < 7) return null;
       return T(`Three queues are all full of waiting packets at time 0. Weighted fair queueing gives each packet a finish number: the finish number of the packet ahead of it in its queue, or 0, plus its size divided by the queue's weight. The lowest finish number goes first. Which are the first five packets sent?`, o.slice(0, 5).map((x) => x.id).join(' '), 'like A1 B1 B2 C1 A2', [...range(0, 2).map((i) => `${AZ[i]}: ${f.filter((x) => x.id[0] === AZ[i]).map((x) => `${x.id} ${round(x.f, 1)}`).join(', ')}.`), `Sorted: ${o.slice(0, 5).map((x) => x.id).join(', ')}.`], { show: tab(['Queue', 'Weight', 'Packet sizes, first to last'], q.map((l, i) => [AZ[i], w[i], l.join(', ')])) });
     }]),
   sk('dscp', 'Reading a DSCP mark',
-    [1500, 60, (r) => {
+    [1250, 60, (r) => {
       const c = int(r, 1, 4), d = int(r, 1, 3), v = 8 * c + 2 * d, e = int(r, 0, 3), o = { 1: [1, 2, 3], 2: [1, 2, 3], 3: [1, 2, 3] }[d], len = int(r, 40, 1500), c2 = int(r, 1, 4), d2 = int(r, 1, 3), e2 = int(r, 0, 3), v2 = 8 * c2 + 2 * d2; if (d === d2) return null;
       return T(`Two packets wait in one router. The second byte of their IPv4 headers is 0x${hex(v * 4 + e, 2)} and 0x${hex(v2 * 4 + e2, 2)}. The top 6 bits are the DSCP, and AF class x with drop level y is the value 8x + 2y. Name both classes, then say which packet has the higher drop level.`, `AF${c}${d} AF${c2}${d2} ${d > d2 ? 'first' : 'second'}`, 'like AF21 AF43 second', [`0x${hex(v * 4 + e, 2)} is ${bin(v * 4 + e, 8)}. Drop the last 2 bits, which are for ECN: ${bin(v, 6)} is ${v}.`, `$${v} = 8 \\times ${c} + 2 \\times ${d}$, so AF${c}${d}.`, `0x${hex(v2 * 4 + e2, 2)} gives ${v2}, so AF${c2}${d2}.`, `A higher second digit means dropped sooner within its class: the ${d > d2 ? 'first' : 'second'}.`]);
     }]));
 
 ch(34, 'Caching and content delivery networks',
   sk('hit-rate', 'Hit rates and origin load',
-    [1500, 80, (r) => {
+    [1250, 80, (r) => {
       const q = 1000 * int(r, 5, 200), h = int(r, 60, 98), s = int(r, 20, 90), kB = pick(r, [20, 40, 50, 100, 200, 250, 500]), o = (q * (100 - h) * (100 - s)) / 10000, g = (o * kB * 8) / 1e6;
       return F(`A CDN gets ${n(q)} requests a second. Edge caches answer ${h}% of them. The misses go to a shield cache, which answers ${s}% of what it sees. The rest go to the origin, and each answer is ${kB} kB (1 kB = 1,000 bytes). How many requests a second reach the origin? How much does it send, in Gbps, to 2 decimal places?`, [['Requests', o, 0.5], ['Sends', g, Math.max(0.006, g / 200), 'Gbps']], [`Past the edge: $${q} \\times ${round(1 - h / 100, 2)} = ${round((q * (100 - h)) / 100, 0)}$ a second.`, `Past the shield: $${round((q * (100 - h)) / 100, 0)} \\times ${round(1 - s / 100, 2)} = ${round(o, 1)}$ a second.`, `$${round(o, 1)} \\times ${kB * 8000}$ bits $= ${round(g, 2)}$ Gbps`]);
     }],
-    [1700, 100, (r) => {
+    [1450, 100, (r) => {
       const e = int(r, 5, 30), o = 10 * int(r, 9, 40), h = int(r, 50, 90), m = (h * e + (100 - h) * (e + o)) / 100, k = pick(r, [2, 3, 4]), tgt = m / k; if (tgt <= e + 1 || (tgt * 10) % 1 > 1e-9) return null; const a = 100 * (1 - (tgt - e) / o);
       return N(`An edge cache is ${e} ms from users. On a miss it also has to fetch from the origin, which adds ${o} ms. The hit rate is ${h}%. What hit rate would cut the average response time to 1/${k} of what it is now? Give a percentage to 1 decimal place.`, a, [`Every request takes ${e} ms, and misses take ${o} more.`, `Now: $${e} + ${round(1 - h / 100, 2)} \\times ${o} = ${round(m, 2)}$ ms.`, `Target: $${round(m, 2)} / ${k} = ${round(tgt, 2)}$ ms.`, `The miss rate must be $(${round(tgt, 2)} - ${e}) / ${o} = ${round((tgt - e) / o, 4)}$, so the hit rate is ${round(a, 1)}%.`], { unit: '%', near: 0.06 });
     }]),
   sk('cdn-freshness', 'Fresh, stale and gone',
     [1750, 120, (r) => {
-      const a = 10 * int(r, 3, 12), s = 10 * int(r, 2, 12); let t = 0; const q = [0, ...range(1, 6).map(() => (t += 10 * int(r, 1, Math.ceil(a / 7)) + 5 * int(r, 0, 1)))]; let at = 0, wait = 1, stale = 0; const log = ['waits']; for (const x of q.slice(1)) { const age = x - at; if (age < a) log.push('fresh'); else if (age < a + s) { stale++; at = x; log.push('stale'); } else { wait++; at = x; log.push('waits'); } } if (!stale || wait < 2 && r() < 0.8) return null;
+      const a = 10 * int(r, 3, 12), s = 10 * int(r, 2, 12); let t = 0; const q = [0, ...range(1, 6).map(() => (t += 10 * int(r, 1, Math.ceil(a / 7)) + 5 * int(r, 0, 1)))]; let at = 0, wait = 1, stale = 0; const log = ['waits']; for (const x of q.slice(1)) { const age = x - at; if (age === a || age === a + s) return null; if (age < a) log.push('fresh'); else if (age < a + s) { stale++; at = x; log.push('stale'); } else { wait++; at = x; log.push('waits'); } } if (!stale || wait < 2 && r() < 0.8) return null;
       return F(`An empty edge cache gets requests at ${q.join(', ')} s, with max-age=${a} and stale-while-revalidate=${s}. A copy is fresh until its age reaches ${a} s. For the next ${s} s it is served stale while a new copy is fetched, whose age starts at that moment. How many requests must wait for the origin? How many get a stale copy?`, [['Wait', wait], ['Stale', stale]], [`Under ${a} s old a copy is fresh. From ${a} s up to ${a + s} s it is stale but usable. From ${a + s} s it is gone.`, `In order: ${log.join(', ')}.`, 'Every stale or waiting request also resets the age to 0.', `${wait} wait${wait > 1 ? '' : 's'} and ${stale} get${stale > 1 ? '' : 's'} a stale copy.`]);
     }]));
 
@@ -959,7 +906,7 @@ ch(36, 'BGP in depth: policy and operations',
       return T(`These signed route origins (ROAs) exist, each with a prefix, its longest allowed length and an AS: ${ro.map(([x, p, m, a]) => `${ip(x)}/${p} up to /${m} by ${a}`).join('; ')}. Mark each announcement below V for valid, I for invalid or N for not found.`, st.join(' '), 'letters in order, like V I N V I', ['Not found means no ROA prefix covers the announcement.', 'If one does cover it, some covering ROA must match the origin AS and allow the length. Otherwise it is invalid.', `Covered: ${an.map((x, i) => (st[i] === 'N' ? 0 : i + 1)).filter(Boolean).join(', ')}.`, `Results: ${st.join(' ')}.`], { show: tab(['', 'Announced prefix', 'Origin AS'], an.map(([x, p, o], i) => [i + 1, `${ip(x)}/${p}`, o])), data: { ro, an } });
     }]),
   sk('ibgp-sessions', 'Meshes and reflectors',
-    [1500, 80, (r) => {
+    [1200, 80, (r) => {
       const m = int(r, 10, 250), k = int(r, 2, 4), full = (m * (m - 1)) / 2, a = (m - k) * k + (k * (k - 1)) / 2;
       return F(`An AS has ${m} routers that all speak iBGP. How many sessions does a full mesh need? It then makes ${k} of the routers route reflectors, which mesh with each other. Every other router peers with ${k === 2 ? 'both' : `all ${k}`} reflectors and nothing else. How many iBGP sessions are there now?`, [['Full mesh', full], ['With reflectors', a]], [`Full mesh: $${m} \\times ${m - 1} / 2 = ${full}$.`, `Clients: $(${m} - ${k}) \\times ${k} = ${(m - k) * k}$ sessions.`, `Between reflectors: $${k} \\times ${k - 1} / 2 = ${(k * (k - 1)) / 2}$.`, `$${(m - k) * k} + ${(k * (k - 1)) / 2} = ${a}$`]);
     }]));
@@ -980,11 +927,11 @@ ch(37, 'MPLS and traffic engineering',
       return F(`An MPLS label entry is 4 bytes: a 20-bit label, 3 bits of traffic class, 1 bit that is set on the last entry, and an 8-bit TTL. After the Ethernet header a frame has these bytes, in hex: ${bytes(h.join(''))} ${junk}. How many labels are there? What are the label and TTL of entry ${i + 1}, in decimal?`, [['Labels', k], ['Label', st[i][0]], ['TTL', st[i][3]]], [`Read 4 bytes at a time. The last-entry bit is the lowest bit of the third byte.`, `It is first set in entry ${k}, so there are ${k}. The 45 after that starts an IPv4 header.`, `Entry ${i + 1} is ${h[i]}. The label is the first 5 hex digits: 0x${h[i].slice(0, 5)} = ${n(st[i][0])}.`, `The TTL is the last byte: 0x${h[i].slice(6)} = ${st[i][3]}.`]);
     }]),
   sk('te-paths', 'Paths with bandwidth to spare',
-    [1850, 130, (r) => {
+    [1650, 130, (r) => {
       const g = mesh(r, 5, 7, (q) => [int(q, 1, 12), 10 * int(q, 2, 10)]), need = 10 * int(r, 3, 8), all = paths(g.ids, g.edges.map(([a, b, w]) => [a, b, w[0]]), 'A'), ok = g.edges.filter((e) => e[2][1] >= need), q = paths(g.ids, ok.map(([a, b, w]) => [a, b, w[0]]), 'A'); if (!Number.isFinite(q.d.E) || q.ways.E > 1 || all.d.E === q.d.E) return null; const w = route(q, 'E'), bad = g.edges.filter((e) => e[2][1] < need);
       return T(`Each link shows its cost, then its free bandwidth in Mbps. A tunnel from A to E must reserve ${need} Mbps on every link it uses. Which is the cheapest path that can carry it, and at what cost?`, `${w.join('')} ${q.d.E}`, 'like ABDE 14', [`Remove links with less than ${need} free: ${bad.map((e) => e[0] + e[1]).join(', ')}.`, `The shortest path without that check, ${route(all, 'E').join('')}, uses one of them.`, `Run Dijkstra on what is left: ${q.order.map((x) => `${x} (${q.d[x]})`).join(', ')}.`, `Path ${w.join('')}, cost ${q.d.E}.`], { show: drawn(g.ids, g.edges.map(([a, b, w2]) => [a, b, w2.join(':')])) });
     }],
-    [2050, 190, (r) => {
+    [1850, 190, (r) => {
       const g = mesh(r, 5, 7, (q) => [int(q, 1, 12), 10 * int(q, 3, 10)]), ds = range(1, 3).map(() => 10 * int(r, 2, 6)), free = g.edges.map((e) => [...e]), got = []; for (const d of ds) { const p = paths(g.ids, free.filter((e) => e[2][1] >= d).map(([a, b, w]) => [a, b, w[0]]), 'A'); if (!Number.isFinite(p.d.E)) { got.push('none'); continue; } if (p.ways.E > 1) return null; const w = route(p, 'E'); got.push(w.join('')); w.slice(1).forEach((y, i) => { const e = free.find((z) => [z[0], z[1]].sort().join() === [w[i], y].sort().join()); e[2] = [e[2][0], e[2][1] - d]; }); } if (uniq(got).length < 2 || got.filter((x) => x === 'none').length > 1) return null; if (got[0] === 'none') return null;
       return T(`Each link shows its cost, then its free bandwidth in Mbps. Three tunnels from A to E are placed one after another, needing ${list(ds)} Mbps. Each takes the cheapest path with enough free bandwidth on every link, and reserves it. Which path does each get? Write none if it can't be placed.`, got.join(' '), 'like ABDE ACE none', got.map((p, i) => (p === 'none' ? `Tunnel ${i + 1} needs ${ds[i]}: no path has that much free on every link.` : `Tunnel ${i + 1} needs ${ds[i]}: the cheapest path with room is ${p}. Each of its links loses ${ds[i]}.`)).concat([`Answer: ${got.join(' ')}.`]), { show: drawn(g.ids, g.edges.map(([a, b, w2]) => [a, b, w2.join(':')])) });
     }]));
@@ -996,12 +943,12 @@ ch(38, 'Software-defined networking',
       return T(`A switch uses the matching rule with the highest priority, and * matches anything. A TCP packet goes from ${pk[0]} to ${pk[1]}, port ${pk[2]}. What does the switch do with it?`, m[0][4], 'port 3, drop or controller', [`Rules that match have priorities ${m.map((x) => x[0]).join(', ')}.`, 'The order of the rows and how specific a rule is make no difference. Only priority counts.', `Priority ${m[0][0]}: ${m[0][4]}.`], { show: tab(['Priority', 'Source', 'Destination', 'Port', 'Action'], rows), data: { pk } });
     }],
     [1750, 120, (r) => {
-      const T0 = pick(r, [5, 10, 15, 20, 30]), h = ['A', 'B', 'C']; let t = 0; const p = range(1, 9).map((i) => { if (i > 1) t += int(r, 1, Math.ceil(T0 * 0.55)); const s = pick(r, h); return [t, s, pick(r, h.filter((x) => x !== s))]; }), last = {}; const up = p.map(([a, s, d]) => { const k = s + d, x = !(k in last) || a - last[k] >= T0; last[k] = a; return x; }), q = up.filter(Boolean).length, flowsN = uniq(p.map((x) => x[1] + x[2])).length; if (q === flowsN || q > 8) return null;
-      const end = p.at(-1)[0], live = Object.values(last).filter((x) => end - x < T0).length;
+      const T0 = pick(r, [5, 10, 15, 20, 30]), h = ['A', 'B', 'C']; let t = 0; const p = range(1, 9).map((i) => { if (i > 1) t += int(r, 1, Math.ceil(T0 * 0.55)); const s = pick(r, h); return [t, s, pick(r, h.filter((x) => x !== s))]; }), last = {}; let edge = false; const up = p.map(([a, s, d]) => { const k = s + d, x = !(k in last) || a - last[k] >= T0; if (a - last[k] === T0) edge = true; last[k] = a; return x; }), q = up.filter(Boolean).length, flowsN = uniq(p.map((x) => x[1] + x[2])).length; if (q === flowsN || q > 8) return null;
+      const end = p.at(-1)[0], live = Object.values(last).filter((x) => end - x < T0).length; if (edge || Object.values(last).some((x) => end - x === T0)) return null;
       return F(`A switch sends a packet to its controller when no rule matches. The controller at once installs a rule for that source and destination, one way only. A rule goes once it has been unused for ${T0} s. Times are in seconds, and there are no rules at first. How many packets go to the controller? How many rules exist just after the last packet?`, [['To the controller', q], ['Rules left', live]], ['A to B and B to A need separate rules. Each match restarts the idle timer.', `Sent up: ${p.filter((_, i) => up[i]).map((x) => `${x[1]}${x[2]} at ${x[0]}`).join(', ')}.`, `That is ${q}, though there are only ${flowsN} different pairs.`, `At ${end} s, rules used within the last ${T0} s: ${live}.`], { show: tab(['Time', 'From', 'To'], p) });
     }]),
   sk('controller-load', 'Sizing the control plane',
-    [1500, 80, (r) => {
+    [1200, 80, (r) => {
       const s = int(r, 5, 80), f = 50 * int(r, 2, 40), d = int(r, 1, 20), idle = pick(r, [5, 10, 15, 30, 60]), hops = int(r, 2, 4), rate = s * f;
       return F(`At each of ${s} edge switches ${n(f)} new flows start every second. For each flow the controller installs a rule in each of the ${hops} switches on its path. Flows last ${d} s on average, and rules stay ${idle} s after the flow ends. How many rules a second does the controller install? How many exist at once, over all switches?`, [['Installs a second', rate * hops], ['Rules at once', rate * hops * (d + idle)]], [`New flows: $${s} \\times ${f} = ${rate}$ a second.`, `Installs: $${rate} \\times ${hops} = ${rate * hops}$ a second.`, `Each rule lives $${d} + ${idle} = ${d + idle}$ s.`, `Rules at once = rate × lifetime $= ${rate * hops} \\times ${d + idle} = ${rate * hops * (d + idle)}$.`]);
     }]));
@@ -1035,11 +982,11 @@ const WRAP = [['WireGuard over IPv4', 20 + 8 + 32], ['WireGuard over IPv6', 40 +
 const WHY = { 'WireGuard over IPv4': 'outer IPv4 20, UDP 8, WireGuard 32', 'WireGuard over IPv6': 'outer IPv6 40, UDP 8, WireGuard 32', 'GRE over IPv4': 'outer IPv4 20, GRE 4', 'IP-in-IP over IPv4': 'outer IPv4 20', 'VXLAN over IPv4': 'outer IPv4 20, UDP 8, VXLAN 8, inner Ethernet header 14' };
 ch(40, 'Tunnels, VPNs and overlays',
   sk('tunnel-mtu', 'Room inside a tunnel',
-    [1500, 75, (r) => {
+    [1200, 75, (r) => {
       const [w, o] = pick(r, WRAP), M = r() < 0.2 ? pick(r, [1500, 1492, 9000]) : int(r, 1300, 1500), v = pick(r, [4, 6]), a = M - o;
       return F(`A tunnel uses ${w}. It adds these bytes to every inner packet: ${WHY[w]}. The path outside has an MTU of ${n(M)}. What is the largest inner IP packet that needs no fragmentation? What TCP payload does it hold, if the inner packet is IPv${v} with no options?`, [['Inner packet', a, 0, 'bytes'], ['TCP payload', a - (v === 4 ? 40 : 60), 0, 'bytes']], [`The tunnel adds ${o} bytes inside the outer MTU.`, `$${M} - ${o} = ${a}$ bytes for the inner packet.`, `Take off ${v === 4 ? 'IPv4 20' : 'IPv6 40'} and TCP 20: $${a} - ${v === 4 ? 40 : 60} = ${a - (v === 4 ? 40 : 60)}$.`]);
     }],
-    [1700, 110, (r) => {
+    [1450, 110, (r) => {
       const [i, j] = sample(r, [0, 1, 2, 3, 4], 2), M = r() < 0.2 ? pick(r, [1500, 1492, 9000]) : int(r, 1400, 1500), tot = WRAP[i][1] + WRAP[j][1], inn = M - tot, pay = inn - 40;
       return F(`One tunnel runs inside another. The inner is ${WRAP[i][0]}, adding ${WHY[WRAP[i][0]]}. The outer is ${WRAP[j][0]}, adding ${WHY[WRAP[j][0]]}. The path outside has an MTU of ${n(M)}. What is the largest user packet, in bytes, and the TCP payload in it over IPv4 with no options?`, [['User packet', inn, 0, 'bytes'], ['TCP payload', pay, 0, 'bytes']], [`The outer tunnel adds ${WRAP[j][1]} bytes, leaving ${M - WRAP[j][1]} for the inner tunnel's packets.`, `The inner tunnel adds ${WRAP[i][1]}, leaving ${inn}.`, `Take off 40 for IPv4 and TCP: ${pay}.`]);
     }]),
@@ -1052,11 +999,11 @@ ch(40, 'Tunnels, VPNs and overlays',
 
 ch(41, 'Data center networking',
   sk('leaf-spine', 'Leaves, spines and fat trees',
-    [1500, 80, (r) => {
+    [1200, 80, (r) => {
       const d = 4 * int(r, 4, 24), dr = pick(r, [10, 25, 50, 100]), u = int(r, 2, 12), ur = pick(r, [40, 100, 200, 400]), L = int(r, 4, 40), dn = d * dr, up = u * ur, ratio = dn / up; if (ratio <= 1 || ratio > 10) return null; const flat = Math.ceil(dn / ur);
       return F(`Each leaf switch has ${d} server ports at ${dr} Gbps and one ${ur} Gbps uplink to each of ${u} spines. What is the oversubscription ratio, server bandwidth over uplink bandwidth, to 2 decimal places? How many spines would bring it to 1 or less?`, [['Ratio', ratio, 0.006], ['Spines', flat]], [`Down: $${d} \\times ${dr} = ${dn}$ Gbps.`, `Up: $${u} \\times ${ur} = ${up}$ Gbps.`, `$${dn} / ${up} = ${round(ratio, 2)}$`, `For 1 or less: $${dn} / ${ur} = ${round(dn / ur, 2)}$, so ${flat} spines.`]);
     }],
-    [1700, 110, (r) => {
+    [1450, 110, (r) => {
       if (r() < 0.3) { const k = 2 * int(r, 2, 64), g = pick(r, [10, 25, 40, 50, 100, 200, 400]), srv = k ** 3 / 4; return F(`A three-tier fat tree is built from identical switches with ${k} ports of ${g} Gbps. Each of its ${k} pods has ${k / 2} edge and ${k / 2} aggregation switches, and half of each edge switch's ports go to servers. How many servers can it hold, and how many switches does it use, including the core?`, [['Servers', srv], ['Switches', (5 * k * k) / 4]], [`Servers: $${k} \\times ${k / 2} \\times ${k / 2} = ${srv}$.`, `In the pods: $${k} \\times ${k} = ${k * k}$ switches.`, `Core: each pod has $(${k / 2})^2$ uplinks, and each core switch takes one from every pod, so ${(k * k) / 4}.`, `$${k * k} + ${(k * k) / 4} = ${(5 * k * k) / 4}$`]); }
       const p = 4 * int(r, 6, 48), o = int(r, 1, 4), up = Math.ceil(p / (1 + o)), dn = p - up, sp = 4 * int(r, 6, 64);
       return F(`A leaf-spine fabric uses leaf switches with ${p} ports and spine switches with ${sp} ports, all the same speed. Every leaf has one link to every spine. Oversubscription may be at most ${o}:1. Using as many server ports as that allows, how many servers can one leaf take, and how many can the largest such fabric hold?`, [['Per leaf', dn], ['In all', dn * sp]], [`With $u$ uplinks, $(${p} - u) \\le ${o > 1 ? o : ''}u$, so $u \\ge ${p}/${o + 1} = ${round(p / (o + 1), 2)}$: take ${up}.`, `That leaves ${dn} ports for servers.`, `Each spine port feeds one leaf, so there are at most ${sp} leaves.`, `$${dn} \\times ${sp} = ${dn * sp}$`]);
@@ -1074,11 +1021,11 @@ ch(41, 'Data center networking',
 
 ch(42, 'Network security: attacks and defenses',
   sk('flood-size', 'Sizing defences',
-    [1450, 75, (r) => {
+    [1150, 75, (r) => {
       const syn = 1000 * int(r, 2, 400), t = pick(r, [15, 30, 45, 60, 63, 75]), b = pick(r, [16, 64, 128, 256, 300]), need = syn * t, back = 1024 * 2 ** int(r, 0, 8);
       return F(`A server under a SYN flood gets ${n(syn)} connection requests a second that are never completed. Without SYN cookies it keeps ${b} bytes for each, for ${t} s. How many half-open connections does it hold at once, and how much memory is that in MB (1 MB = $10^6$ bytes)?`, [['Half-open', need], ['Memory', (need * b) / 1e6, Math.max(0.05, (need * b) / 2e8), 'MB']], [`Held at once = rate × time: $${syn} \\times ${t} = ${need}$.`, `$${need} \\times ${b} / 10^6 = ${round((need * b) / 1e6, 2)}$ MB`, 'SYN cookies avoid this by keeping no state until the handshake completes.']);
     }],
-    [1700, 110, (r) => {
+    [1400, 110, (r) => {
       const q = pick(r, [40, 50, 60, 64, 80]), k = pick(r, [10, 20, 30, 50, 100]), a = 100 * int(r, 1, 30), pop = int(r, 5, 80), cap = pick(r, [20, 50, 100, 200, 400, 800]), big = pick(r, [20, 30, 40, 60]), busy = (a * big) / 100; if (busy > 4 * cap || busy < cap / 2) return null;
       return F(`A service plans for a reflection attack of ${n(a)} Gbps, where reflectors send ${k} times the bytes they receive. How many Gbps of forged requests lie behind it, to 2 decimal places? It has ${pop} anycast sites with ${cap} Gbps free at each, and one attracts ${big}% of the attack. How many Gbps too much does that site get? Answer 0 if it copes.`, [['Forged requests', a / k, 0.006, 'Gbps'], ['Overload', Math.max(0, busy - cap), 0.006, 'Gbps']], [`$${a} / ${k} = ${round(a / k, 2)}$ Gbps of requests, which is why networks should block forged source addresses.`, `The busiest site receives $${a} \\times ${big / 100} = ${round(busy, 1)}$ Gbps.`, busy > cap ? `$${round(busy, 1)} - ${cap} = ${round(busy - cap, 1)}$ Gbps too much. The total capacity of all sites does not help it.` : `That is within its ${cap} Gbps, so the overload is 0.`]);
     }]),
@@ -1093,4 +1040,7 @@ ch(42, 'Network security: attacks and defenses',
       return F('You are checking a firewall design. New connections are allowed only as listed, left to right. Assume an attacker who holds one zone can take any zone it may connect to. Starting from the Internet, how many other zones can fall in the end? What is the fewest that must fall for them to hold Data, counting Data itself?', [['Zones reachable', reach], ['Fewest break-ins', d.Data]], [`Work outwards from the Internet: ${range(1, Math.max(...Object.values(d))).map((k) => `step ${k} ${Object.keys(d).filter((x) => d[x] === k).join(', ')}`).join('; ')}.`, `That is ${reach} zones.`, `The shortest way to Data is ${w.join(' to ')}: ${d.Data} break-ins.`], { show: code([...ok].sort().map((e) => { const [a, b] = e.split('>'); return `${a.padEnd(9)}-> ${b}`; })) });
     }]));
 
+// ---------- The second pass: reasoning, diagnosis and harder rungs, one file per chapter in ./networking/.
+for (const c of chapters) c.skills.push(...(deep[c.n] ?? []));
+for (const c of chapters) for (const k of c.skills) { k.rungs.push(...(MORE[k.id] ?? [])); if (FILM[k.id]) k.lesson = FILM[k.id]; }
 export default { id: 'networking', name: 'Networking', chapters };

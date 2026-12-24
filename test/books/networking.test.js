@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import book from '../../site/books/networking.js';
 import { seeded } from '../../site/books/kit.js';
 
-const DRAWS = 60, checks = {};
+const DRAWS = Number(process.env.DRAWS) || 60, checks = {};
 const on = (id, ...fns) => { checks[id] = fns; };
-const num = (s) => (/^-?[\d,]*\.?\d+$/.test(s ?? '') ? +s.replace(/,/g, '') : s);
+const num = (s) => (/^[-−]?[\d,]*\.?\d+$/.test(s ?? '') ? +s.replace(/,/g, '').replace('−', '-') : s);
 /** The captures of a pattern in the question, as numbers where they are numbers. */
 const g = (q, re) => { const m = (q.ask ?? q).match(re); assert.ok(m, `${re} in: ${q.ask ?? q}`); return m.slice(1).map(num); };
 const has = (q, s) => q.ask.includes(s);
@@ -129,7 +129,7 @@ on('ipv6-build', (q) => { const m = q.ask.match(/MAC address ([0-9a-f:]+)\./)[1]
 
 // ---------- 14 to 18
 on('nat-table', (q) => { const [s, i] = g(q, /starting from (\d+).*does packet (\d) use/), seen = []; const r = rowsOf(q); r.forEach((x) => { if (!seen.includes(x[1])) seen.push(x[1]); }); return [s + seen.indexOf(r[i - 1][1]), seen.length]; },
-  (q) => { const sent = q.ask.match(/\d+\.\d+\.\d+\.\d+:\d+/g), a = sent.map((x) => x.split(':')[0]); return [linesOf(q).filter((x) => (has(q, 'from anyone') ? true : has(q, 'from any port') ? a.includes(x.split(':')[0]) : sent.includes(x))).length]; });
+  (q) => { const sent = q.ask.match(/\d+\.\d+\.\d+\.\d+:\d+/g), a = sent.map((x) => x.split(':')[0]), [pub] = g(q, /public port (\d+)/); assert.equal(sent.length, 2); return [linesOf(q).map((l) => l.split(' -> ')).filter(([x, to]) => +to === pub && (has(q, 'from anyone') ? true : has(q, 'from any port') ? a.includes(x.split(':')[0]) : sent.includes(x))).length]; });
 on('nat-capacity', (q) => { const blocks = (b) => { let k = 0; for (let p = 1024; p + b - 1 <= 65535; p += b) k++; return k; }; if (has(q, 'How many customers')) { const [i, b] = g(q, /has (\d+) public.*blocks of ([\d,]+) ports/); return [i * blocks(b)]; } const [b, h] = g(q, /block of ([\d,]+) ports.*needed for ([\d,]+) customers/); return [first((i) => i * blocks(b) >= h)]; },
   (q) => { const [l, i] = g(q, /lasts (\d+) s on average, and its entry stays for (\d+) s/); if (has(q, 'highest steady')) { const [p] = g(q, /offers ([\d,]+) ports/), n = has(q, 'with one public') ? 1 : g(q, /with (\d) public/)[0]; return [first((x) => (x + 1) * (l + i) > n * p, 0)]; } const [a, p] = g(q, /open ([\d,]+) new.*offers ([\d,]+) ports/); return [first((n) => n * p >= a * (l + i))]; });
 on('traceroute', (q) => { const [k, w, h, s] = g(q, /sends (\d) probes.*waits (\d) s.*destination is (\d+) hops away. Routers at hops? ([\d, and]+) never/), quiet = new Set(nums(String(s))); let t = 0; for (let ttl = 1; ttl <= 30; ttl++) { const at = Math.min(ttl, h); if (quiet.has(at) || (at === h && has(q, 'nor does the destination'))) t += k * w; if (at === h && !has(q, 'nor does')) break; } return [t]; },
@@ -189,7 +189,7 @@ const wire = (n) => Buffer.concat([...n.split('.').map((l) => Buffer.concat([Buf
 on('dns-wire', (q) => (has(q, 'A query is') ? [12 + wire(q.ask.match(/query for ([\w.]+),/)[1]) + 4] : [wire(q.ask.match(/does ([\w.]+) take/)[1])]), (q) => { const [M, L] = g(q, /at most ([\d,]+) bytes.*an? (\d+)-byte name/); let x = 12 + L + 4 + (has(q, 'OPT') ? 11 : 0), k = 0; const r = 2 + 2 + 2 + 4 + 2 + (has(q, 'AAAA') ? 16 : 4); while (x + r <= M) { x += r; k++; } return [k]; });
 on('dhcp-timers', (q) => { const [L, h, m] = q.ask.match(/an? (\d+)-hour DHCP lease at (\d\d):(\d\d)/).slice(1).map(Number), f = has(q, 'first try') ? 0.5 : has(q, 'broadcast') ? 0.875 : 1, d = new Date(Date.UTC(2024, 0, 1, h, m) + L * 3600e3 * f); return [d.toISOString().slice(11, 16)]; },
   (q) => { const [L, b] = g(q, /an? (\d+)-hour.*back ([\d,]+) minutes/), end = L * 60 * 0.875; let t = L * 30, k = 0; while (t < b) { t += (end - t) / 2; k++; } return [k, t]; });
-on('dhcp-pool', (q) => { if (has(q, 'longest lease')) { const [p, f, a] = g(q, /from an? \/(\d+),.* and (\d+) fixed ones. About (\d+) new/); return [(2 ** (32 - p) - 2 - f) / a]; } const [a, L, f] = g(q, /About (\d+) new.*last (\d+) hours?.*needs (\d+) fixed/); let p = 32; while (2 ** (32 - p) < a * L + f + 2) p--; return [p]; });
+on('dhcp-pool', (q) => { if (has(q, 'longest lease')) { const [p, f, a] = g(q, /from an? \/(\d+),.* and (\d+) fixed ones. About (\d+) new/); return [Math.floor(10 * (2 ** (32 - p) - 2 - f) / a) / 10]; } const [a, L, f] = g(q, /About (\d+) new.*last (\d+) hours?.*needs (\d+) fixed/); let p = 32; while (2 ** (32 - p) < a * L + f + 2) p--; return [p]; });
 on('http-timing', (q) => { const [k, R] = g(q, /plus (\d+) images. The round trip is (\d+) ms/), P = has(q, 'up to') ? g(q, /up to (\d) at once/)[0] : 1, each = has(q, 'persistent') ? 1 : 2; let t = 2, left = k; while (left > 0) { left -= P; t += each; } return [t * R]; },
   (q) => { const [k, P, s, R] = g(q, /and (\d+) small images.*keep (\d) connections.*Connecting takes (\d) round.*round trip is (\d+) ms/), free = [s + 1, ...Array(P - 1).fill(2 * s + 1)]; let end = 0; for (let i = 0; i < k; i++) { free.sort((a, b) => a - b); free[0]++; end = Math.max(end, free[0]); } return [end * R]; });
 on('http-messages', (q) => { const c = q.ask.match(/lengths (.*?), as written/)[1].split(/, | and /), body = c.map((h) => 'x'.repeat(parseInt(h, 16))), sent = `${c.map((h, i) => `${h}\r\n${body[i]}\r\n`).join('')}0\r\n\r\n`; return [body.join('').length, sent.length]; },
@@ -206,7 +206,7 @@ const aligned = (x, d, strict) => x === d || (!strict && x.endsWith(`.${d}`));
 on('email-auth', (q) => { const [d] = g(q, /news@([\w.]+?)\. /); return [rowsOf(q).filter((r) => (r[2] === 'pass' && aligned(r[1], d)) || (r[4] === 'pass' && aligned(r[3], d))).map((r) => r[0]).join(' ')]; },
   (q) => { const [d, s, k] = g(q, /From: @([\w.]+), .*with (\w+) SPF alignment and (\w+) DKIM/); return [add(rowsOf(q).filter((r) => !(r[2] === 'pass' && aligned(r[1], d, s === 'strict')) && !(r[4] === 'pass' && aligned(r[3], d, k === 'strict'))).map((r) => r[5]))]; });
 on('mail-size', (q) => { const s = Buffer.alloc(g(q, /^An? ([\d,]+)-byte/)[0], 7).toString('base64'); return [s.split('=').length - 1, s.match(/.{1,76}/g).join('\r\n').length + 2]; },
-  (q) => { const [M] = g(q, /up to (\d+) MB/), t = has(q, 'almost nothing') ? 0 : g(q, /take (\d+) kB/)[0], k = has(q, 'one file') ? 1 : g(q, /attach (\d) files/)[0], room = (M * 1e6 - t * 1000) / k, sz = (b) => Math.ceil(b / 3) * 4 + 2 * Math.ceil(Math.ceil(b / 3) * 4 / 76); let lo = 0, hi = 1e8; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (sz(m) <= room) lo = m; else hi = m; } return [lo / 1e6]; });
+  (q) => { const [M] = g(q, /up to (\d+) MB/), t = has(q, 'almost nothing') ? 0 : g(q, /take (\d+) kB/)[0], k = has(q, 'one file') ? 1 : g(q, /attach (\d) files/)[0], room = (M * 1e6 - t * 1000) / k, sz = (b) => Math.ceil(b / 3) * 4 + 2 * Math.ceil(Math.ceil(b / 3) * 4 / 76); let lo = 0, hi = 1e8; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (sz(m) <= room) lo = m; else hi = m; } return [Math.floor(lo / 1e4) / 100]; });
 on('mx-order', (q) => { for (const [h, , s] of [...rowsOf(q)].sort((a, b) => a[1] - b[1])) { if (s === 'says 250') return [`${h} delivered`]; if (/says 5/.test(s)) return [`${h} bounced`]; } });
 
 // ---------- 31 to 36
@@ -263,9 +263,155 @@ on('flood-size', (q) => { const [s, b, t] = g(q, /gets ([\d,]+) connection.*keep
 on('filtering', (q) => { const p = [...q.ask.matchAll(/([\d.]+) on (\d)/g)]; assert.equal(p.length, 5); const b = p.map(([, a]) => longest(rowsOf(q), a)?.[1]); return [b.filter((x, i) => x !== +p[i][2]).length, b.filter((x) => x === undefined).length]; },
   (q) => { const ok = linesOf(q).map((l) => l.split(/\s*->\s*/)); let have = new Set(['Internet']), k = 0, at3 = 0; for (;;) { const nx = new Set([...have, ...ok.filter(([a]) => have.has(a)).map((x) => x[1])]); if (nx.size === have.size) break; k++; if (!at3 && nx.has('Data')) at3 = k; have = nx; } return [have.size - 1, at3]; });
 
+// ============================================================ The second pass
+/** Adds checks for rungs appended to a skill of the first pass. */
+const more = (id, ...fns) => { checks[id].push(...fns); };
+/** The one option that matches. */
+const opt = (q, re) => { const m = q.options.filter((o) => re.test(o)); assert.equal(m.length, 1, `${re} should match one option of: ${q.options.join(' | ')}`); return m[0]; };
+/** The first line for which bad(line, index, lines before it) is true, or -1. */
+const firstBad = (q, bad) => q.lines.findIndex((l, i) => bad(l, i, q.lines.slice(0, i)));
+const letters = (q) => rowsOf(q).map((r) => r[0]);
+// ---------- 1
+{
+  const NEEDS = { link: [], gw: ['link'], ip: ['gw'], dns: ['ip'], port: ['ip'], http: ['dns', 'port'] };
+  const which = (c) => (/^ip link/.test(c) ? 'link' : /^ping 192\.168/.test(c) ? 'gw' : /^ping/.test(c) ? 'ip' : /^dig/.test(c) ? 'dns' : /^nc/.test(c) ? 'port' : 'http'), passed = (s) => /state UP|3 received|answer|succeeded|200 OK/.test(s);
+  on('layer-fault', (q) => { const ok = Object.fromEntries(rowsOf(q).map(([c, s]) => [which(c), passed(s)])), root = Object.keys(NEEDS).filter((c) => !ok[c] && NEEDS[c].every((d) => ok[d])); assert.equal(root.length, 1); return [opt(q, { link: /cable/, gw: /own gateway/, ip: /beyond the gateway/, dns: /Name resolution/, port: /listening/, http: /application/ }[root[0]])]; },
+    (q) => { const ok = {}; return [firstBad(q, (l) => { const [c, s] = l.split(': '), k = which(c); ok[k] = passed(s); return ok[k] && NEEDS[k].some((d) => !ok[d]); })]; });
+  on('peer-or-interface', (q) => [rowsOf(q).filter(([, s]) => ['A', 'B', 'the client', 'the server', 'a laptop', 'a router'].filter((h) => new RegExp(`\\b${h}\\b`).test(s)).length >= 2).map((r) => r[0]).join(' ')]);
+  on('layer-jobs', (q) => [rowsOf(q).map(([, j]) => (/voltage|light/.test(j) ? 1 : /frame/.test(j) ? 2 : /router|route |TTL/.test(j) ? 3 : /port|segment|order/.test(j) ? 4 : 7)).join(' ')]);
+  on('hourglass', (q) => { const [L, A] = g(q, /are (\d+) kinds of link and (\d+) applications/); let pairs = 0; for (let i = 0; i < L; i++) for (let j = 0; j < A; j++) pairs++; return [pairs, L + A, A, 1]; },
+    (q) => { const [H, R, k, j] = g(q, /has ([\d,]+) hosts and (\d+) routers.*used by (\d+) of the hosts.*cable on (\d+) of the links/); return [k, j + j, H + R, 2]; });
+  on('read-capture', (q) => { const l = linesOf(q), [a, b] = l[5].match(/seq (\d+):(\d+)/).slice(1).map(Number), o = /TS/.test(l[6]) ? 12 : 0, ports = l[4].match(/\.(\d+) > [\d.]+\.(\d+):/).slice(1).map(Number); return [b - a, b - a + 14 + 20 + 20 + o + 4, Math.min(...ports)]; });
+  on('end-to-end', (q) => { const f = rowsOf(q).map((r) => r[0]); return [f.filter((s) => /cable|last link|connector/.test(s)).length, f.filter((s) => !/already damaged/.test(s)).length]; },
+    (q) => { const [a, b, p1, p2, S] = g(q, /crosses (\d) old routers? and (\d) new.*probability ([\d.]+), each new one with ([\d.]+)\..*taking (\d+) s/), ps = [...Array(a).fill(p1), ...Array(b).fill(p2)]; let bad = 0; for (let mask = 1; mask < 2 ** ps.length; mask++) { let p = 1; ps.forEach((x, i) => { p *= (mask >> i) & 1 ? x : 1 - x; }); bad += p; } let mean = 0, fail = 1; for (let k = 1; k < 5000; k++) { mean += k * S * fail * (1 - bad); fail *= bad; } return [100 * bad, mean]; });
+  more('packet-switching', (q) => { const [Fb, h, H] = g(q, /file of ([\d,]+) bytes crosses (\d) links.*given an? (\d+)-byte header/); let best = 1; const t = (k) => (k + h - 1) * (Fb / k + H); for (let k = 1; k < 3000; k++) if (t(k) < t(best)) best = k; return [best]; });
+}
+// ---------- 2
+{
+  more('stat-mux', (q) => { const [C, u, p, z] = g(q, /^An? ([\d,]+) Mbps link.*needs (\d) Mbps.*probability ([\d.]+),.*exactly (\d) standard/), K = C / u; let best = null; for (let N = 1; N < 20000; N++) if (Math.abs(N * p + z * Math.sqrt(N * p * (1 - p)) - K) < 1e-6) best = N; return [best]; });
+  on('mux-argument', (q) => {
+    const L = q.lines, v = (s) => nums(s.replace(/\$|\\times|\\sqrt|[{}]/g, ' ')), [u, C] = v(L[0]), a = C / u, [U, p] = v(L[1]), mu = U * p, sd = Math.sqrt(U * p * (1 - p)), z = (a - mu) / sd;
+    assert.ok(q.claim.includes(`${C.toLocaleString('en-GB')} Mbps`) && Number.isInteger(sd) && Number.isInteger(z), q.claim);
+    const want = [a, mu, sd, z], said = L.slice(0, 4).map((l) => v(l).at(-1));
+    return [firstBad(q, (l, i) => (i < 4 ? Math.abs(said[i] - want[i]) > 1e-9 : /too rare/.test(l) !== z >= 4))];
+  });
+  on('handshake-loss', (q) => { const L = q.lines, x = nums(L[0])[0], y = nums(L[3])[0]; assert.ok(/starts a timer/.test(L[0]) && /discards/.test(L[1]) && /again/.test(L[2]) && nums(L[2])[1] === x && nums(L[3])[1] === x + 1 && nums(L[4])[0] === y + 1, L.join('\n')); return ['ok']; },
+    (q) => { const f = (l) => Object.fromEntries([...l.matchAll(/(seq|ack|TTL) (\d+)/g)].map((m) => [m[1], +m[2]])), who = (l) => l[0], L = q.lines.map((l) => ({ who: who(l), ...f(l) }));
+      return [firstBad(q, (_, i) => (i === 1 ? L[1].who !== 'R' || L[1].seq !== L[0].seq || L[1].TTL !== L[0].TTL - 1 : i === 2 ? L[2].who !== 'B' || L[2].ack !== L[0].seq + 1 : i === 3 ? L[3].seq !== L[2].seq || L[3].ack !== L[2].ack || L[3].TTL !== L[2].TTL - 1 : i === 4 ? L[4].seq !== L[0].seq + 1 || L[4].ack !== L[2].seq + 1 : false))]; });
+  on('standards', (q) => [rowsOf(q).map(([, s]) => (/TCP|HTTP|DNS|BGP|TLS/.test(s) ? 1 : /Ethernet|802/.test(s) ? 2 : /top-level|protocol number/.test(s) ? 3 : /HTML|CSS/.test(s) ? 4 : 5)).join(' ')],
+    (q) => { const w = [...q.ask.matchAll(/\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY) /g)].map((m) => m[1]); assert.equal(w.length, 3); return [rowsOf(q).filter(([, ...d]) => d.every((x, i) => (w[i] === 'MUST' ? x === 'yes' : w[i] === 'MUST NOT' ? x === 'no' : true))).map((r) => r[0]).join(' ')]; });
+}
+// ---------- 3
+{
+  on('up-the-stack', (q) => {
+    const f = Object.fromEntries(rowsOf(q)), socks = [...q.ask.matchAll(/(TCP|UDP) (\d+) \(([^)]+)\)/g)].map((m) => [m[1], +m[2], m[3]]), proto = { 6: 'TCP', 17: 'UDP' }[f['IP protocol']], hit = socks.find((s) => s[0] === proto && s[1] === f['Destination port']);
+    if (f['Check sequence'] !== 'matches') return [opt(q, /check sequence is wrong/)]; if (/another/.test(f['Destination MAC'])) return [opt(q, /another card/)]; if (f.EtherType !== '0x0800') return [opt(q, /no IPv6/)];
+    return [hit ? `It is delivered to the ${hit[2]}` : opt(q, proto === 'TCP' ? /reset/ : /port unreachable/)];
+  }, (q) => { const [N0] = nums(q.claim), tcp = q.lines.some((l) => /^TCP removes/.test(l) || /means TCP/.test(l) && !/means UDP/.test(q.lines.join())), L = q.lines, v = L.map((l) => nums(l)); const t = /TCP/.test(L[3].slice(0, 3)) ? 'TCP' : 'UDP', h = t === 'TCP' ? 20 : 8, Fr = v[0][0]; void tcp;
+    return [firstBad(q, (l, i) => (i === 0 ? Fr !== N0 + h + 38 : i === 1 ? !/14-byte header and 4-byte trailer/.test(l) || !l.includes(`leaving ${(Fr - 18).toLocaleString('en-GB')} bytes`) || !/0x0800 means IPv4/.test(l) : i === 2 ? !/those 20 bytes/.test(l) || !l.includes(`left with ${(Fr - 38).toLocaleString('en-GB')}.`) || !l.includes(`Protocol ${t === 'TCP' ? 6 : 17} means ${t}`) : !l.startsWith(`${t} removes its ${h}-byte header, leaving ${N0.toLocaleString('en-GB')} bytes`)))]; });
+  on('hop-trace', (q) => { const mac = Object.fromEntries(rowsOf(q)), f = (l) => { const m = l.match(/MAC (\S+) to (\S+), IP (\S+) to (\S+), TTL (\d+)/); return { a: m[1], b: m[2], s: m[3], d: m[4], t: +m[5] }; }, L = q.lines.map(f), want = [['Laptop', 'R1, towards the laptop'], ['R1, towards R2', 'R2, towards R1'], ['R2, towards the server', 'Server']];
+    return [firstBad(q, (_, i) => L[i].a !== mac[want[i][0]] || L[i].b !== mac[want[i][1]] || L[i].s !== L[0].s || L[i].d !== L[0].d || L[i].t !== L[0].t - i)]; });
+  on('mtu-and-mss', (q) => { const [mtu, v, ipH] = g(q, /MTU of ([\d,]+) bytes.*IPv(\d) \(an? (\d+)-byte/), o = has(q, 'no options') ? 0 : g(q, /plus (\d+) bytes of options/)[0], [S] = g(q, /does an? ([\d,]+)-byte file/); assert.equal(ipH, v === 4 ? 20 : 40); let d = 0; while (d + 1 + ipH + 20 + o <= mtu) d++; let k = 0; for (let left = S; left > 0; left -= d) k++; return [d, k]; },
+    (q) => { const [v, ipH, tcpH, a, b] = g(q, /IPv(\d) header of (\d+) bytes, a TCP header of (\d+),.*MTU of ([\d,]+), and with jumbo frames of ([\d,]+) /); assert.equal(ipH, v === 4 ? 20 : 40); const data = (m) => m - ipH - tcpH, waste = (m) => 100 * (1 - data(m) / (m + 18)); return [waste(a), waste(b), data(b) / data(a)]; });
+  on('who-can-read', (q) => { const f = rowsOf(q).map((r) => r[0]), hdr = f.filter((s) => /IP address|TTL|length of the packet|port|sequence number/.test(s)).length, app = f.filter((s) => /path|cookie|text of the page/.test(s)).length; return [hdr, hdr + app]; });
+}
+// ---------- 4
+{
+  const gb = (x) => (Math.round(x * 10) / 10).toLocaleString('en-GB', { maximumFractionDigits: 1 }), esc = (s) => s.replace(/[.]/g, '\\.');
+  more('channel-capacity', (q) => { const [M, db] = [g(q, /sends ([\d,]+) signal levels/)[0], g(q, /line with (\d+) dB/)[0]]; let lo = 0, hi = 200; for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (Math.sqrt(1 + 10 ** (mid / 10)) < M) lo = mid; else hi = mid; } let bits = 0; while (2 ** (bits + 1) <= Math.sqrt(1 + 10 ** (db / 10))) bits++; return [lo, bits]; });
+  on('power-or-bandwidth', (q) => { const [B, x, x2] = g(q, /^An? (\d+) MHz channel has \$S\/N = (\d+)\$.*until \$S\/N = (\d+)\$/); return [B * Math.log2(1 + x), B * Math.log2(1 + x2), 2 * B * Math.log2(1 + x)]; },
+    (q) => { const [B, x] = g(q, /uses (\d+) MHz and has \$S\/N = (\d+)\$/), p = B * Math.log(1 + 2 * x) / Math.LN2, w = 2 * B * Math.log(1 + x / 2) / Math.LN2; assert.ok(Math.abs(p - w) > 0.05); return [opt(q, new RegExp(`^Doubling the ${w > p ? 'bandwidth' : 'power'} wins, with ${esc(gb(Math.max(p, w)))} Mbps against ${esc(gb(Math.min(p, w)))}$`))]; },
+    (q) => { const [a] = g(q, /power by (\d+)\./); let lo = 0.01, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (2 * Math.log2(1 + m / 2) < Math.log2(1 + a * m)) lo = m; else hi = m; } return [lo]; });
+  on('closing-eye', (q) => { const [, s, nz, sp] = rowsOf(q).at(-1), weak = s < 4 * nz, smear = sp >= 50; return [opt(q, weak && smear ? /^Both/ : weak ? /^The swing/ : smear ? /^Pulses/ : /^Neither/)]; });
+  on('media-choice', (q) => { const km = q.ask.match(/over (\d+) km/), m = q.ask.match(/over (\d+) m,/), d = km ? km[1] * 1000 : +m[1]; return [/carried round/.test(q.ask) ? 'Radio' : d > 1000 ? 'Single-mode fibre' : d > 100 || /swamp/.test(q.ask) ? 'Multi-mode fibre' : 'Copper twisted pair']; });
+}
+// ---------- 5
+{
+  more('stuffing', (q) => { const w = q.show.code.replace(/\s/g, ''); assert.ok(w.startsWith('01111110') && w.endsWith('01111110')); const mid = w.slice(8, -8); assert.ok(!mid.includes('111111')); let ones = 0, gone = 0, kept = 0; for (const b of mid) { if (ones === 5) { assert.equal(b, '0'); gone++; ones = 0; continue; } kept++; ones = b === '1' ? ones + 1 : 0; } return [gone, kept]; });
+  more('hamming', (q) => { const [k] = g(q, /block of ([\d,]+) data bits/); let c = 0; while (2 ** c - c - 1 < k) c++; return [c, 100 - (100 * c) / (k + c)]; });
+  on('line-codes', (q) => { const [R, m, k] = g(q, /carries ([\d,]+) Mbps.*puts (\d+) signal elements on the wire for every (\d+) data/); return [(R / k) * m, (m / k - 1) * 100]; },
+    (q) => { const [t] = g(q, /accurate to ([\d,]+) parts/), [gap] = g(q, /at least every (\d+) bits/); let bits = 0, apart = 0; while (apart < 500000) { apart += 2 * t; bits++; } return [bits, (gap * 2 * t) / 10000]; },
+    (q) => { const w = parseInt(q.ask.match(/0x([0-9a-f]{4})/)[1], 16), bits = [...w.toString(2).padStart(16, '0')].map(Number), nrz = bits.flatMap((b) => [b, b]), man = bits.flatMap((b) => (b ? [0, 1] : [1, 0])), edges = (s) => s.slice(1).filter((x, i) => x !== s[i]).length; return [edges(nrz), edges(man)]; });
+  on('what-checks-catch', (q) => {
+    const a = q.ask, r = seeded(a.length), word = () => Math.floor(r() * 65536), sum = (ws) => { let s = 0; for (const w of ws) { s += w; if (s > 0xffff) s -= 0xffff; } return s; };
+    if (/parity bit\. On the way, a burst of noise replaces/.test(a)) { const [k] = g(q, /replaces (\d+) bits in a row/); let seen = 0; for (let t = 0; t < 4000; t++) { let p = 0; for (let i = 0; i < k; i++) p ^= +(r() < 0.5); seen += p; } assert.ok(Math.abs(seen / 4000 - 0.5) < 0.05); return ['About half the time']; }
+    if (/parity/.test(a)) { const k = /one bit is/.test(a) ? 1 : g(q, /(\d+) bits are flipped/)[0], bits = Array.from({ length: 64 }, () => (r() < 0.5 ? 1 : 0)), par = (b) => b.reduce((x, y) => x ^ y, 0), hit = [...bits]; for (let i = 0; i < k; i++) hit[i] ^= 1; return [par(bits) === par(hit) ? 'Never' : 'Always']; }
+    if (/each other's places/.test(a)) { const [x, y] = [...a.matchAll(/0x([0-9a-f]{4})/g)].map((m) => parseInt(m[1], 16)); return [sum([x, 7, y, 9]) === sum([y, 7, x, 9]) ? 'Never' : 'Always']; }
+    if (/single bit of the word/.test(a)) { const x = parseInt(a.match(/0x([0-9a-f]{4})/)[1], 16), others = [word(), word()]; for (let b = 0; b < 16; b++) assert.notEqual(sum([x, ...others]) % 0xffff, sum([x ^ (1 << b), ...others]) % 0xffff); return ['Always']; }
+    if (/faulty memory/.test(a)) { const [d] = g(q, /adds (\d+) to/); assert.equal(sum([1000 + d, 5000 - d, 77]), sum([1000, 5000, 77])); return ['Never']; }
+    if (/CRC/.test(a)) { const [c] = g(q, /an? (\d+)-bit CRC/); if (/someone/.test(a)) return ['Never']; const [span] = g(q, /span of (\d+)/); return [span <= c ? 'Always' : opt(q, /^Nearly always/)]; }
+    const [d, e] = g(q, /at least (\d+) places.* (\d+) bits? (?:is|are) flipped/); assert.ok(e < d); return ['Always'];
+  }, (q) => { const [c, b] = g(q.claim, /with (\d+) check bits catches every burst that spans (\d+) bits/); assert.ok(b <= c);
+    return [firstBad(q, (l, i) => (i === 0 ? !/divides exactly/.test(l) : i === 1 ? !/that of the error \$E\(x\)\$ alone/.test(l) : i === 2 ? !l.includes(`spanning ${b} bits`) || !l.includes(`has degree ${b - 1} and a constant term of 1`) : i === 3 ? !l.includes(`has degree ${c} and a constant term of 1, so`) : !l.includes(`has degree ${b - 1}, less than ${c}, so $G$ cannot divide it`)))]; });
+  on('resend-or-repair', (q) => { const [d, p, f, dead] = g(q, /delay of ([\d,]+) ms and loses ([\d.]+)% of.*but add (\d+)% to every frame.*within ([\d,]+) ms/); assert.notEqual(p, f); return [opt(q, d + d + d > dead ? /^Repair: a resend cannot/ : p < f ? /^Resend: it is in time/ : /^Repair: a resend is in time/)]; },
+    (q) => { const [h] = g(q, /has (\d+) bits of header/), [m, x] = g(q, /e = (\d) \\times 10\^\{-(\d)\}/), e = m / 10 ** x, good = (L) => (L / (L + h)) * (1 - e) ** (L + h); let lo = 1, hi = 1e7; for (let i = 0; i < 200; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (good(a) < good(b)) lo = a; else hi = b; } return [lo]; });
+}
+// ---------- 6
+{
+  const byte0 = (m) => parseInt(m.split(':')[0], 16), ALL = 'ff:ff:ff:ff:ff:ff', road = (q) => { const pos = Object.fromEntries(rowsOf(q).map(([s, x]) => [s, num(x)])), [range] = g(q, /heard up to (\d+) m/); return { pos, range, others: Object.keys(pos).filter((k) => k !== 'A' && k !== 'P'), near: (s, t) => Math.abs(pos[s] - pos[t]) <= range }; };
+  on('mac-bits', (q) => { const m = q.ask.match(/address ([0-9a-f:]{17})\./)[1], b = byte0(m); return [opt(q, m === ALL ? /^Every/ : b % 2 ? /^A group/ : (b >> 1) % 2 ? /set by software/ : /its maker/)]; },
+    (q) => { const own = q.ask.match(/address ([0-9a-f:]{17}) /)[1], d = rowsOf(q).map((r) => r[1]); return [d.filter((x) => x === own || x === ALL).length, d.filter((x) => byte0(x) % 2 === 1).length, d.filter((x) => byte0(x) % 4 === 2).length]; });
+  on('aloha', (q) => { const [G] = g(q, /start ([\d.]+) frames per frame time/); let best = [0, 0]; void best; return [100 * G / Math.E ** (2 * G), 100 * G / Math.E ** G]; },
+    (q) => { const [N, p] = g(q, /^(\d+) stations.*sends with probability ([\d.]+),/), one = (x) => { let s = 0; for (let i = 0; i < N; i++) { let t = x; for (let j = 0; j < N - 1; j++) t *= 1 - x; s += t; } return 100 * s; }; let top = 1; for (let k = 1; k <= 200; k++) if (one(1 / k) > one(1 / top)) top = k; return [one(p), top, one(1 / top)]; });
+  on('carrier-sense', (q) => { const [d, L, R] = g(q, /is ([\d,]+) m long.*send ([\d,]+)-byte frames at ([\d,]+) Mbps/), prop = (d / 2e8) * 1e6, frame = ((L * 8) / (R * 1e6)) * 1e6; return [prop, frame, 100 / (1 + (5 * prop) / frame)]; },
+    (q) => { const rows = rowsOf(q), cost = rows.map(([, d, R, L]) => (d / 2e8) / ((L * 8) / (R * 1e6))), pickOne = has(q, 'largest') ? Math.max(...cost) : Math.min(...cost); return [`Channel ${rows[cost.indexOf(pickOne)][0]}`]; });
+  on('collision-window', (q) => { const [a, c] = q.claim.match(/Stations (\w) and (\w)/).slice(1), nth = ['first', 'second', 'third'].findIndex((w) => q.claim.includes(`the ${w} collision`)), L = q.lines, [top, ka, kc] = g(L[2], /from 0 to (\d+): \w draws (\d+) and \w draws (\d+)/), [size] = g(q.claim, /have an? ([\d,]+)-byte frame/);
+      assert.equal(L.length, 6); assert.equal(top, 2 ** (nth + 1) - 1); assert.ok(ka < kc && kc <= top && kc * 51.2 < (size * 8) / 10); assert.ok(L[0].startsWith(`${a} and ${c} each find`) && /signals meet/.test(L[1]) && /jam/.test(L[2]) && L[3].startsWith(`${a} `) && L[4].startsWith(`${c}'s wait`) && L[5].endsWith(`${c} sends.`)); if (ka) assert.ok(L[3].includes(`(${Math.round(ka * 512) / 10} µs)`)); return ['ok']; },
+    (q) => { const [d, R, by] = g(q.claim, /On an? ([\d,]+) m shared cable at (\d+) Mbps.*at least ([\d,]+) bytes/), tau = (d / 2e8) * 1e6, bits = 2 * tau * R; assert.ok(Math.abs(bits / 8 - by) < 1e-9); const gb = (x) => x.toLocaleString('en-GB');
+      return [firstBad(q, (l, i) => (i === 0 ? !l.endsWith(`which is ${tau} µs.`) : i === 1 ? !/starts just before A's signal arrives/.test(l) || !l.includes(`about ${tau} µs after`) : i === 2 ? !/has to travel back/.test(l) || !l.includes(`about ${2 * tau} µs after`) : i === 3 ? !l.includes(`still sending, so a frame must last at least ${2 * tau} µs`) : !l.includes(`${2 * tau} µs is ${gb(bits)} bits, which is ${gb(by)} bytes`)))]; });
+  on('hidden-station', (q) => { const { others, near } = road(q), bad = others.filter((s) => near(s, 'P') && !near(s, 'A')); assert.ok(bad.length < 2); return [bad.length ? `Station ${bad[0]}` : 'None of them']; },
+    (q) => { const { others, near } = road(q); return [others.filter((s) => near(s, 'A')).length, others.filter((s) => !near(s, 'A') && near(s, 'P')).length, others.filter((s) => !near(s, 'A') && !near(s, 'P')).length]; });
+}
+// ---------- 7
+{
+  const gb = (x) => x.toLocaleString('en-GB');
+  more('wire-efficiency', (q) => { const [e] = g(q, /at least ([\d.]+)% of the time/), [R] = g(q, /At (\d+) Gbps/); let p = 1; while ((100 * p) / (14 + p + 4 + 8 + 12) < e - 1e-9) p++; return [p, (R * 1e9) / (8 * (p + 38))]; });
+  on('frame-header', (q) => { const b = q.show.code.split(/\s+/).map((x) => parseInt(x, 16)), dst = b.slice(0, 6), type = b[12] * 256 + b[13], to = dst.every((x) => x === 255) ? 'To every station' : dst[0] % 2 ? 'To a group of stations' : 'To one station';
+      const what = type <= 1500 ? `an older-style frame with ${gb(type)} bytes of payload` : { 0x0800: 'an IPv4 packet', 0x86dd: 'an IPv6 packet', 0x0806: 'an ARP message', 0x8100: 'a frame with a VLAN tag' }[type]; assert.ok(what && b.length === 14); return [`${to}: ${what}`]; },
+    (q) => { const v = rowsOf(q).map((r) => parseInt(String(r[1]).replace(' ', ''), 16)); assert.ok(v.every((x) => x <= 1500 || x >= 1536)); return [v.filter((x) => x < 1536).length, v.filter((x) => x === 2048).length, v.filter((x) => x === 33024).length]; });
+  on('phy-names', (q) => { const [, speed, medium] = q.ask.match(/run at (\d+ [MG]bps) over \d+ m of ([a-z-]+)/), sp = { '10': '10 Mbps', '100': '100 Mbps', '1000': '1 Gbps', '10G': '10 Gbps', '40G': '40 Gbps' }, md = { T: 'twisted-pair', TX: 'twisted-pair', SX: 'multimode', SR: 'multimode', CR4: 'twinax' };
+      const hit = q.options.filter((o) => { const m = o.match(/^(\d+G?)BASE-(\w+)$/); return sp[m[1]] === speed && md[m[2]] === medium; }); assert.equal(hit.length, 1); return [hit[0]]; });
+  on('slow-link', (q) => { const f = Object.fromEntries(rowsOf(q).filter((r) => r[0] !== 'Frames forwarded')), big = (k) => num(String(f[k])) > 50, full = /^16,000 of/.test(String(f['Address table entries']));
+      const why = /half/.test(f['Speed and duplex, this end']) ? /disagree about duplex/ : big('Late collisions') ? /never/ : big('Frames with a bad check sequence') ? /damaged cable/ : big('Frames dropped as too long') ? /longer than this port/ : full ? /table is full/ : /^100 Mbps/.test(f['Speed and duplex, this end']) ? /lower speed/ : /never/; return [opt(q, why)]; },
+    (q) => { const [lam] = g(q, /moments, ([\d,]+) a second/), [L] = g(q, /starts an? ([\d,]+)-byte frame/), T = (L * 8) / 100e6; let series = 0, term = 1; for (let k = 1; k < 60; k++) { series += term; term *= (lam * T) / k; } return [100 * (1 - 1 / series), (100 * (Math.exp(-lam * 5.12e-6) - Math.exp(-lam * T))) / (1 - Math.exp(-lam * T))]; });
+  on('vlan-path', (q) => { const [D, h] = g(q, /serves (\d+) departments, each in its own VLAN with (\d+) hosts/); return [D, D * h + 1, has(q, 'used by no department') ? D : D - 1]; },
+    (q) => { const [nat, v, S] = g(q.claim, /native VLAN is (\d+)\. A host on X, in VLAN (\d+), sends a broadcast of ([\d,]+) bytes/); assert.notEqual(nat, v);
+      return [firstBad(q, (l, i) => (i === 0 ? !l.includes(`untagged frame of ${gb(S)} bytes`) : i === 1 ? !l.includes(`to its other ports in VLAN ${v} and to the trunk`) : i === 2 ? !l.includes(`4-byte tag after the source address, giving VLAN ${v}, so it is ${gb(S + 4)} bytes long`) : i === 3 ? !l.includes(`only to its own ports in VLAN ${v}`) : !l.includes(`takes the tag off`) || !l.includes(`untagged frame of ${gb(S)} bytes`)))]; });
+}
+// ---------- 8
+{
+  more('mac-learning', (q) => { const [aging] = g(q, /forgets an address (\d+) s after/), m = q.ask.match(/Hosts (.+) are on ports (.+)\. At t = (\d+) s, (\w) is moved to port (\d+)/), names = m[1].match(/[A-H]/g), ports = m[2].match(/\d+/g).map(Number), tm = +m[3], mover = m[4], to = +m[5];
+    const at = (t, h) => (h === mover && t > tm ? to : ports[names.indexOf(h)]), table = {}; let flood = 0, lost = 0;
+    for (const l of linesOf(q)) { const [, t, src, dst, port] = l.match(/t=\s*(\d+) s\s+(\w) > (\w)\s+on port (\d+)/); assert.equal(+port, at(+t, src)); for (const k of Object.keys(table)) if (+t - table[k][1] >= aging) delete table[k]; table[src] = [+port, +t]; if (!table[dst]) flood++; else if (table[dst][0] !== +port && table[dst][0] !== at(+t, dst)) lost++; }
+    return [flood, lost]; });
+  on('switch-decision', (q) => { const [P0] = g(q, /arrives on port (\d+)/), dst = q.ask.match(/addressed to (\S+)\./)[1], row = rowsOf(q).find((r) => r[0] === dst); return [!row ? `Out of every port except port ${P0}` : row[1] === P0 ? 'Out of no port' : `Out of port ${row[1]} only`]; },
+    (q) => { const m = q.claim.match(/Hosts (\w), (\w), (\w) and (\w) are on ports (\d), (\d), (\d) and (\d)/), h = m.slice(1, 5), port = Object.fromEntries(h.map((x, i) => [x, +m[5 + i]])), known = {};
+      return [firstBad(q, (l, i) => { if (i === 4) return l !== `The table now holds ${h[0]}, ${h[1]} and ${h[2]}, and nothing for ${h[3]}.`; const [, src, dst, p] = l.match(/^Frame \d, (\w) to (\w), arrives on port (\d)/); if (+p !== port[src]) return true; const learnt = l.match(/learns (\w) on port (\d)/); if (learnt && (learnt[1] !== src || +learnt[2] !== +p)) return true; known[src] = +p; const all = /out of every other port/.test(l), one = l.match(/out of port (\d) only/); return known[dst] ? !one || +one[1] !== known[dst] : !all; })]; });
+  on('table-ageing', (q) => { const [aging, pa, m, pb] = g(q, /after (\d+) s of silence.*from port (\d)\. At t = (\d+) s it is moved to port (\d)/), [s, pc] = g(q, /At t = (\d+) s a frame for the laptop arrives on port (\d)/), spoke = q.ask.match(/It sends a frame at t = (\d+) s/);
+      if (spoke) { assert.ok(+spoke[1] > m && +spoke[1] < s); return [`Out of port ${pb} only, so it arrives`]; } assert.notEqual(s, aging); return [s < aging ? `Out of port ${pa} only, so it is lost` : `Out of every port except ${pc}, so it arrives`]; });
+  on('loop-storm', (q) => { const [k, h] = g(q, /joined by (\d+) cables.*crossing after (\d+) more hops/), [big] = g(q, /first more than ([\d,]+)\?/); let c = k, hops = 0, atH = 0; for (let j = 0; j < 80; j++) { if (j === h) atH = c; if (c > big && !hops && j) hops = j; c *= k - 1; } return [atH, hops]; });
+  on('switch-delay', (q) => { const [L, hops, R] = g(q, /^An? ([\d,]+)-byte frame crosses (\d+) switches, with every link at ([\d,]+) Mbps/); const nsPerBit = 1000 / R; return [hops * L * 8 * nsPerBit, hops * 6 * 8 * nsPerBit]; });
+  on('tree-reasoning', (q) => { const [age, fd] = g(q, /maximum age of (\d+) s and a forward delay of (\d+) s/), [hello] = g(q, /hellos every (\d+) s/); return [age + fd + fd, hello + hello + hello]; },
+    (q) => { const rows = rowsOf(q), [cost] = g(q.claim, /every link at cost (\d+)/), id = rows.map((r) => r[1] * 1000 + parseInt(String(r[2]), 16)), root = id.indexOf(Math.min(...id)), nb = [(root + 1) % 4, (root + 3) % 4], opp = (root + 2) % 4, lo = id[nb[0]] < id[nb[1]] ? nb[0] : nb[1], hi = lo === nb[0] ? nb[1] : nb[0], S = (i) => rows[i][0];
+      return [firstBad(q, (l, i) => (i === 0 ? !l.includes(`so ${S(root)} (`) || !/is the root/.test(l) : i === 1 ? !l.includes(`at cost ${cost}.`) || !l.includes(S(nb[0])) || !l.includes(S(nb[1])) : i === 2 ? !l.includes(`at cost ${2 * cost}`) || !l.includes(`lower ID, ${S(lo)}, and puts its root port there`) : i === 3 ? !l.includes(`so ${S(hi)}'s end is the designated port`) : !l.startsWith(`${S(opp)}'s port towards ${S(hi)} is neither`)))]; });
+}
+// ---------- 9
+{
+  more('solicited-node', (q) => { const [bits, p] = g(q, /low (\d+) bits.*reaches (\d+)%/), groups = 2 ** bits; let k = 1, logNone = 0; while (1 - Math.exp(logNone) < p / 100) { logNone += Math.log1p(-k / groups); k++; } return [k]; });
+  on('arp-on-the-wire', (q) => { const L = q.show.code.split('\n'), gap = L.indexOf(''), rec = Object.fromEntries(L.slice(0, gap).map((l) => l.split(/\s+is\s+/))), m = L.slice(gap + 1), op = m[1].trim(), sip = m[2].replace('sender', '').trim(), sha = m[3].trim(), tip = m[4].replace('target', '').trim();
+    assert.ok(rec[sip]); if (rec[sip] !== sha) return [opt(q, /forgery/)]; if (op === 'op 1') { assert.ok(/ff:ff:ff:ff:ff:ff/.test(m[0])); return [opt(q, sip === tip ? /unasked/ : /^A question/)]; } assert.equal(m[5].trim(), rec[tip]); return [opt(q, /^A true answer/)]; });
+  on('cold-send', (q) => { const [, a, gw, far] = q.claim.match(/Host ([\d.]+)\/24 .* gateway is ([\d.]+)\. A program on it connects to ([\d.]+)\./), net = (ip) => ip.split('.').slice(0, 3).join('.'); assert.equal(net(a), net(gw)); assert.notEqual(net(a), net(far)); const L = q.lines;
+    assert.ok(L.length === 6 && /not on the link/.test(L[0]) && L[1].includes(`neighbour table for ${gw}`) && L[2].includes(`who has ${gw}?`) && /gateway answers/.test(L[3]) && L[4].includes(`still ${far}`) && /builds a new frame/.test(L[5])); return ['ok']; });
+  on('neighbour-faults', (q) => { const L = q.show.code.split('\n').filter((l) => /^\d+\.\d+\.\d+\.\d+ /.test(l)).map((l) => l.split(/\s+/)), ips = L.map((l) => l[0]), macs = L.filter((l) => l[1] !== 'FAILED').map((l) => l[1]);
+    if (L.some((l) => l[1] === 'FAILED')) return [opt(q, /too wide a subnet mask/)]; if (new Set(ips).size < ips.length) return [opt(q, /same IP address/)]; if (new Set(macs).size < macs.length) return [opt(q, /forged ARP reply/)]; assert.match(q.ask, new RegExp(`service at ${ips[1].replaceAll('.', '\\.')} failed over`)); return [opt(q, /standby that never announced/)]; });
+  on('forged-answer', (q) => { const [, a, gw] = q.claim.match(/host ([\d.]+) and the gateway ([\d.]+)\./);
+    return [firstBad(q, (l, i) => (i === 0 ? !/even if they asked nothing/.test(l) : i === 1 ? !l.includes(`M sends ${a} a reply saying that ${gw}, the gateway, is at M's own hardware address`) || !l.includes(`Frames from ${a} to the internet now go to M.`) : i === 2 ? !/one direction only/.test(l) : i === 3 ? !l.includes(`sends the gateway a reply, saying that ${a} is at`) : !/passes every frame on/.test(l)))]; });
+  on('ndp-messages', (q) => { const [type] = g(q, /of type (\d+),/), from0 = / from :: /.test(q.ask); return [opt(q, type === 133 ? /asking any router/ : type === 134 ? /announcing the prefix/ : type === 136 ? /answering with its hardware/ : type === 137 ? /better first hop/ : from0 ? /nobody else already uses/ : /asking for the hardware address/)]; });
+}
 // ---------- Run them
 const same = (a, b, tol) => (typeof a === 'number' ? Math.abs(a - b) <= tol : String(a) === String(b));
-const parts = (q) => (q.kind === 'nums' ? q.fields.map((f) => [f.answer, f.near]) : [[q.answer, q.near]]);
+// A pick is checked by the words of its right option, a flaw by the index of its first bad line, an order by a check that returns 'ok' once it has confirmed the order shown.
+const parts = (q) => (q.kind === 'nums' ? q.fields.map((f) => [f.answer, f.near]) : q.kind === 'pick' ? [[q.options[q.right]]] : q.kind === 'flaw' ? [[q.bad]] : q.kind === 'order' ? [['ok']] : [[q.answer, q.near]]);
 for (const c of book.chapters) test(`${c.n} ${c.title}`, () => {
   for (const s of c.skills) s.rungs.forEach(([, , make], i) => {
     const r = seeded(c.n * 1000 + i), check = checks[s.id]?.[i]; assert.ok(check, `${s.id}[${i}] has no check`);

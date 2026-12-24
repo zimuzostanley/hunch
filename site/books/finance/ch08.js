@@ -1,0 +1,41 @@
+import { int, pick, fmt, shuffle, sample, round, choices, P, X, big, gbp, sum, clean, range, distinct, num, nums, table, par, flawed, PLACES, clock } from './kit.js';
+
+const CUR = [['USD', 1.2, 1.4, 4], ['EUR', 1.1, 1.2, 4]], FAR = [['KES', 120, 135, 2], ['NGN', 1400, 1650, 1], ['GHS', 11, 16, 3], ['UGX', 3500, 3800, 0], ['ZMW', 22, 28, 2], ['CDF', 2300, 2900, 0]];
+export default { n: 8, title: 'Foreign exchange corridors', skills: [
+  { id: 'cross-rates', name: 'Crossing two quotes', rungs: [
+    [1450, 80, (r) => {
+      const u = round(1.2 + 0.02 * int(r, 0, 10), 2), [k, lo, hi, d] = pick(r, FAR), x = round(lo + (hi - lo) * r(), Math.max(0, d - 1)), du = pick(r, [0.01, 0.02]), dx = round(Math.max(10 ** -d, x * pick(r, [0.01, 0.02, 0.03])), Math.max(0, d - 1)) || 1, back = r() < 0.5, M = back ? 1000 * int(r, 2, 90) * (lo > 1000 ? 10 : 1) : 50 * int(r, 2, 40), out = back ? M / (x + dx) / (u + du) : M * u * x; if (back && out < 20) return null;
+      return num(`A bank quotes GBP/USD ${u.toFixed(2)} / ${(u + du).toFixed(2)} and USD/${k} ${fmt(x)} / ${fmt(x + dx)}. The first currency is the one being priced. The bank buys it at the lower number and sells it at the higher. How much ${back ? `GBP does a customer get for ${fmt(M)} ${k}` : `${k} does a customer get for ${fmt(M)} GBP`}, going through dollars? Round to ${back ? '2 decimal places' : 'the nearest whole number'}.`, round(out, back ? 2 : 0),
+        back ? [`The customer buys dollars from the bank at the higher number: $${big(M)} / ${X(x + dx)} = ${X(M / (x + dx), 3)}$ USD.`, `Then buys pounds, again at the higher number: $${X(M / (x + dx), 3)} / ${X(u + du)} = ${X(out, 2)}$ GBP.`, 'The customer is on the worse side of the spread both times.'] : [`The customer sells pounds to the bank at the lower number: $${M} \\times ${u} = ${X(M * u)}$ USD.`, `Then sells the dollars at the lower number: $${X(M * u)} \\times ${X(x)} = ${big(round(out, 0))}$ ${k}.`, 'The customer is on the worse side of the spread both times.'], { near: Math.max(0.011, Math.abs(out) * 0.0005) });
+    }],
+    [1800, 120, (r) => {
+      const u = round(1.2 + 0.01 * int(r, 0, 20), 2), [k, lo, hi, d] = pick(r, FAR), x = round(lo + (hi - lo) * r(), Math.max(0, d - 1)), fee = pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), M = 50 * int(r, 2, 20), bps = int(r, 60, 400), rate = round(u * x * (1 - bps / 10000), Math.min(d, 2)), got = (M - fee) * rate, fair = M * u * x, cost = (10000 * (fair - got)) / fair; if (fee >= M / 20) return null;
+      return nums(`The mid-market rates are GBP/USD ${u} and USD/${k} ${fmt(x)}. A provider takes a ${gbp(fee)} fee out of ${gbp(M)} and converts the rest at ${fmt(rate)} ${k} per pound. Find how much below the mid-market cross rate its rate is, and the total cost to the customer including the fee. Give both in basis points, to the nearest whole number.`, [['Rate margin (bps)', round((10000 * (u * x - rate)) / (u * x), 0), 1.5], ['Total cost (bps)', round(cost, 0), 2]],
+        [`Mid-market cross rate: $${u} \\times ${X(x)} = ${X(u * x)}$ ${k} per pound.`, `Rate margin: $1 - ${X(rate)} / ${X(u * x)} = ${X(1 - rate / (u * x), 5)}$.`, `The customer gets $${X(M - fee)} \\times ${X(rate)} = ${X(got, 1)}$ against a fair $${X(fair, 1)}$.`, `Total cost: $1 - ${X(got, 1)} / ${X(fair, 1)} = ${X(cost / 10000, 5)}$, about ${P(cost, 0)} basis points.`]);
+    }],
+  ] },
+  { id: 'fee-against-spread', name: 'Fee against spread', rungs: [
+    [1450, 75, (r) => {
+      const M = 50 * int(r, 1, 30), f = pick(r, [0, 0.99, 1.5, 2, 2.99, 3.5, 4, 5]), s = pick(r, [50, 75, 100, 150, 200, 250, 300]), f2 = pick(r, [0, 0.5, 1, 2, 3, 6, 8]), s2 = pick(r, [20, 30, 40, 60, 80, 120]), k = (F, S) => M - (M - F) * (1 - S / 10000); if (f === f2 || Math.abs(k(f, s) - k(f2, s2)) < 0.2) return null;
+      return nums(`A sender has ${gbp(M)} to send. Provider A takes a ${f ? `${gbp(f)} fee` : 'zero fee'} and converts the rest at a rate ${P(s / 100)}% below mid-market. Provider B takes ${f2 ? gbp(f2) : 'no fee'} and converts at ${P(s2 / 100)}% below. What does each really cost the sender, in pounds at the mid-market rate? Give 2 decimal places.`, [['A costs (£)', round(k(f, s), 2), 0.015], ['B costs (£)', round(k(f2, s2), 2), 0.015]],
+        [`The rate margin applies only to what is converted.`, `A: $${f} + ${s / 10000} \\times ${X(M - f)} = ${X(k(f, s), 2)}$.`, `B: $${f2} + ${s2 / 10000} \\times ${X(M - f2)} = ${X(k(f2, s2), 2)}$.`, `${k(f, s) < k(f2, s2) ? 'A' : 'B'} is cheaper for this amount.`]);
+    }],
+    [1750, 110, (r) => {
+      const fa = pick(r, [0, 0.5, 0.99, 1, 1.5]), sa = 5 * int(r, 16, 70), fb = pick(r, [2, 2.5, 3, 3.99, 4, 5, 6, 8, 10]), sb = 5 * int(r, 2, 14), M = (fb * (1 - sb / 10000) - fa * (1 - sa / 10000)) / ((sa - sb) / 10000); if (sa - sb < 30 || M < 40 || M > 3000) return null;
+      return num(`Provider A takes ${fa ? `a ${gbp(fa)} fee` : 'no fee'} and converts what is left at ${P(sa / 100)}% below the mid-market rate. Provider B takes a ${gbp(fb)} fee and converts what is left at ${P(sb / 100)}% below. For what amount, in pounds, does the recipient get the same from both? Give 2 decimal places.`, round(M, 2),
+        [`Set the amounts equal: $(M - ${fa}) \\times ${X(1 - sa / 10000)} = (M - ${fb}) \\times ${X(1 - sb / 10000)}$.`, `$${X((sa - sb) / 10000)}M = ${X(fb * (1 - sb / 10000), 5)} - ${X(fa * (1 - sa / 10000), 5)} = ${X(fb * (1 - sb / 10000) - fa * (1 - sa / 10000), 5)}$.`, `$M = ${X(M, 2)}$. Below this A is better, above it B.`], { near: Math.max(0.05, M * 0.002) });
+    }],
+  ] },
+  { id: 'corridor-inventory', name: 'Pre-funding and currency held', rungs: [
+    [1550, 80, (r) => {
+      const D = 5 * int(r, 4, 60), sd = 2 * int(r, 1, 20), h = pick(r, [4, 9, 16, 25, 1, 2.25]), z = pick(r, [1.5, 2, 2.5, 3]), i = pick(r, [6, 8, 10, 12, 15, 20]), B = D * h + z * sd * Math.sqrt(h), k = pick(r, PLACES);
+      return nums(`Payouts in ${k} average ${gbp(D)}k a day, with a daily SD of ${gbp(sd)}k, and days are independent. New money takes ${P(h)} day${h === 1 ? '' : 's'} to arrive. Hold enough for average demand in that time plus ${z} standard deviations. Find the balance needed in £ thousand, and its yearly cost in £ thousand if the money costs ${i}% a year.`, [['Balance (£k)', B, 0.06], ['Yearly cost (£k)', (B * i) / 100, 0.02]],
+        [`Average demand: $${D} \\times ${h} = ${X(D * h)}$.`, `Variances add over days, so the SD grows with the square root: $${sd} \\times \\sqrt{${h}} = ${X(sd * Math.sqrt(h))}$.`, `Balance: $${X(D * h)} + ${z} \\times ${X(sd * Math.sqrt(h))} = ${X(B)}$.`, `Cost: $${i / 100} \\times ${X(B)} = ${X((B * i) / 100)}$ a year.`]);
+    }],
+    [1850, 130, (r) => {
+      const a = 10 * int(r, 2, 20), b = 10 * int(r, 2, 20), ra = int(r, 120, 180), rb = ra + pick(r, [-1, 1]) * int(r, 2, 25), s = 10 * int(r, 1, (a + b) / 10 - 1), rs = Math.min(ra, rb) - int(r, 1, 12), rm = Math.min(ra, rb) - int(r, -10, 25), units = a * ra + b * rb, paid = s * rs, left = units - paid, avg = units / (a + b), real = s - paid / avg, un = left / rm - left / avg; if (left < 0.15 * units || !clean(avg, 2) || Math.abs(un) < 0.15) return null;
+      return nums([`A payout firm buys shillings twice, then uses some to pay out customers' transfers. Cost the shillings at the average rate paid. Find the profit on the payouts, and the gain or loss (negative) on the shillings left at today's market rate. Answer in £ thousand to 2 decimal places.`, [['First purchase', `${gbp(a)}k at ${ra} per £`], ['Second purchase', `${gbp(b)}k at ${rb} per £`], ['Taken from customers', `${gbp(s)}k, paid out at ${rs} per £`], ['Market rate today', `${rm} per £`]]], [['Profit on payouts', round(real, 2), 0.03], ['Gain on the rest', round(un, 2), 0.03]],
+        [`Shillings bought: $${a} \\times ${ra} + ${b} \\times ${rb} = ${units}$ thousand for ${gbp(a + b)}k, an average of $${X(avg)}$ per pound.`, `Paid out: $${s} \\times ${rs} = ${paid}$ thousand, which cost $${paid} / ${X(avg)} = ${X(paid / avg, 2)}$. Profit $${X(real, 2)}$.`, `Left: $${left}$ thousand. Cost $${X(left / avg, 2)}$, worth now $${left} / ${rm} = ${X(left / rm, 2)}$.`, `${un < 0 ? 'Loss' : 'Gain'}: $${X(Math.abs(un), 2)}$ thousand. More shillings per pound means each shilling held is worth less.`]);
+    }],
+  ] },
+] };

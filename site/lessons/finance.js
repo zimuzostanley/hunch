@@ -21,7 +21,7 @@ const LEDGER = [['A', 250], ['B', 90], ['C', 140], ['D', 320], ['E', 200]], BANK
 // ---------- 11
 const BANDS = [[0, 12570, 0], [12570, 50270, 0.2], [50270, 100000, 0.4], [100000, 125140, 0.6], [125140, 160000, 0.45]], taxOn = (y) => total(BANDS.map(([a, b, r]) => r * clamp(y - a, 0, b - a)));
 
-export default {
+const first = {
   1: {
     title: 'Why the two sides of a ledger never part',
     beats: [
@@ -270,3 +270,11 @@ export default {
     },
   },
 };
+
+// The second pass adds lessons chapter by chapter, in ./finance/.
+import l01 from './finance/l01.js';
+import l02 from './finance/l02.js';
+import l03 from './finance/l03.js';
+import l04 from './finance/l04.js';
+import l05 from './finance/l05.js';
+export default { ...first, ...l01, ...l02, ...l03, ...l04, ...l05 };
