@@ -71,7 +71,7 @@ function verdict(q, given, right, ms, slow, helped) {
 // Lessons are keyed book/21, book/21.1, book/21.2 in the order to watch them. A skill can name the one it goes with.
 const filmsOf = (book, n) => Object.keys(lessons).filter((x) => x.startsWith(`${book}/`) && (n === undefined || x.slice(book.length + 1).split('.')[0] === String(n))).sort((a, b) => { const [p, q] = [a, b].map((x) => x.slice(book.length + 1).split('.').map(Number)); return p[0] - q[0] || (p[1] ?? 0) - (q[1] ?? 0); });
 const bookOf = (k) => (k.subject === 'mental' ? 'mental' : k.id.split('/')[0]);
-const filmOf = (k) => { const book = bookOf(k), own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined || book === 'mental' ? null : filmsOf(book, k.n)[0] ?? null; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
+const filmOf = (k) => { const book = bookOf(k), own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined || book === 'mental' || filmsOf(book, k.n).length !== 1 ? null : filmsOf(book, k.n)[0]; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
 /** A picture that draws itself. Tap it to see it again. */
 function drawing(p) { let t = 0; const b = board((g, w, k) => sketch.draw(g, w, k, t, p), 'A picture of the sum'), go = () => b.play(sketch.long(p), (x) => { t = x; }); b.el.classList.add('sketch'); b.el.title = 'Play again'; b.el.onclick = go; return { el: b.el, go }; }
 function problem(raw, { drill, retry, then, answered }) {
@@ -89,13 +89,13 @@ function problem(raw, { drill, retry, then, answered }) {
     ['num', 'nums', 'text', 'pick'].includes(q.kind) ? h('button', { type: 'button', onclick: (e) => { const x = typeset(make(q.skill, k.rungs.findIndex((r) => r[0] === q.rating))); tips.append(h('p', { class: 'asked' }, 'One like it: ', typeof x.ask === 'string' ? tex(x.ask) : matrix(x.ask.rows)), x.show ? picture(x.show) : null, list(x.steps)); e.target.remove(); } }, 'Example') : null,
     filmOf(k) ? h('a', { href: filmLink(filmOf(k)) }, 'Watch') : null,
     h('button', { type: 'button', onclick: () => finish(null) }, 'Show me'));
-  const panel = h('div', { class: `panel ${v.keyed ? 'keyed' : ''}` }, tips, v.panel, go, help);
+  const foot = !v.keyed && q.kind !== 'text', panel = h('div', { class: `panel ${v.keyed ? 'keyed' : foot ? 'asking' : ''}` }, tips, v.panel, ...(foot ? [h('div', { class: 'foot' }, go, help)] : [go, help]));
   async function finish(given) {
     if (done) return; done = true; document.removeEventListener('visibilitychange', hide);
     const ms = performance.now() - t0, right = judge(q, given), slow = right && q.kind === 'num' && !away && ms > q.secs * 1000 * (q.wordy ? 3 : 2);
     const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.(right);
     rating.replaceChildren(String(Math.round(mine(s, sub))), h('i', null, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''));
-    go.textContent = 'Next'; go.disabled = false; panel.classList.remove('keyed');
+    go.textContent = 'Next'; go.disabled = false; panel.classList.remove('keyed', 'asking');
     const more = h('div'), ask = h('div'), canAsk = () => { if (sample && !ask.firstChild) ask.append(askBox(q, given, right)); };
     canAsk(); addEventListener('can-ask', canAsk, { once: true });
     enter = () => then(right);

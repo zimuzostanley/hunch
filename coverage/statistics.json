@@ -1,0 +1,2512 @@
+{
+ "sources": [
+  "pure-mathematics-curriculum/books/statistics/src/parts/*.tex"
+ ],
+ "sections": {
+  "01-data-and-distributions.tex > What statistics is for": {
+   "skills": [
+    "three-jobs"
+   ]
+  },
+  "01-data-and-distributions.tex > Units, variables, and types": {
+   "skills": [
+    "variable-types",
+    "flips-to-batches"
+   ]
+  },
+  "01-data-and-distributions.tex > The shape of a data set": {
+   "skills": [
+    "flips-to-batches",
+    "three-jobs"
+   ]
+  },
+  "01-data-and-distributions.tex > Types of variables": {
+   "skills": [
+    "variable-types"
+   ]
+  },
+  "01-data-and-distributions.tex > Populations and samples": {
+   "skills": [
+    "three-jobs"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "01-data-and-distributions.tex > Categorical data: counts and bar charts": {
+   "skills": [
+    "relative-frequency",
+    "cut-axis"
+   ]
+  },
+  "01-data-and-distributions.tex > Frequency tables": {
+   "skills": [
+    "relative-frequency"
+   ]
+  },
+  "01-data-and-distributions.tex > Bar charts": {
+   "skills": [
+    "cut-axis",
+    "chart-flaws"
+   ]
+  },
+  "01-data-and-distributions.tex > Numerical data: seeing every value": {
+   "skills": [
+    "stem-and-leaf"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-data-and-distributions.tex > Dot plots": {
+   "skills": [
+    "read-dot-plot",
+    "stem-and-leaf"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-data-and-distributions.tex > Stem-and-leaf plots": {
+   "skills": [
+    "stem-and-leaf"
+   ]
+  },
+  "01-data-and-distributions.tex > Grouping numerical data: histograms": {
+   "skills": [
+    "relative-frequency",
+    "bin-width"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-data-and-distributions.tex > From frequency table to histogram": {
+   "skills": [
+    "relative-frequency",
+    "stem-and-leaf",
+    "chart-flaws"
+   ]
+  },
+  "01-data-and-distributions.tex > Discrete numerical data: coin flips": {
+   "skills": [
+    "flips-to-batches"
+   ]
+  },
+  "01-data-and-distributions.tex > Larger data: 200 latencies": {
+   "skills": [
+    "bin-width"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-data-and-distributions.tex > Bin width changes the picture": {
+   "skills": [
+    "bin-width",
+    "chart-flaws"
+   ],
+   "lessons": [
+    "1"
+   ]
+  },
+  "01-data-and-distributions.tex > Density histograms: area is proportion": {
+   "skills": [
+    "density-histogram",
+    "unequal-bins"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-data-and-distributions.tex > The problem with unequal bins": {
+   "skills": [
+    "unequal-bins",
+    "density-histogram"
+   ],
+   "lessons": [
+    "1.1"
+   ]
+  },
+  "01-data-and-distributions.tex > Shapes of distributions": {
+   "skills": [
+    "histogram-shape"
+   ]
+  },
+  "01-data-and-distributions.tex > A left-skewed example: exam scores": {
+   "skills": [
+    "histogram-shape"
+   ]
+  },
+  "01-data-and-distributions.tex > A bimodal example: cache hits and misses": {
+   "skills": [
+    "mixture-mean",
+    "histogram-shape"
+   ]
+  },
+  "01-data-and-distributions.tex > Outliers": {
+   "skills": [
+    "outlier-care"
+   ]
+  },
+  "01-data-and-distributions.tex > The distribution is the object of study": {
+   "skills": [
+    "histogram-shape"
+   ],
+   "lessons": [
+    "1.2"
+   ]
+  },
+  "01-data-and-distributions.tex > How to read any distribution": {
+   "skills": [
+    "histogram-shape",
+    "mixture-mean"
+   ]
+  },
+  "01-data-and-distributions.tex > Summary": {
+   "skip": "A recap of the chapter; every item is covered under its own section."
+  },
+  "02-center-and-spread.tex > The mean": {
+   "skills": [
+    "balance-point",
+    "sample-variance"
+   ]
+  },
+  "02-center-and-spread.tex > The mean is the balance point": {
+   "skills": [
+    "balance-point"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-center-and-spread.tex > The median, the mode, and the trimmed mean": {
+   "skills": [
+    "robust-centre",
+    "read-dot-plot",
+    "mean-vs-median"
+   ]
+  },
+  "02-center-and-spread.tex > Mean versus median: skew and outliers": {
+   "skills": [
+    "mean-vs-median"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-center-and-spread.tex > Skew moves the mean toward the tail": {
+   "skills": [
+    "mean-vs-median",
+    "histogram-shape"
+   ]
+  },
+  "02-center-and-spread.tex > Robustness and the breakdown point": {
+   "skills": [
+    "breakdown-point",
+    "robust-centre"
+   ]
+  },
+  "02-center-and-spread.tex > Deviations, variance, and standard deviation": {
+   "skills": [
+    "sample-variance",
+    "which-divisor"
+   ]
+  },
+  "02-center-and-spread.tex > A worked table": {
+   "skills": [
+    "sample-variance"
+   ]
+  },
+  "02-center-and-spread.tex > Why divide by $n-1$?": {
+   "skills": [
+    "bessel",
+    "which-divisor"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-center-and-spread.tex > The sample mean hugs its own data": {
+   "skills": [
+    "squared-loss",
+    "spread-proofs"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-center-and-spread.tex > Every possible sample, listed": {
+   "skills": [
+    "bessel"
+   ]
+  },
+  "02-center-and-spread.tex > The derivation": {
+   "skills": [
+    "bessel"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-center-and-spread.tex > Simulation": {
+   "skills": [
+    "bessel",
+    "s-runs-low"
+   ],
+   "lessons": [
+    "2.1"
+   ]
+  },
+  "02-center-and-spread.tex > The key link: which center minimises which error?": {
+   "skills": [
+    "loss-and-centre",
+    "flat-bottom",
+    "spread-proofs"
+   ],
+   "lessons": [
+    "2"
+   ]
+  },
+  "02-center-and-spread.tex > Other measures of spread: range, IQR, MAD": {
+   "skills": [
+    "robust-spread"
+   ]
+  },
+  "02-center-and-spread.tex > Standardising: z-scores": {
+   "skills": [
+    "z-scores",
+    "linear-transform"
+   ]
+  },
+  "02-center-and-spread.tex > The 68--95--99.7 rule": {
+   "skills": [
+    "z-scores"
+   ]
+  },
+  "02-center-and-spread.tex > Chebyshev's inequality: the guarantee for any data": {
+   "skills": [
+    "chebyshev"
+   ],
+   "lessons": [
+    "2.2"
+   ]
+  },
+  "02-center-and-spread.tex > Linear transformations of data": {
+   "skills": [
+    "linear-transform"
+   ]
+  },
+  "02-center-and-spread.tex > The mean of grouped data": {
+   "skills": [
+    "grouped-data",
+    "grouped-spread"
+   ]
+  },
+  "02-center-and-spread.tex > Choosing a summary": {
+   "skills": [
+    "mean-vs-median",
+    "robust-spread"
+   ]
+  },
+  "02-center-and-spread.tex > Summary": {
+   "skip": "A recap of the chapter; every item is covered under its own section."
+  },
+  "03-quantiles-boxplots-and-shape.tex > Percentiles and quantiles": {
+   "skills": [
+    "quantile-rule",
+    "quantile-methods"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > The trouble with ``roughly''": {
+   "skills": [
+    "quantile-methods"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Why numpy has nine methods": {
+   "skills": [
+    "quantile-methods"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > The five-number summary and the box plot": {
+   "skills": [
+    "box-plot-fences",
+    "read-box-plot",
+    "fence-rates"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Drawing the box plot": {
+   "skills": [
+    "box-plot-fences",
+    "read-box-plot"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Comparing groups side by side": {
+   "skills": [
+    "read-box-plot"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > The empirical CDF": {
+   "skills": [
+    "ecdf"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > The quantile function: the CDF read backwards": {
+   "skills": [
+    "quantile-function"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Latency dashboards: p50, p90, p99": {
+   "skills": [
+    "slow-path",
+    "tail-fan-out",
+    "quantile-function"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Why averages lie about tails": {
+   "skills": [
+    "slow-path",
+    "tail-fan-out"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Percentiles do not average": {
+   "skills": [
+    "merging-percentiles",
+    "merged-buckets"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Shape: skewness and kurtosis": {
+   "skills": [
+    "skewness"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Kurtosis: how heavy are the tails?": {
+   "skills": [
+    "excess-kurtosis",
+    "skewness"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Taming right skew with a log transform": {
+   "skills": [
+    "log-transform"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > QQ plots: comparing a sample with a model": {
+   "skills": [
+    "qq-plots"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Building one by hand": {
+   "skills": [
+    "qq-plots"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Reading the patterns": {
+   "skills": [
+    "qq-plots"
+   ],
+   "lessons": [
+    "3.1"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Smooth density estimates": {
+   "skills": [
+    "kde"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Building a KDE from bumps": {
+   "skills": [
+    "kde"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Bandwidth is the whole game": {
+   "skills": [
+    "kde",
+    "bandwidth-rule"
+   ],
+   "lessons": [
+    "3.2"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Violin plots": {
+   "skills": [
+    "choose-display"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Choosing a picture": {
+   "skills": [
+    "choose-display"
+   ]
+  },
+  "03-quantiles-boxplots-and-shape.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "04-two-variables-correlation.tex > Two categorical variables: contingency tables": {
+   "skills": [
+    "two-way-tables"
+   ]
+  },
+  "04-two-variables-correlation.tex > Two numerical variables: scatter plots": {
+   "skills": [
+    "read-scatter"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-two-variables-correlation.tex > Covariance: the quadrant picture": {
+   "skills": [
+    "covariance",
+    "correlation"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-two-variables-correlation.tex > Pearson correlation": {
+   "skills": [
+    "correlation",
+    "covariance"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-two-variables-correlation.tex > Properties of $r$": {
+   "skills": [
+    "r-properties"
+   ]
+  },
+  "04-two-variables-correlation.tex > Always plot: Anscombe's quartet": {
+   "skills": [
+    "read-scatter"
+   ]
+  },
+  "04-two-variables-correlation.tex > When $r$ misses the relationship": {
+   "skills": [
+    "read-scatter",
+    "spearman"
+   ]
+  },
+  "04-two-variables-correlation.tex > A perfect relationship with $r = 0$": {
+   "skills": [
+    "zero-correlation",
+    "read-scatter"
+   ],
+   "lessons": [
+    "4.1"
+   ]
+  },
+  "04-two-variables-correlation.tex > Spearman rank correlation": {
+   "skills": [
+    "spearman"
+   ]
+  },
+  "04-two-variables-correlation.tex > Correlation is not causation": {
+   "skills": [
+    "causal-stories"
+   ]
+  },
+  "04-two-variables-correlation.tex > Simpson's paradox": {
+   "skills": [
+    "simpsons-paradox",
+    "which-table"
+   ],
+   "lessons": [
+    "4"
+   ]
+  },
+  "04-two-variables-correlation.tex > Ecological fallacy": {
+   "skills": [
+    "unit-of-analysis"
+   ]
+  },
+  "04-two-variables-correlation.tex > Restriction of range": {
+   "skills": [
+    "range-restriction"
+   ],
+   "lessons": [
+    "4.2"
+   ]
+  },
+  "04-two-variables-correlation.tex > Preview: the regression line": {
+   "skills": [
+    "regression-preview",
+    "extrapolation"
+   ]
+  },
+  "04-two-variables-correlation.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "05-sampling-and-study-design.tex > Populations, parameters, and statistics": {
+   "skills": [
+    "parameter-or-statistic",
+    "all-samples"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Simple random sampling": {
+   "skills": [
+    "all-samples",
+    "sampling-designs"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Why randomness beats judgement": {
+   "skills": [
+    "all-samples"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Other sampling designs": {
+   "skills": [
+    "sampling-designs"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Stratified sampling": {
+   "skills": [
+    "stratified-sampling",
+    "stratified-gain"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Cluster sampling": {
+   "skills": [
+    "sampling-designs"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Systematic sampling": {
+   "skills": [
+    "sampling-designs"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Convenience sampling": {
+   "skills": [
+    "sampling-designs"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Bias: errors that do not average out": {
+   "skills": [
+    "name-the-bias",
+    "bias-and-size"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Selection bias": {
+   "skills": [
+    "name-the-bias",
+    "bias-and-size",
+    "silent-failures"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Nonresponse bias": {
+   "skills": [
+    "name-the-bias",
+    "missing-data-bounds",
+    "bias-and-size"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Survivorship bias": {
+   "skills": [
+    "name-the-bias",
+    "silent-failures",
+    "missing-data-bounds"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Response bias": {
+   "skills": [
+    "name-the-bias"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Size does not cure bias: the Literary Digest poll": {
+   "skills": [
+    "bias-and-size"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Observational studies and experiments": {
+   "skills": [
+    "what-design-licenses",
+    "confounding-table"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Confounding": {
+   "skills": [
+    "name-the-confounder",
+    "confounding-table",
+    "design-flaws"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Randomised experiments": {
+   "skills": [
+    "experiment-parts",
+    "name-the-confounder",
+    "what-design-licenses",
+    "design-flaws"
+   ],
+   "lessons": [
+    "5.2"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Blocking": {
+   "skills": [
+    "blocking"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Matched pairs": {
+   "skills": [
+    "paired-design"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Blinding and placebos": {
+   "skills": [
+    "experiment-parts"
+   ]
+  },
+  "05-sampling-and-study-design.tex > A/B tests are randomised experiments": {
+   "skills": [
+    "design-flaws",
+    "what-design-licenses"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Generalisation versus causation": {
+   "skills": [
+    "what-design-licenses"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Selection in tech logs and data leakage": {
+   "skills": [
+    "hidden-selection",
+    "silent-failures",
+    "leakage"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Survivorship in latency logs": {
+   "skills": [
+    "silent-failures",
+    "missing-data-bounds"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Other selection traps in product data": {
+   "skills": [
+    "hidden-selection"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Data leakage": {
+   "skills": [
+    "leakage"
+   ]
+  },
+  "05-sampling-and-study-design.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "06-sampling-distributions-standard-error.tex > Three tools: expectation and variance rules": {
+   "skills": [
+    "combining-variables",
+    "variance-rules"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > A statistic is a random variable": {
+   "skills": [
+    "sampling-by-hand"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > A sampling distribution you can list by hand": {
+   "skills": [
+    "sampling-by-hand",
+    "all-samples"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > The sampling distribution of the mean, by simulation": {
+   "skills": [
+    "clt-shape",
+    "what-moves-se"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Deriving the centre and the spread": {
+   "skills": [
+    "combining-variables",
+    "root-n-law"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Why $\\sqrt n$, and what it costs you": {
+   "skills": [
+    "root-n-law",
+    "standard-error"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Standard deviation versus standard error": {
+   "skills": [
+    "sd-or-se",
+    "what-moves-se"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > The sampling distribution of a proportion": {
+   "skills": [
+    "proportion-se"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > The shape: Central Limit Theorem and Law of Large Numbers": {
+   "skills": [
+    "clt-shape",
+    "sample-mean-odds"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > When is $n$ ``large enough''?": {
+   "skills": [
+    "clt-shape"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > The Law of Large Numbers": {
+   "skills": [
+    "clt-shape",
+    "what-moves-se"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Estimated standard error": {
+   "skills": [
+    "estimated-se"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Standard error of a difference": {
+   "skills": [
+    "se-of-difference",
+    "se-claims",
+    "which-se"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Statistics beyond the mean: the median": {
+   "skills": [
+    "median-se"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Most statistics have no tidy formula": {
+   "skills": [
+    "which-se"
+   ]
+  },
+  "06-sampling-distributions-standard-error.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "06-sampling-distributions-standard-error.tex > Finite population correction": {
+   "skills": [
+    "finite-population",
+    "standard-error"
+   ]
+  },
+  "07-confidence-intervals.tex > From standard error to interval": {
+   "skills": [
+    "pivot-argument",
+    "interval-moves"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-confidence-intervals.tex > The z-interval from a pivot": {
+   "skills": [
+    "pivot-argument",
+    "basic-intervals"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-confidence-intervals.tex > What ``95\\% confidence'' means": {
+   "skills": [
+    "coverage",
+    "reading-intervals"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-confidence-intervals.tex > Confidence level versus width": {
+   "skills": [
+    "interval-moves"
+   ],
+   "lessons": [
+    "7"
+   ]
+  },
+  "07-confidence-intervals.tex > When \\texorpdfstring{$\\sigma$}{sigma} is unknown: the t-distribution": {
+   "skills": [
+    "t-or-z",
+    "t-interval"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "07-confidence-intervals.tex > Worked example": {
+   "skills": [
+    "t-interval",
+    "t-or-z"
+   ]
+  },
+  "07-confidence-intervals.tex > Interval for a proportion": {
+   "skills": [
+    "basic-intervals",
+    "proportion-interval",
+    "wald-or-wilson"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-confidence-intervals.tex > Why Wald fails near 0 and 1": {
+   "skills": [
+    "wald-or-wilson"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-confidence-intervals.tex > The Wilson interval": {
+   "skills": [
+    "proportion-interval",
+    "wald-or-wilson"
+   ],
+   "lessons": [
+    "7.2"
+   ]
+  },
+  "07-confidence-intervals.tex > Margin of error and sample-size planning": {
+   "skills": [
+    "basic-intervals",
+    "planning-precision",
+    "proportion-interval"
+   ]
+  },
+  "07-confidence-intervals.tex > What ``$\\pm 3\\%$'' in a poll means": {
+   "skills": [
+    "planning-precision"
+   ]
+  },
+  "07-confidence-intervals.tex > Comparing two groups": {
+   "skills": [
+    "comparing-by-interval",
+    "overlap-fallacy"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "07-confidence-intervals.tex > Difference in means (Welch)": {
+   "skills": [
+    "welch-df",
+    "which-interval",
+    "t-statistics"
+   ]
+  },
+  "07-confidence-intervals.tex > Difference in proportions": {
+   "skills": [
+    "comparing-by-interval"
+   ]
+  },
+  "07-confidence-intervals.tex > Paired data": {
+   "skills": [
+    "comparing-by-interval",
+    "paired-design"
+   ]
+  },
+  "07-confidence-intervals.tex > One-sided bounds": {
+   "skills": [
+    "one-sided-bounds"
+   ]
+  },
+  "07-confidence-intervals.tex > Error bars: SD, SE, or CI?": {
+   "skills": [
+    "error-bars",
+    "sd-or-se"
+   ]
+  },
+  "07-confidence-intervals.tex > The overlapping-intervals fallacy": {
+   "skills": [
+    "overlap-fallacy",
+    "reading-intervals"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "07-confidence-intervals.tex > Choosing an interval": {
+   "skills": [
+    "which-interval"
+   ]
+  },
+  "07-confidence-intervals.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "08-the-bootstrap.tex > The problem: statistics with no formula": {
+   "skills": [
+    "interval-method",
+    "bootstrap-se"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > The plug-in principle": {
+   "skills": [
+    "what-is-a-resample",
+    "bootstrap-se"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > Resampling with replacement, by hand": {
+   "skills": [
+    "what-is-a-resample",
+    "resample-odds",
+    "bootstrap-se"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > The bootstrap distribution": {
+   "skills": [
+    "read-bootstrap",
+    "what-is-a-resample"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > Bootstrap standard error": {
+   "skills": [
+    "bootstrap-se"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > The percentile interval": {
+   "skills": [
+    "read-bootstrap",
+    "bootstrap-intervals"
+   ],
+   "lessons": [
+    "8"
+   ]
+  },
+  "08-the-bootstrap.tex > The basic interval": {
+   "skills": [
+    "bootstrap-intervals",
+    "read-bootstrap"
+   ]
+  },
+  "08-the-bootstrap.tex > Better intervals: bootstrap-t and BCa": {
+   "skills": [
+    "better-intervals",
+    "interval-coverage"
+   ]
+  },
+  "08-the-bootstrap.tex > Bootstrap-t": {
+   "skills": [
+    "better-intervals",
+    "interval-coverage"
+   ]
+  },
+  "08-the-bootstrap.tex > BCa: bias-corrected and accelerated": {
+   "skills": [
+    "better-intervals"
+   ]
+  },
+  "08-the-bootstrap.tex > Worked examples: median and p90 latency": {
+   "skills": [
+    "read-bootstrap",
+    "bootstrap-intervals"
+   ]
+  },
+  "08-the-bootstrap.tex > Difference in medians between two groups": {
+   "skills": [
+    "read-bootstrap",
+    "what-to-resample"
+   ]
+  },
+  "08-the-bootstrap.tex > An exact interval for the median from order statistics": {
+   "skills": [
+    "order-statistic-intervals"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "08-the-bootstrap.tex > Any quantile": {
+   "skills": [
+    "order-statistic-intervals"
+   ]
+  },
+  "08-the-bootstrap.tex > How many resamples? Monte Carlo error": {
+   "skills": [
+    "monte-carlo-error"
+   ]
+  },
+  "08-the-bootstrap.tex > How well do the intervals cover?": {
+   "skills": [
+    "interval-coverage"
+   ]
+  },
+  "08-the-bootstrap.tex > When the bootstrap fails": {
+   "skills": [
+    "bootstrap-fails"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-the-bootstrap.tex > Tiny samples": {
+   "skills": [
+    "bootstrap-se",
+    "order-statistic-intervals"
+   ]
+  },
+  "08-the-bootstrap.tex > Extremes: the maximum": {
+   "skills": [
+    "bootstrap-fails"
+   ],
+   "lessons": [
+    "8.2"
+   ]
+  },
+  "08-the-bootstrap.tex > Heavy tails": {
+   "skills": [
+    "bootstrap-fails"
+   ]
+  },
+  "08-the-bootstrap.tex > Dependent data and the block bootstrap": {
+   "skills": [
+    "what-to-resample",
+    "bootstrap-fails"
+   ]
+  },
+  "08-the-bootstrap.tex > Bootstrap vs permutation: a preview": {
+   "skills": [
+    "interval-method",
+    "what-to-resample"
+   ]
+  },
+  "08-the-bootstrap.tex > Choosing a method": {
+   "skills": [
+    "interval-method"
+   ]
+  },
+  "08-the-bootstrap.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "09-hypothesis-testing.tex > The skeptic's game": {
+   "skills": [
+    "line-in-advance",
+    "exact-p-values",
+    "which-null"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-hypothesis-testing.tex > Drawing a line in advance": {
+   "skills": [
+    "line-in-advance"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-hypothesis-testing.tex > Absence of evidence is not evidence of absence": {
+   "skills": [
+    "not-significant",
+    "showing-equivalence"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "09-hypothesis-testing.tex > A permutation test: the null world by shuffling": {
+   "skills": [
+    "exact-p-values",
+    "shuffle-by-design"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-hypothesis-testing.tex > The vocabulary, precisely": {
+   "skills": [
+    "which-null",
+    "p-value-means",
+    "test-argument"
+   ],
+   "lessons": [
+    "9"
+   ]
+  },
+  "09-hypothesis-testing.tex > One-sided and two-sided": {
+   "skills": [
+    "one-side-or-two",
+    "which-null"
+   ]
+  },
+  "09-hypothesis-testing.tex > The z-test": {
+   "skills": [
+    "one-side-or-two",
+    "which-t-test"
+   ]
+  },
+  "09-hypothesis-testing.tex > The one-sample t-test": {
+   "skills": [
+    "t-assumptions",
+    "which-t-test",
+    "t-or-z"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "09-hypothesis-testing.tex > Two samples: pooled and Welch t-tests": {
+   "skills": [
+    "welch-df",
+    "t-statistics",
+    "pooling-trap",
+    "which-t-test"
+   ]
+  },
+  "09-hypothesis-testing.tex > Paired data": {
+   "skills": [
+    "t-statistics",
+    "pairing-pays",
+    "which-t-test"
+   ]
+  },
+  "09-hypothesis-testing.tex > Errors, significance and power": {
+   "skills": [
+    "line-in-advance",
+    "power-moves",
+    "power"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-hypothesis-testing.tex > The general picture": {
+   "skills": [
+    "power",
+    "power-moves"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "09-hypothesis-testing.tex > Sample size for an A/B test": {
+   "skills": [
+    "users-needed"
+   ]
+  },
+  "09-hypothesis-testing.tex > Tests and confidence intervals are two views of one thing": {
+   "skills": [
+    "test-is-interval"
+   ],
+   "lessons": [
+    "9.2"
+   ]
+  },
+  "09-hypothesis-testing.tex > What a p-value is not": {
+   "skills": [
+    "p-value-means",
+    "not-significant"
+   ]
+  },
+  "09-hypothesis-testing.tex > Assumptions and robustness of the t-test": {
+   "skills": [
+    "t-assumptions",
+    "pooling-trap"
+   ]
+  },
+  "09-hypothesis-testing.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "10-comparing-groups-and-categories.tex > Two proportions: the A/B conversion test": {
+   "skills": [
+    "ab-z-test",
+    "pooled-or-separate",
+    "two-rates"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > A worked example": {
+   "skills": [
+    "ab-z-test",
+    "pooled-or-separate",
+    "two-rates"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Pooled for the test, unpooled for the interval": {
+   "skills": [
+    "two-rates",
+    "pooled-or-separate",
+    "overlap-fallacy"
+   ],
+   "lessons": [
+    "7.3"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Chi-square goodness of fit": {
+   "skills": [
+    "chi-square",
+    "chi-squared-sense"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Is this die fair?": {
+   "skills": [
+    "chi-square",
+    "chi-squared-sense"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > The chi-square family": {
+   "skills": [
+    "chi-squared-sense"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Chi-square test of independence": {
+   "skills": [
+    "chi-square",
+    "expected-counts"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Does conversion depend on device?": {
+   "skills": [
+    "expected-counts",
+    "chi-square"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Fisher's exact test": {
+   "skills": [
+    "fisher-exact"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > One-way ANOVA: comparing several means": {
+   "skills": [
+    "anova",
+    "splitting-variation",
+    "anova-table"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Three server configurations": {
+   "skills": [
+    "anova",
+    "judging-f",
+    "after-anova"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Splitting the variation": {
+   "skills": [
+    "splitting-variation",
+    "anova"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > The F statistic": {
+   "skills": [
+    "anova-table",
+    "anova",
+    "splitting-variation"
+   ],
+   "lessons": [
+    "10.1"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > The F distribution": {
+   "skills": [
+    "judging-f",
+    "anova-table"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > ANOVA with two groups is the t-test": {
+   "skills": [
+    "f-is-t-squared"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Post-hoc comparisons": {
+   "skills": [
+    "after-anova",
+    "anova-table"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Nonparametric alternatives: tests on ranks": {
+   "skills": [
+    "what-ranks-keep",
+    "kruskal-wallis",
+    "group-test-choice"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Mann--Whitney / Wilcoxon rank-sum test": {
+   "skills": [
+    "rank-tests",
+    "judging-u",
+    "what-ranks-keep"
+   ],
+   "lessons": [
+    "10.2"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Wilcoxon signed-rank test": {
+   "skills": [
+    "rank-tests",
+    "sign-test"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > The sign test": {
+   "skills": [
+    "sign-test"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > A/B testing in practice": {
+   "skills": [
+    "unit-of-assignment",
+    "sample-ratio",
+    "novelty",
+    "cuped"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > The randomisation unit": {
+   "skills": [
+    "unit-of-assignment"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Ratio metrics and the delta method": {
+   "skills": [
+    "unit-of-assignment"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Novelty and primacy effects": {
+   "skills": [
+    "novelty"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Sample ratio mismatch": {
+   "skills": [
+    "sample-ratio"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > CUPED: variance reduction with pre-experiment data": {
+   "skills": [
+    "cuped",
+    "cuped-by-hand",
+    "ab-z-test"
+   ],
+   "lessons": [
+    "10.3"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Which test when": {
+   "skills": [
+    "group-test-choice"
+   ]
+  },
+  "10-comparing-groups-and-categories.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Statistical versus practical significance": {
+   "skills": [
+    "does-it-matter",
+    "interval-over-p",
+    "read-a-claim"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Effect sizes: saying how big": {
+   "skills": [
+    "cohens-d",
+    "size-in-words",
+    "does-it-matter"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Difference in means, with its interval": {
+   "skills": [
+    "interval-over-p",
+    "does-it-matter"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Cohen's d: difference in units of spread": {
+   "skills": [
+    "cohens-d"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Proportions: difference, lift, risk ratio, odds ratio": {
+   "skills": [
+    "size-in-words",
+    "risk-and-odds",
+    "two-rates"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Report intervals, not just p-values": {
+   "skills": [
+    "interval-over-p",
+    "does-it-matter"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Multiple comparisons": {
+   "skills": [
+    "family-of-tests",
+    "multiple-testing",
+    "holm-and-bh"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > The jelly-bean problem": {
+   "skills": [
+    "family-of-tests"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Bonferroni: divide alpha by m": {
+   "skills": [
+    "family-of-tests",
+    "multiple-testing"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Holm: a free upgrade": {
+   "skills": [
+    "holm-and-bh",
+    "multiple-testing"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Benjamini--Hochberg: controlling the false discovery rate": {
+   "skills": [
+    "holm-and-bh",
+    "multiple-testing"
+   ],
+   "lessons": [
+    "11"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > p-hacking and the garden of forking paths": {
+   "skills": [
+    "forking-paths",
+    "read-a-claim"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Optional stopping: the peeking problem": {
+   "skills": [
+    "peeking"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Sequential testing: peeking done right": {
+   "skills": [
+    "alpha-budget",
+    "peeking"
+   ],
+   "lessons": [
+    "11.1"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Publication bias and the winner's curse": {
+   "skills": [
+    "winners-curse"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Regression to the mean": {
+   "skills": [
+    "falling-back",
+    "regression-to-the-mean"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Base rates: how many significant findings are true?": {
+   "skills": [
+    "true-among-findings",
+    "false-findings"
+   ],
+   "lessons": [
+    "11.3"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Simpson's paradox, revisited": {
+   "skills": [
+    "mixed-groups",
+    "simpsons-paradox",
+    "which-table"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Survivorship bias": {
+   "skills": [
+    "who-is-missing"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > A checklist for reading a statistical claim": {
+   "skills": [
+    "read-a-claim"
+   ]
+  },
+  "11-effect-sizes-multiple-testing-pitfalls.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "12-simple-linear-regression.tex > The model": {
+   "skills": [
+    "regression-model"
+   ],
+   "lessons": [
+    "12.4"
+   ]
+  },
+  "12-simple-linear-regression.tex > Residuals and the least squares criterion": {
+   "skills": [
+    "residuals"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-simple-linear-regression.tex > Deriving the least squares line": {
+   "skills": [
+    "line-proofs",
+    "residuals",
+    "least-squares-line"
+   ],
+   "lessons": [
+    "12"
+   ]
+  },
+  "12-simple-linear-regression.tex > A worked example by hand": {
+   "skills": [
+    "least-squares-line"
+   ]
+  },
+  "12-simple-linear-regression.tex > Interpreting slope and intercept": {
+   "skills": [
+    "slope-in-words"
+   ]
+  },
+  "12-simple-linear-regression.tex > How good is the fit? \\texorpdfstring{$R^2$}{R squared}": {
+   "skills": [
+    "r-squared",
+    "line-proofs",
+    "least-squares-line"
+   ],
+   "lessons": [
+    "12.4"
+   ]
+  },
+  "12-simple-linear-regression.tex > Regression to the mean": {
+   "skills": [
+    "regression-to-the-mean",
+    "two-lines"
+   ],
+   "lessons": [
+    "12.1"
+   ]
+  },
+  "12-simple-linear-regression.tex > Residual plots and diagnostics": {
+   "skills": [
+    "residual-plots",
+    "leverage",
+    "cooks-distance"
+   ],
+   "lessons": [
+    "12.2"
+   ]
+  },
+  "12-simple-linear-regression.tex > Inference for the slope": {
+   "skills": [
+    "slope-precision",
+    "least-squares-line"
+   ],
+   "lessons": [
+    "12.3"
+   ]
+  },
+  "12-simple-linear-regression.tex > Estimating \\texorpdfstring{$\\sigma$}{sigma} and the standard error": {
+   "skills": [
+    "least-squares-line",
+    "slope-precision"
+   ]
+  },
+  "12-simple-linear-regression.tex > Predicting: mean response vs.\\ a new observation": {
+   "skills": [
+    "mean-or-new",
+    "fitted-mean-error",
+    "prediction-intervals"
+   ],
+   "lessons": [
+    "12.3"
+   ]
+  },
+  "12-simple-linear-regression.tex > The assumptions: LINE": {
+   "skills": [
+    "line-assumptions",
+    "residual-plots"
+   ]
+  },
+  "12-simple-linear-regression.tex > Transformations and extrapolation": {
+   "skills": [
+    "log-scales",
+    "extrapolation"
+   ]
+  },
+  "12-simple-linear-regression.tex > Least squares is maximum likelihood": {
+   "skills": [
+    "likelihood-line"
+   ]
+  },
+  "12-simple-linear-regression.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "13-multiple-and-logistic-regression.tex > From a line to a plane": {
+   "skills": [
+    "holding-fixed",
+    "design-matrix"
+   ],
+   "lessons": [
+    "13.2"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > The matrix form": {
+   "skills": [
+    "design-matrix"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Stacking the equations": {
+   "skills": [
+    "design-matrix",
+    "cross-products"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > The normal equations": {
+   "skills": [
+    "normal-equations",
+    "cross-products",
+    "least-squares-slopes",
+    "design-matrix"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > The geometric picture: least squares is a projection": {
+   "skills": [
+    "projection",
+    "angles-and-leftovers"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > The hat matrix": {
+   "skills": [
+    "projection",
+    "angles-and-leftovers"
+   ],
+   "lessons": [
+    "13.1"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > What a coefficient means: ``holding the others fixed''": {
+   "skills": [
+    "holding-fixed"
+   ],
+   "lessons": [
+    "13.2"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Building richer models with the same machinery": {
+   "skills": [
+    "design-matrix",
+    "dummy-coding",
+    "interaction-reading",
+    "polynomial-fit"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Categorical predictors and dummy variables": {
+   "skills": [
+    "dummy-coding",
+    "dummy-t-test",
+    "dummies-interactions"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Interactions": {
+   "skills": [
+    "interaction-reading",
+    "dummies-interactions"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Polynomial features and overfitting": {
+   "skills": [
+    "polynomial-fit"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Multicollinearity": {
+   "skills": [
+    "collinearity",
+    "extra-predictors"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Adjusted \\texorpdfstring{$R^2$}{R squared}": {
+   "skills": [
+    "adjusted-r2",
+    "extra-predictors"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Uncertainty in the coefficients": {
+   "skills": [
+    "coefficient-errors"
+   ],
+   "lessons": [
+    "13.3"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Reading a regression output table": {
+   "skills": [
+    "regression-table",
+    "aic-and-bic"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Logistic regression: predicting yes or no": {
+   "skills": [
+    "logistic-odds",
+    "odds-language"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Why a straight line fails": {
+   "skills": [
+    "line-for-yes-no"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Odds, log-odds and the sigmoid": {
+   "skills": [
+    "sigmoid-chance",
+    "odds-language",
+    "logistic-odds"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Interpreting coefficients as odds ratios": {
+   "skills": [
+    "odds-language",
+    "logistic-odds"
+   ],
+   "lessons": [
+    "13"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Fitting by maximum likelihood": {
+   "skills": [
+    "log-loss",
+    "fitting-logistic"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > From probabilities to decisions": {
+   "skills": [
+    "decision-line",
+    "softmax"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Generalised linear models: the umbrella": {
+   "skills": [
+    "glm-choice"
+   ]
+  },
+  "13-multiple-and-logistic-regression.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "14-likelihood-estimation-bayes.tex > Estimators and how they miss": {
+   "skills": [
+    "estimator-misses",
+    "bias-variance"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > An estimator is a recipe": {
+   "skills": [
+    "estimator-misses"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Bias, variance and mean squared error": {
+   "skills": [
+    "estimator-misses",
+    "bias-variance"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Unbiased is not the same as best": {
+   "skills": [
+    "divisor-choice",
+    "bias-variance"
+   ],
+   "lessons": [
+    "14.1"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Consistency": {
+   "skills": [
+    "consistent-or-not"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Method of moments, quickly": {
+   "skills": [
+    "moments-or-likelihood"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Likelihood": {
+   "skills": [
+    "read-likelihood",
+    "maximum-likelihood"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Turning the probability around": {
+   "skills": [
+    "read-likelihood"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Logs make it easy": {
+   "skills": [
+    "coin-derivation",
+    "normal-likelihood",
+    "maximum-likelihood"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > MLE for a Bernoulli proportion": {
+   "skills": [
+    "coin-derivation",
+    "curvature",
+    "read-likelihood"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > MLE for a Normal: why it divides by $n$": {
+   "skills": [
+    "normal-likelihood",
+    "maximum-likelihood"
+   ],
+   "lessons": [
+    "14"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > MLE for a Poisson rate": {
+   "skills": [
+    "normal-likelihood",
+    "curvature",
+    "moments-or-likelihood"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Every loss function is a likelihood": {
+   "skills": [
+    "loss-is-noise"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Least squares is Gaussian MLE": {
+   "skills": [
+    "loss-is-noise"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Cross-entropy is Bernoulli MLE": {
+   "skills": [
+    "loss-is-noise"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Absolute error is Laplace MLE": {
+   "skills": [
+    "loss-is-noise"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > The dictionary": {
+   "skills": [
+    "loss-is-noise"
+   ],
+   "lessons": [
+    "14.4"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > How sure is the MLE?": {
+   "skills": [
+    "curvature",
+    "coin-derivation"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Curvature is information": {
+   "skills": [
+    "curvature",
+    "coin-derivation",
+    "normal-likelihood"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Likelihood ratios": {
+   "skills": [
+    "likelihood-ratio"
+   ],
+   "lessons": [
+    "14.3"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > The Bayesian view": {
+   "skills": [
+    "posterior-by-hand",
+    "beta-binomial"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > From likelihood to a distribution over $\\theta$": {
+   "skills": [
+    "posterior-by-hand",
+    "read-likelihood"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Beta--Binomial: the worked case": {
+   "skills": [
+    "beta-binomial",
+    "posterior-by-hand",
+    "posterior-probability"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > How much does the prior matter?": {
+   "skills": [
+    "prior-weight",
+    "beta-binomial"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Credible intervals versus confidence intervals": {
+   "skills": [
+    "credible-or-confident",
+    "posterior-probability"
+   ],
+   "lessons": [
+    "14.2"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > MAP estimation is regularisation": {
+   "skills": [
+    "map-and-penalty",
+    "ridge-lasso"
+   ],
+   "lessons": [
+    "14.5"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > The posterior mode as a penalised MLE": {
+   "skills": [
+    "map-and-penalty",
+    "beta-binomial"
+   ],
+   "lessons": [
+    "14.5"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Gaussian prior gives ridge; Laplace prior gives lasso": {
+   "skills": [
+    "map-and-penalty",
+    "ridge-lasso"
+   ],
+   "lessons": [
+    "14.5"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > When frequentist versus Bayesian matters in practice": {
+   "skills": [
+    "shrink-groups",
+    "posterior-probability",
+    "credible-or-confident",
+    "prior-weight"
+   ]
+  },
+  "14-likelihood-estimation-bayes.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "15-statistics-for-machine-learning.tex > A notation decoder": {
+   "skills": [
+    "read-ml-notation"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > True distribution versus empirical distribution": {
+   "skills": [
+    "read-ml-notation"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Expected risk, empirical risk, and the generalisation gap": {
+   "skills": [
+    "training-risk",
+    "read-ml-notation"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > A tiny regression, by hand": {
+   "skills": [
+    "training-risk"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Empirical risk minimisation": {
+   "skills": [
+    "training-risk",
+    "read-ml-notation"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Honest error estimates: splits and cross-validation": {
+   "skills": [
+    "honest-splits"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Train, validation, test": {
+   "skills": [
+    "honest-splits"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > $k$-fold cross-validation": {
+   "skills": [
+    "honest-splits"
+   ],
+   "lessons": [
+    "15.5"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Data leakage": {
+   "skills": [
+    "where-is-the-leak",
+    "leakage",
+    "honest-splits"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > The bias--variance tradeoff for models": {
+   "skills": [
+    "bias-variance-models",
+    "repeated-fits"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Many fits, one picture": {
+   "skills": [
+    "repeated-fits",
+    "bias-variance-models"
+   ],
+   "lessons": [
+    "15.1"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Regularisation: ridge and lasso": {
+   "skills": [
+    "ridge-lasso",
+    "penalty-shapes",
+    "scale-then-penalise"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Shrinkage by hand": {
+   "skills": [
+    "ridge-lasso",
+    "penalty-shapes"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Why lasso gives exact zeros: the geometry": {
+   "skills": [
+    "penalty-shapes"
+   ],
+   "lessons": [
+    "15.2"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Evaluating classifiers": {
+   "skills": [
+    "four-counts",
+    "precision-recall",
+    "which-yardstick"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > The confusion matrix": {
+   "skills": [
+    "four-counts",
+    "precision-recall"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Scores, thresholds, and the ROC curve": {
+   "skills": [
+    "roc-path",
+    "auc-as-pairs"
+   ],
+   "lessons": [
+    "15"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Precision--recall curves and base rates": {
+   "skills": [
+    "which-yardstick",
+    "four-counts",
+    "roc-path",
+    "precision-recall"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Calibration": {
+   "skills": [
+    "calibration"
+   ],
+   "lessons": [
+    "15.4"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Uncertainty in ML metrics": {
+   "skills": [
+    "metric-error-bars",
+    "same-test-set"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > A confidence interval for accuracy": {
+   "skills": [
+    "metric-error-bars"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > A bootstrap interval for AUC": {
+   "skills": [
+    "metric-error-bars"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Comparing two models on the same test set": {
+   "skills": [
+    "same-test-set",
+    "paired-model-test",
+    "metric-error-bars"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Stochastic gradients are Monte Carlo estimates": {
+   "skills": [
+    "gradient-step",
+    "minibatch"
+   ],
+   "lessons": [
+    "15.6"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > By hand: four points": {
+   "skills": [
+    "minibatch",
+    "gradient-step"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > Covariance matrices, the multivariate Normal, and PCA": {
+   "skills": [
+    "covariance-matrix",
+    "points-to-components"
+   ],
+   "lessons": [
+    "15.3"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > The covariance matrix": {
+   "skills": [
+    "points-to-components",
+    "covariance-matrix"
+   ],
+   "lessons": [
+    "15.3"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > The multivariate Normal": {
+   "skills": [
+    "points-to-components",
+    "covariance-matrix"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > PCA: the directions of greatest spread": {
+   "skills": [
+    "covariance-matrix",
+    "points-to-components"
+   ],
+   "lessons": [
+    "15.3"
+   ]
+  },
+  "15-statistics-for-machine-learning.tex > What you can now read": {
+   "skip": "A reading map to other books and papers; there is nothing to calculate or judge."
+  },
+  "15-statistics-for-machine-learning.tex > Summary": {
+   "skip": "A recap of the chapter with no new material; every item is exercised above."
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Notation": {
+   "skills": [
+    "name-that-number",
+    "parameter-or-statistic"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Descriptive statistics": {
+   "skills": [
+    "relative-spread",
+    "statistics-code",
+    "z-scores",
+    "fence-rates"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Two variables": {
+   "skills": [
+    "covariance",
+    "least-squares-line"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Expectation and variance rules": {
+   "skills": [
+    "variance-toolkit",
+    "variance-rules"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Common distributions": {
+   "skills": [
+    "which-model"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Standard errors": {
+   "skills": [
+    "correlation-interval",
+    "which-se",
+    "what-moves-se",
+    "fill-the-report"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Confidence interval recipes": {
+   "skills": [
+    "which-interval",
+    "fill-the-report"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Order-statistic CI for the median": {
+   "skills": [
+    "order-statistic-intervals"
+   ],
+   "lessons": [
+    "8.1"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Choosing a test": {
+   "skills": [
+    "which-tool",
+    "choose-a-test"
+   ],
+   "lessons": [
+    "16.1"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Test statistics at a glance": {
+   "skills": [
+    "degrees-of-freedom",
+    "fill-the-report"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Critical values": {
+   "skills": [
+    "critical-tables"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Standard normal": {
+   "skills": [
+    "critical-tables",
+    "statistics-code"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Student's $t$ (two-sided)": {
+   "skills": [
+    "critical-tables"
+   ],
+   "lessons": [
+    "7.1"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Chi-square (upper tail)": {
+   "skills": [
+    "critical-tables",
+    "degrees-of-freedom"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Sample size and power": {
+   "skills": [
+    "plan-a-study",
+    "sample-size",
+    "users-needed"
+   ],
+   "lessons": [
+    "9.1"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Python one-liners": {
+   "skills": [
+    "statistics-code"
+   ]
+  },
+  "16-appendix-formulas-and-decision-guide.tex > Glossary": {
+   "skills": [
+    "name-that-number",
+    "p-value-means",
+    "parameter-or-statistic"
+   ]
+  },
+  "00-preface.tex > Who this book is for": {
+   "skip": "about the reader, nothing to learn"
+  },
+  "00-preface.tex > What you will be able to do": {
+   "skip": "a list of aims, each taught in its own chapter"
+  },
+  "00-preface.tex > The road map": {
+   "skip": "an outline of the chapters"
+  },
+  "00-preface.tex > The five ideas that run the whole book": {
+   "skip": "a preview of five ideas, each taught in its own chapter"
+  },
+  "00-preface.tex > Relation to \\emph{Probability From the Ground Up}": {
+   "skip": "how two books fit together, nothing to learn"
+  },
+  "00-preface.tex > How the book is written": {
+   "skip": "about the layout of the book"
+  }
+ }
+}

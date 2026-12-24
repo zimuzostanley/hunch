@@ -18,7 +18,7 @@ function sections(file) {
   if (file.endsWith('.tex')) for (const m of text.matchAll(/^[ \t]*\\(?:section|subsection)\*?(?:\[[^\]]*\])?(?=\{)/gm)) out.push(braces(text, m.index + m[0].length));
   else { let code = false; for (const line of text.split('\n')) { if (/^\s*```/.test(line)) code = !code; const m = !code && line.match(/^#{1,3} (.+)/); if (m) out.push(m[1]); } }
   const seen = {};
-  return out.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => !/^(exercises|further reading|references)$/i.test(t)).map((t) => { seen[t] = (seen[t] ?? 0) + 1; return `${name} > ${t}${seen[t] > 1 ? ` (${seen[t]})` : ''}`; });
+  return out.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => !/^(exercises|further reading|references|answers)$/i.test(t)).map((t) => { seen[t] = (seen[t] ?? 0) + 1; return `${name} > ${t}${seen[t] > 1 ? ` (${seen[t]})` : ''}`; });
 }
 
 for (const id of ids) {

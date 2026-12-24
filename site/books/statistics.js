@@ -1,4 +1,23 @@
 import { int, pick, fmt, choose, shuffle, sample, round, frac, texMatrix, choices } from './kit.js';
+import more1 from './statistics/ch01.js';
+import more2 from './statistics/ch02.js';
+import more3 from './statistics/ch03.js';
+import more4 from './statistics/ch04.js';
+import more5, { audit } from './statistics/ch05.js';
+import * as c6 from './statistics/ch06.js';
+import * as c7 from './statistics/ch07.js';
+import * as c8 from './statistics/ch08.js';
+import * as c9 from './statistics/ch09.js';
+import * as c10 from './statistics/ch10.js';
+import * as c11 from './statistics/ch11.js';
+import * as c12 from './statistics/ch12.js';
+import * as c13 from './statistics/ch13.js';
+import * as c14 from './statistics/ch14.js';
+import * as c15 from './statistics/ch15.js';
+import * as c16 from './statistics/ch16.js';
+import { extra } from './statistics/more.js';
+import { gaps } from './statistics/gaps.js';
+import { ending } from './statistics/kit.js';
 
 // ---------- Local helpers
 const P = (x, d = 4) => String(round(x, d)).replace('-', '−'); // plain text
@@ -81,7 +100,7 @@ const ch2 = { n: 2, title: 'Centre and spread', skills: [
       if (v2 < 1 || ((w - m) ** 2 * n) / (n - 1) > 0.9 * S || Math.abs(v2 - m) > 40) return null;
       const m2 = m + step, sq = S + n * m * m, sq2 = sq - w * w + v2 * v2, S2 = sq2 - n * m2 * m2; if (S2 <= 0 || !clean(S2 / (n - 1), 1)) return null;
       return nums(`A sample of ${n} readings has mean ${m} and sample variance ${v} (divisor $n-1$). One reading was entered as ${w} but should be ${v2}. Find the corrected mean and sample variance.`, [['Mean', m2], ['Variance', S2 / (n - 1)]],
-        [`Recover the sums: $\\sum x = ${n * m}$ and $\\sum x^2 = ${n - 1} \\times ${v} + ${n} \\times ${m}^2 = ${sq}$.`, `Correct them: $\\sum x = ${n * m2}$, so the mean is $${m2}$. $\\sum x^2 = ${sq} - ${w}^2 + ${v2}^2 = ${sq2}$.`, `Squared deviations: $${sq2} - ${n} \\times ${m2}^2 = ${S2}$.`, `$s^2 = ${S2} / ${n - 1} = ${X(S2 / (n - 1))}$.`]);
+        [`Recover the sums: $\\sum x = ${n * m}$ and $\\sum x^2 = ${n - 1} \\times ${v} + ${n} \\times ${m}^2 = ${sq}$.`, `Correct them: $\\sum x = ${n * m2}$, so the mean is $${m2}$. $\\sum x^2 = ${sq} - ${w < 0 ? `(${w})` : w}^2 + ${v2}^2 = ${sq2}$.`, `Squared deviations: $${sq2} - ${n} \\times ${m2}^2 = ${S2}$.`, `$s^2 = ${S2} / ${n - 1} = ${X(S2 / (n - 1))}$.`]);
     }],
   ] },
   { id: 'robust-centre', name: 'Trimmed means and medians', rungs: [
@@ -147,7 +166,7 @@ const ch3 = { n: 3, title: 'Quantiles, box plots and shape', skills: [
     [1400, 50, (r) => {
       const n1 = int(r, 1, 4), n2 = int(r, 1, 4), p1 = pick(r, [2, 5, 10, 20, 25, 30, 40, 50]), p2 = pick(r, [2, 5, 10, 20, 25, 30, 40, 50]), A = pick(r, ['search', 'login', 'stock', 'pricing']), B = pick(r, ['payment', 'image', 'advert', 'review']); if (p1 === p2) return null;
       const ok = (1 - p1 / 100) ** n1 * (1 - p2 / 100) ** n2;
-      return num(`A page waits for ${n1} call${n1 > 1 ? 's' : ''} to the ${A} service and ${n2} to the ${B} service, all independent. A ${A} call is slow ${p1}% of the time and a ${B} call ${p2}%. What percentage of pages meet at least one slow call? Give 1 decimal place.`, round(100 * (1 - ok), 1),
+      return num(`A page waits for ${n1} call${n1 > 1 ? 's' : ''} to the ${A} service and ${n2} to the ${B} service, all independent. A ${A} call is slow ${p1}% of the time and ${/^[aeiou]/.test(B) ? 'an' : 'a'} ${B} call ${p2}%. What percentage of pages meet at least one slow call? Give 1 decimal place.`, round(100 * (1 - ok), 1),
         ['A page is fast only if every call is fast, so multiply the fast probabilities.', `$${X(1 - p1 / 100)}^{${n1}} \\times ${X(1 - p2 / 100)}^{${n2}} = ${X(ok, 5)}$.`, `$1 - ${X(ok, 5)} = ${X(1 - ok, 5)}$, about ${P(100 * (1 - ok), 1)}%.`], { near: 0.15, unit: '%' });
     }],
     [1700, 90, (r) => {
@@ -165,8 +184,8 @@ const ch4 = { n: 4, title: 'Two variables', skills: [
     [1400, 80, (r) => {
       const n = pick(r, [5, 6]), x = range(n, () => int(r, 10, 60)), y = range(n, () => int(r, 100, 400)); if (!distinct(x) || !distinct(y)) return null;
       const rk = (a) => a.map((v) => asc(a).indexOf(v) + 1), d2 = rk(x).map((v, i) => (v - rk(y)[i]) ** 2), D = sum(d2), rho = 1 - (6 * D) / (n * (n * n - 1)); if (!D) return null;
-      return num(`Find Spearman's rank correlation for the pairs below, using $\\rho = 1 - \\dfrac{6\\sum d^2}{n(n^2-1)}$. Give 2 decimal places.`, round(rho, 2),
-        [`Ranks of $x$, smallest first: ${rk(x).join(', ')}. Ranks of $y$: ${rk(y).join(', ')}.`, `$\\sum d^2 = ${d2.join(' + ')} = ${D}$.`, `$\\rho = 1 - ${6 * D} / ${n * (n * n - 1)} = ${X(rho, 2)}$.`], { near: 0.011, ...table(['x', 'y'], x.map((v, i) => [v, y[i]])) });
+      return num(`Spearman's correlation compares ranks. Rank each column from 1 for the smallest, and let $d$ be the difference between the two ranks of a pair. Find $r_s = 1 - \\dfrac{6\\sum d^2}{n(n^2-1)}$ for the ${n} pairs below, to 2 decimal places.`, round(rho, 2),
+        [`Ranks of $x$, smallest first: ${rk(x).join(', ')}. Ranks of $y$: ${rk(y).join(', ')}.`, `$\\sum d^2 = ${d2.join(' + ')} = ${D}$.`, `$r_s = 1 - ${6 * D} / ${n * (n * n - 1)} = ${X(rho, 2)}$.`], { near: 0.011, ...table(['x', 'y'], x.map((v, i) => [v, y[i]])) });
     }],
     [1550, 60, (r) => {
       const sx = int(r, 2, 9), sy = int(r, 2, 9), c0 = pick(r, [-0.8, -0.6, -0.5, -0.4, -0.25, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8]), cov = c0 * sx * sy, a = pick(r, [-3, -2, 2, 3, 0.5, 10]), b = int(r, 1, 30), c = pick(r, [-4, -2, 2, 5, 10]), d = int(r, 1, 30); if (!clean(cov, 1) || (a > 0 && c > 0 && r() < 0.7)) return null;
@@ -408,7 +427,7 @@ const ch9 = { n: 9, title: 'Hypothesis testing', skills: [
       const d = pick(r, [2, 2, 2, 3, 4, 5]), n = d === 2 ? int(r, 6, 12) : int(r, 4, 7), k = d === 2 ? n - int(r, 0, 3) : int(r, Math.ceil(n / d) + 1, n), two = d === 2 && r() < 0.6, p = sum(range(n - k + 1, (i) => binom(n, k + i, 1 / d))) * (two ? 2 : 1); if (k <= n / d + 1 || p > 0.6 || p < 0.001) return null;
       const who = pick(r, ['taster', 'sensor', 'student', 'model', 'forecaster', 'listener', 'scanner', 'referee', 'player', 'dog']), item = pick(r, ['questions', 'rounds', 'trials', 'puzzles', 'items', 'test cards']), way = range(n - k + 1, (i) => choose(n, k + i) * (d - 1) ** (n - k - i));
       return num(`A ${who} gets ${k} of ${n} independent ${item} right. Each has ${d} equally likely options. Find the ${two ? 'two-sided p-value for the claim of pure guessing (double the upper tail)' : 'one-sided p-value for the claim of pure guessing (the chance of doing at least this well)'}. Answer in percent to 1 decimal place.`, round(100 * p, 1),
-        [`Under guessing the score is binomial with $n = ${n}$, $p = 1/${d}$.`, `Ways to score at least ${k}, out of $${d}^{${n}} = ${big(d ** n)}$: ${way.length > 1 ? `${way.join(' + ')} = ` : ''}${sum(way)}.`, `$${two ? '2 \\times ' : ''}${sum(way)} / ${big(d ** n)} = ${X(p)}$, about ${P(100 * p, 1)}%.`], { near: 0.15, unit: '%' });
+        [`Under guessing the score is binomial with $n = ${n}$, $p = 1/${d}$.`, `Ways to score at least ${k}, out of $${d}^{${n}} = ${big(d ** n)}$: ${way.length > 1 ? `${way.join(' + ')} = ` : ''}${sum(way)}.`, `$${two ? '2 \\times ' : ''}${sum(way)} / ${big(d ** n)} = ${X(p)}$, about ${P(100 * p, 1)}%.`], { near: 0.06, unit: '%' });
     }],
     [1900, 150, (r) => {
       const a = pick(r, [3, 3, 4]), b = pick(r, [3, 4]), v = range(a + b, () => int(r, 10, 40)); if (!distinct(v)) return null; const A = v.slice(0, a), B = v.slice(a), T = sum(B), all = choose(a + b, b); let c = 0;
@@ -465,7 +484,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
   { id: 'chi-square', name: 'Chi-square tests', rungs: [
     [1400, 70, (r) => {
       const ratio = pick(r, [[1, 1, 1, 1], [1, 1, 2], [9, 3, 3, 1], [1, 2, 1], [4, 3, 2, 1], [5, 3, 2], [1, 1, 1, 1, 1], [3, 1], [2, 2, 1], [6, 3, 1]]), u = 5 * int(r, 1, 12), E = ratio.map((x) => x * u), d = E.map((e) => int(r, -Math.min(14, Math.floor(e / 2)), Math.min(14, Math.floor(e / 2)))); d[d.length - 1] = -sum(d.slice(0, -1)); if (Math.abs(d.at(-1)) > E.at(-1) / 1.5 || d.filter(Boolean).length < 2) return null;
-      const O = E.map((e, i) => e + d[i]), c = sum(d.map((x, i) => (x * x) / E[i])), what = pick(r, ['Seeds of four colours', 'Shoppers', 'Calls', 'Visits', 'Faults', 'Votes']).replace(' of four colours', '');
+      const O = E.map((e, i) => e + d[i]), c = sum(d.map((x, i) => (x * x) / E[i])), what = pick(r, ['Seeds of four colours', 'Shoppers', 'Calls', 'Visits', 'Faults', 'Votes']).replace(' of four colours', ''); if (c < 0.5) return null;
       return num(`${what} are expected in the ratio ${ratio.join(' : ')} across the types below. Find the chi-square statistic for the counts. Give 2 decimal places.`, round(c, 2),
         [`Total ${sum(O)}, so the expected counts are ${E.join(', ')}.`, `Differences: ${list(d)}.`, `$\\sum (O-E)^2/E = ${d.map((x, i) => `${x * x}/${E[i]}`).join(' + ')} = ${X(c, 2)}$, on ${E.length - 1} degree${E.length > 2 ? 's' : ''} of freedom.`], { near: 0.03, ...table(['Type', 'Count'], O.map((o, i) => [String.fromCharCode(65 + i), o])) });
     }],
@@ -482,7 +501,7 @@ const ch10 = { n: 10, title: 'Comparing groups and categorical data', skills: [
     [1600, 100, (r) => {
       const n1 = 100 * int(r, 2, 20), n2 = r() < 0.4 ? n1 : 100 * int(r, 2, 20), P0 = pick(r, [0.1, 0.2, 0.5, 0.36, 0.25, 0.4, 0.3]), x1 = Math.round(n1 * P0 + int(r, -20, 20)), x2 = Math.round(P0 * (n1 + n2)) - x1; if (!clean(P0 * (n1 + n2), 0) || x1 < 10 || x2 < 10) return null;
       const z = (x2 / n2 - x1 / n1) / Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2)); if (Math.abs(z) < 0.7 || Math.abs(z) > 4) return null; const [who, did] = pick(r, EVENTS), se = Math.sqrt(P0 * (1 - P0) * (1 / n1 + 1 / n2));
-      return num(`In group A, ${x1} of ${fmt(n1)} ${who} ${did}. In group B, ${x2} of ${fmt(n2)} did. Find the z statistic for B minus A, using the pooled proportion in the standard error. Give 2 decimal places.`, round(z, 2),
+      return num(`In group A, ${x1} of ${fmt(n1)} ${who} ${did}. In group B, ${x2} of ${fmt(n2)} ${did}. Find the z statistic for B minus A, using the pooled proportion in the standard error. Give 2 decimal places.`, round(z, 2),
         [`Pooled proportion: $${x1 + x2} / ${n1 + n2} = ${P0}$.`, `Standard error: $\\sqrt{${P0} \\times ${X(1 - P0)} \\times (1/${n1} + 1/${n2})} = ${X(se, 5)}$.`, `$z = (${X(x2 / n2)} - ${X(x1 / n1)}) / ${X(se, 5)} = ${X(z, 2)}$.`], { near: 0.05 });
     }],
     [1800, 90, (r) => {
@@ -537,7 +556,7 @@ const ch11 = { n: 11, title: 'Effect sizes, multiple testing and pitfalls', skil
       const m = int(r, 5, 10), al = pick(r, [0.05, 0.05, 0.1]), s = asc(range(m, (i) => round(r() < 0.75 ? ((i + 1) * al * (0.15 + 1.1 * r())) / m : 0.05 + 0.9 * r(), 3))); if (!distinct(s) || s[0] <= 0) return null;
       const bon = s.filter((p) => p <= al / m).length; let h = 0; while (h < m && s[h] <= al / (m - h)) h++; let b = 0; s.forEach((p, i) => { if (p <= (al * (i + 1)) / m) b = i + 1; });
       if (h === b || bon === b || (bon === h && r() < 0.8) || s.some((p, i) => [m, m - i, m / (i + 1)].some((q) => Math.abs(p - al / q) < 1e-4))) return null; const step = s.slice(0, b).some((p, i) => p > (al * (i + 1)) / m);
-      return nums(`The p-values from ${m} tests are ${list(shuffle(r, s))}. At level ${al}, how many are rejected by Bonferroni, by Holm, and by Benjamini-Hochberg (false discovery rate ${al})?`, [['Bonferroni', bon], ['Holm', h], ['Benjamini-Hochberg', b]],
+      return nums(`The p-values from ${m} tests are ${list(shuffle(r, s))}. At level ${al}, how many are rejected by Bonferroni, by Holm (up from the smallest, dividing ${al} by the number of tests left, until one fails), and by Benjamini-Hochberg (false discovery rate ${al})?`, [['Bonferroni', bon], ['Holm', h], ['Benjamini-Hochberg', b]],
         [`Sorted: ${list(s)}.`, `Bonferroni compares each with $${al} / ${m} = ${X(al / m, 5)}$: ${bon} rejected.`, `Holm compares in turn with $${al}/${m}$, $${al}/${m - 1}$, and so on, and stops at the first failure${h < m ? `: $${s[h]} > ${X(al / (m - h), 5)}$` : ''}. ${h} rejected.`, `Benjamini-Hochberg finds the last $k$ with $p_{(k)} \\le ${X(al / m, 5)}k$: ${b ? `$k = ${b}$, since $${s[b - 1]} \\le ${X((al * b) / m, 5)}$` : 'none'}. All ${b} smallest are rejected${step ? ', even those that miss their own line' : ''}.`]);
     }],
     [1950, 130, (r) => {
@@ -570,8 +589,8 @@ const ch12 = { n: 12, title: 'Simple linear regression', skills: [
     }],
     [1700, 110, (r) => {
       const n = int(r, 5, 30), q = int(r, 2, 12), sxx = q * q, s = pick(r, [0.5, 1, 1.5, 2, 2.5, 3, 4]), b = pick(r, [-1, 1]) * pick(r, [0.5, 1, 1.5, 2, 2.5, 3]), se = s / q, sse = s * s * (n - 2), syy = b * b * sxx + sse, t = b / se; if (Math.abs(t) > 25) return null;
-      return nums(`A least squares line is fitted to ${n} points with $S_{xx} = ${sxx}$, $S_{xy} = ${X(b * sxx)}$ and $S_{yy} = ${X(syy)}$. Find $R^2$, the standard error of the slope, and the t statistic for a slope of zero. Give 3 decimal places for the first two and 2 for the last.`, [['R squared', round(1 - sse / syy, 3), 0.002], ['Standard error', round(se, 3), 0.002], ['t', round(t, 2), 0.05]],
-        [`Slope: $${X(b * sxx)} / ${sxx} = ${b}$. Residual sum of squares: $${X(syy)} - ${b < 0 ? `(${X(b * sxx)})` : X(b * sxx)}^2 / ${sxx} = ${X(sse)}$.`, `$R^2 = 1 - ${X(sse)} / ${X(syy)} = ${X(1 - sse / syy, 3)}$.`, `$s = \\sqrt{${X(sse)} / ${n - 2}} = ${s}$, so the standard error is $${s} / \\sqrt{${sxx}} = ${X(se, 3)}$.`, `$t = ${b} / ${X(se, 3)} = ${X(t, 2)}$ on ${n - 2} degrees of freedom.`]);
+      return nums(`A least squares line is fitted to ${n} points with $S_{xx} = ${sxx}$, $S_{xy} = ${X(b * sxx)}$ and $S_{yy} = ${X(syy)}$. Find $R^2$, the standard error of the slope, and the t statistic for a slope of zero. Give 3 decimal places for the first two and 2 for the last.`, [['R squared', round(1 - sse / syy, 3), 0.002], ['Standard error', round(se, 3), 0.002], ['t', round(t, 2), Math.max(0.05, Math.abs(t) * (0.0006 / se) + 0.01)]],
+        [`Slope: $${X(b * sxx)} / ${sxx} = ${b}$. Residual sum of squares: $${X(syy)} - ${b < 0 ? `(${X(b * sxx)})` : X(b * sxx)}^2 / ${sxx} = ${X(sse)}$.`, `$R^2 = 1 - ${X(sse)} / ${X(syy)} = ${X(1 - sse / syy, 3)}$.`, `$s = \\sqrt{${X(sse)} / ${n - 2}} = ${s}$, so the standard error is $${s} / \\sqrt{${sxx}} = ${X(se, 5)}$.`, `$t = ${b} / ${X(se, 5)} = ${X(t, 2)}$ on ${n - 2} degrees of freedom.`]);
     }],
   ] },
   { id: 'regression-to-the-mean', name: 'Regression to the mean', rungs: [
@@ -622,9 +641,9 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
         [`${p}: $${b0} ${g(b)} \\times ${x1} ${g(e)} = ${X(b0 + b * x1 + e)}$.`, `${q}: $${b0} ${g(b)} \\times ${x2} ${g(a)} = ${X(b0 + b * x2 + a)}$.`, `Difference: $${X(ans)}$. The intercept and the baseline cancel.`]);
     }],
     [1650, 90, (r) => {
-      const b0 = int(r, 10, 60), b = pick(r, [0.5, 1, 1.5, 2, 3, 4]), d = nonz(r, 24), g = pick(r, [-2, -1.5, -1, -0.8, -0.5, 0.4, 0.5, 0.8, 1, 1.5]), cross = -d / g, x0 = int(r, 2, 40); if (cross <= 0 || !clean(cross, 1) || cross > 60 || Math.abs(x0 - cross) < 1) return null; const s = (v) => `${v < 0 ? '-' : '+'} ${Math.abs(v)}`, t = (v) => `${v < 0 ? '-' : '+'} ${Math.abs(v) === 1 ? '' : Math.abs(v)}`, [what, xs] = pick(r, [['response time in ms', 'payload in KB'], ['cost in pounds', 'weight in kg'], ['score', 'hours of study'], ['fuel in litres', 'load in tonnes']]);
-      return nums(`A model of ${what} is $\\hat y = ${b0} + ${b === 1 ? '' : b}x ${s(d)}d ${t(g)}xd$, where $x$ is ${xs} and $d = 1$ for the new version, 0 for the old. Find the predicted effect of the new version (new minus old) at $x = ${x0}$, and the $x$ at which the two versions are predicted to be equal.`, [['Effect', d + g * x0], ['Equal at x', cross]],
-        [`New minus old is $${d} ${t(g)}x$. The coefficient $${d}$ alone is the effect only at $x = 0$.`, `At $x = ${x0}$: $${d} ${s(g)} \\times ${x0} = ${X(d + g * x0)}$.`, `Zero when $x = ${Math.abs(d)} / ${Math.abs(g)} = ${X(cross)}$.`]);
+      const b0 = int(r, 10, 60), b = pick(r, [0.5, 1, 1.5, 2, 3, 4]), d = nonz(r, 24), g = pick(r, [-2, -1.5, -1, -0.8, -0.5, 0.4, 0.5, 0.8, 1, 1.5]), cross = -d / g, x0 = int(r, 2, 40); if (cross <= 0 || !clean(cross, 1) || cross > 60 || Math.abs(x0 - cross) < 1) return null; const s = (v) => `${v < 0 ? '-' : '+'} ${Math.abs(v)}`, t = (v) => `${v < 0 ? '-' : '+'} ${Math.abs(v) === 1 ? '' : Math.abs(v)}`, [what, xs, one, two] = pick(r, [['response time in ms', 'payload in KB', 'the new server', 'the old server'], ['cost in pounds', 'weight in kg', 'air freight', 'road freight'], ['score', 'hours of study', 'pupils with a tutor', 'pupils without one'], ['fuel in litres', 'load in tonnes', 'the new engine', 'the old engine']]);
+      return nums(`A model of ${what} is $\\hat y = ${b0} + ${b === 1 ? '' : b}x ${s(d)}d ${t(g)}xd$, where $x$ is ${xs} and $d = 1$ for ${one}, 0 for ${two}. At $x = ${x0}$, how much higher is the prediction with $d = 1$ than with $d = 0$ (negative if lower)? And at which $x$ are the two equal?`, [['Difference', d + g * x0], ['Equal at x', cross]],
+        [`The difference is $${d} ${t(g)}x$. The coefficient $${d}$ alone is the whole difference only at $x = 0$.`, `At $x = ${x0}$: $${d} ${s(g)} \\times ${x0} = ${X(d + g * x0)}$.`, `Zero when $x = ${Math.abs(d)} / ${Math.abs(g)} = ${X(cross)}$.`]);
     }],
   ] },
   { id: 'logistic-odds', name: 'Logistic regression through the odds', rungs: [
@@ -652,7 +671,7 @@ const ch13 = { n: 13, title: 'Multiple and logistic regression', skills: [
     }],
   ] },
 ] };
-function nonz(r, k) { let x; do x = int(r, -k, k); while (!x); return x; }
+function nonz(r, k) { return int(r, 1, k) * (r() < 0.5 ? -1 : 1); }
 
 // ---------- 14. Likelihood, estimation and Bayes
 const ch14 = { n: 14, title: 'Likelihood, estimation and Bayes', skills: [
@@ -703,8 +722,8 @@ const ch15 = { n: 15, title: 'Statistics for machine learning', skills: [
   { id: 'precision-recall', name: 'Precision, recall and base rates', rungs: [
     [1400, 75, (r) => {
       const TP = int(r, 10, 95), FN = int(r, 5, 60), FP = int(r, 5, 90), TN = 10 * int(r, 10, 90), pr = TP / (TP + FP), re = TP / (TP + FN), f = (2 * TP) / (2 * TP + FP + FN), n = TP + FN + FP + TN, what = pick(r, ['spam filter', 'fraud model', 'fault detector', 'screening test', 'bot detector', 'leak alarm']);
-      return nums(`A ${what} is run on ${fmt(n)} cases, of which ${TP + FN} are truly positive. It flags ${TP + FP} cases, and ${fmt(TN + TP)} of all its decisions are correct. Find its precision, recall and F1 score to 3 decimal places.`, [['Precision', round(pr, 3), 0.002], ['Recall', round(re, 3), 0.002], ['F1', round(f, 3), 0.003]],
-        [`Let $t$ be the true positives. False alarms: $${TP + FP} - t$. Misses: $${TP + FN} - t$. Together they are the ${fmt(n)} $-$ ${fmt(TN + TP)} $= ${FP + FN}$ errors.`, `$${2 * TP + FP + FN} - 2t = ${FP + FN}$, so $t = ${TP}$.`, `Precision $${TP}/${TP + FP} = ${X(pr, 3)}$. Recall $${TP}/${TP + FN} = ${X(re, 3)}$.`, `F1 is $2 \\times ${TP} / (${TP + FP} + ${TP + FN}) = ${X(f, 3)}$.`]);
+      return nums(`A ${what} is run on ${fmt(n)} cases, of which ${TP + FN} are truly positive. It flags ${TP + FP} cases, and ${fmt(TN + TP)} of all its decisions are correct. Find its precision $P$ (the share of its flags that are right), its recall $R$ (the share of the positives that it flags) and its F1 score, $2PR/(P + R)$. Give 3 decimal places.`, [['Precision', round(pr, 3), 0.002], ['Recall', round(re, 3), 0.002], ['F1', round(f, 3), 0.003]],
+        [`Let $t$ be the true positives. False alarms: $${TP + FP} - t$. Misses: $${TP + FN} - t$. Together they are the ${fmt(n)} $-$ ${fmt(TN + TP)} $= ${FP + FN}$ errors.`, `$${2 * TP + FP + FN} - 2t = ${FP + FN}$, so $t = ${TP}$.`, `Precision $${TP}/${TP + FP} = ${X(pr, 3)}$. Recall $${TP}/${TP + FN} = ${X(re, 3)}$.`, `F1 is $2PR/(P + R) = ${X(f, 3)}$. In counts that is $2 \\times ${TP} / (${TP + FP} + ${TP + FN})$.`]);
     }],
     [1850, 130, (r) => {
       const pi1 = pick(r, [10, 20, 25, 40, 50]), re = 5 * int(r, 8, 19), pr = 5 * int(r, 8, 19), pi2 = pick(r, [0.5, 1, 2, 4, 5, 8]), tp = pi1 * re, fp = (tp * (100 - pr)) / pr, fpr = fp / (100 - pi1), new1 = pi2 * re, new2 = (100 - pi2) * fpr, ans = (100 * new1) / (new1 + new2); if (fpr > 40 || fpr < 1) return null; const what = pick(r, ['fraud model', 'cancer screen', 'spam filter', 'fault detector', 'bot detector']);
@@ -782,4 +801,10 @@ const ch16 = { n: 16, title: 'Formula sheet and decision guide', skills: [
   ] },
 ] };
 
-export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16] };
+// ---------- The second pass: more skills for each chapter, kept in ./statistics/. From chapter 6 on, a part can also export
+// film (the lesson an older skill goes with) and redone (rungs of the first version it replaces: skill id, then rung number).
+const PARTS = [c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16], MORE = { 1: more1, 2: more2, 3: more3, 4: more4, 5: more5, ...Object.fromEntries(PARTS.map((c, i) => [i + 6, c.default])) };
+const REDONE = Object.assign({ 'design-flaws': { 0: [1500, 70, audit] } }, ...PARTS.map((c) => c.redone ?? {}));
+const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
+const deeper = (k) => ({ ...k, ...(FILM[k.id] ? { lesson: FILM[k.id] } : {}), rungs: k.rungs.map((g, i) => REDONE[k.id]?.[i] ?? g).map(([rating, secs, make]) => [rating, secs, ending(make, `${k.id} at ${rating}`)]) });
+export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? [])].map(deeper) })) };

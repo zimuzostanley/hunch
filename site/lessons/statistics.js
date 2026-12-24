@@ -1,5 +1,21 @@
 import { clamp, during, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
+import l1 from './statistics/ch01.js';
+import l2 from './statistics/ch02.js';
+import l3 from './statistics/ch03.js';
+import l4 from './statistics/ch04.js';
+import l5 from './statistics/ch05.js';
+import l6 from './statistics/ch06.js';
+import l7 from './statistics/ch07.js';
+import l8 from './statistics/ch08.js';
+import l9 from './statistics/ch09.js';
+import l10 from './statistics/ch10.js';
+import l11 from './statistics/ch11.js';
+import l12 from './statistics/ch12.js';
+import l13 from './statistics/ch13.js';
+import l14 from './statistics/ch14.js';
+import l15 from './statistics/ch15.js';
+import l16 from './statistics/ch16.js';
 
 // ---------- Shared by the lessons
 const PIX = [0, 400, 300, 0], range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i), total = (xs) => xs.reduce((a, b) => a + b, 0), mean = (xs) => total(xs) / xs.length;
@@ -48,7 +64,7 @@ const FLATS = [[1, 1.4], [2, 1.2], [3, 3.1], [4.4, 2.3], [5.6, 4.6], [7, 4.2]], 
 // ---------- 14
 const READ = [3.2, 4.6, 5, 5.9, 7.3], like = (m, s) => READ.reduce((a, x) => a * bell(x, m, s), 1), BESTSD = Math.sqrt(mean(READ.map((x) => (x - 5.2) ** 2)));
 
-export default {
+const FIRST = {
   1: {
     title: 'A histogram is a choice',
     beats: [
@@ -284,8 +300,8 @@ export default {
       { say: 'Below 0.05 counts as a finding, and one got in by luck. With 20 tests, at least one does 64% of the time.' },
       { say: 'Sort them from smallest to largest. With nothing real going on, they climb in a straight line.', move: 3.6 },
       { say: 'Now let 6 of the 20 changes really work. Their p-values drop to the floor.', move: 3.4 },
-      { say: 'Zoom in. A flat bar at $\\frac{0.05}{20}$ lets almost no luck through, but it finds only 2 of the 6.', move: 3.4 },
-      { say: 'A sloping bar asks less of each next one. Keep everything up to the last dot under it: now it’s 5.' },
+      { say: 'Zoom in. Bonferroni’s flat bar at $\\frac{0.05}{20}$ lets little luck through, but finds only 2 of the 6. Holm’s dashed bar divides by 20, 19, 18 and so on: still 2.', move: 3.4 },
+      { say: 'Benjamini and Hochberg’s sloping bar asks less of each next one. Keep everything up to the last dot under it: now it’s 5.' },
       { say: 'Set how many changes work, and the share of false findings you’ll accept. When do the two bars agree?' },
     ],
     controls: [{ id: 'r', label: 'changes that work', min: 0, max: 12, step: 1, value: 6 }, { id: 'q', label: 'accepted share', min: 0.01, max: 0.2, step: 0.01, value: 0.05, format: (x) => x.toFixed(2) }],
@@ -295,7 +311,7 @@ export default {
       g.line([[46, Y(0.05)], [386, Y(0.05)]], { c: 'red', w: 2, dash: true, o: at(1) * (1 - at(4)) }); g.text('0.05', [386, Y(0.05) - 9], { size: 12, c: 'red', align: 'right', o: at(1) * (1 - at(2)) }); g.line([[X(-1), base], [X(19), Y(1)]], { c: 'soft', w: 1.5, dash: true, o: at(2) * (1 - at(4)) });
       const bon = v.q / 20, line = (k) => ((k + 1) * v.q) / 20, last = now.findLastIndex((t, k) => t.p <= line(k)), flat = now.filter((t) => t.p <= bon).length;
       ps.forEach((t) => { const p = mix(t.old, t.p, at(3)), place = through([ORDER[t.i], was.indexOf(t), now.indexOf(t)], [at(2), at(3)]), y = Y(p); if (y < 18) return; const k = now.indexOf(t), kept = k <= last ? at(5) : 0, real = t.real ? at(3) : 0; g.dot([X(place), y], { c: 'blue', r: 5, o: at(0) * (1 - real) }); g.dot([X(place), y], { c: 'yellow', r: 5, o: real }); g.dot([X(place), y], { c: 'green', r: 9, ring: true, w: 2.5, o: kept }); if (t.old < 0.05) g.dot([X(place), y], { c: 'red', r: 9, ring: true, w: 2.5, o: at(1) * (1 - at(3)) }); });
-      const a = at(4), b = at(5); g.line([[46, Y(bon)], [386, Y(bon)]], { c: 'red', w: 2.5, o: a }); g.line([[X(-1), base], [X(Math.min(19, top / (v.q / 20) - 1)), Y(Math.min(v.q, top))]], { c: 'green', w: 2.5, o: b, upto: b }); g.text(`flat bar keeps ${flat}`, [52, 288], { size: 13, c: 'red', align: 'left', bold: true, o: a }); g.text(`sloping bar keeps ${last + 1}`, [386, 288], { size: 13, c: 'green', align: 'right', bold: true, o: b }); g.text('really works', [386, 14], { size: 13, c: 'yellow', align: 'right', o: at(3) }); g.dot([298, 14], { c: 'yellow', r: 5, o: at(3) });
+      const a = at(4), b = at(5); g.line(range(0, 19).map((k) => [X(k), v.q / (20 - k)]).filter(([, y]) => y <= top).map(([x, y]) => [x, Y(y)]), { c: 'red', w: 2, dash: true, o: a * (1 - 0.6 * b) }); g.line([[46, Y(bon)], [386, Y(bon)]], { c: 'red', w: 2.5, o: a }); g.line([[X(-1), base], [X(Math.min(19, top / (v.q / 20) - 1)), Y(Math.min(v.q, top))]], { c: 'green', w: 2.5, o: b, upto: b }); g.text(`flat bar keeps ${flat}`, [52, 288], { size: 13, c: 'red', align: 'left', bold: true, o: a }); g.text(`sloping bar keeps ${last + 1}`, [386, 288], { size: 13, c: 'green', align: 'right', bold: true, o: b }); g.text('really works', [386, 14], { size: 13, c: 'yellow', align: 'right', o: at(3) }); g.dot([298, 14], { c: 'yellow', r: 5, o: at(3) });
     },
   },
   12: {
@@ -387,3 +403,6 @@ export default {
     },
   },
 };
+
+// The second pass adds lessons chapter by chapter, kept in ./statistics/.
+export default { ...FIRST, ...l1, ...l2, ...l3, ...l4, ...l5, ...l6, ...l7, ...l8, ...l9, ...l10, ...l11, ...l12, ...l13, ...l14, ...l15, ...l16 };
