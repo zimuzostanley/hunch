@@ -37,12 +37,14 @@ export function runC(code) {
   code.split('\n').map((s) => s.trim()).filter(Boolean).forEach(line); return Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v[0]]));
 }
 const digits = (s) => s.replace(/^0[xbo]/, '').replace(/ /g, '');
+/** The problem without its backticks, which only change how it looks. */
+const bare = (x) => (typeof x === 'string' ? x.replace(/`/g, '') : Array.isArray(x) ? x.map(bare) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'show' ? v : bare(v)])) : x);
 /** Runs every rung under several seeds and compares. */
 export function suite(chapters, checks, { seeds = [1, 2, 3], draws = Number(process.env.DRAWS) || 40 } = {}) {
   for (const ch of chapters) for (const s of ch.skills) test(`${ch.n} ${s.id}`, () => {
     const list = checks[s.id]; assert.ok(list, `no check for ${s.id}`); assert.equal(list.length, s.rungs.length, `${s.id} has ${s.rungs.length} rungs and ${list.length} checks`);
     s.rungs.forEach(([, , make], at) => { for (const seed of seeds) for (let i = 0; i < draws; i++) {
-      const r = seeded(seed * 100003 + i * 131 + at); let q = null, n = 0; while (!q && n++ < 5000) q = make(r); assert.ok(q, `${s.id}[${at}] made nothing`);
+      const r = seeded(seed * 100003 + i * 131 + at); let q = null, n = 0; while (!q && n++ < 5000) q = make(r); if (q) q = bare(q); assert.ok(q, `${s.id}[${at}] made nothing`);
       const want = list[at](q), where = `${s.id}[${at}] ${plain(q.ask)}\n${q.show ? q.show.code ?? JSON.stringify(q.show) : ''}\n`;
       if (q.kind === 'num') assert.equal(q.answer, Number(want), where);
       else if (q.kind === 'nums') assert.deepEqual(q.fields.map((f) => f.answer), want.map(Number), where);

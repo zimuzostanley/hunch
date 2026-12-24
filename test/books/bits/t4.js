@@ -24,13 +24,18 @@ export default {
     (q) => { const [x, s, m] = grab(q.ask, /x is (0x\w+)\. What is \(x >> (\d+)\) & (0x\w+),/); return AND(B(x) / pow(s), B(m)); },
     (q) => { const n = hexes(q.ask)[0]; return [n / 2048n, (n / 32n) % 64n, n % 32n]; },
     (q) => { const [r, g, b] = grab(q.ask, /red (\d+), green (\d+) and blue (\d+)/).map(B); return r * 2048n + g * 32n + b; },
-    (q) => { const [f, w, s] = grab(q.ask, /value (\d+) into its field of (\d+) bits that starts at bit (\d+)/).map(Number), b = bitsOf(hexes(q.ask)[0], 32), v = bitsOf(f, w); assert.ok(f < 2 ** w); v.forEach((x, i) => { b[s + i] = x; }); return fromBits(b); },
+    (q) => { const [f, w, s] = grab(q.ask, /value (\d+) into its field of (\d+) bits that starts at bit (\d+)/).map(Number), b = bitsOf(hexes(q.ask)[0], 32), v = bitsOf(f, w); assert.ok(f < 2 ** w); v.forEach((x, i) => { b[s + i] = x; }); return fromBits(b); }],
+  'page-tables': [
+    (q) => { const p = bitsOf(hexes(q.ask)[0], 64); return q.show.table.rows.filter((r) => p[r[2]]).map((r) => r[0]).join(''); },
     (q) => { const p = bitsOf(hexes(q.show.code)[0], 64); return fromBits(p.map((x, i) => (i >= 12 && i <= 51 ? x : 0))) + hexes(q.ask)[0] % 4096n; },
     (q) => { let a = hexes(q.ask)[0] / 4096n; const out = []; for (let i = 0; i < 4; i++) { out.unshift(a % 512n); a /= 512n; } assert.equal(a, 0n); return out; }],
   'bit-tricks': [
     (q) => ones(hexes(q.ask)[0]), (q) => expr(grab(q.ask, /What is (x .*)\?/)[0], hexes(q.ask)[0]),
-    (q) => { const b = bitsOf(hexes(q.ask)[0], 32); return [31 - b.lastIndexOf(1), b.indexOf(1)]; },
+
     (q) => { const x = hexes(q.show.code)[0]; if (q.kind === 'num') return ones(x); const n = Number(grab(q.ask, /has run (\d) times/)[0]), b = bitsOf(x, 32); for (let i = 0; i < n; i++) b[b.indexOf(1)] = 0; return fromBits(b); },
+    (q) => { const [x, m, , m2] = hexes(q.show.code), k = Number(grab(q.show.code, /<< (\d)/)[0]), b = bitsOf(x, 16); assert.equal(m, m2 ?? m); assert.ok([k].includes({ 0x5555: 1, 0x3333: 2, 0x0f0f: 4, 0x00ff: 8 }[Number(m)])); return fromBits(b.map((_, i) => b[Math.floor(i / k) % 2 ? i - k : i + k])); }],
+  'lowest-bit-tricks': [
+    (q) => { const b = bitsOf(hexes(q.ask)[0], 32); return [31 - b.lastIndexOf(1), b.indexOf(1)]; },
     (q) => expr(grab(q.ask, /What is (.*)\?$/)[0], hexes(q.ask)[0]),
     (q) => { const [p, u, r, v] = grab(q.ask, /For some x, (.*) is (0x\w+) and (.*) is (0x\w+)\. What/), hit = []; for (let x = 1n; x < pow(19); x++) { if (x > B(v) * 2n && x > B(u) * 2n) break; if (x > B(u) + B(v)) break; const m = x - 1n, f = (s) => { const a = Number(x), b = Number(m); return B(s.includes('&') ? a & b : s.includes('|') ? a | b : a ^ b); }; if (f(p) === B(u) && f(r) === B(v)) hit.push(x); } assert.equal(hit.length, 1, 'one x only'); return hit[0]; },
     (q) => { const x = hexes(q.ask)[0]; let y = x + 1n; while (ones(y) !== ones(x)) y++; return y; }],

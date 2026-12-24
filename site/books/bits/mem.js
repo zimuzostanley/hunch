@@ -14,6 +14,12 @@ export const od = (b, g = 4) => `${rows(b, 16).map((row, i) => `${raw(16 * i, 6)
 /** gdb's x/gx, x/2wx and so on for one line. gdb puts tabs between the columns; here they are already spaces. */
 export const gdbx = (at, vals, size) => { let s = `${low(at)}:`; for (const v of vals) { s += ' '.repeat(8 - (s.length % 8)); s += low(v, 2 * size); } return s; };
 
+/** A piece of memory that starts at base: write things into it, then print it. */
+export function image(r, base, n) {
+  const b = noise(r, n), at = (a) => { const i = Number(B(a) - B(base)); if (i < 0 || i >= n) throw new Error('outside the image'); return i; };
+  const m = { b, base: B(base), end: B(base) + B(n), u: (a, v, k) => { put(b, at(a), bytesLE(v, k)); return m; }, str: (a, s) => { put(b, at(a), [...chars(s), 0]); return m; }, get: (a, k) => b.slice(at(a), at(a) + k), num: (a, k) => m.get(a, k).reduceRight((t, x) => (t << 8n) | B(x), 0n), dump: () => xxd(b, { at: base }) };
+  return m;
+}
 export const WORDS = ['main', 'read', 'open', 'data', 'code', 'size', 'name', 'port', 'time', 'user', 'root', 'path', 'mode', 'lock', 'page', 'heap', 'task', 'node', 'next', 'list', 'fork', 'exec', 'wait', 'kill', 'pipe', 'file', 'swap', 'core', 'dump', 'init', 'boot', 'zero', 'host', 'mask', 'byte', 'word', 'load', 'jump', 'call', 'push', 'line', 'text', 'free', 'text', 'type', 'dead', 'java', 'libc', 'bash', 'echo', 'grep', 'sort', 'head', 'tail', 'less', 'make', 'test', 'link', 'copy', 'move', 'seek', 'sync', 'bind', 'send', 'recv', 'poll', 'chat', 'ring', 'tree', 'hash', 'heap', 'edge', 'loop', 'left', 'right', 'stack', 'queue', 'array', 'table', 'index', 'count', 'total', 'mount', 'shell', 'error', 'debug', 'trace', 'alloc', 'cache', 'flags', 'owner', 'group', 'clock', 'timer', 'event', 'input', 'print', 'field', 'value', 'block', 'inode', 'super', 'proxy', 'agent', 'match', 'parse', 'token', 'build', 'batch'];
 export const wordOf = (r, n = 0) => { const a = n ? WORDS.filter((w) => w.length === n) : WORDS; return pick(r, a); };
 export const byte = (r) => int(r, 1, 255);

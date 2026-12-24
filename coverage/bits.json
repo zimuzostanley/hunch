@@ -169,10 +169,12 @@
   },
   "bits.md > Carry against overflow": {
    "skills": [
-    "carry-overflow"
+    "carry-overflow",
+    "compare-flags"
    ],
    "lessons": [
-    "3.5"
+    "3.5",
+    "3.6"
    ]
   },
   "bits.md > 4. Bitwise operations and masks": {
@@ -211,20 +213,24 @@
   },
   "bits.md > Bit fields": {
    "skills": [
-    "bit-fields"
+    "bit-fields",
+    "page-tables"
    ],
    "lessons": [
-    "4.3"
+    "4.3",
+    "4.7"
    ]
   },
   "bits.md > Bit tricks worth knowing": {
    "skills": [
     "bit-tricks",
-    "bit-tricks-why"
+    "bit-tricks-why",
+    "lowest-bit-tricks"
    ],
    "lessons": [
     "4.4",
-    "4.5"
+    "4.5",
+    "4.8"
    ]
   },
   "bits.md > Flags in the wild": {
@@ -233,6 +239,130 @@
    ],
    "lessons": [
     "4.6"
+   ]
+  },
+  "bits.md > 5. Bytes in memory": {
+   "skills": [
+    "numbered-bytes"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "bits.md > Memory is numbered bytes": {
+   "skills": [
+    "numbered-bytes"
+   ],
+   "lessons": [
+    "5"
+   ]
+  },
+  "bits.md > Little endian and big endian": {
+   "skills": [
+    "endianness"
+   ],
+   "lessons": [
+    "5.1"
+   ]
+  },
+  "bits.md > Reading xxd": {
+   "skills": [
+    "reading-xxd",
+    "dump-formats"
+   ],
+   "lessons": [
+    "5.2",
+    "5.3"
+   ]
+  },
+  "bits.md > ASCII by hex": {
+   "skills": [
+    "ascii-hex",
+    "utf8"
+   ],
+   "lessons": [
+    "5.4",
+    "5.5"
+   ]
+  },
+  "bits.md > Magic numbers and file headers": {
+   "skills": [
+    "file-headers"
+   ],
+   "lessons": [
+    "5.6"
+   ]
+  },
+  "bits.md > Floating point bits": {
+   "skills": [
+    "float-bits"
+   ],
+   "lessons": [
+    "5.7"
+   ]
+  },
+  "bits.md > 6. Pointers and layout": {
+   "skills": [
+    "follow-pointers"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "bits.md > A pointer is a number that is an address": {
+   "skills": [
+    "follow-pointers"
+   ],
+   "lessons": [
+    "6"
+   ]
+  },
+  "bits.md > Pointer arithmetic": {
+   "skills": [
+    "pointer-arithmetic"
+   ],
+   "lessons": [
+    "6.1"
+   ]
+  },
+  "bits.md > Struct layout and padding": {
+   "skills": [
+    "struct-layout"
+   ],
+   "lessons": [
+    "6.2"
+   ]
+  },
+  "bits.md > Walking a data structure in a dump": {
+   "skills": [
+    "walk-structures"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "bits.md > The stack in a dump": {
+   "skills": [
+    "stack-dump"
+   ],
+   "lessons": [
+    "6.4"
+   ]
+  },
+  "bits.md > Writes, copies and overlaps": {
+   "skills": [
+    "writes-overlaps"
+   ],
+   "lessons": [
+    "6.5"
+   ]
+  },
+  "bits.md > Virtual addresses and maps": {
+   "skills": [
+    "virtual-maps"
+   ],
+   "lessons": [
+    "6.6"
    ]
   }
  }

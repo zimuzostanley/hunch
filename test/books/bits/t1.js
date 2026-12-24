@@ -32,11 +32,11 @@ export default {
   ],
   'powers-of-two': [
     (q) => { if (/^0x\w+ × 0x/.test(q.ask)) { const [a, b] = hexes(q.ask); return a * b; } return /what power/.test(q.ask) ? count(hexes(q.ask)[0]) : powers(q.ask); }, (q) => powers(q.ask),
-    (q) => { if (/hex bytes/.test(q.ask)) { const [n, u] = grab(q.ask, /^(\d+) (\w+) in/); return BigInt(n) * units[u]; } const [n, u, m, v] = grab(q.ask, /blocks of (\d+) (\w+) fit in (\d+) (\w+)\?/), all = BigInt(m) * units[v], one = BigInt(n) * units[u]; assert.equal(all % one, 0n); return /Answer in hex/.test(q.ask) ? all / one : count(all / one); },
+    (q) => { if (/^How many bytes/.test(q.ask)) { const [n, u] = grab(q.ask, /is (\d+) (\w+)\?/); return BigInt(n) * units[u]; } const [n, u, m, v] = grab(q.ask, /blocks of (\d+) (\w+) fit in (\d+) (\w+)\?/), all = BigInt(m) * units[v], one = BigInt(n) * units[u]; assert.equal(all % one, 0n); return /Answer in hex/.test(q.ask) ? all / one : count(all / one); },
     (q) => powers(q.ask),
     (q) => { const [k, a] = grab(q.ask, /is (\d+) \\times 2\^\{(\d+)\}/), v = Number(k) * Number(pow(a)), size = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12, hundred: 1e2 }, off = (o) => { const [x, u] = grab(o, /about ([\d.]+) (\w+)/); return Math.abs(Math.log(Number(x) * size[u] / v)); }, best = [...q.options].sort((x, y) => off(x) - off(y)); assert.ok(off(best[0]) < 0.12 && off(best[1]) > 0.5, best.join()); return best[0]; },
   ],
-  'hex-to-decimal': [two, (q) => hexes(q.ask)[0], (q) => hexes(q.ask)[0], (q) => hexes(q.ask)[0], (q) => { const [h, d] = grab(q.ask, /larger, (\S+) or decimal (\d+),/); return Math.abs(parseInt(h, 16) - Number(d)); }],
+  'hex-to-decimal': [two, (q) => hexes(q.ask)[0], (q) => hexes(q.ask)[0], (q) => hexes(q.ask)[0], (q) => { const [h, d] = grab(q.ask, /apart are (\S+) and decimal (\d+)\?/); return Math.abs(parseInt(h, 16) - Number(d)); }],
   'decimal-to-hex': [two, ...Array(4).fill((q) => lit(grab(q.ask, /^Decimal (\d+) in/)[0]))],
   'address-ranges': [
     (q) => { const [a, b] = maps(q); return b - a; }, (q) => { const [a, b] = maps(q); let n = 0; for (let p = a; p < b; p += 4096n) n++; return n; },

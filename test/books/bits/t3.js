@@ -10,13 +10,13 @@ const adds = (a, b, w) => { const s = B(a) + B(b); return [s % pow(w), s >= pow(
 export default {
   'twos-complement': [
     (q) => { const [w, a, b] = grab(q.ask, /the (\d)-bit signed numbers ([01]+) and ([01]+)/); assert.equal(a.length, Number(w)); return [a, b].map((x) => signedOf(B(`0b${x}`), Number(w))); },
-    (q) => { const [k, w] = grab(q.ask, /Write (-\d+) as a (\d+)-bit/); return comp(B(k), Number(w)); },
+    (q) => { const [k, w] = grab(q.ask, /Write (-\d+) as an? (\d+)-bit/); return comp(B(k), Number(w)); },
     (q) => { const v = B(grab(q.ask, /can hold (-?\d+) in/)[0]); let w = 1; while (!inRange(v, w)) w++; return w; },
     (q) => { const [w, n] = grab(q.ask, /field of (\d+) bits, read as unsigned, is (\d+)/); return signedOf(n, Number(w)); },
   ],
   'twos-complement-why': [proof, proof],
   'negate-hex': [
-    (q) => { const [k, w] = grab(q.ask, /Write -(\d+) as a (\d+)-bit/); return pow(w) - B(k); },
+    (q) => { const [k, w] = grab(q.ask, /Write -(\d+) as an? (\d+)-bit/); return pow(w) - B(k); },
     (q) => fromBits(bitsOf(hexes(q.ask)[0] - 1n, 16).map((x) => 1 - x)), (q) => fromBits(bitsOf(hexes(q.ask)[0] - 1n, 32).map((x) => 1 - x)),
     (q) => { const n = fromBits(bitsOf(hexes(q.ask)[0] - 1n, 64).map((x) => 1 - x)); assert.equal(signedOf(n, 64), -hexes(q.ask)[0]); return n; },
   ],
@@ -25,12 +25,15 @@ export default {
     (q) => { const [a, c] = hexes(q.ask), w = /rdx/.test(q.ask) ? 64 : 32; return modp(a + c, w); }],
   'extend-truncate': [
     (q) => { const [w, h, i] = grab(q.ask, /low (\d+) bits .* are (0x\w+)\. .* after (\w+)/), s = { movsx: 1, movzx: 0, sxtb: 1, sxth: 1, uxtb: 0, uxth: 0 }[i]; assert.ok(s !== undefined); return s ? modp(signedOf(h, Number(w)), 32) : h; },
-    (q) => runC(q.show.code).printed, (q) => runC(q.show.code).c, (q) => runRax(q.show.code), (q) => runC(q.show.code).printed,
+    (q) => runC(q.show.code).printed, (q) => runC(q.show.code).c, (q) => { const n = modp(hexes(q.ask)[0], 32); return /movsxd|sxtw/.test(q.ask) ? modp(signedOf(n, 32), 64) : n; }, (q) => runRax(q.show.code), (q) => runC(q.show.code).printed,
   ],
+  'compare-flags': [
+    (q) => { const [a, b] = hexes(q.ask), r = modp(a - b, 8); return [a < b ? 1 : 0, signedOf(r, 8) < 0n ? 1 : 0, inRange(signedOf(a, 8) - signedOf(b, 8), 8) ? 0 : 1, r === 0n ? 1 : 0]; },
+    (q) => { const [a, b] = hexes(q.ask), r = modp(a - b, 32); return [signedOf(r, 32) < 0n ? 1 : 0, a === b ? 1 : 0, a >= b ? 1 : 0, inRange(signedOf(a, 32) - signedOf(b, 32), 32) ? 0 : 1]; },
+    (q) => { const [a, b] = hexes(q.ask), w = /w0/.test(q.ask) ? 32 : 8, [u, s] = grab(q.ask, /(?:jumps|branches) (\S+) and (\S+) would/), is = (n, x, y) => ({ jb: x < y, jl: x < y, ja: x > y, jg: x > y, jae: x >= y, jge: x >= y, jbe: x <= y, jle: x <= y, 'b.lo': x < y, 'b.lt': x < y, 'b.hi': x > y, 'b.gt': x > y, 'b.hs': x >= y, 'b.ge': x >= y, 'b.ls': x <= y, 'b.le': x <= y }[n]), U = is(u, a, b), S = is(s, signedOf(a, w), signedOf(b, w)); assert.ok(U !== undefined && S !== undefined); return U && S ? 'both' : U ? `only ${u}` : S ? `only ${s}` : 'neither'; }],
   'carry-overflow': [
     (q) => adds(...hexes(q.ask), 8),
-    (q) => { const [a, b] = hexes(q.ask), r = modp(a - b, 8); return [a < b ? 1 : 0, signedOf(r, 8) < 0n ? 1 : 0, inRange(signedOf(a, 8) - signedOf(b, 8), 8) ? 0 : 1, r === 0n ? 1 : 0]; },
-    (q) => { const [a, b] = hexes(q.ask), [u, s] = grab(q.ask, /jumps (\w+) and (\w+) would/), is = (n, x, y) => ({ b: x < y, l: x < y, a: x > y, g: x > y, ae: x >= y, ge: x >= y, be: x <= y, le: x <= y }[n.slice(1)]), U = is(u, a, b), S = is(s, signedOf(a, 8), signedOf(b, 8)); return U && S ? 'both' : U ? `only ${u}` : S ? `only ${s}` : 'neither'; },
+    (q) => { const [a, b] = hexes(q.ask); return [a + b >= pow(32) ? 1 : 0, inRange(signedOf(a, 32) + signedOf(b, 32), 32) ? 0 : 1, modp(a + b, 32)]; },
     (q) => { const [side, c, o] = grab(q.ask, /the (largest|smallest) .* carry flag comes out (\d) and the overflow flag (\d)/), a = hexes(q.ask)[0], w = /byte/.test(q.ask) ? 8 : 16, A = Number(signedOf(a, w)), M = 2 ** w, n = Number(a); let best = null; for (let b = 0; b < M; b++) { const sb = b >= M / 2 ? b - M : b, t = A + sb, cf = n + b >= M ? 1 : 0, of = t < -M / 2 || t >= M / 2 ? 1 : 0; if (cf === Number(c) && of === Number(o)) { if (side === 'largest' || best === null) best = b; } } return best; },
   ],
 };

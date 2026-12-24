@@ -3,4 +3,6 @@ import c1 from './bits/c1.js';
 import c2 from './bits/c2.js';
 import c3 from './bits/c3.js';
 import c4 from './bits/c4.js';
-export default { ...c1, ...c2, ...c3, ...c4 };
+import c5 from './bits/c5.js';
+import c6 from './bits/c6.js';
+export default { ...c1, ...c2, ...c3, ...c4, ...c5, ...c6 };
