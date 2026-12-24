@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import book from '../../site/books/finance.js';
 import { seeded } from '../../site/books/kit.js';
+import { UK_2026_27 } from '../../site/books/finance/uk-tax-2026-27.js';
 
 // ---------- Tools
 const add = (a) => a.reduce((x, y) => x + y, 0), upTo = (n) => [...Array(n).keys()], near = (a, b, tol) => Math.abs(a - b) <= tol;
@@ -331,13 +332,73 @@ check('prefund-clock', 1750, (q, _, [ans]) => { const [t, t1, t2] = clocks(q), [
 // ---------- 11. Tax by the rate on each slice of pay, with the lost allowance built into the 60% slice
 const slices = (y, bands) => add(bands.map(([lo, hi, p]) => (Math.max(0, Math.min(y, hi) - lo) * p) / 100));
 const tax = (y) => slices(y, [[12570, 50270, 20], [50270, 100000, 40], [100000, 125140, 60], [125140, 1e9, 45]]), ni = (y) => slices(y, [[12570, 50270, 8], [50270, 1e9, 2]]), keep = (y) => y - tax(y) - ni(y);
-check('income-tax-and-ni', 1500, (q, [y]) => [tax(y), ni(y)]);
-check('income-tax-and-ni', 1850, (q, [a, b, d]) => { assert.equal(b - a, d); return [keep(b) - keep(a), 100 - (100 * (keep(b) - keep(a))) / d]; });
-check('pension-contributions', 1700, (q, [y, x]) => { const c = keep(y) - keep(y - x); return [c, x / c]; });
-check('pension-contributions', 1900, (q) => { const g = (re) => fact(q, re)[0]; let own = g(/Full/); for (let y = g(/Falls/); y < g(/^Income/) && own > g(/Minimum/); y += 1000) own -= 500; const pots = [own, g(/3 years/), g(/2 years/), g(/last year/)]; let over = 0; for (let i = 0; i < g(/Paid/); i += 500) { const k = pots.findIndex((x) => x > 0); if (k < 0) over += 500; else pots[k] -= 500; } return [over, pots[3]]; });
-check('savings-and-gilts', 1600, (q, [p, c, face, t], [, s]) => { const end = face + c - (c * t) / 100, r = (100 * (end - p)) / p; assert.ok(near(p + (p * s * (100 - t)) / 1e4, end, 0.03)); return [r, r / (1 - t / 100)]; });
+/** The numbers in the words, without tax years and dates. */
+const nu = (q) => all(q.ask.replace(/20\d\d\/\d\d|(April|October|November|December) 20\d\d/g, ' '));
+/** check, with those numbers. */
+const check11 = (id, rung, fn, draws) => check(id, rung, (q, _, ans) => fn(q, nu(q), ans), draws);
+const loan = (y) => slices(y, [[29385, 1e9, 9]]), kept = (y, d) => keep(y + d) - keep(y);
+check11('income-tax-and-ni', 1100, (q, [y]) => [tax(y)]);
+check11('income-tax-and-ni', 1250, (q, [y]) => [(100 * tax(y)) / y, tax(y + 100) - tax(y)]);
+check11('income-tax-and-ni', 1350, (q, [y]) => { const L = q.lines.map(lastNum), bad = [() => near(L[0], y - 12570, 0.01), () => near(L[1], 7540, 0.01), () => near(L[2], 0.4 * (L[0] - 37700), 0.01), () => near(L[3], L[1] + L[2], 0.01), () => near(L[4], (100 * L[3]) / y, 0.051)].findIndex((t) => !t()); return flawOk(q, bad, { 0: /comes off the salary/, 1: /37,700 wide/, 2: /only to the part above/, 4: /by the whole salary/ }); }, 200);
+check11('income-tax-and-ni', 1500, (q, [y]) => [tax(y), ni(y)]);
+check11('income-tax-and-ni', 1650, (q, [y]) => [y + slices(y, [[5000, 1e9, 15]]), keep(y)]);
+check11('income-tax-and-ni', 1750, (q, [y, x]) => { const g = bisect((z) => z + slices(y + z, [[5000, 1e9, 15]]) - slices(y, [[5000, 1e9, 15]]) - x, 0, x); return [g, kept(y, g)]; });
+check11('income-tax-and-ni', 1850, (q, [a, b, d]) => { assert.equal(b - a, d); return [kept(a, d), 100 - (100 * kept(a, d)) / d]; });
+check11('allowance-taper', 1350, (q, [full, , , top, Y, p]) => { let a = full; for (let y = top; y < Y - p && a > 0; y += 2) a -= 1; return [Y - p, a]; });
+check11('allowance-taper', 1450, (q, [y, z]) => { const L = q.lines, d = z - y; return lastNum(L[0].split('takes')[1]) === d / 2 && near(0.4 * lastNum(L[1]), tax(z) - tax(y), 0.01) && near(lastNum(L[2].split('more')[0]), tax(z) - tax(y), 0.01) && near(lastNum(L[3]), ni(z) - ni(y), 0.01) && near(d - all(L[4])[0], kept(y, d), 0.01) && near(lastNum(L[5]), 100 - (100 * kept(y, d)) / d, 1e-6) && JSON.stringify(q.needs) === '[[],[0],[1],[],[2,3],[4]]'; });
+check11('allowance-taper', 1550, (q, [d]) => bestRow(q, ([, s, l]) => { const [y] = all(s); return (/least/.test(q.ask.split('Who')[1]) ? -1 : 1) * (kept(y, d) - (l === 'yes' ? loan(y + d) - loan(y) : 0)); }), 150);
+check11('allowance-taper', 1650, (q, [a, Y]) => { const flat = slices(Y, [[a, 1e9, 40]]); return [tax(Y) - tax(a), tax(Y) - tax(a) - flat]; });
+check11('allowance-taper', 1800, (q, [, W, a, Y]) => [W - kept(a, Y - a), bisect((s) => kept(a, s - a) - W, a, 4e5)]);
+check11('allowance-taper', 1900, (q, [, y, b]) => { const k = kept(y, b) - loan(y + b) + loan(y); return [k, (100 * (b - k)) / b]; });
+check11('allowance-taper', 2000, (q, [y, n, p]) => { const due = n * p - kept(y, n * p); let left = n, cash = 0; while (cash < due) { cash += p; left--; } return [due, left]; });
+check11('pension-contributions', 1300, (q, [N, , , , t]) => { const G = bisect((g) => g - 0.2 * g - N, 0, 1e6); return [G, (G * t) / 100 - (G - N)]; });
+// HMRC gives the extra relief by widening the 20% band by the full contribution.
+check11('pension-contributions', 1450, (q, [y, , , N]) => { const G = (N * 100) / 80; return [G, tax(y) - slices(y, [[12570, 50270 + G, 20], [50270 + G, 1e9, 40]])]; });
+check11('pension-contributions', 1550, (q, [y, x]) => [x - (tax(y) - tax(y - x)), kept(y - x, x)]);
+check11('pension-contributions', 1700, (q, [y, x]) => { const c = keep(y) - keep(y - x); return [c, x / c]; });
+check11('pension-contributions', 1800, (q, [y, x, e, h]) => { const into = x + (/keeps the whole/.test(q.ask) ? 0 : (((x * e) / 100) * h) / 100); return [into, into / kept(y - x, x)]; });
+check11('pension-contributions', 1850, (q, [cap, y, x, e, f]) => { assert.ok(near(ni(y) - ni(y - x), (x * e) / 100, 0.01)); return [ni(y - cap) - ni(y - x), ((x - cap) * f) / 100]; });
+check11('pension-contributions', 1900, (q) => { const g = (re) => fact(q, re)[0]; let own = g(/Full/); for (let y = g(/Falls/); y < g(/^Adjusted/) && own > g(/Minimum/); y += 1000) own -= 500; const pots = [own, g(/3 years/), g(/2 years/), g(/last year/)]; let over = 0; for (let i = 0; i < g(/Paid/); i += 500) { const k = pots.findIndex((x) => x > 0); if (k < 0) over += 500; else pots[k] -= 500; } return [over, pots[3]]; });
+const allowed = (th, ad) => { let a = 60000; if (th > 200000) for (let y = 260000; y < ad && a > 10000; y += 2) a--; return a; };
+check11('pension-limits', 1250, (q, a) => { const E = /earns nothing/.test(q.ask) ? 0 : a[0], g = E < 3600 ? 3600 : E; return [g, g - g / 5]; });
+check11('pension-limits', 1350, (q) => { const cut = q.show.table.rows.map(([, a, b]) => allowed(all(a)[0], all(b)[0]) < 60000); return cut.filter(Boolean).length === 1 && cut.indexOf(true) === q.right; }, 200);
+check11('pension-limits', 1500, (q) => { const C = Number(plain(q.ask.match(/If £([\d,]+) goes in/)[1])), pots = [60000, ...q.show.table.rows.map(([, p, m]) => (m === 'yes' ? 60000 - all(p)[0] : 0))], most = add(pots); for (let i = 0; i < C; i += 500) pots[pots.findIndex((x) => x > 0)] -= 500; return [most, pots[1]]; });
+check11('pension-limits', 1700, (q) => { const g = (re) => fact(q, re)[0], pay = g(/^Pay before/) + g(/^Other/), net = fact(q, /net pay/), th = pay - (net[0] ?? 0), ad = pay + g(/^Employer/); assert.ok(net.length || fact(q, /Sacrificed/).length); return [th, ad, allowed(th, ad)]; });
+check11('pension-limits', 1850, (q) => { const g = (re) => fact(q, re)[0], t = (y) => slices(y, [[0, 37700, 20], [37700, 125140, 40], [125140, 1e9, 45]]), tx = g(/^Taxable income/), e = g(/Paid in/) - g(/Allowance/) - g(/Unused/); return [e, t(tx + e) - t(tx)]; });
+check11('pension-limits', 1950, (q, [S, p, e]) => { const L = q.lines.map(lastNum), own = (S * p) / 100, emp = (S * e) / 100, bad = [() => near(all(q.lines[0])[2], S - own, 0.01) && S - own > 200000, () => near(L[1], S + emp, 0.01), () => near(L[2], allowed(3e5, L[1]), 1), () => near(L[3], own + emp, 0.01), () => near(L[4], L[3] - L[2], 0.01), () => near(L[5], 0.45 * L[4], 0.01)].findIndex((t) => !t()); return flawOk(q, bad, { 1: /count the employer/, 2: /not £1 for every £1/, 3: /uses up the allowance/, 5: /already taxed at 45%/ }); }, 200);
+check11('isa-or-pension', 1300, (q, [N, a, b, g]) => { const i = (N - (N * a) / 100) * g, p = N * g; return [i, p - (p * b) / 100]; });
+check11('isa-or-pension', 1400, (q, [pot, cap, t]) => { const free = Math.min(cap, pot / 4), x = ((pot - free) * t) / 100; assert.ok(pot / 4 <= cap); return [x, (100 * x) / pot]; });
+check11('isa-or-pension', 1550, (q, [N, b, g]) => { const pot = (N + (N * b) / 100) * (1 + ((/then fall/.test(q.ask) ? -1 : 1) * g) / 100), home = q.ask.match(/home costing £([\d,]+)/), k = home ? (Number(plain(home[1])) > 450000 ? 20 : 0) : 25; return [(pot * k) / 100, pot - (pot * k) / 100]; }, 150);
+check11('isa-or-pension', 1700, (q, [N, g]) => { const isa = q.show.table.rows.map(([, a, b]) => N * (1 - all(a)[0] / 100) * g > N * g * (0.25 + 0.75 * (1 - all(b)[0] / 100)) + 1e-6); return isa.filter(Boolean).length === 1 && isa.indexOf(true) === q.right; }, 150);
+check11('isa-or-pension', 1800, (q, [cap, pot, t]) => { const x = ((pot - Math.min(cap, pot / 4)) * t) / 100; return [x, (100 * x) / pot]; });
+check11('isa-or-pension', 1950, (q, [N, a, m]) => { const pot = N + (/adds nothing/.test(q.ask) ? 0 : m); return [bisect((t) => pot / 4 + 0.75 * pot * (1 - t / 100) - (N - a), 0, 100)]; });
+check11('savings-and-gilts', 1200, (q, [B, i, t]) => { const I = (B * i) / 100, free = { 20: 1000, 40: 500, 45: 0 }[t]; return [I > free ? ((I - free) * t) / 100 : 0]; });
+check11('savings-and-gilts', 1400, (q, [w, I]) => { let band = 5000; for (let x = 12570; x < w && band > 0; x++) band--; return [band, slices(I, [[band + 1000, 1e9, 20]])]; });
+check11('savings-and-gilts', 1500, (q, [n, p, face, s, t]) => { const net = (x) => x - (x * t) / 100; return [net(n * face - n * p), net((n * p * s) / 100)]; });
+check11('savings-and-gilts', 1700, (q, [t]) => bestRow(q, ([, what, now, then]) => { const p = all(now)[0], got = all(then), pay = got.length > 1 ? got[0] : 0, disc = /bill/.test(what) ? 100 - p : 0; return (100 + pay - ((pay + disc) * t) / 100) / p; }), 150);
+check11('savings-and-gilts', 1850, (q, [p, c, face, a, b]) => { assert.ok([[20, 24], [40, 44], [45, 49]].some((x) => x[0] === a && x[1] === b)); return [a, b].map((t) => bisect((s) => p + (p * s * (100 - t)) / 1e4 - (face + c - (c * t) / 100), 0, 50)); });
+check11('savings-and-gilts', 1950, (q, [p, c, , t]) => { const L = q.lines.map(lastNum), bad = [() => near(L[0], (c * t) / 100, 6e-4), () => near(L[1], c - L[0], 6e-4), () => near(L[2], L[1] - (p - 100), 6e-4), () => near(L[3], (100 * L[2]) / p, 6e-4), () => near(L[4], L[3] / (1 - t / 100), 2e-3)].findIndex((x) => !x()); return flawOk(q, bad, { 0: /whole coupon is taxed/, 2: /paid more than/, 3: /on the price paid/, 4: /divide by the share/ }); }, 200);
+check11('share-pooling', 1300, (q, [w, D]) => { const on = (y) => slices(y, [[12570, 50270, 10.75], [50270, 125140, 35.75]]); return [on(w + D) - on(w + 500)]; });
+check11('share-pooling', 1450, (q, [tx, G]) => { const t = (y) => slices(y, [[0, 37700, 18], [37700, 1e9, 24]]), end = tx + G - 3000; return [Math.max(0, Math.min(end, 37700) - tx), t(end) - t(tx)]; });
+check11('share-pooling', 1500, (q, [G, n, free, t]) => { const year = (x) => (x > free ? ((x - free) * t) / 100 : 0); return [year(G), add(upTo(n).map(() => year(G / n)))]; });
+check11('share-pooling', 1700, (q) => { const [n, c] = fact(q, /Pool/), [s, p] = fact(q, /Sold/), [b, x] = fact(q, /Bought back/), [k] = fact(q, /Days/); let m = 0, gain = 0; for (let i = 0; i < s; i++) if (k <= 30 && m < b) { m++; gain += p - x; } else gain += p - c; assert.ok(s - m <= n); return [m, gain]; });
+check11('share-pooling', 1750, (q, [n1, p1, n2, p2, s, p, n3, p3]) => { const L = q.lines.map(lastNum), bad = [() => L[0] === n1 * p1 + n2 * p2, () => near(L[1] * (n1 + n2), L[0], 0.01), () => near(L[2], s * p - s * L[1], 0.01), () => near(L[3], L[0] - s * L[1], 0.01), () => near(L[4], (L[3] + n3 * p3) / (n1 + n2 - s + n3), 0.006)].findIndex((t) => !t()); return flawOk(q, bad, { 1: /weighted by the number/, 2: /average of the whole pool/, 3: /not by what they were sold for/ }); }, 200);
+// Reinvested dividends buy new shares at the year-end price; each lot has its own gain.
+check11('share-pooling', 2000, (q, [V, g, y, td, n, free, t]) => { const lots = [[V, 1]]; let price = 1; for (let i = 0; i < n; i++) { const opening = add(lots.map((l) => l[0])) * price; price *= 1 + g / 100; const net = (opening * y * (100 - td)) / 1e4; lots.push([net / price, price]); } const gain = add(lots.map(([k, c]) => k * (price - c))), end = add(lots.map((l) => l[0])) * price; return [gain, end - (Math.max(0, gain - free) * t) / 100]; });
+check11('fees-and-compounding', 1150, (q, [V, n, g, f]) => [grow(V, g, n), grow(V, g - f, n)]);
+check11('fees-and-compounding', 1300, (q, [D, E, a, s, t]) => { assert.equal(D, E); const i = (D * s) / 100; return [grow(D, a, 1) - D, i - (i * t) / 100]; });
+check11('fees-and-compounding', 1450, (q, [y, own, cap, t]) => { const x = (y * own) / 100; assert.ok(near(tax(y) - tax(y - x), (x * t) / 100, 0.01)); let add2 = 0; for (let i = 1; i <= own; i++) if (i <= cap) add2 += y / 100; return [x + add2, x - tax(y) + tax(y - x)]; });
+check11('fees-and-compounding', 1600, (q, [g, lo, hi, n]) => { const less = (k) => 100 - (100 * Math.exp(k * Math.log(100 + g - hi))) / Math.exp(k * Math.log(100 + g - lo)); return [less(n), less(n / 2)]; });
+check11('fees-and-compounding', 1750, (q, [g, lo, hi, L], [n]) => near(100 * (1 - ((100 + g - hi) / (100 + g - lo)) ** n), L, 1e-3));
+check11('fees-and-compounding', 1850, (q, [V, g, y, td, , n]) => [0, td].map((t) => { let v = V; for (let i = 0; i < n; i++) { const d = (v * y) / 100; v += (v * g) / 100 + d - (d * t) / 100; } return v; }));
+check11('fees-and-compounding', 1950, (q, [C, n, g, lo, hi]) => [lo, hi].map((f) => { let v = 0; for (let i = 0; i < n; i++) v = v * (1 + (g - f) / 100) + C; return v; }));
+check11('fees-and-compounding', 2050, (q, [N, s, rho]) => { let v = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) v += (i === j ? s * s : rho * s * s) / N / N; return [Math.sqrt(v), Math.sqrt((s * s) / 1e12 + (1 - 1e-12) * rho * s * s)]; });
+// The rates themselves, typed again from the pages listed in the notes, so that no edit slips through.
+test('UK rates for 2026/27', () => assert.deepEqual(UK_2026_27, { year: '2026/27', allowance: 12570, taperFrom: 100000, basicBand: 37700, topFrom: 125140, income: [20, 40, 45], niFrom: 12570, higherFrom: 50270, ni: [8, 2], employerFrom: 5000, employer: 15, plan2From: 29385, plan: 9, childcareLimit: 100000, depositCover: 120000, interestFree: [1000, 500, 0], startingBand: 5000, dividendFree: 500, dividend: [10.75, 35.75, 39.35], gainFree: 3000, gain: [18, 24], isa: 20000, lisa: 4000, lisaBonus: 25, lisaCharge: 25, lisaHome: 450000, lisaHomeCharge: 20, pension: 60000, pensionThreshold: 200000, pensionAdjusted: 260000, pensionLeast: 10000, reliefFloor: 3600, lumpShare: 25, lumpCap: 268275 }));
+test('a question that uses a UK rate names its tax year', () => { for (const s of book.chapters.find((c) => c.n === 11).skills) if (s.id !== 'fees-and-compounding') s.rungs.forEach(([rating, , make]) => { const r = seeded(rating); for (let i = 0; i < 20; i++) { let q; do q = make(r); while (!q); const seenText = q.ask + JSON.stringify(q.show ?? ''); if (/£(12,570|37,700|50,270|100,000|125,140|29,385|60,000|260,000|268,275|3,600|20,000 ISA|3,000 (of|free))/.test(seenText)) assert.match(seenText, /202[69]/, q.ask); } }); });
+check('savings-and-gilts', 1600, (q, [p, c, face, , , t], [, s]) => { const end = face + c - (c * t) / 100, r = (100 * (end - p)) / p; assert.ok(near(p + (p * s * (100 - t)) / 1e4, end, 0.03)); return [r, r / (1 - t / 100)]; });
 check('savings-and-gilts', 1750, (q, a) => { const [N, tin, g, free, out] = a, gross = bisect((x) => x - (x * tin) / 100 - N, 0, 1e6), pot = gross * g; return [N * g, (pot * free) / 100 + (pot * (100 - free) * (100 - out)) / 1e4]; });
-check('share-pooling', 1600, (q, [n1, p1, n2, p2, s, p3, ex, t]) => { let gain = 0; const pool = [...Array(n1).fill(p1), ...Array(n2).fill(p2)], each = add(pool) / pool.length; for (let i = 0; i < s; i++) gain += p3 - each; return [gain, (Math.max(0, gain - ex) * t) / 100]; });
+check11('share-pooling', 1600, (q, [n1, p1, n2, p2, s, p3, ex, t]) => { let gain = 0; const pool = [...Array(n1).fill(p1), ...Array(n2).fill(p2)], each = add(pool) / pool.length; for (let i = 0; i < s; i++) gain += p3 - each; return [gain, (Math.max(0, gain - ex) * t) / 100]; });
 check('share-pooling', 1850, (q) => { const [n1, p1] = fact(q, /first/), [n2, p2] = fact(q, /later/), [p] = fact(q, /Price/), [ex] = fact(q, /gain/), [room] = fact(q, /Room/), each = (n1 * p1 + n2 * p2) / (n1 + n2); let n = 0; while (n < n1 + n2 && (n + 1) * (p - each) <= ex + 1e-9 && (n + 1) * p <= room) n++; return [n, n * (p - each)]; });
 
 test('every rung is checked', () => { for (const s of Object.values(skills)) s.rungs.forEach((_, i) => assert.ok(seen.has(`${s.id}[${i}]`), `${s.id}[${i}]`)); });

@@ -1,5 +1,6 @@
 import { clamp, during, mix } from './stage.js';
 import { seeded } from '../books/kit.js';
+import { UK_2026_27 as U, rulesOf } from '../books/finance/uk-tax-2026-27.js';
 
 // ---------- Shared by the lessons
 const PIX = [0, 400, 300, 0], range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i), total = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -19,7 +20,7 @@ const WALKS = range(0, 39).map((k) => { let s = 0; return [0, ...normals(300 + k
 // ---------- 10
 const LEDGER = [['A', 250], ['B', 90], ['C', 140], ['D', 320], ['E', 200]], BANKED = [3, 0, 4, 2, 1];
 // ---------- 11
-const BANDS = [[0, 12570, 0], [12570, 50270, 0.2], [50270, 100000, 0.4], [100000, 125140, 0.6], [125140, 160000, 0.45]], taxOn = (y) => total(BANDS.map(([a, b, r]) => r * clamp(y - a, 0, b - a)));
+const BANDS = [0, U.allowance, U.higherFrom, U.taperFrom, U.topFrom].map((a, i, all) => [a, all[i + 1] ?? 160000, rulesOf(U).taxRate(a) / 100]), taxOn = (y) => total(BANDS.map(([a, b, r]) => r * clamp(y - a, 0, b - a)));
 
 const first = {
   1: {
@@ -251,7 +252,7 @@ const first = {
   11: {
     title: 'Tax is an area, not a rate',
     beats: [
-      { say: 'Income goes across, and up goes the tax rate on each pound. These are income tax bands from one recent year.' },
+      { say: 'Income goes across, and up goes the tax rate on each pound. These are the income tax bands of 2026/27, outside Scotland.' },
       { say: 'On £60,000, every pound pays the rate of the band it falls in. The tax is the shaded area: £11,432.', move: 3.6 },
       { say: 'A rise to £70,000 adds only this slice, at 40%. Everything already earned is taxed as before.' },
       { say: 'Level the area out and you get the average rate. It’s 22%, though the last pound paid 40%.', move: 3.6 },
@@ -277,4 +278,5 @@ import l02 from './finance/l02.js';
 import l03 from './finance/l03.js';
 import l04 from './finance/l04.js';
 import l05 from './finance/l05.js';
-export default { ...first, ...l01, ...l02, ...l03, ...l04, ...l05 };
+import l11 from './finance/l11.js';
+export default { ...first, ...l01, ...l02, ...l03, ...l04, ...l05, ...l11 };
