@@ -1,0 +1,73 @@
+import { PROOF, assert, ev, grab, math, range, sum } from './kit.js';
+const rows = (q) => q.show.table.rows, code = (q, ok) => Number(rows(q).filter(([, t]) => ok(t)).map(([i]) => i).join('') || 0), field = (q, i) => (q.kind === 'num' ? q.answer : q.fields[i].answer);
+const rule = (list) => (t) => { const hit = list.filter(([re]) => re.test(t)); assert.equal(hit.length, 1, `${hit.length} rules for ${t}`); return hit[0][1]; };
+const like = (x, y, e = 1e-3) => Math.abs(x - y) <= e * Math.max(1, Math.abs(x), Math.abs(y));
+/** The value asked for, whether as one number or as numerator and denominator. */
+const val = (q) => (q.kind === 'num' ? q.answer : q.fields[0].answer / q.fields[1].answer);
+/** log Gamma: step up to 30, then the asymptotic series. */
+const lg = (x) => { let s = 0; while (x < 30) { s -= Math.log(x); x++; } return s + 0.5 * Math.log(2 * Math.PI) + (x - 0.5) * Math.log(x) - x + 1 / (12 * x) - 1 / (360 * x ** 3) + 1 / (1260 * x ** 5); };
+const lf = (n) => lg(n + 1), stir = (n) => 0.5 * Math.log(2 * Math.PI * n) + n * Math.log(n) - n;
+/** Quadrature that allows infinite values at the ends: on (0, b), and on (0, infinity). */
+const open = (f, b) => { let s = 0; const h = 1 / 64; for (let i = -256; i <= 256; i++) { const t = i * h, u = (Math.PI / 2) * Math.sinh(t), x = b / (1 + Math.exp(-2 * u)), y = f(x) * ((b * Math.PI * Math.cosh(t)) / (4 * Math.cosh(u) ** 2)); if (Number.isFinite(y)) s += y; } return s * h; };
+const line = (f) => { let s = 0; const h = 1 / 64; for (let i = -320; i <= 320; i++) { const t = i * h, x = Math.exp((Math.PI / 2) * Math.sinh(t)), y = f(x) * x * (Math.PI / 2) * Math.cosh(t); if (Number.isFinite(y)) s += y; } return s * h; };
+/** Sum of an alternating series, by averaging partial sums. */
+const alt = (f, N = 4000) => { let s = 0; const p = []; for (let n = 0; n < N + 6; n++) { s += f(n); if (n >= N) p.push(s); } while (p.length > 1) p.splice(0, p.length, ...p.slice(1).map((y, i) => (y + p[i]) / 2)); return p[0]; };
+/** Limit of log|t(n)|/n, from steps of two, free of powers of n. */
+const slope = (t, step = 2, off = 0) => { const g = (n) => Math.log(Math.abs(t(n))), d = (n) => (g(n + off + step) - g(n + off)) / step, k = step === 3 ? 12 : 10; return (d(k) - 6 * d(2 * k) + 8 * d(4 * k)) / 3; };
+/** Coefficient of z^N, by a sum around a circle of radius rho. */
+const coef = (f, N, rho) => { let s = 0; for (let j = 0; j < 128; j++) { const t = (Math.PI * 2 * (j + 0.5)) / 128, [a, b] = f(rho * Math.cos(t), rho * Math.sin(t)); s += a * Math.cos(N * t) + b * Math.sin(N * t); } return s / 128 / rho ** N; };
+const cp = (a, b, k) => { const m = Math.hypot(a, b) ** k, t = Math.atan2(b, a) * k; return k ? [m * Math.cos(t), m * Math.sin(t)] : [1, 0]; }, mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c], inv = ([a, b]) => [a / (a * a + b * b), -b / (a * a + b * b)], ln = ([a, b]) => [Math.log(Math.hypot(a, b)), Math.atan2(b, a)];
+const ANA = rule([[/\\frac\{1\}\{n \+/, true], [/\(-1\)\^n/, false], [/\\frac\{\d+\}\{n\^2\}/, true], [/2n - 1/, false], [/f\(0\.01\)/, false], [/= e\^/, false], [/\\frac\{n\}\{n \+/, true], [/sqrt/, false], [/\(0\) = 0\$/, false], [/\(0\) = n!/, true], [/\(n!\)\^2/, false], [/\(0\) = \d+n\$/, true], [/\\frac\{\d+\}\{n!\}/, false]]);
+const num1 = (t) => +(t || 1), rich = (f, n) => 2 * f(2 * n) - f(n);
+
+export default {
+  'radius-of-convergence': [
+    (q) => { const t = grab(q.ask, /\$\\sum ?(.*?)\$,/)[0], x = q.answer; if (/n\^2/.test(t) && /1 \+/.test(t)) { const [a, c] = grab(t, /\\frac\{(\d+)\}\{n\}.*?\{(\d+)\^n\}/).map(Number), n = 1e7; return like(x, c * Math.exp(-n * Math.log1p(a / n)), 1e-4); } return Math.abs(slope((n) => ev(t, { n, x }))) < 0.012; },
+    (q) => { const t = grab(q.ask, /\$\\sum(.*?)\$ converge/)[0], good = (x) => { const g = (n) => ev(t, { n, x }), p = -Math.log2(Math.abs(g(200) / g(100))); assert.ok(p > -0.01 && p < 4, 'not at the edge'); return p > 1.5 || (p > 0.5 && g(100) * g(101) < 0); }, [l, r, e] = [0, 1, 2].map((i) => field(q, i)); return l < r && e === (good(l) ? 1 : 0) + (good(r) ? 2 : 0); },
+    (q) => { const m = math(q.ask); if (/remainder/.test(q.ask)) { const k = +grab(q.ask, /x\^\{(\d)n\}/)[0], L = Math.max(...[m[0].replace('a_n = ', ''), m[2], m[3]].map((t, i) => slope((n) => ev(t, { n }), 3, i))); return like(q.answer, Math.exp(-L / k), 5e-3); } const [a, b] = m[1].match(/\d+/g).map(Number), A = `\\left(\\left(\\frac{${b ?? 1}}{${a}}\\right)^n\\right)`, t = m[2].replace(/^\\sum ?/, '').replace('a_n', A); return Math.abs(slope((n) => ev(t, { n, x: q.answer }))) < 0.02; },
+  ],
+  'power-series-proofs': [PROOF, PROOF],
+  'closed-forms-and-coefficients': [
+    (q) => { const t = grab(q.ask, /\\infty(\\frac.*)\$\./)[0]; return like(val(q), sum(260, (n) => ev(t, { n }), 0), 1e-9); },
+    (q) => { const [d, e] = grab(q.ask, /\$y('+) = (.*?)\$ with/), y0 = +grab(q.ask, /y\(0\) = (-?\d+)/)[0], f = (y, z, x) => ev(e.replace("y'", 'z'), { y, z, x }), two = d.length === 2, y1 = two ? +grab(q.ask, /y'\(0\) = (-?\d+)/)[0] : 0; let Y = [y0], Z = [y1]; const int = (c, s) => [s, ...c.map((v, i) => v / (i + 1))], at = (c, i) => c[i] ?? 0; for (let k = 0; k < 6; k++) { const p = two ? f(1, 0, 0) : f(1, 0, 0), z = two ? f(0, 1, 0) : 0, w = two ? 0 : f(1, 0, 1) - p, g = range(6, (i) => p * at(Y, i) + z * at(Z, i) + w * at(Y, i - 1)); if (two) { const Zn = int(g, y1).slice(0, 7); Y = int(Z, y0).slice(0, 7); Z = Zn; } else Y = int(g, y0).slice(0, 7); } return like(val(q), Y[4], 1e-9); },
+    (q) => { const [N, f] = grab(q.ask, /f\^\{\((\d+)\)\}\(0\)\$ for \$f\(x\) = (.*)\$\./), n = +N; let m, F, rho; if ((m = f.match(/^\\frac\{(.*?)\}\{1 ([+-]) (\d*)x\^\{(\d)\}\}$/))) { const p = m[1] === '1' ? 0 : +(m[1].match(/\{(\d)\}/)?.[1] ?? 1), c = (m[2] === '+' ? 1 : -1) * num1(m[3]), k = +m[4]; rho = 0.5 * Math.abs(c) ** (-1 / k); F = (a, b) => { const [u, v] = cp(a, b, k); return mul(cp(a, b, p), inv([1 + c * u, c * v])); }; } else { m = grab(f, /^(x(?:\^\{\d\})?)?(.*)$/); const p = m[0] ? +(m[0].match(/\{(\d)\}/)?.[1] ?? 1) : 0; let g; if ((g = m[1].match(/^e\^\{(-?\d*)x\^\{(\d)\}\}$/))) { const c = g[1] === '-' ? -1 : num1(g[1]), k = +g[2]; rho = Math.abs(c) ** (-1 / k); F = (a, b) => { const [u, v] = cp(a, b, k), e = Math.exp(c * u); return mul(cp(a, b, p), [e * Math.cos(c * v), e * Math.sin(c * v)]); }; } else if ((g = m[1].match(/^\\arctan\((-?\d*)x\)$/))) { const c = g[1] === '-' ? -1 : num1(g[1]); rho = 0.5 / Math.abs(c); F = (a, b) => { const l = ln(mul([1 - c * b, c * a], inv([1 + c * b, -c * a]))); return mul(cp(a, b, p), [l[1] / 2, -l[0] / 2]); }; } else { g = grab(m[1], /^\\log\(1 ([+-]) (\d*)x\^\{(\d)\}\)$/); const c = (g[0] === '+' ? 1 : -1) * num1(g[1]), k = +g[2]; rho = 0.5 * Math.abs(c) ** (-1 / k); F = (a, b) => { const [u, v] = cp(a, b, k); return mul(cp(a, b, p), ln([1 + c * u, c * v])); }; } } return like(q.answer, coef(F, n, rho) * Math.exp(lf(n)), 1e-6); },
+  ],
+  'analytic-functions': [
+    (q) => { const [D] = grab(q.ask, /\\frac\{1\}\{(.*?)\}\$ is/), g = q.ask.match(/powers of \$x(?: ([+-]) (\d+))?\$/), s = g[1] ? (g[1] === '-' ? 1 : -1) * +g[2] : 0, R = q.answer, h = (u) => ev(D, { x: s + u }), d0 = h(0), a = h(1) - d0, b = h(-1) - d0, c = h(2) - d0, d2 = (a + b) / 2, o = (a - b) / 2, d3 = (c - 4 * d2 - 2 * o) / 6, d1 = o - d3, e = [d0, d1 * R, d2 * R * R, d3 * R ** 3], C = [1 / d0]; for (let n = 1; n < 900; n++) C.push(-(e[1] * C[n - 1] + e[2] * (C[n - 2] ?? 0) + e[3] * (C[n - 3] ?? 0)) / d0); const top = (i) => Math.max(...C.slice(i, i + 80).map(Math.abs)); return Math.abs(Math.log(top(800) / top(400)) / 400) < 2e-3; },
+    (q) => code(q, ANA),
+  ],
+  'analytic-proofs': [PROOF, PROOF],
+  'abel-sums': [
+    (q) => { let a; if (/period/.test(q.ask)) { const l = grab(q.ask, /period \d: (.*?), and/)[0].replace(/−/g, '-').split(', ').map(Number); a = (n) => l[n % l.length]; } else { const t = grab(q.ask, /\^n\((.*?)\)\$/)[0]; a = (n) => (n % 2 ? -1 : 1) * ev(t, { n }); } const f = (h) => { let s = 0, p = 1; for (let n = 0; p > 1e-15; n++, p *= 1 - h) s += a(n) * p; return s; }; return like(val(q), (f(0.02) - 6 * f(0.01) + 8 * f(0.005)) / 3, 2e-3); },
+    (q) => { const t = grab(q.ask, /\\infty(\\frac.*?)\$ exactly/)[0]; return alt((n) => ev(t, { n })); },
+  ],
+  'abel-tauber-proofs': [PROOF, PROOF],
+  'exponential-from-the-series': [
+    (q) => { const f = [...q.ask.matchAll(/f(?:\\left)?\(([^xy]*?)(?:\\right)?\)( = (-?\d+))?\$/g)].map((m) => [ev(m[1]), +(m[3] ?? 0)]), [[p, A], [x]] = f; let v; if (/f\(xy\) = f\(x\) \+/.test(q.ask)) v = (A * Math.log(x)) / Math.log(p); else if (/f\(xy\)/.test(q.ask)) v = A ** (Math.log(x) / Math.log(p)); else if (/f\(x\)f\(y\)/.test(q.ask)) v = A ** (x / p); else { const k = ev(grab(q.ask, /f\(x\) \+ f\(y\) (.*?)\$/)[0], { x: 1, y: 1 }); let y = 0; for (let i = 0; i < Math.abs(x); i++) y = x > 0 ? y + A + k * i : y - A + k * (i + 1); v = y; } return like(val(q), v, 1e-9); },
+    (q) => { const c = num1(grab(q.ask, /\$(\d*)e\^x/)[0]), a = +grab(q.ask, /\|x\| \\le (\d+)/)[0], e = 10 ** -+grab(q.ask, /10\^\{-(\d)\}/)[0]; let N = a; const b = (n) => (c * Math.exp((n + 1) * Math.log(a) - lf(n + 1))) / (1 - a / (n + 2)); while (b(N) > e) N++; assert.ok(c * (Math.exp(a) - sum(N, (n) => Math.exp(n * Math.log(a) - lf(n)), 0)) <= e * (1 + 1e-6)); return N; },
+  ],
+  'exponential-proofs': [PROOF, PROOF],
+  'circle-function-values': [
+    (q) => { const two = q.ask.match(/C\(s\) = (.*?)\$, \$S\(s\) = (.*?)\$, \$C\(t\) = (.*?)\$ and \$S\(t\) = (.*?)\$\. Find \$([CS])\(s ([+-]) t/); if (two) { const x = Math.atan2(ev(two[2]), ev(two[1])) + (two[6] === '+' ? 1 : -1) * Math.atan2(ev(two[4]), ev(two[3])); return like(val(q), two[5] === 'C' ? Math.cos(x) : Math.sin(x), 1e-10); } const [c, s, w, k] = grab(q.ask, /C\(t\) = (.*?)\$ and \$S\(t\) = (.*?)\$\. Find \$([CS])\((\d)t\)/), t = Math.atan2(ev(s), ev(c)) * k; return like(val(q), w === 'C' ? Math.cos(t) : Math.sin(t), 1e-10); },
+    (q) => { const [w, x] = grab(q.ask, /Bound \$([CS])\((.*?)\)/), u = +x, k = w === 'C' ? 0 : 1, true_ = w === 'C' ? Math.cos(u) : Math.sin(u), t = (n) => u ** n / Math.exp(lf(n)), lo = field(q, 0), hi = field(q, 1); return lo < true_ && true_ < hi && like(hi - lo, t(6 + k), 1e-9) && like(true_ - lo, t(8 + k) - t(10 + k) + t(12 + k) - t(14 + k) + t(16 + k), 1e-6) && (w === 'S' || field(q, 2) === (lo > 0 ? 1 : hi < 0 ? 2 : 0)); },
+  ],
+  'sine-cosine-proofs': [PROOF, PROOF],
+  'gamma-and-beta': [
+    (q) => line((t) => ev(grab(q.ask, /\\infty ?(.*?)\\,dt/)[0], { t })),
+    (q) => line((x) => ev(grab(q.ask, /\\infty ?(.*?)\\,dx/)[0], { x })),
+    (q) => code(q, (s) => { const t = s.slice(1, -1), g = t.match(/\\Gamma\(x\)(?:\^\{(\d+)\})?/), k = g ? num1(g[1]) : 0, e = t.replace(/(\\,)?\\Gamma\(x\)(\^\{\d+\})?/, '').trim() || '1', L = (x) => Math.log(ev(e, { x })) + k * lg(x); for (let x = 0.05; x < 20; x += 0.05) { const [a, b, c] = [L(x), L(x + 0.05), L(x + 0.1)]; if ([a, b, c].every(Number.isFinite) && a + c - 2 * b < -1e-9 * Math.max(1, Math.abs(b))) return false; } return true; }),
+    (q) => { const [hi, f] = grab(q.ask, /\\int_0\^(\\infty|1|\{\\pi\/2\}) ?(.*?)\\,dx/), F = (x) => ev(f, { x }); return hi === '1' ? open(F, 1) : hi === '\\infty' ? open(F, 1) + open((u) => F(1 / u) / u ** 2, 1) : open(F, Math.PI / 2); },
+  ],
+  'gamma-proofs': [PROOF, PROOF],
+  'stirling-limits': [
+    (q) => { if (/digits/.test(q.ask)) { const n = +grab(q.ask, /\$(\d+)!/)[0]; let m = 1, e = 0; for (let i = 2; i <= n; i++) { m *= i; while (m >= 10) { m /= 10; e++; } } return e + 1; } let m = q.ask.match(/\\frac\{\((\d)n\)!\}\{\(n!\)\^\{\d\}\}\\cdot\\frac\{(.*?)\}\{\d\^\{\dn\}\}\$/); if (m) { const k = +m[1]; return like(q.answer, rich((n) => ev(m[2], { n }) * Math.exp(lf(k * n) - k * lf(n) - k * n * Math.log(k)), 2000), 1e-5); } m = q.ask.match(/\\frac\{(\d*)\(n!\)\^\{1\/n\}\}\{(\d*)n\}/); if (m) return like(q.answer, (num1(m[1]) * Math.exp(lf(1e7) / 1e7)) / (num1(m[2]) * 1e7), 1e-5); m = grab(q.ask, /\\frac\{(\d*)\(n!\)(?:\^\{(\d)\})?e/); const p = num1(m[1]); return like(q.answer, num1(m[0]) * rich((n) => Math.exp(p * (lf(n) + n - (n + 0.5) * Math.log(n))), 2000), 1e-5); },
+    (q) => { let m = q.ask.match(/limit of \$(.*?)\\prod_\{k = 0\}\^\{n\}(.*?)\$/); if (m) return like(q.answer, rich((n) => ev((m[1].replace(/\\cdot ?$/, '').trim() || '1').replace(/\\cdot /, ''), { n }) * Math.exp(sum(n, (k) => Math.log(ev(m[2], { k })), 0)), 3000), 1e-5); m = q.ask.match(/limit of \$(?:(\d+)\\cdot )?\\frac\{\\Gamma\((.*?)\)\\,\\Gamma\((.*?)\)\}\{\\Gamma\((.*?)\)\\,\\Gamma\((.*?)\)\}/); if (m) return like(q.answer, rich((n) => num1(m[1]) * Math.exp(lg(ev(m[2], { n })) + lg(ev(m[3], { n })) - lg(ev(m[4], { n })) - lg(ev(m[5], { n }))), 5000), 1e-5); m = grab(q.ask, /limit of \$(.*?)\\int_0\^1 ?(.*?)\\,dx/); return like(q.answer, rich((n) => ev(m[0] || '1', { n }) * open((x) => ev(m[1], { x, n }), 1), 500), 2e-4); },
+  ],
+  'stirling-proofs': [PROOF, PROOF],
+  'sums-at-the-edge': [
+    (q) => { const t = grab(q.ask, /\\infty(.*?)\$ to 5/)[0]; return alt((n) => ev(t, { n })); },
+    (q) => { let m = q.ask.match(/limit of \$(.*?)\\int_0\^(1|\{\\pi\/2\}) ?(.*?)\\,dx/); if (m) return like(q.answer, rich((n) => ev(m[1], { n }) * open((x) => ev(m[3], { x, n }), m[2] === '1' ? 1 : Math.PI / 2), 400), 2e-4); const b = range(4100, () => 1); for (let n = 1; n < b.length; n++) b[n] = (b[n - 1] * (2 * n - 1)) / (2 * n); m = q.ask.match(/\\frac\{(?:(\d+)\\cdot )?\(-1\)\^n\}\{(\d+)\^n\}\\binom\{2n\}\{n\} \+ (\d*)\\sum/); if (m) return num1(m[1]) * sum(900, (n) => b[n] * (-4 / m[2]) ** n, 0) + num1(m[3]) * alt((n) => (n % 2 ? -1 : 1) * b[n]); m = grab(q.ask, /Find \$(.*?)\\sum/); const S = sum(4000, (n) => b[n] / (2 * n + 1), 0) + 1 / Math.sqrt(Math.PI * 4000.75), [k, c] = grab(m[0], /^(\d+) \+ ?(.*)$/); return +k + (c ? ev(c) : 1) * S; },
+    (q) => { let m = q.ask.match(/q_n = \\frac\{\((\d+)n\)!\}\{\(+(\d*)n\)?!\)\^\{(\d)\}\}.*limit of \$(\d*)n\(q_n/); const n = 400; if (m) { const [a, c, k, p] = [+m[1], num1(m[2]), +m[3], num1(m[4])]; return like(val(q), rich((x) => p * x * Math.expm1(lf(a * x) - stir(a * x) - k * (lf(c * x) - stir(c * x))), n), 1e-3); } m = q.ask.match(/\\frac\{\\Gamma\((.*?)\)\}\{\\Gamma\((.*?)\)\\,(.*?)\}\$, which.*limit of \$(\d*)n/); if (m) return like(val(q), rich((x) => num1(m[4]) * x * Math.expm1(lg(ev(m[1], { n: x })) - lg(ev(m[2], { n: x })) - Math.log(ev(m[3], { n: x }))), n), 5e-3); m = grab(q.ask, /limit of \$(\d*)n\\left\(\\left\(\\frac\{\(?(\d*)n\)?!\}.*\\right\)\^\{(\d)\} - 1/); const c = num1(m[1]); return like(val(q), rich((x) => num1(m[0]) * x * Math.expm1(+m[2] * (lf(c * x) - stir(c * x))), n), 1e-3); },
+  ],
+  'special-function-theorems': [PROOF, PROOF],
+};

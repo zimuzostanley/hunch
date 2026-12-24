@@ -1,0 +1,859 @@
+{
+ "sources": [
+  "../hunch-work/syllabus/parts/real-analysis-1-12.md"
+ ],
+ "sections": {
+  "real-analysis-1-12.md > 1 The real numbers": {
+   "skills": [
+    "sup-inf-games",
+    "faces-of-completeness"
+   ],
+   "lessons": [
+    "1.15",
+    "1.16"
+   ]
+  },
+  "real-analysis-1-12.md > What the rationals are missing": {
+   "skills": [
+    "better-rational",
+    "gap-proofs",
+    "irrational-roots",
+    "which-can-be-ordered"
+   ],
+   "lessons": [
+    "1",
+    "1.1",
+    "1.2"
+   ]
+  },
+  "real-analysis-1-12.md > Suprema and the completeness axiom": {
+   "skills": [
+    "sup-inf-sets",
+    "sup-algebra",
+    "sup-proofs"
+   ],
+   "lessons": [
+    "1.3",
+    "1.4"
+   ]
+  },
+  "real-analysis-1-12.md > Archimedes, density and roots": {
+   "skills": [
+    "archimedes-at-work",
+    "archimedes-proofs",
+    "roots-from-completeness",
+    "completeness-finds-points"
+   ],
+   "lessons": [
+    "1.5",
+    "1.6",
+    "1.7",
+    "1.8"
+   ]
+  },
+  "real-analysis-1-12.md > Building the reals": {
+   "skills": [
+    "cuts-and-classes",
+    "building-proofs"
+   ],
+   "lessons": [
+    "1.9",
+    "1.10"
+   ]
+  },
+  "real-analysis-1-12.md > Countable and uncountable": {
+   "skills": [
+    "sizes-of-sets",
+    "countable-proofs",
+    "uncountable-proofs",
+    "more-subsets",
+    "comparing-sizes"
+   ],
+   "lessons": [
+    "1.11",
+    "1.12",
+    "1.13",
+    "1.14"
+   ]
+  },
+  "real-analysis-1-12.md > 2 Sequences": {
+   "skills": [
+    "slow-decay",
+    "sequence-theorems"
+   ],
+   "lessons": [
+    "2.13",
+    "2.14"
+   ]
+  },
+  "real-analysis-1-12.md > The definition of a limit": {
+   "skills": [
+    "from-some-point-on",
+    "limit-first-proofs"
+   ],
+   "lessons": [
+    "2",
+    "2.1"
+   ]
+  },
+  "real-analysis-1-12.md > Limit laws, order and squeezing": {
+   "skills": [
+    "limits-of-expressions",
+    "limit-law-proofs-deep",
+    "order-and-squeeze"
+   ],
+   "lessons": [
+    "2.2",
+    "2.3"
+   ]
+  },
+  "real-analysis-1-12.md > Monotone sequences and e": {
+   "skills": [
+    "recursive-limits",
+    "monotone-proofs"
+   ],
+   "lessons": [
+    "2.4",
+    "2.5"
+   ]
+  },
+  "real-analysis-1-12.md > Subsequences and Bolzano-Weierstrass": {
+   "skills": [
+    "subsequential-limits",
+    "subsequence-proofs"
+   ],
+   "lessons": [
+    "2.6",
+    "2.7"
+   ]
+  },
+  "real-analysis-1-12.md > Cauchy sequences": {
+   "skills": [
+    "cauchy-or-not",
+    "cauchy-proofs"
+   ],
+   "lessons": [
+    "2.8"
+   ]
+  },
+  "real-analysis-1-12.md > Limsup and liminf": {
+   "skills": [
+    "limsup-liminf",
+    "limsup-proofs"
+   ],
+   "lessons": [
+    "2.9",
+    "2.10"
+   ]
+  },
+  "real-analysis-1-12.md > Rates, averages and special limits": {
+   "skills": [
+    "growth-and-averages",
+    "averages-proofs"
+   ],
+   "lessons": [
+    "2.11",
+    "2.12"
+   ]
+  },
+  "real-analysis-1-12.md > 3 Series": {
+   "skills": [
+    "exchange-the-order",
+    "series-theorems"
+   ],
+   "lessons": [
+    "3.10",
+    "3.11"
+   ]
+  },
+  "real-analysis-1-12.md > Convergence and the Cauchy criterion": {
+   "skills": [
+    "exact-sums-and-tails",
+    "series-first-proofs"
+   ],
+   "lessons": [
+    "3"
+   ]
+  },
+  "real-analysis-1-12.md > Comparison, condensation and the p-series": {
+   "skills": [
+    "which-series-converge",
+    "comparison-proofs",
+    "series-theorems"
+   ],
+   "lessons": [
+    "3.1",
+    "3.2",
+    "3.11"
+   ]
+  },
+  "real-analysis-1-12.md > Root and ratio tests": {
+   "skills": [
+    "root-ratio-raabe",
+    "root-ratio-proofs"
+   ],
+   "lessons": [
+    "3.3"
+   ]
+  },
+  "real-analysis-1-12.md > Alternating, Abel and Dirichlet tests": {
+   "skills": [
+    "signs-that-help",
+    "summation-by-parts"
+   ],
+   "lessons": [
+    "3.4",
+    "3.5"
+   ]
+  },
+  "real-analysis-1-12.md > Absolute convergence and rearrangement": {
+   "skills": [
+    "steering-a-series",
+    "rearrangement-proofs"
+   ],
+   "lessons": [
+    "3.6",
+    "3.7"
+   ]
+  },
+  "real-analysis-1-12.md > Products and double series": {
+   "skills": [
+    "double-sums",
+    "double-series-proofs"
+   ],
+   "lessons": [
+    "3.8"
+   ]
+  },
+  "real-analysis-1-12.md > The number e": {
+   "skills": [
+    "how-close-is-e",
+    "e-proofs"
+   ],
+   "lessons": [
+    "3.9"
+   ]
+  },
+  "real-analysis-1-12.md > 4 Metric spaces": {
+   "skills": [
+    "metric-theorems",
+    "which-sets-are-separable",
+    "distances-that-are-not-lengths",
+    "comparing-metrics"
+   ],
+   "lessons": [
+    "4.9",
+    "4.5",
+    "4.2",
+    "4.7"
+   ]
+  },
+  "real-analysis-1-12.md > Metrics and norms": {
+   "skills": [
+    "norms-at-work",
+    "holder-and-minkowski",
+    "distances-that-are-not-lengths"
+   ],
+   "lessons": [
+    "4",
+    "4.1",
+    "4.2"
+   ]
+  },
+  "real-analysis-1-12.md > Open and closed sets": {
+   "skills": [
+    "room-inside-a-set",
+    "open-set-proofs"
+   ],
+   "lessons": [
+    "4.3"
+   ]
+  },
+  "real-analysis-1-12.md > Closure, interior, boundary and density": {
+   "skills": [
+    "closure-and-interior",
+    "closure-proofs",
+    "which-sets-are-separable"
+   ],
+   "lessons": [
+    "4.4",
+    "4.5"
+   ]
+  },
+  "real-analysis-1-12.md > Convergence in metric spaces": {
+   "skills": [
+    "convergence-depends-on-the-metric",
+    "metric-convergence-proofs"
+   ],
+   "lessons": [
+    "4.6"
+   ]
+  },
+  "real-analysis-1-12.md > Subspaces, products and equivalent metrics": {
+   "skills": [
+    "comparing-metrics",
+    "subspace-and-equivalence-proofs",
+    "room-inside-a-set"
+   ],
+   "lessons": [
+    "4.7",
+    "4.8",
+    "4.3"
+   ]
+  },
+  "real-analysis-1-12.md > 5 Continuity": {
+   "skills": [
+    "continuity-theorems",
+    "the-missing-hypothesis",
+    "functions-from-equations",
+    "kinds-of-discontinuity"
+   ],
+   "lessons": [
+    "5.10",
+    "5.2",
+    "5.6"
+   ]
+  },
+  "real-analysis-1-12.md > Limits and continuity of functions": {
+   "skills": [
+    "find-the-delta",
+    "continuity-proofs",
+    "functions-from-equations",
+    "approach-from-all-sides",
+    "continuity-theorems"
+   ],
+   "lessons": [
+    "5",
+    "5.1",
+    "5.2",
+    "5.3"
+   ]
+  },
+  "real-analysis-1-12.md > The intermediate value theorem": {
+   "skills": [
+    "roots-you-can-count-on",
+    "intermediate-value-proofs",
+    "horizontal-chords",
+    "chord-proofs"
+   ],
+   "lessons": [
+    "5.4",
+    "5.5"
+   ]
+  },
+  "real-analysis-1-12.md > Discontinuities and monotone functions": {
+   "skills": [
+    "kinds-of-discontinuity",
+    "counting-raindrops",
+    "monotone-functions-that-jump",
+    "discontinuity-proofs"
+   ],
+   "lessons": [
+    "5.6",
+    "5.7"
+   ]
+  },
+  "real-analysis-1-12.md > Uniform continuity and Lipschitz maps": {
+   "skills": [
+    "one-delta-for-all",
+    "where-one-delta-fails",
+    "uniform-continuity-proofs",
+    "the-missing-hypothesis"
+   ],
+   "lessons": [
+    "5.8",
+    "5.9",
+    "5.10"
+   ]
+  },
+  "real-analysis-1-12.md > 6 Completeness": {
+   "skills": [
+    "completeness-theorems",
+    "contraction-for-integrals",
+    "thin-and-fat-sets"
+   ],
+   "lessons": [
+    "6.10",
+    "6.8",
+    "6.9"
+   ]
+  },
+  "real-analysis-1-12.md > Complete spaces": {
+   "skills": [
+    "complete-or-not",
+    "completeness-proofs",
+    "nested-closed-sets",
+    "cantor-and-completion-proofs"
+   ],
+   "lessons": [
+    "6",
+    "6.1",
+    "6.2"
+   ]
+  },
+  "real-analysis-1-12.md > Completion": {
+   "skills": [
+    "what-completing-adds",
+    "cantor-and-completion-proofs"
+   ],
+   "lessons": [
+    "6.3"
+   ]
+  },
+  "real-analysis-1-12.md > The contraction mapping theorem": {
+   "skills": [
+    "shrinking-maps",
+    "does-the-theorem-apply",
+    "contraction-proofs"
+   ],
+   "lessons": [
+    "6.4",
+    "6.5"
+   ]
+  },
+  "real-analysis-1-12.md > Existence and uniqueness for differential equations": {
+   "skills": [
+    "picard-iterates",
+    "differential-equation-proofs",
+    "completeness-theorems"
+   ],
+   "lessons": [
+    "6.6",
+    "6.7",
+    "6.8"
+   ]
+  },
+  "real-analysis-1-12.md > The Baire category theorem": {
+   "skills": [
+    "thin-and-fat-sets",
+    "baire-proofs",
+    "completeness-theorems"
+   ],
+   "lessons": [
+    "6.9",
+    "6.10"
+   ]
+  },
+  "real-analysis-1-12.md > 7 Compactness and connectedness": {
+   "skills": [
+    "compactness-theorems",
+    "returns-and-dimension",
+    "continuous-on-compact-proofs"
+   ],
+   "lessons": [
+    "7.11",
+    "7.6",
+    "7.8"
+   ]
+  },
+  "real-analysis-1-12.md > Open covers and compact sets": {
+   "skills": [
+    "finite-subcovers",
+    "compactness-proofs",
+    "compact-intervals"
+   ],
+   "lessons": [
+    "7",
+    "7.1",
+    "7.2"
+   ]
+  },
+  "real-analysis-1-12.md > Sequential compactness and total boundedness": {
+   "skills": [
+    "balls-that-fit",
+    "which-sets-are-compact",
+    "equivalence-of-compactness",
+    "heine-borel-proofs"
+   ],
+   "lessons": [
+    "7.3",
+    "7.4"
+   ]
+  },
+  "real-analysis-1-12.md > Continuous functions on compact sets": {
+   "skills": [
+    "continuous-on-compact",
+    "continuous-on-compact-proofs"
+   ],
+   "lessons": [
+    "7.5",
+    "7.6"
+   ]
+  },
+  "real-analysis-1-12.md > The Cantor set": {
+   "skills": [
+    "cantor-digits",
+    "cantor-set-proofs",
+    "returns-and-dimension"
+   ],
+   "lessons": [
+    "7.7",
+    "7.8"
+   ]
+  },
+  "real-analysis-1-12.md > Connected sets": {
+   "skills": [
+    "count-the-pieces",
+    "connectedness-proofs"
+   ],
+   "lessons": [
+    "7.9",
+    "7.10"
+   ]
+  },
+  "real-analysis-1-12.md > 8 Differentiation": {
+   "skills": [
+    "growth-from-inequalities",
+    "derivative-theorems",
+    "convex-functions"
+   ],
+   "lessons": [
+    "8.10",
+    "8.6"
+   ]
+  },
+  "real-analysis-1-12.md > The derivative as best linear approximation": {
+   "skills": [
+    "differentiable-at-a-point",
+    "slopes-of-inverses",
+    "linear-approximation-proofs"
+   ],
+   "lessons": [
+    "8",
+    "8.1"
+   ]
+  },
+  "real-analysis-1-12.md > Mean value theorems": {
+   "skills": [
+    "mean-value-points",
+    "mean-value-theorem-proofs"
+   ],
+   "lessons": [
+    "8.2",
+    "8.3"
+   ]
+  },
+  "real-analysis-1-12.md > Darboux's theorem and what derivatives can be": {
+   "skills": [
+    "what-derivatives-can-be",
+    "darboux-proofs"
+   ],
+   "lessons": [
+    "8.4"
+   ]
+  },
+  "real-analysis-1-12.md > L'Hôpital's rule done properly": {
+   "skills": [
+    "limits-of-quotients",
+    "hopital-proofs"
+   ],
+   "lessons": [
+    "8.5"
+   ]
+  },
+  "real-analysis-1-12.md > Taylor's theorem with remainders": {
+   "skills": [
+    "taylor-with-remainder",
+    "taylor-remainder-proofs"
+   ],
+   "lessons": [
+    "8.6",
+    "8.7"
+   ]
+  },
+  "real-analysis-1-12.md > Convex functions": {
+   "skills": [
+    "convex-functions",
+    "convexity-proofs"
+   ],
+   "lessons": [
+    "8.8",
+    "8.9"
+   ]
+  },
+  "real-analysis-1-12.md > 9 The Riemann integral": {
+   "skills": [
+    "sums-in-disguise",
+    "integral-theorems"
+   ],
+   "lessons": [
+    "9.11"
+   ]
+  },
+  "real-analysis-1-12.md > Upper and lower sums": {
+   "skills": [
+    "upper-and-lower-sums",
+    "riemann-criterion-proofs"
+   ],
+   "lessons": [
+    "9",
+    "9.1"
+   ]
+  },
+  "real-analysis-1-12.md > Which functions are integrable": {
+   "skills": [
+    "integrable-or-not",
+    "integrability-proofs"
+   ],
+   "lessons": [
+    "9.2",
+    "9.3"
+   ]
+  },
+  "real-analysis-1-12.md > Lebesgue's criterion": {
+   "skills": [
+    "null-sets",
+    "lebesgue-criterion-proofs"
+   ],
+   "lessons": [
+    "9.4"
+   ]
+  },
+  "real-analysis-1-12.md > The fundamental theorem, both parts": {
+   "skills": [
+    "the-fundamental-theorem",
+    "main-theorem-proofs",
+    "means-and-remainders",
+    "integral-tools-proofs"
+   ],
+   "lessons": [
+    "9.5",
+    "9.6"
+   ]
+  },
+  "real-analysis-1-12.md > Improper integrals": {
+   "skills": [
+    "improper-integrals",
+    "improper-integral-proofs"
+   ],
+   "lessons": [
+    "9.7",
+    "9.8"
+   ]
+  },
+  "real-analysis-1-12.md > Bounded variation and the Stieltjes integral": {
+   "skills": [
+    "total-variation",
+    "variation-proofs",
+    "stieltjes-integrals",
+    "stieltjes-proofs"
+   ],
+   "lessons": [
+    "9.9",
+    "9.10"
+   ]
+  },
+  "real-analysis-1-12.md > 10 Sequences and series of functions": {
+   "skills": [
+    "escaping-area",
+    "function-space-theorems"
+   ],
+   "lessons": [
+    "10.11"
+   ]
+  },
+  "real-analysis-1-12.md > Pointwise convergence and what it loses": {
+   "skills": [
+    "pointwise-limits"
+   ],
+   "lessons": [
+    "10"
+   ]
+  },
+  "real-analysis-1-12.md > Uniform convergence": {
+   "skills": [
+    "uniform-distance",
+    "uniform-limit-proofs"
+   ],
+   "lessons": [
+    "10.1",
+    "10.2"
+   ]
+  },
+  "real-analysis-1-12.md > Uniform limits and continuity": {
+   "skills": [
+    "uniform-limit-proofs",
+    "dini-hypotheses"
+   ],
+   "lessons": [
+    "10.2",
+    "10.3"
+   ]
+  },
+  "real-analysis-1-12.md > Uniform limits, integrals and derivatives": {
+   "skills": [
+    "swapping-limits",
+    "swapping-proofs"
+   ],
+   "lessons": [
+    "10.4"
+   ]
+  },
+  "real-analysis-1-12.md > Series of functions and the M-test": {
+   "skills": [
+    "series-of-functions",
+    "uniform-series-proofs"
+   ],
+   "lessons": [
+    "10.5"
+   ]
+  },
+  "real-analysis-1-12.md > A continuous nowhere differentiable function": {
+   "skills": [
+    "nowhere-differentiable",
+    "nowhere-differentiable-proofs"
+   ],
+   "lessons": [
+    "10.6"
+   ]
+  },
+  "real-analysis-1-12.md > Equicontinuity and Arzelà-Ascoli": {
+   "skills": [
+    "equicontinuous-families",
+    "arzela-ascoli-proofs",
+    "existence-without-uniqueness"
+   ],
+   "lessons": [
+    "10.7",
+    "10.8"
+   ]
+  },
+  "real-analysis-1-12.md > Weierstrass and Stone-Weierstrass": {
+   "skills": [
+    "bernstein-polynomials",
+    "weierstrass-proofs",
+    "dense-algebras",
+    "stone-weierstrass-proofs"
+   ],
+   "lessons": [
+    "10.9",
+    "10.10"
+   ]
+  },
+  "real-analysis-1-12.md > 11 Power series and special functions": {
+   "skills": [
+    "sums-at-the-edge",
+    "special-function-theorems"
+   ],
+   "lessons": [
+    "11.9"
+   ]
+  },
+  "real-analysis-1-12.md > Radius of convergence and termwise calculus": {
+   "skills": [
+    "radius-of-convergence",
+    "power-series-proofs",
+    "closed-forms-and-coefficients"
+   ],
+   "lessons": [
+    "11",
+    "11.1"
+   ]
+  },
+  "real-analysis-1-12.md > Real analytic functions": {
+   "skills": [
+    "analytic-functions",
+    "analytic-proofs"
+   ],
+   "lessons": [
+    "11.2"
+   ]
+  },
+  "real-analysis-1-12.md > Abel's theorem and Tauber's converse": {
+   "skills": [
+    "abel-sums",
+    "abel-tauber-proofs"
+   ],
+   "lessons": [
+    "11.3",
+    "11.4"
+   ]
+  },
+  "real-analysis-1-12.md > Exponential, logarithm and trigonometric functions from scratch": {
+   "skills": [
+    "exponential-from-the-series",
+    "exponential-proofs",
+    "circle-function-values",
+    "sine-cosine-proofs"
+   ],
+   "lessons": [
+    "11.5",
+    "11.6"
+   ]
+  },
+  "real-analysis-1-12.md > The Gamma function and Stirling": {
+   "skills": [
+    "gamma-and-beta",
+    "gamma-proofs",
+    "stirling-limits",
+    "stirling-proofs"
+   ],
+   "lessons": [
+    "11.7",
+    "11.8"
+   ]
+  },
+  "real-analysis-1-12.md > 12 Fourier series": {
+   "skills": [
+    "cotangents-digits-and-rates",
+    "fourier-theorems"
+   ],
+   "lessons": [
+    "12.10"
+   ]
+  },
+  "real-analysis-1-12.md > Coefficients and orthogonality": {
+   "skills": [
+    "fourier-coefficients",
+    "bessel-proofs"
+   ],
+   "lessons": [
+    "12",
+    "12.1"
+   ]
+  },
+  "real-analysis-1-12.md > Pointwise convergence and the Dirichlet kernel": {
+   "skills": [
+    "value-of-the-series",
+    "dirichlet-kernel-proofs",
+    "gibbs-and-kernel-size",
+    "dirichlet-jordan-proofs"
+   ],
+   "lessons": [
+    "12.2",
+    "12.3",
+    "12.4",
+    "12.5"
+   ]
+  },
+  "real-analysis-1-12.md > Fejér's theorem": {
+   "skills": [
+    "good-kernels",
+    "fejer-proofs"
+   ],
+   "lessons": [
+    "12.6"
+   ]
+  },
+  "real-analysis-1-12.md > Mean-square convergence and Parseval": {
+   "skills": [
+    "parseval-sums",
+    "mean-square-fourier-proofs"
+   ],
+   "lessons": [
+    "12.7"
+   ]
+  },
+  "real-analysis-1-12.md > Smoothness, decay and applications": {
+   "skills": [
+    "smoothness-and-decay",
+    "decay-proofs",
+    "isoperimetric-and-weyl-proofs"
+   ],
+   "lessons": [
+    "12.8",
+    "12.9"
+   ]
+  }
+ }
+}
