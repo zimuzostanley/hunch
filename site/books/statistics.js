@@ -19,6 +19,7 @@ import { extra } from './statistics/more.js';
 import { gaps } from './statistics/gaps.js';
 import { seen } from './statistics/seen.js';
 import { ideas } from './statistics/ideas.js';
+import { practice } from './statistics/practice.js';
 import { ending, either } from './statistics/kit.js';
 
 // ---------- Local helpers
@@ -814,4 +815,4 @@ const PARTS = [c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16], MORE = { 1: m
 const REDONE = Object.assign({ 'design-flaws': { 0: [1500, 70, audit] } }, ...PARTS.map((c) => c.redone ?? {}));
 const FILM = Object.assign({ 'density-histogram': '1.1', 'cut-axis': '1', 'sample-variance': '2.1', 'robust-centre': '2', 'squared-loss': '2.1', 'quantile-rule': '3', 'box-plot-fences': '3', correlation: '4.1', 'simpsons-paradox': '4', 'stratified-sampling': '5.1', 'missing-data-bounds': '5', 'design-flaws': '5.2' }, ...PARTS.map((c) => c.film ?? {}));
 const deeper = (k) => ({ ...k, ...(FILM[k.id] ? { lesson: FILM[k.id] } : {}), rungs: k.rungs.map((g, i) => REDONE[k.id]?.[i] ?? g).map(([rating, secs, make]) => [rating, secs, ending(make, `${k.id} at ${rating}`)]) });
-export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? []), ...(ideas[c.n] ?? [])].map(deeper) })) };
+export default { id: 'statistics', name: 'Statistics', chapters: [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12, ch13, ch14, ch15, ch16].map((c) => ({ ...c, skills: [...c.skills, ...(MORE[c.n] ?? []), ...(extra[c.n] ?? []), ...(gaps[c.n] ?? []), ...(seen[c.n] ?? []), ...(ideas[c.n] ?? []), ...(practice[c.n] ?? [])].map(deeper) })) };

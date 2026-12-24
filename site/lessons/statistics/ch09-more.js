@@ -1,11 +1,11 @@
 // Chapter 9, more lessons: one side or two, pooled or Welch, what a p-value is not, how many users, when to trust a t-test.
-import { PIX, range, mean, sdOf, normals, uniforms, bell, Phi, tReach, fix, to, ruler, during, mix, clamp, through, memo } from './kit.js';
+import { PIX, range, mean, sdOf, normals, uniforms, seeded, bell, Phi, tReach, fix, to, ruler, during, mix, clamp, through, memo } from './kit.js';
 import { tag, turn, pct, curve, wash } from './draw.js';
 
 const FLAT = uniforms(9501, 1000), fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 // Share of false alarms of a one-sample t-test on n values with a long tail, from 1,500 samples.
-const alarms = memo((n) => { const u = uniforms(9700 + n, 1500 * n), T = tReach(0.95, n - 1); let c = 0; for (let k = 0; k < 1500; k++) { const x = u.slice(k * n, k * n + n).map((v) => -Math.log(1 - v)); if (Math.abs(((mean(x) - 1) * Math.sqrt(n)) / sdOf(x)) > T) c++; } return c / 1500; });
-const meansOf = memo((n) => { const u = uniforms(9750 + n, 400 * n); return range(0, 399).map((k) => mean(u.slice(k * n, k * n + n).map((v) => -Math.log(1 - v)))); });
+const alarms = memo((n) => { const r = seeded(9700 + n), T = tReach(0.95, n - 1); let c = 0; for (let k = 0; k < 1500; k++) { let s = 0, q = 0; for (let i = 0; i < n; i++) { const x = -Math.log(1 - r()); s += x; q += x * x; } if (Math.abs(((s / n - 1) * Math.sqrt(n)) / Math.sqrt((q - (s * s) / n) / (n - 1))) > T) c++; } return c / 1500; });
+const meansOf = memo((n) => { const r = seeded(9750 + n); return range(0, 399).map(() => { let s = 0; for (let i = 0; i < n; i++) s -= Math.log(1 - r()); return s / n; }); });
 
 export default {
   9.3: {

@@ -145,6 +145,11 @@ export default [
       return num(`Of ${n} requests to the ${svc} service, ${n - 1} took exactly ${t} ms and one took ${far} ms. What is the sample skewness $g_1 = m_3/m_2^{3/2}$, with $m_k$ the average of $(x_i - \\bar x)^k$? It ignores shift and scale, so you may take the values as 0 and 1. Give 2 decimal places.`, (n - 2) / root,
         [`Use ${n - 1} values at 0 and one at 1. The mean is $1/${n}$.`, `Deviations: one of $${n - 1}/${n}$ and ${n - 1} of $-1/${n}$. So $m_2 = \\frac{${n - 1}}{${n}^2}$ and $m_3 = \\frac{${n - 1}(${n} - 2)}{${n}^3}$.`, `$g_1 = \\frac{n - 2}{\\sqrt{n - 1}} = ${n - 2}/${root} = ${X((n - 2) / root, 3)}$.`, `How far out the slow request is does not matter: ${far} ms and a million ms give the same $g_1$. One point decides it, which is why skewness of a small sample describes the data in hand and little more.`], { near: 0.011 });
     }],
+    [2100, 170, (r) => {
+      const root = int(r, 2, 10), n = root * root + 1, t = int(r, 10, 60), far = t + 10 * int(r, 5, 90), svc = pick(r, SERVICES);
+      return num(`Of ${n} requests to the ${svc} service, ${n - 1} took exactly ${t} ms and one took ${far} ms. What is the sample skewness $g_1 = m_3/m_2^{3/2}$, with $m_k$ the average of $(x_i - \\bar x)^k$? Give 2 decimal places.`, (n - 2) / root,
+        ['Skewness takes no notice of shift and scale: both cancel in the ratio. So the two values may be called 0 and 1.', `The mean is then $1/${n}$. One deviation is $${n - 1}/${n}$ and ${n - 1} are $-1/${n}$. So $m_2 = \\frac{${n - 1}}{${n}^2}$ and $m_3 = \\frac{${n - 1}(${n} - 2)}{${n}^3}$.`, `$g_1 = \\frac{n - 2}{\\sqrt{n - 1}} = ${n - 2}/${root} = ${X((n - 2) / root, 3)}$.`, `Neither ${t} nor ${far} plays a part. One point alone decides the skewness, wherever it lies.`], { near: 0.011 });
+    }],
   ] },
   { id: 'log-transform', name: 'Logs, ratios and the geometric mean', lesson: '3.9', rungs: [
     [1300, 70, (r) => {

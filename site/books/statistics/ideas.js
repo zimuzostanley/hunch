@@ -150,7 +150,7 @@ export const ideas = {
         const z0 = r() < 0.2 ? 0 : int(r, -15, 20) / 100, a = r() < 0.15 ? 0 : int(r, -8, 12) / 100, z = pick(r, [1.96, 1.645, 2.576]), at = (s) => z0 + (z0 + s) / (1 - a * (z0 + s)), [lo, hi] = [at(-z), at(z)];
         if (!z0 && !a) return null;
         return nums(`BCa cuts the bootstrap pile at $\\Phi(z_0 + \\frac{z_0 + z}{1 - a(z_0 + z)})$, with $z = -${z}$ and $z = +${z}$. Here $z_0 = ${X(z0)}$ and $a = ${X(a)}$. Find the two numbers inside $\\Phi$ (3 decimal places).`, [['Lower', lo, 0.0021], ['Upper', hi, 0.0021]], [
-          `Lower: $z_0 + z = ${X(z0 - z, 3)}$, and $1 - a \\times (${X(z0 - z, 3)}) = ${X(1 - a * (z0 - z), 4)}$. So $${X(z0)} + ${X((z0 - z) / (1 - a * (z0 - z)), 3)} = ${X(lo, 3)}$.`, `Upper: $z_0 + z = ${X(z0 + z, 3)}$, and $1 - a \\times ${X(z0 + z, 3)} = ${X(1 - a * (z0 + z), 4)}$. So the number is ${P(hi, 3)}.`, `That cuts at ${pc(Phi(lo), 2)}% and ${pc(Phi(hi), 2)}% instead of ${pc(Phi(-z), 1)}% and ${pc(Phi(z), 1)}%.`, 'With $z_0 = a = 0$ both are the usual cuts again, and BCa is the plain percentile interval.',
+          `Lower: $z_0 + z = ${X(z0 - z, 3)}$, and $1 - a \\times (${X(z0 - z, 3)}) = ${X(1 - a * (z0 - z), 4)}$. So $${X(z0)} + (${X((z0 - z) / (1 - a * (z0 - z)), 3)}) = ${X(lo, 3)}$.`, `Upper: $z_0 + z = ${X(z0 + z, 3)}$, and $1 - a \\times ${X(z0 + z, 3)} = ${X(1 - a * (z0 + z), 4)}$. So the number is ${P(hi, 3)}.`, `That cuts at ${pc(Phi(lo), 2)}% and ${pc(Phi(hi), 2)}% instead of ${pc(Phi(-z), 1)}% and ${pc(Phi(z), 1)}%.`, 'With $z_0 = a = 0$ both are the usual cuts again, and BCa is the plain percentile interval.',
         ]);
       }],
     ] },

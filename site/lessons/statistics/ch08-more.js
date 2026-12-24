@@ -3,7 +3,8 @@ import { PIX, range, mean, sdOf, sorted, quant, normals, uniforms, Phi, invPhi, 
 import { tag, sheet, turn, pct, frame, curve, bars, counts, heap } from './draw.js';
 
 // ---------- 8.3  Thirty delivery times with a tail.
-const thirty = (s) => uniforms(s, 30).map((u) => Math.round(18 - 14 * Math.log(1 - 0.97 * u))), DATA = thirty(8360), SMOOTH = thirty(8310), med = (x) => quant(x, 0.5), copies = memo((B, f, seed) => range(1, B).map((k) => (f === 1 ? (x) => quant(x, 0.9) : med)(draws(seed + 31 * k, 30, 30).map((i) => (f === 2 ? SMOOTH : DATA)[i]))));
+const thirty = (s) => uniforms(s, 30).map((u) => Math.round(18 - 14 * Math.log(1 - 0.97 * u))), DATA = thirty(8360), SMOOTH = thirty(8310), med = (x) => quant(x, 0.5), /** The median (or for f = 1 the p90) of B resamples: each draw is counted at its rank, then the ranks are walked to the place wanted. */
+  RANKED = [DATA, SMOOTH].map((d) => { const s = sorted(d); return [s, d.map((v) => s.indexOf(v))]; }), copies = memo((B, f, seed) => { const [s, at] = RANKED[f === 2 ? 1 : 0], h = 29 * (f === 1 ? 0.9 : 0.5), lo = Math.floor(h), n = new Uint8Array(30); return range(1, B).map((k) => { const r = seeded(seed + 31 * k); n.fill(0); for (let i = 0; i < 30; i++) n[at[Math.floor(r() * 30)]]++; let j = 0, c = n[0]; while (c <= lo) c += n[++j]; const a = s[j]; while (c <= lo + 1) c += n[++j]; return a + (h - lo) * (s[j] - a); }); });
 
 // ---------- 8.4
 const S15 = uniforms(8401, 15).map((u) => 8 - 16 * Math.log(1 - 0.98 * u)), M15 = mean(S15), E15 = sdOf(S15) / Math.sqrt(15), TB = range(1, 1000).map((k) => { const x = draws(8410 + 13 * k, 15, 15).map((i) => S15[i]); return [mean(x), (mean(x) - M15) / Math.max(0.4, sdOf(x) / Math.sqrt(15))]; }), TS = TB.map((p) => p[1]), MS = TB.map((p) => p[0]);

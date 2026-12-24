@@ -232,9 +232,9 @@ export default [
   ] },
   { id: 'leverage', name: 'Outliers, leverage and influence', lesson: '12.2', rungs: [
     [1400, 50, (r) => {
-      const n = 9, b = pick(r, [-1, 1]) * int(r, 5, 10) / 10, b0 = b > 0 ? int(r, 2, 4) : int(r, 12, 14), base = range(n, (i) => [1 + i * 0.75, 0]).map(([x]) => [round(x, 2), round(b0 + b * x + (r() - 0.5) * 0.8, 2)]), sg = r() < 0.5 ? 1 : -1, off = b > 0 ? -1 : 1, mid = [round(4 + r() * 0.6, 2), 0]; mid[1] = round(b0 + b * mid[0] + sg * 3, 2);
-      const far = [round(12.6 + r() * 1.2, 2), 0]; far[1] = round(b0 + b * far[0] + (r() - 0.5) * 0.6, 2); const bad = [round(11.5 + r() * 1, 2), 0]; bad[1] = round(b0 + b * bad[0] + off * (4 + 2 * r()), 2);
-      const names = shuffle(r, ['A', 'B', 'C']), extra = [mid, far, bad].map((p, i) => [...p, names[i]]), all = [...base, ...extra], sl = (ps) => slopeOf(ps.map((p) => p[0]), ps.map((p) => p[1])), move = extra.map((_, i) => Math.abs(sl(all.filter((p) => p !== extra[i])) - sl(all)));
+      const n = 9, b = pick(r, [-1, 1]) * int(r, 5, 10) / 10, b0 = b > 0 ? int(r, 2, 4) : int(r, 14, 16), side = r() < 0.5 ? 1 : -1, base = range(n, (i) => [4.5 + i * 0.75, 0]).map(([x]) => [round(x, 2), round(b0 + b * x + (r() - 0.5) * 0.8, 2)]), sg = r() < 0.5 ? 1 : -1, off = side * b > 0 ? -1 : 1, mid = [round(7 + r(), 2), 0]; mid[1] = round(b0 + b * mid[0] + sg * 3, 2);
+      const far = [round(7.5 - side * (5 + 1.4 * r()), 2), 0]; far[1] = round(b0 + b * far[0] + (r() - 0.5) * 0.6, 2); const bad = [round(7.5 + side * (5 + 1.4 * r()), 2), 0]; bad[1] = round(b0 + b * bad[0] + off * (4 + 2 * r()), 2);
+      const names = shuffle(r, ['A', 'B', 'C']), extra = [mid, far, bad].map((p, i) => [...p, names[i]]), all = [...base, ...extra], sl = (skip) => { let k = 0, x = 0, y = 0, xx = 0, xy = 0; for (const p of all) if (p !== skip) { k++; x += p[0]; y += p[1]; xx += p[0] * p[0]; xy += p[0] * p[1]; } return (k * xy - x * y) / (k * xx - x * x); }, whole = sl(null), move = extra.map((p) => Math.abs(sl(p) - whole));
       if (move[2] < 1.6 * Math.max(move[0], move[1])) return null; const ys = all.map((p) => p[1]);
       return fixed('A line is fitted to all the points shown, including A, B and C. Leaving out which one would change its slope the most?', ['A', 'B', 'C'], ['A', 'B', 'C'].indexOf(names[2]), [
         `${names[0]} is an outlier near the middle of the $x$ values. It lifts or lowers the line but has hardly any lever to tilt it.`,

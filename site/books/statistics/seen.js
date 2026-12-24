@@ -1,6 +1,6 @@
 // Skills for parts of chapters 1, 3, 4, 5, 8 and 15 that an independent reader found missing: pictures to read, tiny samples,
 // stable assignment, the returning bombers, double descent and weight decay.
-import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, list, cap, num, nums, table, code, pickOf, fixed, verdict, plot, histogram, binom, binomUpTo, gauss, median, ord, THINGS, WHAT } from './kit.js';
+import { int, pick, sample, shuffle, round, P, X, gb, sum, mean, asc, range, list, cap, num, nums, table, code, pickOf, fixed, verdict, plot, histogram, binom, binomUpTo, gauss, Phi, median, ord, THINGS, WHAT } from './kit.js';
 import { shaped } from './ch01.js';
 
 // ---------- Histograms described in four steps
@@ -26,9 +26,9 @@ const inked = (rows) => rows.map(([s, l]) => `${s} | ${l.join(' ')}`);
 // ---------- Violins
 const G = (x, m, s) => Math.exp(-(((x - m) / s) ** 2) / 2) / s;
 /** Parts of a density: [weight, centre, spread]. */
-const dens = (parts) => (x) => sum(parts.map(([p, m, s]) => p * G(x, m, s))) / Math.sqrt(2 * Math.PI);
-/** The median, over a stretch wide enough to hold both tails in full. */
-const middle = (parts) => { const f = dens(parts), lo = -100, hi = 200, N = 1800, d = (hi - lo) / N, a = range(N, (i) => f(lo + (i + 0.5) * d)), T = sum(a); let s = 0, i = 0; while (s + a[i] < T / 2) s += a[i++]; return lo + (i + (T / 2 - s) / a[i]) * d; };
+const dens = (parts) => (x) => { let t = 0; for (const [p, m, s] of parts) t += p * G(x, m, s); return t / Math.sqrt(2 * Math.PI); };
+/** The median: halving the stretch that holds it until the area on its left is one half. */
+const middle = (parts) => { let lo = -100, hi = 200; for (let i = 0; i < 36; i++) { const x = (lo + hi) / 2; let a = 0; for (const [p, m, s] of parts) a += p * Phi((x - m) / s); if (a < 0.5) lo = x; else hi = x; } return (lo + hi) / 2; };
 /** Violins side by side, each of the same area, with a dot at the median. The x axis runs backwards, from a large number to a small one, because then no numbers are written under it. The groups are named by their place, left to right. */
 function violins(list, top) {
   const n = list.length, wide = Math.max(...list.flatMap(([, p]) => range(81, (i) => dens(p)((top * i) / 80))));
@@ -300,14 +300,14 @@ export const seen = {
   8: [
     { id: 'tiny-samples', name: 'When the sample is too small', lesson: '8.6', rungs: [
       [1450, 80, (r) => {
-        const n = int(r, 4, 10), v = sample(r, range(80, (i) => i + 12), n), s = asc(v), cov = (k) => 100 * (1 - 2 * binomUpTo(n, k - 1, 0.5)), [what, unit] = pick(r, WHAT), none = cov(1) < 95, k = none ? 0 : cov(2) >= 95 ? 2 : 1;
-        const o = (j) => `${s[j - 1]} to ${s[n - j]}, with coverage ${P(cov(j), 1)}%`, no = `There is none: even ${s[0]} to ${s[n - 1]} covers only ${P(cov(1), 1)}%`, all = `There is none: ${n} values are too few for any interval`;
-        return pickOf(r, `${cap(what)} (${unit}) for ${n} independent cases: ${list(v)}. Nothing is known about the shape. An interval for the population median may leave out some of the values, equally many at each end. Which is the narrowest that covers it at least 95% of the time?`, k ? o(k) : no, [k === 1 ? o(2) : o(1), k ? all : o(2), `The middle 95% of bootstrap medians, which covers 95% at any size`, ...(k === 2 ? [`${s[2]} to ${s[n - 3]}, with coverage 95%`] : [])], [
-          `The interval from the smallest to the largest value misses only if all ${n} fall on the same side of the median: $2/2^{${n}} = ${X(100 - cov(1), 2)}\\%$. So it covers ${P(cov(1), 1)}%.`,
-          n > 3 ? `One step in from both ends, the coverage is ${P(cov(2), 1)}%.` : '',
-          none ? 'The widest possible interval falls short of 95%. The honest report gives the values themselves and says that the sample cannot support such an interval.' : `The narrowest one that reaches 95% runs from ${s[k - 1]} to ${s[n - k]}.`,
+        const want = int(r, 0, 3), n = int(r, 6, 14), L = pick(r, [90, 95, 99]), cov = (k) => 100 * (1 - 2 * binomUpTo(n, k - 1, 0.5)), k = [3, 2, 1].find((j) => cov(j) >= L) ?? 0; if (k !== want || cov(4) >= L) return null;
+        const v = sample(r, range(80, (i) => i + 12), n), s = asc(v), [what, unit] = pick(r, WHAT), at = (j) => `${s[j - 1]} to ${s[n - j]}`;
+        return fixed(`${cap(what)} (${unit}) for ${n} independent cases: ${list(v)}. Nothing is known about the shape. An interval for the population median may leave out some of the values, equally many at each end. Which is the narrowest of these that covers it at least ${L}% of the time?`, [at(1), at(2), at(3), 'None of them does'], k ? k - 1 : 3, [
+          `From the smallest to the largest value: it misses only if all ${n} fall on the same side of the median, a chance of $2/2^{${n}}$. So it covers ${P(cov(1), 1)}%.`,
+          `Leaving out one value at each end: ${P(cov(2), 1)}%. Leaving out two: ${P(cov(3), 1)}%.`,
+          k ? `The narrowest that reaches ${L}% is ${at(k)}.` : `Even the widest falls short of ${L}%. The honest report gives the values themselves and says that ${n} are too few for such an interval.`,
           'Resampling cannot help. Every bootstrap median lies between the smallest and the largest value, so its interval is never wider than that.',
-        ].filter(Boolean));
+        ]);
       }],
       [1650, 90, (r) => {
         const p = pick(r, [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 85, 90, 95]), c = pick(r, [75, 80, 85, 90, 92, 95, 96, 97, 98, 99, 99.5, 99.9]), q = p / 100, f = (n) => 100 * (1 - q ** n - (1 - q) ** n), [what] = pick(r, WHAT); let n = 2; while (f(n) < c) n++; if (Math.abs(f(n) - c) < 0.01) return null;

@@ -470,12 +470,11 @@ export default [
       ]);
     }],
     [1900, 90, (r) => {
-      const sy = int(r, 4, 12), sx = int(r, 4, 14), h = pick(r, [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]), d = sy * sy - 2 * h * sx * sy + sx * sx, best = sy * sy * (1 - h * h), y2 = sy * sy, [who] = pick(r, WHO), worse = d > y2;
-      if (Math.abs(d - y2) < 2 || Math.abs(d - best) < 0.5) return null;
-      const o = (k) => ['Change is best, then plain, then adjusted', 'Adjusted is best, then change, then plain', 'Adjusted is best, then plain, then change', 'All three are equally precise'][k];
-      return fixed(`${cap2(who)} are randomised. The outcome $Y$ has SD ${sy}. A measure $X$ from before has SD ${sx} and correlates at ${h} with it. Three analyses compare the arms on plain $Y$, on the change $Y - X$, or on $Y$ adjusted for $X$ by its regression slope. Which order of precision is right?`, range(4, o), worse ? 2 : 1, [
+      const want = int(r, 0, 3), sy = int(r, 4, 20), h = want === 3 ? 0 : pick(r, [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]), sx = want === 2 ? round(h * sy, 6) : int(r, 4, 20), y2 = sy * sy, d = y2 - 2 * h * sx * sy + sx * sx, best = y2 * (1 - h * h), [who] = pick(r, WHO);
+      if (sx % 1 || (want === 0 && (y2 - d < 2 || d - best < 0.5)) || (want === 1 && d - y2 < 2)) return null;
+      return fixed(`${cap2(who)} are randomised. The outcome $Y$ has SD ${sy}. A measure $X$ from before has SD ${sx} and correlates at ${h} with it. Three analyses compare the arms on plain $Y$, on the change $Y - X$, or on $Y$ adjusted for $X$ by its regression slope. Which order of precision is right?`, ['Adjusted is best, then change, then plain', 'Adjusted is best, then plain, then change', 'Adjusted and change tie, then plain', 'Adjusted and plain tie, then change'], want, [
         `Variances: plain ${y2}; change $${y2} - 2 \\times ${h} \\times ${sx} \\times ${sy} + ${sx * sx} = ${X(d, 2)}$; adjusted $${y2}(1 - ${h}^2) = ${X(best, 2)}$.`,
-        worse ? 'Subtracting the whole of $X$ takes away too much: it brings in more of the noise in $X$ than it removes from $Y$.' : 'Taking the change helps here, but it fixes the multiplier at 1, and the slope does better.',
+        ['Taking the change helps here, but it fixes the multiplier at 1, and the slope does better.', 'Subtracting the whole of $X$ takes away too much: it brings in more of the noise in $X$ than it removes from $Y$.', 'The slope happens to be exactly 1. So adjusting and taking the change are the same thing.', '$X$ says nothing about $Y$, so the slope is 0 and adjusting changes nothing. Taking the change only adds the noise of $X$.'][want],
         `The slope, $${h} \\times ${sy}/${sx} = ${X((h * sy) / sx, 3)}$, is the best multiplier by construction, so the adjusted analysis can never lose to either.`,
       ]);
     }],
@@ -609,6 +608,16 @@ export default [
         `Rank sums: ${R.map((x, i) => `${L3[i]}: ${x.t}`).join(', ')}. They add to 78, as the ranks 1 to 12 must.`,
         `Average ranks ${R.map((x) => P(x.t / 4, 2)).join(', ')} against 6.5. $H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$.`,
         `That is ${H > c ? 'past' : 'short of'} 5.99. With groups as small as this the chi-squared cut-off is only a rough guide.`,
+      ]);
+    }],
+    [1950, 210, (r) => {
+      const n = [4, 4, 4], sh = pick(r, [0, 6, 12, 20]), g = n.map((c, i) => range(c, () => int(r, 10, 50) + i * sh)), all = g.flat(); if (!distinct(all)) return null;
+      const s = asc(all), R = shuffle(r, g).map((v) => ({ v, t: sum(v.map((x) => s.indexOf(x) + 1)) })), H = (12 * sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2))) / (12 * 13), [gs, , what, unit] = pick(r, GROUPS), o = (h, y = h > 5.99) => `$H = ${X(h, 2)}$: ${y ? 'the groups differ' : 'no difference shown'}`;
+      if (Math.abs(H - 5.99) < 0.35 || H < 0.3) return null;
+      return pickOf(r, `${cap2(what)} (${unit}) under three ${gs}. A: ${list(R[0].v)}. B: ${list(R[1].v)}. C: ${list(R[2].v)}. Rank all 12 together and compute $H = \\frac{12}{N(N+1)}\\sum n_i(\\bar R_i - \\frac{N+1}{2})^2$. Judge it against 5.99, the 5% point of chi-squared on 2 degrees of freedom.`, o(H), [o(H, !(H > 5.99)), o(H / 4), o(H * 1.5), o(H / 2)], [
+        `In order: ${list(s)}. These get the ranks 1 to 12.`,
+        `Rank sums: ${R.map((x, i) => `${L3[i]}: ${x.t}`).join(', ')}. They add to 78, as the ranks 1 to 12 must. So the average ranks are ${R.map((x) => P(x.t / 4, 2)).join(', ')}, against 6.5.`,
+        `$H = \\frac{12}{12 \\times 13} \\times ${X(sum(R.map((x) => 4 * (x.t / 4 - 6.5) ** 2)), 2)} = ${X(H, 2)}$, which is ${H > 5.99 ? 'past' : 'short of'} 5.99. With groups as small as this the cut-off is only a rough guide.`,
       ]);
     }],
   ] },

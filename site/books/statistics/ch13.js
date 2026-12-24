@@ -311,6 +311,19 @@ export default [
         [`A larger $R^2$ would have shown the problem`, false, `$R^2$ describes the fit as a whole, and the fit is fine. The trouble is in the split.`],
       ], { flip: true });
     }],
+    [1550, 70, (r) => {
+      const [y, , x, , , , things] = pick(r, M), b = int(r, 10, 40) / 10, se = int(r, 5, 12) / 100, k = int(r, 15, 40), n = int(r, 4, 50) * 10, R = int(r, 85, 95) / 100;
+      return verdict(r, `In a model of ${y} for ${n} ${things}, ${x} has coefficient ${P(b)} with standard error ${se}. A second, slightly noisy measurement of ${x} is added. The standard error becomes ${P(se * k, 2)}, and $R^2$ stays at ${R}. Which statement is right?`, [
+        ['Predictions are about as good as before', true, 'The two columns span nearly the same directions as one did, so the fitted values hardly move. $R^2$ shows it.'],
+        [`The sum of the two coefficients is still known well`, true, `The data fix the total effect of ${x}. What they cannot settle is how to share it between two copies.`],
+        [`Without the second measurement the standard error would be ${se} again`, true, 'Nothing about the cases has changed. The coefficient is vague only because it is judged with a near-copy held fixed.'],
+        [`${Cap(x)} turns out not to matter after all`, false, `Its interval is wide because each copy is judged with the other held fixed, and the copies hardly ever differ. Drop one and the old precision returns.`],
+        [`The least squares coefficients are now biased`, false, 'They are right on average, only very variable. If the model holds, collinearity costs precision and nothing else.'],
+        [`Rounding errors in the computer caused it`, false, 'The variance formula predicts it exactly. No better arithmetic would help.'],
+        [`A larger $R^2$ would have shown the problem`, false, `$R^2$ describes the fit as a whole, and the fit is fine. The trouble is in the split.`],
+        [`Two measurements of ${x} pin its effect down better than one`, false, 'Their average might. As two separate predictors they compete for the same effect.'],
+      ], { flip: true });
+    }],
     [1650, 60, (r) => {
       const [y, , x, , , , things] = pick(r, M), R = pick(r, [0.36, 0.5, 0.51, 0.64, 0.75, 0.8, 0.84, 0.9, 0.91, 0.95, 0.96, 0.98, 0.99]), v = 1 / (1 - R), n = int(r, 3, 60) * 10, F = (u) => `${P(u, 2)} times as wide`, w = int(r, 5, 40) / 10;
       return pickOf(r, `In a regression of ${y} on several predictors for ${n} ${things}, the 95% interval for ${x} is ± ${P(w)}. Regressing ${x} on the other predictors gives $R_j^2 = ${R}$. How wide is that interval, compared with one from equally noisy data in which ${x} was unrelated to the others?`, F(Math.sqrt(v)), [F(v), F(1 / Math.sqrt(R)), F(1 + R), F(v * v)], [
@@ -371,12 +384,12 @@ export default [
       ]);
     }],
     [1700, 90, (r) => {
-      const n = pick(r, [21, 25, 31, 41, 51]), a = (R, p) => 1 - ((1 - R) * (n - 1)) / (n - p - 1), R1 = int(r, 40, 80) / 100, g = [0, 0.02 + 0.05 * r(), 0.001 + 0.05 * r(), 0.001 + 0.03 * r()], Rs = g.reduce((s, d) => [...s, round((s.at(-1) ?? R1) + d * (1 - R1) * 1.6, 3)], []), ps = [1, 2, 4, 7], ad = Rs.map((R, i) => a(R, ps[i])), at = ad.indexOf(Math.max(...ad)), so = [...ad].sort((u, v) => v - u), [y, , , , , , things] = pick(r, M);
-      if (so[0] - so[1] < 0.004 || at === 3) return null;
+      const want = int(r, 0, 3), n = pick(r, [21, 25, 31, 41, 51]), a = (R, p) => 1 - ((1 - R) * (n - 1)) / (n - p - 1), R1 = int(r, 40, 80) / 100, g = [0, ...range(3, (i) => (i < want ? 0.03 + 0.09 * r() : 0.001 + 0.05 * r()))], Rs = g.reduce((s, d) => [...s, round((s.at(-1) ?? R1) + d * (1 - R1) * 1.6, 3)], []), ps = [1, 2, 4, 7], ad = Rs.map((R, i) => a(R, ps[i])), at = ad.indexOf(Math.max(...ad)), so = [...ad].sort((u, v) => v - u), [y, , , , , , things] = pick(r, M);
+      if (so[0] - so[1] < 0.004 || at !== want) return null;
       return fixed(`Four models of ${y} are fitted to the same ${n} ${things}, each containing the ones before it. Which has the highest adjusted $R^2$, $1 - (1 - R^2)\\dfrac{n-1}{n-p-1}$?`, ['A', 'B', 'C', 'D'], at, [
         `Work out $(1 - R^2)/(${n - 1} - p)$ for each and take the smallest: ${Rs.map((R, i) => `${'ABCD'[i]} ${P((1 - R) / (n - 1 - ps[i]), 5)}`).join(', ')}.`,
         `The adjusted values are ${ad.map((v) => P(v, 3)).join(', ')}.`,
-        'Plain $R^2$ can only rise as predictors are added, so D would always win on it, even if its extra columns were random numbers.',
+        `Plain $R^2$ can only rise as predictors are added, so D is always best on it, even if its extra columns are random numbers. ${at === 3 ? 'Here the extra columns earn their place.' : 'Here they add less than they cost.'}`,
       ], table(['Model', 'Predictors p', 'R²'], Rs.map((R, i) => ['ABCD'[i], ps[i], R.toFixed(3)])));
     }],
   ] },
@@ -457,6 +470,14 @@ export default [
     }],
   ] },
   { id: 'line-for-yes-no', name: 'Why a straight line fails for yes or no', lesson: '13', rungs: [
+    [1300, 55, (r) => {
+      const [ev, x] = pick(r, YES), w = pick(r, [4, 5, 8, 10, 12.5, 20, 25, 40]), lo = int(r, 1, 15), hi = lo + w, up = r() < 0.6, n = int(r, 3, 60) * 10, say = (a, b) => `Below ${P(a)} and above ${P(b)}`; if (w <= lo) return null;
+      return pickOf(r, `For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${up ? X(-lo / w, 3) : X(hi / w, 3)} ${up ? '+' : '-'} ${X(1 / w, 3)}x$, where $x$ is ${x}. For which $x$ is its answer impossible as a chance?`, say(lo, hi), [say(lo, w), say(w, hi), say(lo, hi + w), `Between ${lo} and ${P(hi)}`], [
+        `Find where the line meets 0 and where it meets 1. ${up ? `$${X(1 / w, 3)}x = ${X(lo / w, 3)}$ gives $x = ${lo}$ for 0` : `$${X(1 / w, 3)}x = ${X(hi / w, 3)}$ gives $x = ${X(hi)}$ for 0`}.`,
+        `From there to 1 takes a run of $1/${X(1 / w, 3)} = ${X(w)}$, so it reaches 1 at $x = ${up ? X(hi) : lo}$.`,
+        'Outside those two values it gives negative chances on one side and chances over 100% on the other. Any line that is not flat does that somewhere.',
+      ]);
+    }],
     [1350, 55, (r) => {
       const [ev, x] = pick(r, YES), w = pick(r, [4, 5, 8, 10, 12.5, 20, 25]), up = r() < 0.6, lo = int(r, 3, 12), hi = lo + w, n = int(r, 3, 60) * 10, low = r() < 0.5, high = r() < 0.5, a = low ? int(r, 0, lo - 2) : Math.ceil(lo + 0.05 * w), b = high ? Math.ceil(hi) + int(r, 1, 9) : Math.floor(hi - 0.05 * w), b1 = (up ? 1 : -1) / w, b0 = up ? -lo / w : hi / w, at = (v) => b0 + b1 * v; if (b - a < 2) return null;
       return fixed(`For ${n} cases, 1 is recorded when ${ev} and 0 when not. Least squares gives the straight line $\\hat p = ${X(b0, 3)} ${up ? '+' : '-'} ${X(1 / w, 3)}x$, where $x$ is ${x}, between ${a} and ${b}. For which cases is its answer impossible as a chance?`, ['For none of them', `Only for some near $x = ${a}$`, `Only for some near $x = ${b}$`, 'For some at both ends'], (low ? 1 : 0) + (high ? 2 : 0), [

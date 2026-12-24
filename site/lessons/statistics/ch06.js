@@ -10,7 +10,7 @@ const meanDensity = (n, x) => { const u = x - 20; return u <= 0 ? 0 : Math.exp((
 const STEP = 4, bins = (xs) => { const c = Array(32).fill(0); xs.forEach((x) => { const i = Math.floor((x - 16) / STEP); if (i >= 0 && i < 32) c[i]++; }); return c; };
 // ---------- 6.2  Normal values with SD s; 120 samples of n, kept as the share below the true median and the sample median.
 const SETS = 120;
-const medians = memo((n) => { const r = seeded(6200 + n); return range(1, SETS).map(() => { const u = range(1, n).map(() => r()).sort((a, b) => a - b); return [u.filter((x) => x < 0.5).length / n, invPhi((u[Math.floor((n - 1) / 2)] + u[Math.floor(n / 2)]) / 2)]; }); });
+const medians = memo((n) => { const r = seeded(6200 + n); return range(1, SETS).map(() => { const u = new Float64Array(n); let low = 0; for (let i = 0; i < n; i++) { u[i] = r(); if (u[i] < 0.5) low++; } u.sort(); return [low / n, invPhi((u[Math.floor((n - 1) / 2)] + u[Math.floor(n / 2)]) / 2)]; }); });
 
 export default {
   '6.1': {

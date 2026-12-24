@@ -14,7 +14,7 @@ const NU = 600;
 const users = memo((s) => { const r = seeded(5200 + s), g = gaussOf(r); return range(1, NU).map(() => ({ e: g(), u: r(), coin: r() < 0.5, v: r() })); });
 const Phi2 = (z) => { let sum = 0; const n = 60, h = Math.abs(z) / n; for (let i = 0; i < n; i++) sum += bell((i + 0.5) * h); return z < 0 ? 0.5 - sum * h : 0.5 + sum * h; };
 const study = (s, pull, effect) => { const U = users(s), keep = (x, on) => x.v < Math.min(0.97, Math.max(0.03, 0.5 + 0.18 * x.e + (on ? effect / 100 : 0)));
-  const rate = (on) => (g) => { const m = U.filter(g); return m.length ? (100 * m.filter((x) => keep(x, on)).length) / m.length : 0; }, chose = (x) => x.u < Phi2(pull * x.e);
+  const rate = (on) => (g) => { const m = U.filter(g); return m.length ? (100 * m.filter((x) => keep(x, on)).length) / m.length : 0; }, took = new Set(U.filter((x) => x.u < Phi2(pull * x.e))), chose = (x) => took.has(x);
   return { U, chose, self: rate(true)(chose) - rate(false)((x) => !chose(x)), coin: rate(true)((x) => x.coin) - rate(false)((x) => !x.coin), eSelf: mean(U.filter(chose).map((x) => x.e)) - mean(U.filter((x) => !chose(x)).map((x) => x.e)), eCoin: mean(U.filter((x) => x.coin).map((x) => x.e)) - mean(U.filter((x) => !x.coin).map((x) => x.e)) }; };
 
 export default {

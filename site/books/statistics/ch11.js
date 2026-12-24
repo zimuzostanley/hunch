@@ -313,13 +313,14 @@ export default [
       ], { flip: true });
     }],
     [1700, 80, (r) => {
-      const B = [4.56, 3.23, 2.63, 2.28, 2.04], tgt = 1.2 + 2.2 * r(), z = []; let s = 0; for (let i = 1; i <= 5; i++) { s += tgt / Math.sqrt(5) + 1.1 * (r() + r() + r() - 1.5) * 1.3; z.push(round(s / Math.sqrt(i), 2)); }
-      const at = (lim) => { const i = z.findIndex((v, k) => Math.abs(v) > lim[k]); return i < 0 ? 'never stops early or wins' : `stops at look ${i + 1}`; }, P5 = Array(5).fill(2.41), N5 = Array(5).fill(1.96), [t] = pick(r, TESTED), say = (a, b) => `Pocock ${a}; O'Brien-Fleming ${b}`, a = at(P5), b = at(B), c = at(N5);
-      if (a === b || z.some((v, i) => Math.abs(Math.abs(v) - 2.41) < 0.03 || Math.abs(Math.abs(v) - B[i]) < 0.03) || z.some((v) => v < -1.5)) return null;
-      return pickOf(r, `A trial of ${t} was planned with five looks. Pocock's rule stops when $|z|$ passes 2.41 at any look. O'Brien and Fleming's limit changes from look to look, as shown. What do the two rules do with these data?`, say(a, b), [say(b, a), say(a, a), say(b, b), say(c, a), say(c, b)], [
-        `Pocock compares every $z$ with 2.41: it ${a}. O'Brien-Fleming compares each with its own limit: it ${b}.`,
+      const B = [4.56, 3.23, 2.63, 2.28, 2.04], same = r() < 0.5, tgt = 1.2 + 2.6 * r(), z = []; let s = 0; for (let i = 1; i <= 5; i++) { s += tgt / Math.sqrt(5) + 1.1 * (r() + r() + r() - 1.5) * 1.3; z.push(round(s / Math.sqrt(i), 2)); }
+      const at = (lim) => z.findIndex((v, k) => Math.abs(v) > lim[k]) + 1, put = (i) => (i ? `stops at look ${i}` : 'never stops early or wins'), [t] = pick(r, TESTED), a = at(Array(5).fill(2.41)), b = at(B), c = at(Array(5).fill(1.96)), say = ([u, v]) => `Pocock ${put(u)}; O'Brien-Fleming ${put(v)}`;
+      if ((a === b) !== same || z.some((v, i) => Math.abs(Math.abs(v) - 2.41) < 0.03 || Math.abs(Math.abs(v) - B[i]) < 0.03) || z.some((v) => v < -1.5)) return null;
+      const o = !same ? b : c !== a ? c : a ? (a === 5 ? pick(r, [0, 4]) : a + 1) : pick(r, [4, 5]);
+      return pickOf(r, `A trial of ${t} was planned with five looks. Pocock's rule stops when $|z|$ passes 2.41 at any look. O'Brien and Fleming's limit changes from look to look, as shown. What do the two rules do with these data?`, say([a, b]), same ? [say([a, o]), say([o, a]), say([o, o])] : [say([b, a]), say([a, a]), say([b, b])], [
+        `Pocock compares every $z$ with 2.41: it ${put(a)}. O'Brien-Fleming compares each with its own limit: it ${put(b)}.`,
         'Both keep the total chance of a false alarm at 5%. Pocock uses the same limit at every look. The other saves almost all of the 5% for the end, so it hardly ever stops early but loses little at the last look.',
-        c !== a ? `With 1.96 at every look the trial ${c.replace('stops', 'would stop').replace('never', 'would never')}, and the false-alarm rate of that habit is 14%.` : 'With 1.96 at every look the false-alarm rate would be 14%.',
+        c !== a ? `With 1.96 at every look the trial would have stopped at look ${c}, but the false-alarm rate of that habit is 14%.` : 'With 1.96 at every look the false-alarm rate would be 14%.',
       ], table(['Look', 'z', 'O\'Brien-Fleming limit'], z.map((v, i) => [i + 1, P(v), B[i].toFixed(2)])));
     }],
     [1950, 120, (r) => {

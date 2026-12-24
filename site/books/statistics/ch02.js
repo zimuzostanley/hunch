@@ -78,7 +78,7 @@ export default [
         [`Mean rule: the limit is $${k} \\times ${X(s, 3)} = ${X(k * s, 1)}$ from ${P(m, 1)}. ${b ? `${b} value${b > 1 ? 's lie' : ' lies'} beyond it.` : 'Nothing lies beyond it.'}`, `Median ${P(md)}, MAD ${P(M)}, so the robust limit is $3 \\times 1.4826 \\times ${X(M)} = ${X(cut, 1)}$ from ${P(md)}: ${a} flagged.`, `The outliers inflate the SD they are judged by, and so hide themselves${n <= 10 ? `. In a sample of ${n}, no value can ever be more than $(n-1)/\\sqrt{n} = ${X((n - 1) / Math.sqrt(n), 2)}$ SDs from the mean` : ''}. The median and MAD are not moved by them.`]);
     }],
   ] },
-  { id: 'bessel', name: 'Why the variance divides by n − 1', lesson: '2.1', rungs: [
+  { id: 'bessel', name: 'Why the variance divides by n − 1', lesson: '2.9', rungs: [
     [1450, 150, (r) => {
       const b0 = 5 * int(r, 0, 9), v = asc(some(r, 3, 0, 24)).map((x) => x + b0), mu = mean(v), s2 = ss(v) / 3; if (!clean(mu, 0) || !clean(s2 / 2, 1)) return null; const [a, b, c] = v, pairs = (a - b) ** 2 + (a - c) ** 2 + (b - c) ** 2;
       const [thing, unit] = pick(r, THINGS);

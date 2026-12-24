@@ -58,7 +58,8 @@
   },
   "01-data-and-distributions.tex > Populations and samples": {
    "skills": [
-    "three-jobs"
+    "three-jobs",
+    "sample-and-curve"
    ],
    "lessons": [
     "1.2",
@@ -218,7 +219,8 @@
   },
   "01-data-and-distributions.tex > The distribution is the object of study": {
    "skills": [
-    "histogram-shape"
+    "histogram-shape",
+    "sample-and-curve"
    ],
    "lessons": [
     "1.7",
@@ -577,7 +579,8 @@
   },
   "03-quantiles-boxplots-and-shape.tex > Reading the patterns": {
    "skills": [
-    "qq-plots"
+    "qq-plots",
+    "qq-bends"
    ],
    "lessons": [
     "3.1",
@@ -603,7 +606,8 @@
   "03-quantiles-boxplots-and-shape.tex > Bandwidth is the whole game": {
    "skills": [
     "kde",
-    "bandwidth-rule"
+    "bandwidth-rule",
+    "spilt-bumps"
    ],
    "lessons": [
     "3.2",
@@ -903,6 +907,7 @@
   "05-sampling-and-study-design.tex > Randomised experiments": {
    "skills": [
     "experiment-parts",
+    "as-assigned",
     "name-the-confounder",
     "what-design-licenses",
     "design-flaws"
@@ -1092,6 +1097,7 @@
   },
   "06-sampling-distributions-standard-error.tex > The Law of Large Numbers": {
    "skills": [
+    "running-average",
     "clt-shape",
     "what-moves-se"
    ],
@@ -2279,6 +2285,7 @@
   },
   "13-multiple-and-logistic-regression.tex > From a line to a plane": {
    "skills": [
+    "slope-within",
     "holding-fixed",
     "design-matrix"
    ],
@@ -2337,7 +2344,8 @@
   },
   "13-multiple-and-logistic-regression.tex > What a coefficient means: ``holding the others fixed''": {
    "skills": [
-    "holding-fixed"
+    "holding-fixed",
+    "slope-within"
    ],
    "lessons": [
     "13.2",
@@ -2462,7 +2470,8 @@
   "13-multiple-and-logistic-regression.tex > Fitting by maximum likelihood": {
    "skills": [
     "log-loss",
-    "fitting-logistic"
+    "fitting-logistic",
+    "odds-ratio-interval"
    ],
    "lessons": [
     "13.8",
@@ -2808,6 +2817,7 @@
   "15-statistics-for-machine-learning.tex > Honest error estimates: splits and cross-validation": {
    "skills": [
     "honest-splits",
+    "take-turns",
     "out-of-bag"
    ],
    "lessons": [
@@ -2826,7 +2836,8 @@
   },
   "15-statistics-for-machine-learning.tex > $k$-fold cross-validation": {
    "skills": [
-    "honest-splits"
+    "honest-splits",
+    "take-turns"
    ],
    "lessons": [
     "15.5"
@@ -3028,6 +3039,7 @@
   },
   "15-statistics-for-machine-learning.tex > PCA: the directions of greatest spread": {
    "skills": [
+    "main-direction",
     "covariance-matrix",
     "points-to-components"
    ],
@@ -3079,7 +3091,8 @@
   "16-appendix-formulas-and-decision-guide.tex > Expectation and variance rules": {
    "skills": [
     "variance-toolkit",
-    "variance-rules"
+    "variance-rules",
+    "within-and-between"
    ],
    "lessons": [
     "16.2",
@@ -3089,7 +3102,8 @@
   },
   "16-appendix-formulas-and-decision-guide.tex > Common distributions": {
    "skills": [
-    "which-model"
+    "which-model",
+    "first-success"
    ],
    "lessons": [
     "16.3",
@@ -3157,6 +3171,7 @@
   "16-appendix-formulas-and-decision-guide.tex > Standard normal": {
    "skills": [
     "critical-tables",
+    "cdf-sf-ppf",
     "statistics-code"
    ],
    "lessons": [
@@ -3197,7 +3212,8 @@
   },
   "16-appendix-formulas-and-decision-guide.tex > Python one-liners": {
    "skills": [
-    "statistics-code"
+    "statistics-code",
+    "cdf-sf-ppf"
    ],
    "lessons": [
     "16.5",

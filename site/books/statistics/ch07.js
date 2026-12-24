@@ -1,5 +1,5 @@
 // Chapter 7, second pass: the pivot argument, what moves a width, coverage, t against z, Wald against Wilson, planning, overlap, one-sided bounds, error bars, and choosing the interval.
-import { int, pick, sample, round, P, X, gb, mean, sd, range, list, num, nums, table, pickOf, fixed, order, flawed, verdict, plot, intervals, Phi, zc, tc, tCdf, WHAT, either } from './kit.js';
+import { int, pick, sample, round, P, X, gb, mean, sd, range, list, num, nums, table, pickOf, fixed, order, flawed, verdict, plot, intervals, Phi, zc, tc, tCdf, WHAT, either, binomUpTo } from './kit.js';
 
 export const film = { 't-interval': '7.1', 'proportion-interval': '7.2', 'reading-intervals': '7' };
 
@@ -75,14 +75,13 @@ export default [
       ]);
     }],
     [1600, 70, (r) => {
-      const mu = 10 * int(r, 5, 40), e = int(r, 1, 6), lv = pick(r, [80, 90]), z = zc(lv), rows = range(9, () => { const c = round(mu + e * 1.15 * Math.sqrt(-2 * Math.log(1 - r() || 1e-9)) * Math.cos(2 * Math.PI * r()), 1); return [c - z * e, c, c + z * e]; }), gap = rows.map((v) => Math.abs(Math.abs(v[1] - mu) - z * e)), miss = rows.filter((v) => v[0] > mu || v[2] < mu).length;
-      if (Math.min(...gap) < 0.25 * e || miss < 1 || miss > 4) return null;
-      const say = (k) => `${k} missed`;
-      return verdict(r, `Nine samples from one population each gave a ${lv}% z interval with the same standard error. The upright line is the true mean. Which statement is right?`, [
-        ...range(5, (k) => [`${say(k)}, and the ${lv}% claim could still be exactly right`, k === miss, k === miss ? `${miss} of the nine do not reach the line. With a miss rate of ${100 - lv}% you expect about ${P((9 * (100 - lv)) / 100, 1)} of 9, and counts vary: one batch neither proves nor breaks the claim.` : '']),
-        [`${say(miss)}, so the method cannot have ${lv}% coverage`, false, 'Nine tries is a tiny sample. Coverage is a long-run rate, so the share caught in one small batch wanders widely.'],
-        ['The intervals that missed used the formula wrongly', false, 'Every interval was built the same way. The ones that missed simply drew unlucky samples.'],
-        [`Each interval that crosses the line has a ${lv}% chance of being right`, false, 'An interval that crosses the line is right, and one that does not is wrong. The percentage belongs to the method, not to a finished interval.'],
+      const mu = 10 * int(r, 5, 40), e = int(r, 1, 6), lv = pick(r, [80, 90]), odd = r() < 0.5, z = zc(lv), rows = range(9, () => { const c = round(mu + e * (odd ? 3.2 : 1) * Math.sqrt(-2 * Math.log(1 - r() || 1e-9)) * Math.cos(2 * Math.PI * r()), 1); return [c - z * e, c, c + z * e]; }), gap = rows.map((v) => Math.abs(Math.abs(v[1] - mu) - z * e)), miss = rows.filter((v) => v[0] > mu || v[2] < mu).length, q = 1 - lv / 100;
+      if (Math.min(...gap) < 0.25 * e || (odd ? miss < (lv === 90 ? 5 : 6) || miss > 8 : miss < 1 || miss > (lv === 90 ? 2 : 3))) return null;
+      const other = miss + (r() < 0.5 ? 1 : -1), two = [miss, other].sort((a, b) => a - b), tail = 100 * (1 - binomUpTo(9, miss - 1, q));
+      return fixed(`Nine samples from one population each gave a ${lv}% z interval with the same standard error. The upright line is the true mean. Which statement is right?`, two.flatMap((k) => [`${k} missed, and the ${lv}% claim could well be right`, `${k} missed, too many for the ${lv}% claim to be believed`]), 2 * two.indexOf(miss) + (odd ? 1 : 0), [
+        `${miss} of the nine do not reach the line. An interval misses when the line passes it by on either side.`,
+        `With a miss rate of ${100 - lv}% you expect about ${P(9 * q, 1)} of 9. Counts vary: ${miss} or more would turn up in ${P(tail, tail < 1 ? 2 : 0)}% of such batches.`,
+        odd ? 'That is so rare that something else must be wrong. Perhaps the standard error is too small, or the samples are not random.' : 'That is nothing unusual. Coverage is a long-run rate, and one batch of nine hardly tests it.',
       ], intervals(rows, 0.08, [mu]));
     }],
     [1850, 110, (r) => {
@@ -215,15 +214,15 @@ export default [
       ]);
     }],
     [1900, 100, (r) => {
-      const e = int(r, 8, 40) / 10, h = 1.96 * e, m = int(r, 50, 200), k = pick(r, [1, 1.55, 1.7, 1.85, 2.2]), gap = round(h * k, 1), D = h * Math.SQRT2, sig = gap > D, over = gap < 2 * h, [what, unit] = pick(r, WHAT);
-      if (Math.abs(gap - D) < 0.1 || Math.abs(gap - 2 * h) < 0.1) return null;
+      const e = int(r, 8, 40) / 10, h = 1.96 * e, m = int(r, 50, 200), k = pick(r, [1.15, 1.55, 1.7, 1.85, 2.2]), gap = round(h * k, 1), D = h * Math.SQRT2, sig = gap > D, over = gap < 2 * h, [what, unit] = pick(r, WHAT);
+      if (Math.abs(gap - D) < 0.1 || Math.abs(gap - 2 * h) < 0.1 || gap - h < 0.1) return null;
       return flawed(r, 'Which line is the first that is wrong? If every line is sound, say so.', `Two independent services have mean ${what} ${m} and ${P(m + gap)} ${unit}. Each mean has standard error ${P(e)}.`, [
-        [`The 95% intervals are ${iv(m - h, m + h, 1)} and ${iv(m + gap - h, m + gap + h, 1)}.`],
-        [`These intervals ${over ? 'overlap' : 'do not overlap'}.`],
+        [`The 95% intervals are ${iv(m - h, m + h, 1)} and ${iv(m + gap - h, m + gap + h, 1)}.`, [`The 95% intervals are ${iv(m - e, m + e, 1)} and ${iv(m + gap - e, m + gap + e, 1)}.`, `The 95% intervals are ${iv(m - 2 * h, m + 2 * h, 1)} and ${iv(m + gap - 2 * h, m + gap + 2 * h, 1)}.`], ['One standard error each way makes a 68% interval. For 95% it takes 1.96.', 'The margin is 1.96 standard errors on each side. Here it was taken twice.']],
+        [`The true 95% intervals ${over ? 'overlap' : 'do not overlap'}.`],
         [over ? 'Overlap by itself does not decide whether the difference is significant.' : 'Separate intervals already show that the difference is significant at 5%.', over ? 'Since they overlap, the difference is not significant at 5%.' : 'Separate intervals still leave open whether the difference is significant at 5%.', over ? 'Overlap is a stricter test than the one for the difference, so it proves nothing.' : 'A gap wider than both half-widths together is always wider than the margin on the difference.'],
-        [`The standard error of the difference is $${X(e)}\\sqrt{2} = ${X(e * Math.SQRT2, 2)}$.`, `The standard error of the difference is $2 \\times ${X(e)} = ${X(2 * e, 2)}$.`, 'Independent errors combine by their squares, not by plain addition.'],
-        [`The gap ${P(gap)} is ${sig ? 'more' : 'less'} than $1.96 \\times ${X(e * Math.SQRT2, 2)} = ${X(D, 2)}$, so the difference is ${sig ? '' : 'not '}significant at 5%.`],
-      ], ['Two intervals can only be compared when their widths differ.', 'The standard error of a difference is smaller than either standard error.']);
+        [`The standard error of the difference is $${X(e)}\\sqrt{2} = ${X(e * Math.SQRT2, 2)}$.`, [`The standard error of the difference is $2 \\times ${X(e)} = ${X(2 * e, 2)}$.`, `The standard error of the difference is $${X(e)}/\\sqrt{2} = ${X(e / Math.SQRT2, 2)}$.`], ['Independent errors combine by their squares, not by plain addition.', 'Two errors together are larger than one. Only averaging makes them smaller.']],
+        [`The gap ${P(gap)} is ${sig ? 'more' : 'less'} than $1.96 \\times ${X(e * Math.SQRT2, 2)} = ${X(D, 2)}$, so the difference is ${sig ? '' : 'not '}significant at 5%.`, `The gap ${P(gap)} is more than $1.96 \\times ${X(e)} = ${X(h, 2)}$, so the difference is significant at 5%.`, 'That is the margin of one mean. The gap has to be compared with the margin of the difference.'],
+      ], []);
     }],
   ] },
   { id: 'comparing-by-interval', name: 'Intervals for a difference', lesson: '7.7', rungs: [

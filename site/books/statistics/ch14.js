@@ -183,6 +183,16 @@ export default [
       ][k];
       return pickOf(r, `A model is trained on ${gb(n)} past cases to ${text}. Which loss is made for that?`, right, wrong, [why, 'Choosing a loss is choosing a belief about the noise: the loss is minus the log of its probability.'], unit ? {} : {});
     }],
+    [1400, 75, (r) => {
+      const y = shuffle(r, [1, 1, 0, 0]), prod = (a) => a.reduce((p, v) => p * (v / 100), 1), right = (a) => a.filter((v) => v > 50).length, want = int(r, 0, 2);
+      const sure = shuffle(r, [int(r, 80, 97), int(r, 80, 97), int(r, 80, 97), int(r, 1, 30)]), mild = shuffle(r, [int(r, 60, 80), int(r, 60, 80), int(r, 35, 48), int(r, 35, 70)]), [A, B] = want === 2 ? [mild, shuffle(r, mild)] : r() < 0.5 ? [sure, mild] : [mild, sure], pa = prod(A), pb = prod(B);
+      if (A.includes(50) || B.includes(50) || (want === 2 ? A.filter((v, i) => v === B[i]).length > 1 : Math.max(pa, pb) < 1.5 * Math.min(pa, pb) || (pa > pb) !== (want === 0))) return null;
+      return fixed('Two classifiers give each case a probability of being “yes”. Which has the lower total cross-entropy, the sum of $-\\ln$ of the probability given to what really happened?', ['A', 'B', 'Neither: they are equal'], want, [
+        'A “yes” given 0.8 got probability 0.8. A “no” given 0.8 got only 0.2.',
+        `A sum of logs is the log of a product, so multiply. A: ${A.map((v) => P(v / 100)).join(' × ')} = ${P(pa, 4)}. B: ${B.map((v) => P(v / 100)).join(' × ')} = ${P(pb, 4)}. The larger product has the smaller sum of $-\\ln$.`,
+        want === 2 ? 'The four factors are the same in another order, so the losses are equal.' : right(A) === right(B) ? 'Both are on the right side of 0.5 equally often. What counts is how sure each was.' : (right(A) > right(B)) === (pa > pb) ? `${pa > pb ? 'A' : 'B'} is also on the right side of 0.5 more often. That need not go together.` : `${pa > pb ? 'B' : 'A'} is on the right side of 0.5 more often, but one confident mistake costs it more than all its good answers save.`,
+      ], table(['Truth', 'A says', 'B says'], y.map((t, i) => [t ? 'yes' : 'no', ...[A, B].map((v) => P(t ? v[i] / 100 : 1 - v[i] / 100))])));
+    }],
     [1500, 90, (r) => {
       const y = shuffle(r, [1, 1, 0, 0]), pr = () => pick(r, [int(r, 60, 97), int(r, 60, 97), int(r, 5, 45)]), A = y.map(pr), B = y.map(pr), L = (a) => -sum(a.map((v) => Math.log(v / 100))), right = (a) => a.filter((v) => v > 50).length, la = L(A), lb = L(B); if (Math.abs(la - lb) < 0.15 || A.concat(B).includes(50)) return null;
       return nums('Two classifiers give each case a probability of being “yes”. Find the total cross-entropy of each: the sum of $-\\ln$ of the probability it gave to what really happened (2 decimal places).', [['A', la, 0.0151], ['B', lb, 0.0151]], [
