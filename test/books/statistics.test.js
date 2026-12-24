@@ -1301,4 +1301,7 @@ check('first-success', 1, (q) => { const p = c19p(q), c = dig(q.ask, /least a (\
 check('first-success', 2, (q) => { const p = c19p(q), t = plain(q.ask), j = dig(t, /independently\. (\d+) in a row/), m = dig(t, /next (\d+) /); let l = 1, e = 0; for (let i = 1; i < 4000; i++) { e += i * l * p; l *= 1 - p; } return [100 * add(upTo(m).map((i) => p * (1 - p) ** i)), j + e]; });
 
 test('every rung is checked', () => { for (const s of Object.values(skills)) s.rungs.forEach((_, i) => assert.ok(seen.has(`${s.id}[${i}]`), `${s.id}[${i}]`)); });
+/** Every sentence of a problem that the learner is shown. */
+const spokenIn = (q) => [q.ask, q.claim, ...(q.lines ?? []), ...(q.options ?? []), ...(q.because ?? []), ...(q.steps ?? [])].filter((s) => s !== undefined);
+test('no line holds two versions of itself', () => { for (const s of Object.values(skills)) s.rungs.forEach(([, , make], i) => { for (let k = 1; k <= 40; k++) { const q = make(seeded(k * 311 + i)); for (const t of spokenIn(q)) assert.ok(typeof t === 'string' && !/[.!?],\S/.test(t), `${s.id}[${i}]: ${t}`); if (q.kind === 'flaw') assert.ok(new Set(q.lines).size === q.lines.length && new Set(q.because).size === 3, `${s.id}[${i}] repeats a line or a reason`); } }); });
 ends();

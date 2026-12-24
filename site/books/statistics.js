@@ -20,7 +20,7 @@ import { gaps } from './statistics/gaps.js';
 import { seen } from './statistics/seen.js';
 import { ideas } from './statistics/ideas.js';
 import { practice } from './statistics/practice.js';
-import { ending, either } from './statistics/kit.js';
+import { ending, either, flawed } from './statistics/kit.js';
 
 // ---------- Local helpers
 const P = (x, d = 4) => String(round(x, d)).replace('-', '−'); // plain text
@@ -39,14 +39,6 @@ const num = (ask, answer, steps, more = {}) => ({ kind: 'num', ask, answer: roun
 const nums = (ask, fields, steps, more = {}) => ({ kind: 'nums', ask, fields: fields.map(([label, answer, near]) => ({ label, answer: round(answer, 6), ...(near ? { near: round(near, 5) } : {}) })), steps, ...more });
 const table = (head, rows) => ({ show: { table: { head, rows } } });
 const binom = (n, k, p) => choose(n, k) * p ** k * (1 - p) ** (n - k);
-
-/** A chain of reasoning with at most one broken line. parts: [good, bad, why]; bad may be missing. */
-function flawed(r, ask, claim, parts, spare) {
-  const can = parts.map((p, i) => (p[1] ? i : -1)).filter((i) => i >= 0), bad = r() < 0.2 ? -1 : pick(r, can);
-  const lines = parts.map((p, i) => (i === bad ? p[1] : p[0])), whys = [...new Set([...can.map((i) => parts[i][2]), ...spare])];
-  const because = bad < 0 ? sample(r, whys, 3) : shuffle(r, [parts[bad][2], ...sample(r, whys.filter((w) => w !== parts[bad][2]), 2)]);
-  return { kind: 'flaw', ask, claim, lines, bad, because, right: bad < 0 ? -1 : because.indexOf(parts[bad][2]), steps: bad < 0 ? ['Each line follows from the ones before it, and the arithmetic checks.', 'No line fails.'] : [`Line ${bad + 1} is the first to fail. ${parts[bad][2]}`, `It should read: ${parts[bad][0]}`] };
-}
 
 const THINGS = [['Delivery times', 'minutes'], ['Journey times', 'minutes'], ['Order values', 'pounds'], ['Parcel weights', 'kg'], ['Call lengths', 'minutes'], ['Waiting times', 'minutes'], ['Page load times', 'ms'], ['Battery lives', 'hours'], ['Repair times', 'hours'], ['File sizes', 'MB']];
 const EVENTS = [['visitors', 'bought'], ['patients', 'recovered'], ['emails', 'were opened'], ['batteries', 'failed'], ['parcels', 'arrived late'], ['students', 'passed'], ['trials', 'succeeded'], ['seeds', 'germinated'], ['calls', 'were dropped'], ['loans', 'were repaid']];
