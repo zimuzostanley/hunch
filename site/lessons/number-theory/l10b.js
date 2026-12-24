@@ -66,7 +66,7 @@ export default {
   10.9: {
     title: 'Fermat’s last theorem',
     beats: [
-      { say: 'If $x^n + y^n = z^n$ has a solution, so has it for every divisor of $n$ as exponent: $x^{ab} = (x^a)^b$. So the exponent $4$ and the odd primes $p$ are enough. We have done $4$ and $3$.' },
+      { say: 'A solution of $x^n + y^n = z^n$ also gives one for every divisor of $n$: $x^{ab} = (x^a)^b$. So the exponent $4$ and the odd primes $p$ are enough. We have done $4$ and $3$.' },
       { say: 'Let $\\zeta$ be a primitive $p$th root of unity. Then $x^p + y^p = (x + y)(x + \\zeta y) \\cdots (x + \\zeta^{p-1}y)$. Lamé (1847) said: the factors are coprime, their product is a $p$th power, so each is one up to a unit.' },
       { say: 'The gap: this needs unique factorisation in $\\mathbb Z[\\zeta]$. It holds for $p \\le 19$ and fails for $p = 23$ and for all larger $p$ (told).' },
       { say: 'Kummer\'s repair: the ideal $(x + \\zeta y)$ is $I^p$. If $p$ does not divide the class number, then $I$ is principal and the argument goes on. Such primes are called regular.' },

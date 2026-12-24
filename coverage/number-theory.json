@@ -1,5 +1,5 @@
 {
- "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md", "../hunch-work/syllabus/parts/number-theory-7-8.md", "../hunch-work/syllabus/parts/number-theory-9-11.md"],
+ "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md", "../hunch-work/syllabus/parts/number-theory-7-8.md", "../hunch-work/syllabus/parts/number-theory-9-11.md", "../hunch-work/syllabus/parts/number-theory-12-13.md"],
  "sections": {
   "number-theory-1-6.md > 1 Divisibility and primes": { "skills": ["lifting", "lifting-proofs", "least-prime-factor", "always-divisible"], "lessons": ["1.11", "1.12", "1.13"] },
   "number-theory-1-6.md > Greatest common divisors and linear equations": { "skills": ["linear-equations", "bezout-proofs", "coin-amounts", "coin-proofs"], "lessons": ["1", "1.1", "1.2"] },
@@ -58,6 +58,16 @@
   "number-theory-9-11.md > Hensel's lemma": { "skills": ["padic-roots", "padic-root-proofs", "square-classes"], "lessons": ["11.5", "11.6"] },
   "number-theory-9-11.md > Analysis over the p-adics": { "skills": ["padic-series", "padic-series-proofs", "newton-polygon", "zero-counting-proofs"], "lessons": ["11.7", "11.8", "11.9"] },
   "number-theory-9-11.md > The local-global principle": { "skills": ["hilbert-symbol", "local-global-proofs", "local-global"], "lessons": ["11.10", "11.11", "11.12"] },
-  "number-theory-9-11.md > Extensions of the p-adic field": { "skills": ["padic-extensions", "padic-extension-proofs"], "lessons": ["11.13"] }
+  "number-theory-9-11.md > Extensions of the p-adic field": { "skills": ["padic-extensions", "padic-extension-proofs"], "lessons": ["11.13"] },
+  "number-theory-12-13.md > 12 Elliptic curves": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > The group law": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > Torsion points": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > Mordell's theorem": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > Counting points modulo primes": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > What modularity means": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > Where the subject goes": { "skip": "chapter 12 is not written" },
+  "number-theory-12-13.md > 13 Partitions and recurrences": { "skills": ["finite-parts"], "lessons": ["13.12"] },
+  "number-theory-12-13.md > Partitions and generating functions": { "skills": ["partition-counts", "generating-products", "partition-proofs", "partition-size", "pentagonal", "franklin-proofs", "product-coefficients", "triple-product-proofs", "partition-congruences"], "lessons": ["13", "13.1", "13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "13.8"] },
+  "number-theory-12-13.md > Linear recurrences": { "skills": ["recurrence-closed-forms", "recurrence-proofs", "fibonacci-divisibility", "fibonacci-proofs", "pisano-periods", "pisano-proofs", "lucas-sequences"], "lessons": ["13.9", "13.10", "13.11"] }
  }
 }
