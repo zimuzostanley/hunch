@@ -1,0 +1,14 @@
+// Integer matrices and finitely generated abelian groups.
+import { factor, gcd, prod, range, sample } from './lib.js';
+export const mulMat = (A, B, p) => A.map((r) => B[0].map((_, j) => { const s = r.reduce((x, a, k) => x + a * B[k][j], 0); return p ? ((s % p) + p) % p : s; })), eye = (n) => range(n, (i) => range(n, (j) => (i === j ? 1 : 0)));
+export const detM = (A) => (A.length === 0 ? 1 : A.length === 1 ? A[0][0] : A[0].reduce((s, a, j) => (a ? s + (j % 2 ? -a : a) * detM(A.slice(1).map((r) => r.filter((_, k) => k !== j))) : s), 0));
+const subsets = (n, k) => (k === 0 ? [[]] : range(n).flatMap((i) => subsets(i, k - 1).map((s) => [...s, i])));
+/** gcds of the k x k minors for k = 1, 2, ...; the invariant factors are their quotients, with 0 for a missing rank. */
+export const minorGcds = (A) => range(Math.min(A.length, A[0].length), (k) => subsets(A.length, k + 1).flatMap((I) => subsets(A[0].length, k + 1).map((J) => detM(I.map((i) => J.map((j) => A[i][j]))))).reduce((a, b) => gcd(a, b), 0));
+export const smithZ = (A) => { const m = minorGcds(A); return m.map((x, i) => (x ? x / (i ? m[i - 1] : 1) : 0)); };
+/** Orders of cyclic groups (0 for Z) to the chain d1 | d2 | ..., without ones. */
+export const chainOf = (L) => { const free = L.filter((x) => x === 0).length, P = new Map(); for (const n of L) if (n) for (const [p, k] of factor(n)) P.set(p, [...(P.get(p) ?? []), p ** k].sort((a, b) => b - a)); const len = Math.max(0, ...[...P.values()].map((l) => l.length)); return [...range(len, (i) => prod([...P.values()].map((l) => l[i] ?? 1))).reverse(), ...range(free, () => 0)]; };
+export const primary = (n) => factor(n).map(([p, k]) => p ** k), ZN = (n) => (n === 0 ? '\\mathbb Z' : `\\mathbb Z/${n}`), sumG = (L) => { const M = L.filter((x) => x !== 1); return M.length ? M.map(ZN).join(' \\oplus ') : '0'; };
+export const rankP = (A, p) => { let M = A.map((r) => r.map((x) => ((x % p) + p) % p)), k = 0; for (let c = 0; c < M[0].length; c++) { const i = M.findIndex((r, j) => j >= k && r[c]); if (i < 0) continue; [M[k], M[i]] = [M[i], M[k]]; const v = range(p).find((x) => (x * M[k][c]) % p === 1); M[k] = M[k].map((x) => (x * v) % p); M = M.map((r, j) => (j === k ? r : r.map((x, t) => (((x - r[c] * M[k][t]) % p) + p) % p))); k++; } return k; };
+/** A drawn matrix with the given Smith form, hidden by a few moves; entries stay small or null. */
+export const hide = (r, D, int, { moves = 4, max = 30 } = {}) => { const n = D.length; let A = range(n, (i) => range(n, (j) => (i === j ? D[i] : 0))); for (let t = 0; t < moves; t++) { const [i, j] = sample(r, range(n), 2), k = int(r, 1, 3) * (r() < 0.5 ? -1 : 1); if (t % 2) A = A.map((row, a) => (a === i ? row.map((x, c) => x + k * A[j][c]) : row)); else A = A.map((row) => row.map((x, c) => (c === i ? x + k * row[j] : x))); } return A.flat().some((x) => Math.abs(x) > max) ? null : A; };

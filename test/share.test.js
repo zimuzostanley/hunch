@@ -11,6 +11,9 @@ const where = { subject: 'Subject', chapter: 'Chapter', skill: 'Skill', rating: 
 // A right answer in the form each kind of problem hands over, where that is simple to write down.
 const good = (q) => ({ num: () => q.answer, nums: () => q.fields.map((f) => f.answer), pick: () => q.right, text: () => q.answer, flaw: () => ({ line: q.bad, because: q.bad < 0 ? null : q.right }), next: () => q.right, order: () => q.lines.map((_, i) => i), forge: () => q.m, aim: () => ({ angle: q.answers[0], range: q.range }), bet: () => 0.1, cards: () => [0] })[q.kind]();
 
+// Found as it stands, and not as a part of a longer number: 150 isn't in 1500.
+const whole = (text, x) => { for (let i = text.indexOf(x); i >= 0; i = text.indexOf(x, i + 1)) if (!/[\d.]/.test(text[i - 1] ?? '') && !/^\.?\d/.test(text.slice(i + x.length))) return true; return false; };
+
 test('every level of every skill', () => {
   let n = 0;
   for (const id of Object.keys(core.skills)) for (let r = 0; r < core.skills[id].rungs.length; r++) {
@@ -20,7 +23,7 @@ test('every level of every skill', () => {
     const open = JSON.stringify([q.ask, q.claim, q.lines, q.show, q.options, q.opts, q.because]);
     for (const s of q.steps) if (s.length > 25 && !open.includes(JSON.stringify(s).slice(1, -1))) assert.ok(!before.includes(s), `${name} gives a step away: ${s}`);
     assert.ok(!/^The right answer:|^## The site's solution|^My answer:/m.test(before), name);
-    if (q.kind === 'aim') for (const x of ['target', 'image', 'from', 'beacon', 'lines', 'answers', 'range']) if (q[x] !== undefined) assert.ok(!before.includes(JSON.stringify(q[x])), `${name} gives ${x} away`);
+    if (q.kind === 'aim') for (const x of ['target', 'image', 'from', 'beacon', 'lines', 'answers', 'range']) if (q[x] !== undefined) assert.ok(!whole(before, JSON.stringify(q[x])) || whole(String(q.ask), JSON.stringify(q[x])), `${name} gives ${x} away`);
     if (q.kind === 'order') { const at = q.mix.map((i) => before.indexOf(`- ${q.lines[i]}`)); assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), `${name}: the lines stand as they were mixed`); }
     for (const x of [q.claim, ...(q.lines ?? []), ...(q.options ?? []), ...(q.fields ?? []).map((f) => f.label)]) if (typeof x === 'string') assert.ok(before.includes(x), `${name} leaves out: ${x}`);
   }
