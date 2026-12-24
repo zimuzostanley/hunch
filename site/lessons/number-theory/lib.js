@@ -20,4 +20,4 @@ export const ordMod = (a, m) => { let x = mod(a, m), k = 1; while (x !== 1 % m &
 /** "+ 3", "- 3", for writing after something. */
 export const pm = (a, x = '') => (!a ? '' : ` ${a < 0 ? '-' : '+'} ${x && Math.abs(a) === 1 ? '' : Math.abs(a)}${x}`), co = (a) => (a === 1 ? '' : a === -1 ? '-' : `${a}`);
 /** A slider that steps through a list. */
-export const chooser = (id, label, list, value, f = String) => slider(id, label, 0, list.length - 1, 1, value, (i) => f(list[Math.round(i)]));
+export const chooser = (id, label, list, value, f = String) => slider(id, label, 0, list.length - 1, 1, value, (i) => f(list[Math.round(i)]).replaceAll('$', ''));

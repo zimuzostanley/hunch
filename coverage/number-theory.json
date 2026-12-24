@@ -1,5 +1,5 @@
 {
- "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md", "../hunch-work/syllabus/parts/number-theory-7-8.md"],
+ "sources": ["../hunch-work/syllabus/parts/number-theory-1-6.md", "../hunch-work/syllabus/parts/number-theory-7-8.md", "../hunch-work/syllabus/parts/number-theory-9-11.md"],
  "sections": {
   "number-theory-1-6.md > 1 Divisibility and primes": { "skills": ["lifting", "lifting-proofs", "least-prime-factor", "always-divisible"], "lessons": ["1.11", "1.12", "1.13"] },
   "number-theory-1-6.md > Greatest common divisors and linear equations": { "skills": ["linear-equations", "bezout-proofs", "coin-amounts", "coin-proofs"], "lessons": ["1", "1.1", "1.2"] },
@@ -41,6 +41,23 @@
   "number-theory-7-8.md > Minkowski's theorem": { "skills": ["minkowski-radius", "minkowski-proofs", "minkowski-hypotheses", "lattice-squares", "lattice-square-proofs"], "lessons": ["8", "8.1", "8.2", "8.3"] },
   "number-theory-7-8.md > The class group is finite": { "skills": ["ideal-classes", "field-lattices", "minkowski-bound", "bound-proofs", "finiteness-proofs", "smallest-discriminant", "discriminant-proofs"], "lessons": ["8.4", "8.5", "8.6", "8.7", "8.8"] },
   "number-theory-7-8.md > Computing class groups": { "skills": ["class-numbers", "class-relations", "class-order-proofs", "ideals-and-forms", "form-ideal-proofs", "euler-primes"], "lessons": ["8.9", "8.10", "8.11"] },
-  "number-theory-7-8.md > Dirichlet's unit theorem": { "skills": ["unit-rank", "log-lattice", "unit-theorem-proofs", "fundamental-units", "norm-signs", "unit-sign-proofs"], "lessons": ["8.13", "8.14", "8.15", "8.16"] }
+  "number-theory-7-8.md > Dirichlet's unit theorem": { "skills": ["unit-rank", "log-lattice", "unit-theorem-proofs", "fundamental-units", "norm-signs", "unit-sign-proofs"], "lessons": ["8.13", "8.14", "8.15", "8.16"] },
+  "number-theory-9-11.md > 9 Continued fractions and approximation": { "skills": ["three-gaps", "convergent-factoring"], "lessons": ["9.13", "9.14"] },
+  "number-theory-9-11.md > Continued fractions": { "skills": ["cf-expand", "cf-convergents", "convergent-proofs"], "lessons": ["9", "9.1", "9.2"] },
+  "number-theory-9-11.md > Best rational approximations": { "skills": ["best-fractions", "ford-circles", "best-proofs", "farey", "approximation-proofs"], "lessons": ["9.3", "9.4", "9.5", "9.6"] },
+  "number-theory-9-11.md > Periodic expansions and Pell's equation": { "skills": ["cf-periods", "period-proofs", "pell-solutions", "pell-proofs", "norm-values"], "lessons": ["9.7", "9.8", "9.9"] },
+  "number-theory-9-11.md > Irrational and transcendental numbers": { "skills": ["irrational-proofs", "transcendental-numbers", "transcendence-proofs"], "lessons": ["9.10", "9.11", "9.12"] },
+  "number-theory-9-11.md > 10 Diophantine equations": { "skills": ["vieta-proofs", "root-jumps", "powers-near-squares", "known-theorems"], "lessons": ["10.2", "10.3", "10.11", "10.12"] },
+  "number-theory-9-11.md > Local obstructions and descent": { "skills": ["local-obstructions", "congruent-numbers", "descent-proofs", "vieta-proofs"], "lessons": ["10", "10.1", "10.2"] },
+  "number-theory-9-11.md > Conics and rational points": { "skills": ["pythagorean", "rational-points", "conic-proofs", "legendre-equation", "legendre-proofs"], "lessons": ["10.4", "10.5", "10.6"] },
+  "number-theory-9-11.md > Equations solved in number rings": { "skills": ["cube-and-square", "ring-equation-proofs", "exponent-three-proofs"], "lessons": ["10.7", "10.8"] },
+  "number-theory-9-11.md > Fermat's last theorem": { "skills": ["fermat-exponents", "first-case-proofs", "polynomial-equations"], "lessons": ["10.9", "10.10"] },
+  "number-theory-9-11.md > 11 p-adic numbers": { "skills": ["recurrence-zeros", "power-congruences"], "lessons": ["11.9", "11.14"] },
+  "number-theory-9-11.md > Absolute values on the rationals": { "skills": ["padic-size", "absolute-value-proofs", "product-formula"], "lessons": ["11", "11.1", "11.2"] },
+  "number-theory-9-11.md > The p-adic integers and field": { "skills": ["padic-digits", "padic-integer-proofs"], "lessons": ["11.3", "11.4"] },
+  "number-theory-9-11.md > Hensel's lemma": { "skills": ["padic-roots", "padic-root-proofs", "square-classes"], "lessons": ["11.5", "11.6"] },
+  "number-theory-9-11.md > Analysis over the p-adics": { "skills": ["padic-series", "padic-series-proofs", "newton-polygon", "zero-counting-proofs"], "lessons": ["11.7", "11.8", "11.9"] },
+  "number-theory-9-11.md > The local-global principle": { "skills": ["hilbert-symbol", "local-global-proofs", "local-global"], "lessons": ["11.10", "11.11", "11.12"] },
+  "number-theory-9-11.md > Extensions of the p-adic field": { "skills": ["padic-extensions", "padic-extension-proofs"], "lessons": ["11.13"] }
  }
 }

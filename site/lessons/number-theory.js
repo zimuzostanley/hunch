@@ -8,4 +8,7 @@ import e from './number-theory/l05.js'; import e2 from './number-theory/l05b.js'
 import f from './number-theory/l06.js'; import f2 from './number-theory/l06b.js';
 import h from './number-theory/l07.js'; import h2 from './number-theory/l07b.js';
 import j from './number-theory/l08.js'; import j2 from './number-theory/l08b.js';
-export default films({ ...a, ...a2, ...b, ...b2, ...b3, ...c, ...c2, ...d, ...d2, ...e, ...e2, ...f, ...f2, ...h, ...h2, ...j, ...j2 });
+import k from './number-theory/l09.js'; import k2 from './number-theory/l09b.js';
+import l from './number-theory/l10.js'; import l2 from './number-theory/l10b.js';
+import m from './number-theory/l11.js'; import m2 from './number-theory/l11b.js';
+export default films({ ...a, ...a2, ...b, ...b2, ...b3, ...c, ...c2, ...d, ...d2, ...e, ...e2, ...f, ...f2, ...h, ...h2, ...j, ...j2, ...k, ...k2, ...l, ...l2, ...m, ...m2 });
