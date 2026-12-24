@@ -114,7 +114,7 @@ export default {
       { say: 'Two groups, ten values each. There are two different questions, and each has its own way of mixing the data.' },
       { say: 'How big is the difference? Resample inside each group. Group blue stays blue, yellow stays yellow, and the copies spread around the gap you saw.', move: 3 },
       { say: 'Could it be chance alone? Pretend the labels mean nothing: throw all twenty together and deal them out again. The copies spread around 0.', move: 3 },
-      { say: 'Same width, other centre. The first gives an interval for the size, the second a p-value. Don’t mix them up.' },
+      { say: 'The centre moves, and here the pile is wider too: dealing all twenty together mixes the gap into the spread. The first gives an interval for the size, the second a p-value.' },
       { say: 'And which interval? Is there a good formula, as for a mean of many values? Use it. For a median use order statistics, which need no assumption.' },
       { say: 'No formula, as for a ratio of two p90s: the bootstrap. Days in a row: blocks. A maximum, or a very heavy tail: neither, you need a model.' },
       { say: 'Slide the true gap. One pile follows it. Which one stays at 0, and why must it?' },

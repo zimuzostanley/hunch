@@ -90,7 +90,7 @@ export default {
       { say: 'X causes Y. More payload makes a request slower. If this is the reason, pushing X up moves Y.' },
       { say: 'Y causes X. More police are sent where there is more crime. Pushing X does nothing for Y, at least not in this way.' },
       { say: 'A third thing causes both. On hot days people buy ice cream and people swim, and some drown. Banning ice cream saves nobody.' },
-      { say: 'The way cases were picked. If only people who were strong or clever got in, then among those inside the two seem linked.' },
+      { say: 'The way cases were picked. A list of films keeps only those everyone loved and those everyone hated. On it, critics and audiences seem to agree far more than they do.' },
       { say: 'Chance. Compare a thousand pairs of things, and a few will move together for no reason at all.' },
       { say: 'An experiment settles it: you set X yourself, by a coin. That cuts every arrow into X. If Y still follows, X is the cause.' },
       { say: 'Go through the reasons again. For each one, what would you see if you pushed X yourself?' },
