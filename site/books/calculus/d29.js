@@ -29,7 +29,7 @@ export default {
           [`${K(c)}a_n^${z}`, 0, `Far out $a_n < 1$, so $0 < a_n^${z} < a_n$. Comparison settles it.`],
           [`${K(Math.abs(c))}\\sqrt{${K(Math.abs(d))}a_n}`, 2, 'For $a_n = \\frac{1}{n^4}$ it converges. For $a_n = \\frac{1}{n^2}$ it diverges.'],
           [`(${K(c)}a_n ${d < 0 ? '-' : '+'} ${Math.abs(d)})`, 1, `The terms tend to ${d}, not to 0.`],
-          [`${`\\frac{${c}a_n}{${X(p)}}`}`, 0, 'Dividing by something that is at least 1 only makes positive terms smaller.'],
+          [`${`\\frac{${c}a_n}{${X(p)}}`}`, 0, 'Dividing by something that is at least 1 only makes positive terms smaller, and a constant factor in front does not affect convergence.'],
           [`\\frac{${c}}{a_n}`, 1, '$a_n \\to 0$, so these terms grow without limit.'],
           [`${K(c)}\\sin(${K(Math.abs(d))}a_n)`, 0, `$a_n \\to 0$, and near 0 the sine of $${K(Math.abs(d))}a_n$ is at most $${K(Math.abs(d))}a_n$ in size. Comparison settles it.`],
           [`${K(c)}\\cos(${K(Math.abs(d))}a_n)`, 1, `$a_n \\to 0$, so the terms tend to ${c}, not to 0.`],

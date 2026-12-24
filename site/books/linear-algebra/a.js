@@ -373,7 +373,7 @@ const luInsight = [
     return tick(r, 'In every factorisation below, $L$ has 1s on its diagonal. Which of these are true?', [
       S(`$${M(A1)}$ has a factorisation $LU$ with no row exchange.`, y1, y1 ? `The first pivot is $${a}$, and a $2 \\times 2$ matrix needs nothing more.` : 'The first pivot position holds 0, and no multiple of 0 can clear the entry below it. Exchange the rows first: $PA = LU$.', 'has-lu', { A: A1 }),
       S(`For $A = ${M(A2)}$, the factor $L$ is $${M([[1, 0], [y2 ? k : -k, 1]])}$.`, y2, `The multiplier is $${k * a} \\div ${P(a)} = ${k}$, and it goes into $L$ with no change of sign. The matrix that performs the step has $${-k}$.`, 'l-of', { A: A2, Lm: [[1, 0], [y2 ? k : -k, 1]] }),
-      S(`$${M(A3)} = LDL${mT}$ with $D$ diagonal, holding $${d1}$ and $${y3 ? d2 : A3[1][1]}$.`, y3, `$D$ holds the pivots: $${d1}$, then $${A3[1][1]} - ${l} \\cdot ${P(l * d1)} = ${d2}$. For a symmetric matrix the upper factor is the transpose of the lower one.`, 'ldl', { A: A3, D: [d1, y3 ? d2 : A3[1][1]] }),
+      S(`$${M(A3)} = LDL${mT}$ with $D$ diagonal, holding $${d1}$ and $${y3 ? d2 : A3[1][1]}$.`, y3, `$D$ holds the pivots: $${d1}$, then $${A3[1][1]} - ${P(l)} \\cdot ${P(l * d1)} = ${d2}$. For a symmetric matrix the upper factor is the transpose of the lower one.`, 'ldl', { A: A3, D: [d1, y3 ? d2 : A3[1][1]] }),
       S(`Once $L$ and $U$ are known for a $${n} \\times ${n}$ matrix, each new right-hand side costs about $${y4 ? n * n : (n * n * n) / 3 >= 1e6 ? `${Math.round((n * n * n) / 3)}` : `${Math.round((n * n * n) / 3)}`}$ steps.`, y4, `Two triangular solves, each about $\\frac12n^2$ steps: $n^2 = ${n * n}$ in all. The $\\frac13n^3$ is paid once, in the factoring.`, 'solve-cost', { n, says: y4 ? n * n : Math.round((n * n * n) / 3) }),
       S('If $A$ is already upper triangular, then $L = I$ and $U = A$.', true, 'There is nothing to eliminate, so every multiplier is 0.', 'fact', 'tri-l-i'),
       S('Every invertible matrix has a factorisation $A = LU$.', false, '$\\begin{bmatrix}0 & 1 \\\\ 1 & 0\\end{bmatrix}$ is invertible and has none. What every invertible matrix has is $PA = LU$.', 'fact', 'inv-has-lu'),
@@ -408,7 +408,7 @@ const transposeRules = [
       S(`$P^{-1} = P${mT}$.`, true, 'The rows of a permutation matrix are perpendicular unit vectors, so $PP^{\\mathsf T} = I$.', 'p-orth', { P: Pm }),
       S('$P^2 = I$.', eqM(mul(Pm, Pm), eye(3)), eqM(mul(Pm, Pm), eye(3)) ? 'This $P$ swaps two rows, and swapping twice restores them.' : 'This $P$ moves three rows round a cycle, and takes three steps to come home.', 'p-invol', { P: Pm }),
       S(`$\\vec u\\vec v${mT}$ is symmetric, for $\\vec u = ${V(u)}$ and $\\vec v = ${V(v)}$.`, par(u, v), `Its $(i, j)$ entry is $u_iv_j$, so symmetry needs $u_1v_2 = u_2v_1$: the vectors must be parallel. ${par(u, v) ?'These are.' : 'These are not.'}`, 'outer-sym', { u, v }),
-      S('$PC${mT}$ has the columns of $C${mT}$ in a new order.', false, 'A matrix on the left acts on rows. It is $C^{\\mathsf T}P$ that would reorder columns.', 'fact', 'pm-cols'),
+      S(`$PC${mT}$ has the columns of $C${mT}$ in a new order.`, false, 'A matrix on the left acts on rows. It is $C^{\\mathsf T}P$ that would reorder columns.', 'fact', 'pm-cols'),
     ]);
   }],
   [1650, 70, (r) => {
