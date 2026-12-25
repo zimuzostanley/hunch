@@ -14,12 +14,12 @@ h1,h2,p,ol{margin:0;padding:0}
 nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 20px;height:48px}
 nav b{margin-right:auto;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}nav svg{width:22px;height:22px;flex:none}
 nav a{color:var(--soft);text-decoration:none;padding:12px 10px 10px}nav a:last-child{margin-right:-10px}nav a[aria-current]{color:var(--ink);font-weight:700}
-@media(max-width:359px){nav{gap:0}nav a{padding:12px 6px 10px}nav a:last-child{margin-right:-6px}nav b{gap:6px;font-size:17px}}
+@media(max-width:359px){nav{gap:0}nav a{padding:12px 6px 10px}nav a:last-child{margin-right:-6px}nav b{gap:6px;font-size:0}}
 main{flex:1;min-height:0;overflow-y:auto;position:relative}
 /* One problem: the field holds it, the panel is where you answer */
 .work{min-height:100%;display:flex;flex-direction:column}
 .field{background:var(--f);color:var(--on);padding:16px 20px 20px;display:flex;flex-direction:column;flex:1 1 auto}
-.top{display:flex;justify-content:space-between;gap:16px;align-items:baseline;font-size:15px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:last baseline;font-size:15px}
 .top small{display:block;font-size:14px;opacity:.85}
 .top .mine{text-align:right;font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}
 .mine i{font-style:normal;font-size:15px;margin-left:6px}
@@ -143,14 +143,13 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .keys.base-16{grid-template-columns:repeat(6,1fr)}.keys.base-16 .go{grid-row:span 3}.keys.base-16>:last-child{grid-column:span 5}.keys.base-8>:last-child{grid-column:span 2}.keys.base-2 button{min-height:62px!important;font-size:26px}.keys.base-2 .go{grid-row:auto;font-size:16px}
 .digits input,.typed input[inputmode=text]{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}.digits{font-size:clamp(19px,6vw,30px)}.how{font-size:15px;padding-top:4px}
 .hexa{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}.hexa.whole{white-space:nowrap}
-@media(max-width:819px){.top .mine::before{display:block;margin:0;font-size:13px;line-height:1}}
 
-.copy{position:relative;flex:none;align-self:flex-start;margin:-5px -9px -8px -8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;opacity:.72;cursor:pointer}
+.copy{position:relative;flex:none;align-self:flex-end;margin:-8px -9px -10.5px -8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;opacity:.72;cursor:pointer}
 .copy:hover,.copy.done{opacity:1}.copy:hover{background:color-mix(in srgb,currentColor 10%,transparent)}.copy::after{content:'';position:absolute;inset:-3px}.copy .icon{width:21px;height:21px}
 .copy span:not(:empty){position:absolute;z-index:3;top:calc(100% + 2px);right:0;padding:7px 11px;border-radius:4px;background:var(--on);color:var(--f);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
-.top .mine{margin-left:auto}.lesson .copy span:not(:empty){background:var(--ink);color:var(--bg)}
+.top .mine{margin-left:auto;flex:none}.lesson .copy span:not(:empty){background:var(--ink);color:var(--bg)}
 .after-this{margin:-14px 0 0;padding:0 20px 26px;color:var(--soft);font-size:16px}.after-this a{color:inherit}
-.lesson .copy{margin-top:-1px}
+.lesson .copy{align-self:flex-start;margin-top:-1px}
 /* Search on the Skills page: one row, always there. It stays in sight while it's in use. */
 .find{position:relative;display:flex;align-items:center;height:44px;margin:-8px 20px 14px;max-width:720px}
 .find label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--soft);cursor:text}

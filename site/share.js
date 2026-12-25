@@ -74,7 +74,7 @@ function givenOf(q, g) {
 export function lessonForAI(lesson, where, now) {
   const last = now.beat === lesson.beats.length - 1, sliders = last && now.sliders?.length ? `\nThe sliders under the picture stand at: ${now.sliders.map(([l, x]) => `${l} = ${x}`).join(', ')}.` : '';
   return `${[
-    'I\'m watching a short animated lesson in Overlearn, a trainer for maths and computer science. Please help me understand it.',
+    'I\'m watching a short animated lesson in Overlearn, a practice app for maths and computer science. Please help me understand it.',
     `Lesson: ${lesson.title}${where.subject ? `\nTopic: ${[where.subject, where.chapter].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}` : ''}`,
     `## What the lesson says, step by step\n\nEach step has a moving picture, which you can't see. Work out from the words what it shows, and ask me if you need to know.\n\n${listed(lesson.beats.map((b) => b.say))}`,
     `## Where I am\n\nI'm at step ${now.beat + 1} of ${lesson.beats.length}.${sliders}`,
@@ -88,7 +88,7 @@ export function lessonForAI(lesson, where, now) {
  */
 export function forAI(q, where, state) {
   const picture = described(q.show), { done, given, right, hints = 0 } = state, last = where.last ?? [], out = [];
-  out.push('I\'m working on this problem in Overlearn, a trainer for maths and computer science. Please help me with it.');
+  out.push('I\'m working on this problem in Overlearn, a practice app for maths and computer science. Please help me with it.');
   out.push(`Topic: ${[where.subject, where.chapter, where.skill].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}\nLevel: ${q.rating}. My rating in this subject: ${where.rating}. (About 1000 is a first step, 2000 is hard.)${last.length > 1 ? `\nMy last ${last.length} tries at this skill: ${last.map((x) => (x > 0 ? 'right' : 'wrong')).join(', ')}.` : ''}`);
   out.push(`## The problem\n\n${asked(q)}${picture ? `\n\n${picture}` : ''}`);
   if (!done) out.push(`## Where I am\n\nI haven't answered yet, so don't tell me the answer unless I ask for it.${hints ? ` I've seen these hints:\n\n${listed(q.steps.slice(0, hints))}` : ''}`);

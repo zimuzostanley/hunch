@@ -1,6 +1,6 @@
 # Overlearn
 
-A maths and computer science trainer for adults. It opens on a problem at your level and keeps going, with a chess-style rating in each subject, and teaches the ideas with moving lessons.
+Maths and computer science practice for adults. It opens on a problem at your level and keeps going, with a chess-style rating in each subject, and teaches the ideas with moving lessons.
 
 Try it at https://overlearn.overboard.workers.dev
 

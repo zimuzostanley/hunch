@@ -30,10 +30,10 @@ function fit({ at, room, was, now }) {
 }
 /** Lets every lesson of a set be turned through its cameras. v.solid says whether the picture just drawn has anything to turn; the stage offers no turning when it hasn't. A turned picture is measured first, then drawn to fit. */
 export const turnable = (set) => { let mute; return Object.fromEntries(Object.entries(set).map(([k, L]) => [k, { orbit: true, ...L, draw(g, at, v) {
-  Object.assign(reader, { turn: v.turn ?? 0, tilt: v.tilt ?? 0, seen: false, boxes: null, fits: null });
+  const draw = (p) => { if (!L.view) p.view([0, 400, 300, 0], true); L.draw(p, at, v); }; Object.assign(reader, { turn: v.turn ?? 0, tilt: v.tilt ?? 0, seen: false, boxes: null, fits: null });
   try {
-    if (reader.turn || reader.tilt) { mute ??= painter(new Proxy({}, { get: (_, m) => (m === 'measureText' ? () => ({ width: 20 }) : () => {}), set: () => true }), { put() {}, trim() {} }); reader.boxes = new Map(); mute.begin(); if (L.view) mute.view(L.view, L.stretch); L.draw(mute, at, v); reader.fits = new Map([...reader.boxes].map(([key, b]) => [key, fit(b)])); reader.boxes = null; }
-    L.draw(g, at, v);
+    if (reader.turn || reader.tilt) { mute ??= painter(new Proxy({}, { get: (_, m) => (m === 'measureText' ? () => ({ width: 20 }) : () => {}), set: () => true }), { put() {}, trim() {} }); reader.boxes = new Map(); mute.begin(); if (L.view) mute.view(L.view, L.stretch); draw(mute); reader.fits = new Map([...reader.boxes].map(([key, b]) => [key, fit(b)])); reader.boxes = null; }
+    draw(g);
   } finally { v.solid = reader.seen; Object.assign(reader, { turn: 0, tilt: 0, boxes: null, fits: null }); }
 } }])); };
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], go = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], middle = (ps) => { let x = 0, y = 0, z = 0; for (const p of ps) { x += p[0]; y += p[1]; z += p[2]; } return [x / ps.length, y / ps.length, z / ps.length]; };

@@ -9,8 +9,10 @@ export const HUES = ['blue', 'yellow', 'green', 'pink', 'red', '#b39ddb', '#f0a3
 export const slider = (id, label, min, max, step, value, format = whole) => ({ id, label, min, max, step, value, format }), pct = (x) => `${Math.round(x * 100)}%`, dec = (d) => (x) => x.toFixed(d).replace('-', '−');
 export const hud = (g) => g.view([0, 400, 300, 0], true);
 /** Written line i (0 to 2) under the picture; o is usually at(beat). rowC is centred. */
-export const row = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (o > 0) g.tex(s, [16, 230 + 25 * i], { align: 'left', c, o, size }); };
-export const rowC = (g, i, s, o = 1, c = 'yellow', size = 16) => { hud(g); if (o > 0) g.tex(s, [200, 230 + 25 * i], { c, o, size }); };
+/** A written line. One that replaces another waits until the other has gone, so two never print over each other. */
+const late = (o) => 2 * o - 1;
+export const row = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (late(o) > 0) g.tex(s, [16, 230 + 25 * i], { align: 'left', c, o: late(o), size }); };
+export const rowC = (g, i, s, o = 1, c = 'yellow', size = 16) => { hud(g); if (late(o) > 0) g.tex(s, [200, 230 + 25 * i], { c, o: late(o), size }); };
 export const word = (g, s, x, y, o = {}) => { hud(g); g.text(s, [x, y], { size: 13, ...o }); }, math = (g, s, x, y, o = {}) => { hud(g); g.tex(s, [x, y], { size: 15, ...o }); };
 export const lerp = (p, q, t) => p.map((x, i) => x + (q[i] - x) * t);
 /** Point at an angle (degrees, anticlockwise on the screen) from a centre. */
@@ -61,7 +63,7 @@ export const klein = (k = 0.105) => (u, v) => { const a = TAU * u, b = TAU * v, 
 /** Between two surfaces or point functions. */
 export const morph = (F, G, t) => (t <= 0 ? F : t >= 1 ? G : (u, v) => lerp(F(u, v), G(u, v), t));
 /** The unit square curling into a tube (a from 0 to 1) and the tube bending into a torus (b from 0 to 1), with lengths kept true along the way. */
-export const roll = (a, b, { L = 5.4, W = 2.6 } = {}) => (u, v) => { const x = L * (u - 0.5), y = W * (v - 0.5), r = a > 1e-4 ? W / (TAU * a) : 0, th = a > 1e-4 ? y / r : 0, Y = a > 1e-4 ? r * Math.sin(th) : y, Z = a > 1e-4 ? r * Math.cos(th) - r * a : 0; if (b < 1e-4) return [x, Y, Z]; const R = L / (TAU * b), q = R + Z, t = x / R; return [q * Math.sin(t), Y, q * Math.cos(t) - R * (1 - b) - (b * R) * 0]; };
+export const roll = (a, b, { L = 5.4, W = 2.6 } = {}) => (u, v) => { const x = L * (u - 0.5), y = W * (v - 0.5), r = a > 1e-4 ? W / (TAU * a) : 0, th = a > 1e-4 ? y / r : 0, Y = a > 1e-4 ? r * Math.sin(th) : y, Z = a > 1e-4 ? r * (Math.cos(th) - 1) : 0; if (b < 1e-4) return [x, Y, Z]; const R = L / (TAU * b), q = R + Z, t = x / R; return [q * Math.sin(t), Y, q * Math.cos(t) - R * (1 - b * b)]; };
 
 // Where a picture has to jump (a new choice, or the reader's own settings), the old one fades out and the new one in.
 const SLOT = { line: 1, poly: 1, rect: 4, dot: 1, circle: 2, arrow: 2, plot: 3, area: 3, grid: 1, text: 2, tex: 2, bars: 1, cells: 2, node: 2, axes: 0 };

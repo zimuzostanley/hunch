@@ -32,8 +32,13 @@ test('lessons that can be turned draw from every side, and the pivot stays put',
 
 test('a turned picture keeps to its room, and only a picture in space offers turning', async () => {
   const make = (yaw, pitch, at, k) => { const a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180; return Object.assign(([x, y, z]) => { const u = x * Math.cos(a) + z * Math.sin(a), w = z * Math.cos(a) - x * Math.sin(a); return [at[0] + k * u, at[1] - k * (y * Math.cos(b) - w * Math.sin(b)), w]; }, { k, at }); };
-  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [2.4 * x, y, 1.4 * z]))), pen = { line(q) { seen.push(...q); } }; let seen = [];
+  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [2.4 * x, y, 1.4 * z]))), pen = { view() {}, line(q) { seen.push(...q); } }; let seen = [];
   const { box, flat } = turnable({ box: { draw(g) { const C = steer(make, 20, 15, [200, 110], 60); g.view([0, 400, 300, 0], true); g.line(corners.map(C)); } }, flat: { draw(g) { steer(make, 20, 15, [200, 110], 60); g.line([[0, 0]]); } } });
   for (const turn of [0, 45, 90, -135, 180]) for (const tilt of [-20, 0, 40]) { seen = []; const v = { turn, tilt }; box.draw(painter(new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 9 }) : (...a) => { if (k === 'moveTo' || k === 'lineTo') seen.push(a); }), set: () => true }), { put() {}, trim() {} }), () => 1, v); assert.equal(v.solid, true); assert.ok(seen.length >= 8); if (turn || tilt) for (const [x, y] of seen) assert.ok(x > 5 && x < 395 && y > 13 && y < 215, `turn ${turn}, tilt ${tilt}: ${x}, ${y}`); }
   const v = { turn: 0, tilt: 0 }; flat.draw(pen, () => 1, v); assert.equal(v.solid, false);
+});
+
+test('the square curls and bends without a jump', async () => {
+  const { roll } = await import('../site/lessons/topology/lib.js'), P = [0, 0.3, 0.5, 0.8, 1].flatMap((u) => [0, 0.4, 1].map((v) => [u, v])); let was = null;
+  for (let i = 0; i <= 400; i++) { const F = roll(Math.min(1, i / 200), Math.max(0, i / 200 - 1)), now = P.map(([u, v]) => F(u, v)); if (was) now.forEach((p, k) => assert.ok(Math.hypot(...p.map((x, j) => x - was[k][j])) < 0.12, `frame ${i}, point ${P[k]}`)); was = now; }
 });

@@ -42,7 +42,7 @@ addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter
 function askBox(q, given, right) {
   const turns = [], thread = h('div'), input = h('input', { id: 'question', placeholder: 'Ask about this', 'aria-label': 'Ask about this', autocomplete: 'off', maxLength: 500 }), send = h('button', { type: 'submit' }, 'Ask');
   const { secs: _, rating, mix, key, ...facts } = q;
-  const brief = `You're helping an adult get strong at maths in a training app. They just answered this problem and can see the answer and method.\n${JSON.stringify({ topic: skills[q.skill].name, ...facts, their_answer: given, they_were_right: right })}\nMatrices are [a, b, c, d] with rows (a b) and (c d). The answer and method were computed and are correct: never contradict them. Explain plainly and concretely. Two to six short sentences, plain text only: no Markdown, no LaTeX, no greeting, no praise.`;
+  const brief = `You're helping an adult get strong at maths in a practice app. They just answered this problem and can see the answer and method.\n${JSON.stringify({ topic: skills[q.skill].name, ...facts, their_answer: given, they_were_right: right })}\nMatrices are [a, b, c, d] with rows (a b) and (c d). The answer and method were computed and are correct: never contradict them. Explain plainly and concretely. Two to six short sentences, plain text only: no Markdown, no LaTeX, no greeting, no praise.`;
   return h('div', null, thread, h('form', { onsubmit: async (e) => {
     e.preventDefault(); const text = input.value.trim(); if (!text || send.disabled) return;
     input.value = ''; send.disabled = true; const you = h('p', { class: 'asked' }, text), said = h('p', { class: 'said', 'aria-live': 'polite' }, 'Thinking…'); thread.append(you, said);
@@ -137,7 +137,7 @@ function problem(raw, { drill, retry, then, answered }) {
   if (!matchMedia('(pointer: coarse)').matches) v.focus?.();
 }
 
-// ---------- Train: endless, mixed, at your level. Leaving and coming back keeps the problem.
+// ---------- Practice: endless, mixed, at your level. Leaving and coming back keeps the problem.
 const recent = []; let now = null;
 function trainOne(sub, q, retry) { const it = q ?? next(s, { subject: sub, recent }); recent.push(it.skill); if (recent.length > 12) recent.shift(); problem(it, { retry, then: (right) => (!right && !retry ? trainOne(sub, again(s, it), true) : trainOne(sub)) }); }
 function train(q, retry) {
@@ -150,7 +150,7 @@ function drill(id, q) { problem(q ?? make(id, rung(id, s.skills[id]?.r ?? mine(s
 // ---------- Skills and progress
 const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id, k.rungs.at(-1)[0]); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
 const dots = (sub) => { const all = inSubject(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${landed(sub) ? all.length : COUNTS[sub] ?? all.length} skills${n ? `, ${n} mastered` : ''}`; };
-const subjectList = () => h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), (landed(sub) ? inMix(s).includes(sub) : !s.off?.list.includes(sub)) ? '' : '. Not in Train'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))));
+const subjectList = () => h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), (landed(sub) ? inMix(s).includes(sub) : !s.off?.list.includes(sub)) ? '' : '. Not in Practice'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))));
 /** What stands at the right of a search result: progress on a skill, a lesson watched or not, a subject's rating. */
 function stateOf(kind, a) {
   if (kind === 'skill') { const k = { id: a.id, rungs: a.rungs.map((r) => [r]) }; return s.skills[a.id] ? rungs(k) : null; }
@@ -167,14 +167,14 @@ function subjectPage(sub, chapter) {
   const on = inMix(s).includes(sub), only = on && inMix(s).length === 1;
   main.replaceChildren(h('div', { class: 'sheet book', 'data-s': sub },
     h('header', null, h('h1', null, h('span', null, subjects[sub]), h('span', { class: 'own' }, h('small', null, 'Your rating'), Math.round(mine(s, sub)))),
-      h('div', { class: 'tools' }, h('a', { class: 'go', href: `#train-${sub}` }, 'Train this'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Train'), all.some((k) => endless(k.id)) ? h('p', { class: 'key' }, h('i', { class: 'ever' }, '∞'), ' never runs out') : null)),
+      h('div', { class: 'tools' }, h('a', { class: 'go', href: `#practice-${sub}` }, 'Practice'), h('label', null, h('input', { type: 'checkbox', id: 'mix', checked: on, disabled: only, onchange: (e) => { const list = open().filter((x) => (x === sub ? !e.target.checked : !inMix(s).includes(x))); s.off = { list, t: Date.now() }; now = null; save(); subjectPage(sub); } }), 'Include in Practice'), all.some((k) => endless(k.id)) ? h('p', { class: 'key' }, h('i', { class: 'ever' }, '∞'), ' never runs out') : null)),
     AFTER[sub] ? h('p', { class: 'after-this' }, 'Builds on ', AFTER[sub].flatMap((x, i, a) => [i ? (i === a.length - 1 ? ' and ' : ', ') : '', h('a', { href: `#subject-${x}` }, subjects[x])])) : null,
     h('div', { class: 'chapters' }, chapters.map((c) => h('section', { 'data-n': parseInt(c, 10) }, h('h2', null, tex(c)), ((k) => filmsOf(bookOf(k), k.n))(all.find((k) => k.chapter === c)).map((key) => h('a', { class: `film ${s.films?.[key] ? 'seen' : ''}`, href: filmLink(key) }, h('span', null, tex(lessons[key].title)), h('small', { role: 'img', title: s.films?.[key] ? 'Watched' : 'Watch', 'aria-label': s.films?.[key] ? 'Watched' : 'Watch' }, icon(s.films?.[key] ? 'check' : 'watch')))), all.filter((k) => k.chapter === c).sort((a, b) => (sub === 'mental' ? a.rungs[0][0] - b.rungs[0][0] : 0)).map(row))), loose.length ? h('section', null, h('h2', null, chapters.length ? 'More practice' : 'Skills'), loose.sort((a, b) => a.rungs[0][0] - b.rungs[0][0]).map(row)) : null)));
   if (chapter) main.querySelector(`[data-n="${chapter}"]`)?.scrollIntoView();
 }
 function lessonPage(key) {
   const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div');
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), copyButton(() => lessonForAI(L, { subject: subjects[sub], chapter: here[0]?.chapter }, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#train' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), copyButton(() => lessonForAI(L, { subject: subjects[sub], chapter: here[0]?.chapter }, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
   const stage = mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };
@@ -193,7 +193,7 @@ function spark(points, id) {
 }
 function progress() {
   enter = null; const now = Date.now(), tried = open().filter((x) => s.subjects[x]?.n).sort((a, b) => s.subjects[b].n - s.subjects[a].n);
-  if (!tried.length) { main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Progress'), h('p', { class: 'none' }, 'Your ratings show up here once you’ve answered something.'), h('a', { class: 'go first', href: '#train' }, 'Train'))); return; }
+  if (!tried.length) { main.replaceChildren(h('div', { class: 'sheet' }, h('h1', null, 'Progress'), h('p', { class: 'none' }, 'Your ratings show up here once you’ve answered something.'), h('a', { class: 'go first', href: '#practice' }, 'Practice'))); return; }
   const first = midnight(Math.min(...s.log.map((x) => x[0] * 1000), ...Object.keys(s.days).map((d) => new Date(...d.split('-').map((x, i) => x - (i === 1))).getTime())));
   // A range never starts before you did, so the charts always fill their width.
   const [, , size, over] = SPANS.find((x) => x[0] === span) ?? SPANS.at(-1), lived = Math.round((midnight(now) - first) / DAY) + 1, days = size ? Math.min(size, lived) : lived, from = addDays(midnight(now), 1 - days), one = days === 1;
@@ -230,12 +230,12 @@ function progress() {
 }
 
 function show() {
-  const name = location.hash.slice(1), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|train)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#train';
+  const name = location.hash.slice(1).replace(/^train\b/, 'practice'), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|practice)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#practice';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
   if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key] && landed(film[1])) return lessonPage(key); if (ready) return skillsPage(); want(film[1]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
   if ((id && !Object.hasOwn(skills, id)) || (sub && (!landed(sub[2]) || !open().includes(sub[2])))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
-  if (id) drill(id); else if (sub?.[1] === 'train') trainOne(sub[2]); else if (sub) subjectPage(sub[2], sub[3]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
+  if (id) drill(id); else if (sub?.[1] === 'practice') trainOne(sub[2]); else if (sub) subjectPage(sub[2], sub[3]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
 addEventListener('hashchange', show);
 

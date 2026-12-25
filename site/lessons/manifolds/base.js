@@ -10,10 +10,12 @@ export const slider = (id, label, min, max, step, value, format = n2) => ({ id, 
 /** Stage pixels, y downwards. */
 export const hud = (g) => g.view([0, 400, 300, 0], true);
 /** Written line i (0 to 2) under the picture. o is its opacity, usually at(beat). */
-export const row = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (o > 0) g.tex(s, [16, 228 + 25 * i], { align: 'left', c, o, size }); };
-export const rowR = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (o > 0) g.tex(s, [384, 228 + 25 * i], { align: 'right', c, o, size }); };
+/** One line that replaces another waits until the other has gone, so two never print over each other. */
+const late = (o) => 2 * o - 1;
+export const row = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (late(o) > 0) g.tex(s, [16, 228 + 25 * i], { align: 'left', c, o: late(o), size }); };
+export const rowR = (g, i, s, o = 1, c = 'ink', size = 15) => { hud(g); if (late(o) > 0) g.tex(s, [384, 228 + 25 * i], { align: 'right', c, o: late(o), size }); };
 /** A line in the middle, for a result. */
-export const rowC = (g, i, s, o = 1, c = 'yellow', size = 17) => { hud(g); if (o > 0) g.tex(s, [200, 228 + 25 * i], { c, o, size }); };
+export const rowC = (g, i, s, o = 1, c = 'yellow', size = 17) => { hud(g); if (late(o) > 0) g.tex(s, [200, 228 + 25 * i], { c, o: late(o), size }); };
 /** Plain words at a stage position. */
 export const word = (g, s, x, y, o = {}) => { hud(g); g.text(s, [x, y], { align: 'left', size: 13, ...o }); };
 export const math = (g, s, x, y, o = {}) => { hud(g); g.tex(s, [x, y], { align: 'left', size: 15, ...o }); };
