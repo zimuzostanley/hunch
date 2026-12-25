@@ -1,6 +1,8 @@
 // Shared by the topology lessons. Everything is drawn in stage pixels, 400 x 300 with y downwards:
 // a picture in the top 210 or so, and up to three written lines under it (row). Surfaces are real 3D points, projected and sorted by depth.
 import { INK, clamp, during, ease, mix } from '../stage.js';
+import { shade } from '../space.js';
+export { shade };
 export { INK, clamp, during, ease, mix };
 export const PI = Math.PI, TAU = 2 * Math.PI, RAD = PI / 180, range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), mod = (a, m) => ((a % m) + m) % m, whole = (x) => String(Math.round(x)).replace('-', '−');
 export const HUES = ['blue', 'yellow', 'green', 'pink', 'red', '#b39ddb', '#f0a35e', '#4db6ac'];
@@ -34,9 +36,6 @@ export const seg = (g, a, b, y, { c = 'blue', w = 6, o = 1, l = true, r = true, 
 export const verdict = (g, ok, s, x, y, o = {}) => word(g, s, x, y, { c: ok ? 'green' : 'red', size: 15, ...o });
 
 // ---------- Space: x to the right, y up, z towards the reader.
-const hex = (c) => (INK[c] ?? c).slice(1).match(/../g).map((h) => parseInt(h, 16)), tint = new Map();
-/** A colour darkened (l from 0 to 1) towards the background; remembered, since a mesh asks for it hundreds of times. */
-export const shade = (c, l) => { const k = Math.round(clamp(l) * 28), key = `${c}${k}`; let s = tint.get(key); if (!s) { const a = hex(c), b = [14, 17, 22]; s = `#${a.map((x, i) => Math.round(b[i] + ((x - b[i]) * k) / 28).toString(16).padStart(2, '0')).join('')}`; tint.set(key, s); } return s; };
 /** A camera: turns space by yaw, then pitch (degrees), and projects with a little perspective. at is the centre on the stage, k pixels per unit. */
 export const camera = (yaw = 30, pitch = 25, { at = [200, 112], k = 60, far = 9 } = {}) => { const a = yaw * RAD, b = pitch * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return ([x, y, z]) => { const X = ca * x + sa * z, Z = -sa * x + ca * z, Y = cb * y - sb * Z, D = sb * y + cb * Z, s = (k * far) / (far - D); return [at[0] + s * X, at[1] - s * Y, D]; }; };
 const LIGHT = [-0.35, -0.65, 0.68];

@@ -3,8 +3,9 @@ import { UK_2026_27 as U, UK_FROM_APRIL_2027 as NEXT, UK_FROM_APRIL_2029 as LATE
 
 // Every rate and limit the law sets comes from uk-tax-2026-27.js, and each question states the ones it needs with their tax year.
 const R = rulesOf(U), YR = U.year, T = (x) => big(round(x, 2)), pc = (x, d = 1) => `${P(x, d)}%`, off = (x) => X(1 - x / 100);
-const RULES = [['Tax-free allowance', gbp(U.allowance)], [`Next ${gbp(U.basicBand)}`, `${U.income[0]}%`], [`Taxable, ${gbp(U.basicBand)} to ${gbp(U.topFrom)}`, `${U.income[1]}%`], [`Taxable above ${gbp(U.topFrom)}`, `${U.income[2]}%`], [`Income over ${gbp(U.taperFrom)}`, 'allowance falls £1 per £2'], [`NI, pay ${gbp(U.niFrom)} to ${gbp(U.higherFrom)}`, `${U.ni[0]}%`], [`NI, pay above ${gbp(U.higherFrom)}`, `${U.ni[1]}%`]];
-const rates = (...extra) => table([`Rule, ${YR}`, 'Amount'], [...RULES, ...extra]), EMPLOYER = [`Employer's NI, pay above ${gbp(U.employerFrom)}`, `${U.employer}%`], LOAN = [`Student loan, pay above ${gbp(U.plan2From)}`, `${U.plan}%`];
+const RULES = [['Tax-free allowance (income above it is taxable)', gbp(U.allowance)], [`Income tax on taxable income up to ${gbp(U.basicBand)}`, `${U.income[0]}%`], [`Income tax on taxable income from ${gbp(U.basicBand)} to ${gbp(U.topFrom)}`, `${U.income[1]}%`], [`Income tax on taxable income over ${gbp(U.topFrom)}`, `${U.income[2]}%`], [`For every £2 of income over ${gbp(U.taperFrom)}`, 'allowance falls by £1'], [`National Insurance on pay from ${gbp(U.niFrom)} to ${gbp(U.higherFrom)}`, `${U.ni[0]}%`], [`National Insurance on pay over ${gbp(U.higherFrom)}`, `${U.ni[1]}%`]];
+/** The rates a question needs. taxOnly leaves National Insurance out where nothing asks about it. */
+const HEAD = [`Rates for ${YR}`, 'Amount'], taxOnly = () => table(HEAD, RULES.slice(0, 5)), rates = (...extra) => table(HEAD, [...RULES, ...extra]), EMPLOYER = [`Employer's own National Insurance on pay over ${gbp(U.employerFrom)}`, `${U.employer}%`], LOAN = [`Student loan repayment on pay over ${gbp(U.plan2From)}`, `${U.plan}%`];
 const EDGES = [U.higherFrom, U.taperFrom, U.topFrom], crossed = (a, b) => EDGES.filter((x) => a < x && b > x).length, loanOn = (y) => (U.plan / 100) * Math.max(0, y - U.plan2From);
 /** Tax worked band by band, for the steps. */
 const taxLine = (t) => (t > U.topFrom ? `Tax: $0.2 \\times 37{,}700 + 0.4 \\times ${T(U.topFrom - U.basicBand)} + 0.45 \\times ${T(t - U.topFrom)} = ${T(R.banded(t))}$.` : t > U.basicBand ? `Tax: $0.2 \\times 37{,}700 + 0.4 \\times ${T(t - U.basicBand)} = ${T(R.banded(t))}$.` : `Tax: $0.2 \\times ${T(t)} = ${T(R.banded(t))}$.`);
@@ -14,12 +15,12 @@ export default { n: 11, title: 'UK personal finance and tax', skills: [
   { id: 'income-tax-and-ni', name: 'Income tax and National Insurance', lesson: '11.1', rungs: [
     [1100, 50, (r) => {
       const y = 10 * int(r, 1400, 5020), tx = y - U.allowance;
-      return num(`Someone's only income is a salary of ${gbp(y)} a year. Use the ${YR} rates below. How much income tax is due for the year, to the nearest pound?`, 0.2 * tx, [`The first ${gbp(U.allowance)} is free of tax. That leaves $${T(y)} - 12{,}570 = ${T(tx)}$ to be taxed.`, `All of it falls in the 20% band: $0.2 \\times ${T(tx)} = ${T(0.2 * tx)}$.`], { near: 1, ...rates() });
+      return num(`Someone's only income is a salary of ${gbp(y)} a year. Use the ${YR} rates below. How much income tax is due for the year, to the nearest pound?`, 0.2 * tx, [`The first ${gbp(U.allowance)} is free of tax. That leaves $${T(y)} - 12{,}570 = ${T(tx)}$ to be taxed.`, `All of it falls in the 20% band: $0.2 \\times ${T(tx)} = ${T(0.2 * tx)}$.`], { near: 1, ...taxOnly() });
     }],
     [1250, 80, (r) => {
       const y = 50 * (r() < 0.75 ? int(r, 320, 1990) : int(r, 2510, 3600)), tx = y - R.free(y), t = R.tax(y), m = R.taxRate(y); if (Math.abs(y - U.higherFrom) < 200) return null;
       return nums(`Someone's only income is a salary of ${gbp(y)} a year. Use the ${YR} rates below. What percentage of the whole salary goes in income tax, to 1 decimal place? And if they earned £100 more, how much of that £100 would go in income tax, in pounds?`, [['Average rate (%)', (100 * t) / y, 0.11], ['Tax on £100 more (£)', m, 0.51]],
-        [`Taxable: ${gbp(tx)}${R.free(y) ? '' : ', the whole salary, because no allowance is left'}.`, taxLine(tx), `Average rate: $${T(t)} / ${T(y)}$, or ${pc((100 * t) / y)}.`, `The next £100 falls in the ${m}% band, so £${m} of it goes. The rate on the next pound and the average rate answer different questions.`], rates());
+        [`Taxable: ${gbp(tx)}${R.free(y) ? '' : ', the whole salary, because no allowance is left'}.`, taxLine(tx), `Average rate: $${T(t)} / ${T(y)}$, or ${pc((100 * t) / y)}.`, `The next £100 falls in the ${m}% band, so £${m} of it goes. The rate on the next pound and the average rate answer different questions.`], taxOnly());
     }],
     [1350, 100, (r) => {
       const y = 50 * int(r, 1290, 1980), can = [0, 1, 2, 4];

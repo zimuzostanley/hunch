@@ -29,6 +29,8 @@ export function painter(c, layer) {
     /** A line through points; upto draws only the first part of it (0..1). */
     line(pts, o = {}) { if ((o.o ?? 1) <= 0) return; let q = pts; if (o.upto !== undefined && o.upto < 1) { const n = (pts.length - 1) * clamp(o.upto), k = Math.floor(n); if (n <= 0) return; q = pts.slice(0, k + 1); if (k < pts.length - 1) q.push(mix(pts[k], pts[k + 1], n - k)); } pen(o); trace(q); c.stroke(); },
     poly(pts, o = {}) { if ((o.o ?? 1) <= 0) return; pen({ ...o, o: (o.o ?? 1) * (o.fill ?? 0.25) }); trace(pts, true); c.fill(); if (o.w !== 0) { pen(o); c.stroke(); } },
+    /** One small tile of a lit surface: filled only, and grown by a hair so that no gap shows between neighbours. */
+    tile(pts, col, o = 1) { const n = pts.length; let mx = 0, my = 0; for (const p of pts) { mx += p[0] / n; my += p[1] / n; } mx = X(mx); my = Y(my); c.globalAlpha = o; c.fillStyle = col; c.beginPath(); for (let i = 0; i < n; i++) { const x = X(pts[i][0]), y = Y(pts[i][1]), d = Math.sqrt((x - mx) ** 2 + (y - my) ** 2) || 1, k = o < 1 ? 0 : 0.55 / d; c[i ? 'lineTo' : 'moveTo'](x + (x - mx) * k, y + (y - my) * k); } c.fill(); },
     rect: (x, y, w, t, o) => g.poly([[x, y], [x + w, y], [x + w, y + t], [x, y + t]], o),
     dot(p, o = {}) { if ((o.o ?? 1) <= 0) return; pen(o); c.beginPath(); c.arc(...P(p), o.r ?? 5, 0, 7); if (o.ring) c.stroke(); else c.fill(); },
     /** r is in the view's units. from and to are degrees, anticlockwise. */
@@ -69,7 +71,7 @@ export function mount(root, lesson, { done } = {}) {
       l.el.style.cssText = `display:${o ? 'block' : 'none'};opacity:${o};color:${col};font-size:${size * scale}px;left:${x * scale}px;top:${y * scale}px;transform:translate(${{ left: '0', center: '-50%', right: '-100%' }[align]},-50%)`;
     }, trim(n) { for (let i = n; i < labels.length; i++) labels[i].el.style.display = 'none'; },
   };
-  const g = painter(c, layer), v = Object.fromEntries((lesson.controls ?? []).map((k) => [k.id, k.value])); Object.assign(v, structuredClone(lesson.state ?? {}));
+  const g = painter(c, layer), v = Object.fromEntries((lesson.controls ?? []).map((k) => [k.id, k.value])); Object.assign(v, structuredClone(lesson.state ?? {}), lesson.orbit ? { turn: 0, tilt: 0 } : null);
   const spans = lesson.beats.map((b) => b.secs ?? wait(b.say)), total = spans.reduce((a, b) => a + b, 0), starts = spans.map((_, i) => spans.slice(0, i).reduce((a, b) => a + b, 0)), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let now = 0, playing = !still, raf = 0, last = 0, beat = -1, free = false;
   const say = h('p', { class: 'say', 'aria-live': 'polite' }), bar = h('input', { type: 'range', id: 'lesson-time', min: 0, max: total, step: 0.05, value: 0, 'aria-label': 'Place in the lesson', oninput: () => { pause(); seek(Number(bar.value)); } });
@@ -77,6 +79,11 @@ export function mount(root, lesson, { done } = {}) {
   const hands = h('div', { class: 'hands', hidden: true });
   for (const k of lesson.controls ?? []) { const out = h('output'), show = () => { out.textContent = k.format ? k.format(v[k.id]) : String(v[k.id]).replace('-', '−'); }, input = h('input', { type: 'range', id: `lesson-${k.id}`, min: k.min, max: k.max, step: k.step ?? 0.01, value: k.value, oninput: () => { v[k.id] = Number(input.value); show(); paint(); } }); show(); hands.append(h('label', null, h('span', null, tex(k.label)), input, out)); }
   const at = (i) => { const t = now - starts[i]; return ease(clamp(t / Math.min(spans[i] * 0.72, lesson.beats[i].move ?? 3))); };
+  // A lesson with orbit can be turned at any moment, by dragging or with the arrow keys. orbit may limit the tilt: [down, up] in degrees.
+  const [low, high] = Array.isArray(lesson.orbit) ? lesson.orbit : [-20, 45], level = lesson.orbit ? h('button', { type: 'button', class: 'level', disabled: true, onclick: () => orbit(0, 0) }, 'Drag to turn') : null;
+  function orbit(turn, tilt) { v.turn = ((turn + 540) % 360) - 180; v.tilt = clamp(tilt, low, high); level.disabled = !v.turn && !v.tilt; level.textContent = level.disabled ? 'Drag to turn' : 'Turn back'; if (!playing) later(); }
+  let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; paint(); }); };
+  if (lesson.orbit) { box.classList.add('orbit'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', `${lesson.title}. The arrow keys turn it.`); canvas.onkeydown = (e) => { const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); orbit(v.turn + d[0], v.tilt + d[1]); }; }
   // Just short of the end of a beat, so its own words are still showing.
   const endOf = (i) => (i === spans.length - 1 ? total : starts[i] + spans[i] - 0.02);
   let size = 0;
@@ -93,13 +100,14 @@ export function mount(root, lesson, { done } = {}) {
   const tick = (t) => { if (!root.isConnected) return stop(); if (playing) { seek(now + Math.min(0.1, (t - (last || t)) / 1000)); last = t; raf = requestAnimationFrame(tick); } };
   function play() { if (now >= total - 0.01) seek(0); playing = true; last = 0; face(toggle, 'pause', 'Pause'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
   function pause() { playing = false; cancelAnimationFrame(raf); if (now >= total - 0.01) face(toggle, 'replay', 'Replay'); else face(toggle, 'play', 'Play'); }
-  let held = null; const point = (e) => { const r = canvas.getBoundingClientRect(); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); const px = ((e.clientX - r.left) * W) / r.width, py = ((e.clientY - r.top) * H) / r.height; return { world: [(px - g.X(0)) / (g.X(1) - g.X(0)), (py - g.Y(0)) / (g.Y(1) - g.Y(0))], px, py }; };
-  canvas.onpointerdown = (e) => { if (!free || !lesson.drag) return; const { px, py } = point(e), near = lesson.drag.map((k) => { const p = k.at(v); return [Math.hypot(g.X(p[0]) - px, g.Y(p[1]) - py), k]; }).sort((a, b) => a[0] - b[0])[0]; paint(); if (near[0] < 60) { held = near[1]; canvas.setPointerCapture(e.pointerId); } };
-  canvas.onpointermove = (e) => { if (!held) return; held.set(v, point(e).world); paint(); }; canvas.onpointerup = canvas.onpointercancel = () => { held = null; };
+  let held = null, spin = null; const point = (e) => { const r = canvas.getBoundingClientRect(); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); const px = ((e.clientX - r.left) * W) / r.width, py = ((e.clientY - r.top) * H) / r.height; return { world: [(px - g.X(0)) / (g.X(1) - g.X(0)), (py - g.Y(0)) / (g.Y(1) - g.Y(0))], px, py }; };
+  canvas.onpointerdown = (e) => { if (!free || !lesson.drag) return turning(e); const { px, py } = point(e), near = lesson.drag.map((k) => { const p = k.at(v); return [Math.hypot(g.X(p[0]) - px, g.Y(p[1]) - py), k]; }).sort((a, b) => a[0] - b[0])[0]; paint(); if (near[0] < 60) { held = near[1]; canvas.setPointerCapture(e.pointerId); } else turning(e); };
+  const turning = (e) => { if (!lesson.orbit || spin || e.button) return; spin = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: v.turn, tilt: v.tilt }; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointermove = (e) => { if (spin?.id === e.pointerId) { const k = 200 / canvas.clientWidth; orbit(spin.turn + (e.clientX - spin.x) * k, spin.tilt + (e.clientY - spin.y) * k); } if (!held) return; held.set(v, point(e).world); paint(); }; canvas.onpointerup = canvas.onpointercancel = () => { held = spin = null; };
   const hide = () => document.hidden && playing && pause(); document.addEventListener('visibilitychange', hide);
   const sizes = new ResizeObserver(paint); sizes.observe(canvas);
-  function stop() { playing = false; cancelAnimationFrame(raf); sizes.disconnect(); document.removeEventListener('visibilitychange', hide); }
-  root.append(box, h('div', { class: 'talk' }, say, bar, h('div', { class: 'play' }, back, toggle, on), hands));
+  function stop() { playing = false; cancelAnimationFrame(raf); cancelAnimationFrame(due); sizes.disconnect(); document.removeEventListener('visibilitychange', hide); }
+  root.append(box, h('div', { class: 'talk' }, say, bar, h('div', { class: 'play' }, back, toggle, on, level), hands));
   seek(0); if (still) { seek(endOf(0)); pause(); } else play();
   document.fonts?.load('14px KaTeX_Main').then(() => root.isConnected && paint(), () => {});
   return { stop, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };

@@ -1,5 +1,6 @@
 // The first pass: one lesson for the main idea of each chapter.
-import { clamp, during, mix, f, df, n1, n2, n3, n0, PI, RAD, range, slider, hud, math, word, path, see } from './lib.js';
+import { clamp, during, mix, f, df, n1, n2, n3, n0, PI, RAD, range, slider, hud, math, word, path } from './lib.js';
+import { space } from '../space.js';
 
 export default {
   1: {
@@ -388,7 +389,7 @@ export default {
     },
   },
   17: {
-    title: 'Folding the largest box',
+    title: 'Folding the largest box', orbit: true,
     beats: [
       { say: 'A square sheet, 12 cm a side. Cut a square from each corner, and fold up the flaps to make an open box.' },
       { say: 'Tiny cuts make a wide tray that holds very little. How big should they be?' },
@@ -399,11 +400,11 @@ export default {
     ],
     controls: [slider('x', 'cut', 0.2, 5.8, 0.1, 1.5, n1)],
     draw(g, at, v) {
-      const end = at(5), x = mix(mix(mix(2, 0.2, at(1)), 5.6, at(2)), 2, at(3)), c = mix(x, v.x, end), fold = 90 * at(0) * RAD, V = (t) => t * (12 - 2 * t) ** 2, h = 6 - c, z = c * Math.sin(fold), out = c * Math.cos(fold), P = (p) => see(p, 28, 0.55);
+      const end = at(5), x = mix(mix(mix(2, 0.2, at(1)), 5.6, at(2)), 2, at(3)), c = mix(x, v.x, end), fold = 90 * at(0) * RAD, V = (t) => t * (12 - 2 * t) ** 2, h = 6 - c, z = c * Math.sin(fold), out = c * Math.cos(fold), G = space(g, 28, 0.55, v, { far: 60 });
       g.panel([6, 40, 214, 220], [-9, 9, -8.6, 9.9], () => {
-        const sheet = [[-6, -6], [6, -6], [6, 6], [-6, 6]].map(([a, b]) => P([a, b, 0])); g.poly(sheet, { c: 'soft', w: 1, fill: 0.04, o: 0.6 });
-        g.poly([[-h, -h, 0], [h, -h, 0], [h, h, 0], [-h, h, 0]].map(P), { c: 'blue', w: 2, fill: 0.3 }); const e = h + out;
-        for (const q of [[[-h, h, 0], [h, h, 0], [h, e, z], [-h, e, z]], [[-h, -h, 0], [-h, h, 0], [-e, h, z], [-e, -h, z]], [[h, -h, 0], [h, h, 0], [e, h, z], [e, -h, z]], [[-h, -h, 0], [h, -h, 0], [h, -e, z], [-h, -e, z]]]) g.poly(q.map(P), { c: 'yellow', w: 2, fill: 0.22 });
+        const sheet = [[-6, -6], [6, -6], [6, 6], [-6, 6]].map(([a, b]) => [a, b, 0]); G.poly(sheet, { c: 'soft', w: 1, fill: 0.04, o: 0.6 });
+        G.poly([[-h, -h, 0], [h, -h, 0], [h, h, 0], [-h, h, 0]], { c: 'blue', w: 2, fill: 0.5 }); const e = h + out;
+        for (const q of [[[-h, h, 0], [h, h, 0], [h, e, z], [-h, e, z]], [[-h, -h, 0], [-h, h, 0], [-e, h, z], [-e, -h, z]], [[h, -h, 0], [h, h, 0], [e, h, z], [e, -h, z]], [[-h, -h, 0], [h, -h, 0], [h, -e, z], [-h, -e, z]]]) G.poly(q, { c: 'yellow', w: 2, fill: 0.34, bright: true }); G.done();
       }, false);
       g.panel([226, 52, 164, 180], [-0.9, 6.4, -18, 150], () => { g.axes({ step: 1, ystep: 0, o: at(1), y: [0, 145] }); g.plot(V, 0, end > 0 || at(3) > 0 ? 6 : mix(0.001, Math.max(0.2, c), at(1)), { c: 'green', w: 3.5, o: at(1) }); g.line([[2 - 1.4, 128], [2 + 1.4, 128]], { c: 'ink', w: 2, dash: true, o: at(3) }); g.dot([c, V(c)], { c: 'green', r: 6, o: at(1) }); g.line([[c, 0], [c, V(c)]], { c: 'green', w: 1.5, dash: true, o: at(1) }); });
       math(g, `\\text{cut } x = ${n1(c)}`, 16, 26, { c: 'yellow', o: at(0) }); math(g, `V = ${n1(c)} \\times ${n1(12 - 2 * c)}^2 = ${n1(V(c))}`, 386, 26, { align: 'right', c: 'green', o: at(1) }); math(g, "V'(x) = 12(x-2)(x-6)", 386, 266, { align: 'right', o: at(4), size: 15 });
@@ -716,7 +717,7 @@ export default {
     },
   },
   32: {
-    title: 'Two slopes at one point of a surface',
+    title: 'Two slopes at one point of a surface', orbit: [-20, 40],
     beats: [
       { say: 'A surface has a height $f(x, y)$ over each point of the floor. How steep is it here? That depends which way you walk.' },
       { say: 'So choose one way. Hold $y$ still and move only $x$. That cuts the surface along a curve.' },
@@ -727,14 +728,15 @@ export default {
     ],
     controls: [slider('x', '$x$', -1.4, 1.4, 0.02, 0.4), slider('y', '$y$', -1.4, 1.4, 0.02, -0.7)],
     draw(g, at, v) {
-      const end = at(5), F = (x, y) => 1.15 + 0.5 * Math.sin(1.4 * x) - 0.22 * y * y + 0.2 * x * y, a = mix(-0.3, v.x, end), b = mix(-0.5, v.y, end), fx = 0.7 * Math.cos(1.4 * a) + 0.2 * b, fy = -0.44 * b + 0.2 * a, z = F(a, b), P = (x, y, h) => see([x, y, h], 32, 0.42), S = (x, y) => P(x, y, F(x, y)), Z = 1.5, cutx = at(1), cuty = at(3);
-      g.panel([6, 6, 388, 236], [-2.45, 2.45, -0.98, 2.7], () => {
-        g.poly([P(-Z, -Z, 0), P(Z, -Z, 0), P(Z, Z, 0), P(-Z, Z, 0)], { c: 'soft', w: 1, fill: 0.05 }); const m = 12, o = mix(0.8, 0.45, cutx); for (let i = 0; i <= m; i++) { const t = -Z + (2 * Z * i) / m, go = during(at(0), (0.6 * i) / m, 0.4 + (0.6 * i) / m); g.line(range(31, (k) => S(-Z + (2 * Z * k) / 30, t)), { c: 'blue', w: 1.2, o, upto: go }); g.line(range(31, (k) => S(t, -Z + (2 * Z * k) / 30)), { c: 'blue', w: 1.2, o, upto: go }); }
-        g.line([P(a, b, 0), P(a, b, z)], { c: 'soft', w: 1.5, dash: true }); g.dot(P(a, b, 0), { c: 'soft', r: 3 });
-        const wall = (f, c, o1) => { const top = range(41, (k) => f(-Z + (2 * Z * k) / 40)); g.poly([...top.map(([x, y]) => S(x, y)), ...top.reverse().map(([x, y]) => P(x, y, 0))], { c, w: 0, fill: 0.22, o: o1 }); g.line(top.map(([x, y]) => S(x, y)), { c, w: 4, o: o1 }); };
-        wall((t) => [t, b], 'yellow', cutx * (1 - 0.35 * end)); wall((t) => [a, t], 'pink', cuty * (1 - 0.35 * end));
-        const q = 0.62; g.poly([[-q, -q], [q, -q], [q, q], [-q, q]].map(([h, k]) => P(a + h, b + k, z + fx * h + fy * k)), { c: 'green', w: 2, fill: 0.4, o: at(4) }); g.line([P(a - 0.8, b, z - 0.8 * fx), P(a + 0.8, b, z + 0.8 * fx)], { c: 'ink', w: 3, o: at(2) }); g.line([P(a, b - 0.8, z - 0.8 * fy), P(a, b + 0.8, z + 0.8 * fy)], { c: 'ink', w: 3, o: during(at(3), 0.4, 1) }); g.dot(P(a, b, z), { c: 'ink', r: 6 });
-        g.tex('x', P(Z + 0.18, -Z, 0), { size: 15, c: 'yellow', o: cutx }); g.tex('y', P(-Z, Z + 0.2, 0), { size: 15, c: 'pink', o: cuty });
+      const end = at(5), F = (x, y) => 1.15 + 0.5 * Math.sin(1.4 * x) - 0.22 * y * y + 0.2 * x * y, a = mix(-0.3, v.x, end), b = mix(-0.5, v.y, end), fx = 0.7 * Math.cos(1.4 * a) + 0.2 * b, fy = -0.44 * b + 0.2 * a, z = F(a, b), P = (x, y, h) => [x, y, h], S = (x, y) => P(x, y, F(x, y)), G = space(g, 32, 0.42, v, { about: [0, 0, 0.8] }), Z = 1.5, cutx = at(1), cuty = at(3);
+      g.panel([6, 6, 388, 236], [-2.6, 2.6, -1.3, 2.6], () => {
+        G.poly([P(-Z, -Z, 0), P(Z, -Z, 0), P(Z, Z, 0), P(-Z, Z, 0)], { c: 'soft', w: 1, fill: 0.12 }); const whole = at(4), hx = cutx * (1 - cuty) * (1 - whole), hy = cuty * (1 - whole), grid = (c) => { const k = clamp(Math.round((16 * (c + Z)) / Z), 1, 31) / 32; return (t) => (t <= k ? -Z + ((c + Z) * t) / k : c + ((Z - c) * (t - k)) / (1 - k)); }, gx = grid(a), gy = grid(b);
+        G.surface((s, t) => S(gx(s), gy(t)), { nu: 32, nv: 32, squares: 4, lo: 0.25, o: (s, t) => at(0) * (1 - 0.5 * whole) * (1 - 0.86 * Math.max(gy(t) < b ? hx : 0, gx(s) < a ? hy : 0)) });
+        G.line([P(a, b, 0), P(a, b, z)], { c: 'soft', w: 1.5, dash: true }); G.dot(P(a, b, 0), { c: 'soft', r: 3 });
+        const wall = (f, c, o1, fill) => { const top = range(41, (k) => f(-Z + (2 * Z * k) / 40)); if (fill > 0.005) for (let i = 0; i < 40; i++) { const [p, q] = [top[i], top[i + 1]]; G.poly([P(...p, 0), P(...q, 0), S(...q), S(...p)], { c, w: 0, fill, o: o1 }); } G.line(top.map(([x, y]) => S(x, y)), { c, w: 4, o: o1, lift: 0.14 }); };
+        wall((t) => [t, b], 'yellow', cutx, 0.3 * (1 - cuty)); wall((t) => [a, t], 'pink', cuty, 0.3 * (1 - whole));
+        const q = 0.62; G.poly([[-q, -q], [q, -q], [q, q], [-q, q]].map(([h, k]) => P(a + h, b + k, z + fx * h + fy * k)), { c: 'green', w: 2, fill: 0.55, o: whole }); G.line([P(a - 0.8, b, z - 0.8 * fx), P(a + 0.8, b, z + 0.8 * fx)], { c: 'ink', w: 3, o: at(2), lift: 0.2 }); G.line([P(a, b - 0.8, z - 0.8 * fy), P(a, b + 0.8, z + 0.8 * fy)], { c: 'ink', w: 3, o: during(at(3), 0.4, 1), lift: 0.2 }); G.dot(P(a, b, z), { c: 'ink', r: 6, lift: 0.3 });
+        G.tex('x', P(Z + 0.18, -Z, 0), { size: 15, c: 'yellow', o: cutx }); G.tex('y', P(-Z, Z + 0.2, 0), { size: 15, c: 'pink', o: cuty }); G.done();
       }, false);
       math(g, `\\frac{\\partial f}{\\partial x} = ${n2(fx)}`, 24, 268, { c: 'yellow', o: at(2) }); math(g, `\\frac{\\partial f}{\\partial y} = ${n2(fy)}`, 376, 268, { align: 'right', c: 'pink', o: at(3) });
     },

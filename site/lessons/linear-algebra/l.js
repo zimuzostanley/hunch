@@ -81,7 +81,7 @@ export default {
     },
   },
   14.4: {
-    title: 'Grow a few arrows into a basis', view: [-2.6, 2.6, -1.3, 2.6],
+    title: 'Grow a few arrows into a basis', orbit: [-20, 40], view: [-2.6, 2.6, -1.3, 2.6],
     beats: [
       { say: 'Here is one arrow, $\\vec u = (1, 1, 0)$. It is independent, but it isn’t a basis of space. Which arrows should join it?', move: 3 },
       { say: 'Write a basis you know behind it: $\\vec u, \\vec e_1, \\vec e_2, \\vec e_3$. Together they surely span everything. There are only too many.', move: 4 },
@@ -93,10 +93,10 @@ export default {
     ],
     controls: [slider('h', 'height of $\\vec u$', -0.8, 1.2, 0.1, 0.8)],
     draw(g, at, v) {
-      const k = last(at, 7), end = at(6), h = Math.round(mix(0, v.h, end) * 100) / 100, S = space(g, -28 + 20 * during(at(4), 0, 1)), u = [1.4, 1.4, 1.4 * h], e = [[1.5, 0, 0], [0, 1.5, 0], [0, 0, 1.7]], flat = Math.abs(h) < 0.01, drop = k < 6 ? 1 : flat ? 1 : 2;
-      S.floor(2, 0.25); if (k >= 2) S.sheet(u, e[0], { k: 0.95 * at(2), c: 'blue', fill: 0.16 });
+      const k = last(at, 7), end = at(6), h = Math.round(mix(0, v.h, end) * 100) / 100, S = space(g, -28 + 20 * during(at(4), 0, 1), 0.38, v, { about: [0.4, 0.4, 0.4] }), u = [1.4, 1.4, 1.4 * h], e = [[1.5, 0, 0], [0, 1.5, 0], [0, 0, 1.7]], flat = Math.abs(h) < 0.01, drop = k < 6 ? 1 : flat ? 1 : 2;
+      S.floor(2, 0.25); if (k >= 2) S.sheet(u, e[0], { k: 0.8 * at(2), c: 'blue', fill: 0.26 });
       S.arrow([0, 0, 0], u, { c: 'yellow', w: 4, upto: at(0) }); S.tex('\\vec u', [u[0] * 1.12, u[1] * 1.12, u[2] * 1.12 + (h < -0.05 ? -0.22 : 0.1)], { c: 'yellow', o: during(at(0), 0.6, 1) });
-      e.forEach((q, i) => { const out = i === drop ? (i === 1 && k < 6 ? at(3) : k >= 6 ? 1 : 0) : 0, kept = i === 0 ? at(2) : i === 2 ? at(4) : k >= 6 ? 1 : 0, o = at(1) * (1 - 0.75 * out); S.arrow([0, 0, 0], q, { c: out > 0.5 ? 'red' : kept > 0.5 ? 'green' : 'soft', w: 3.5, upto: k === 1 ? at(1) : 1, o }); S.tex(`\\vec e_${i + 1}`, i ? by3(1.2, q) : [1.8, 0, -0.1], { c: out > 0.5 ? 'red' : kept > 0.5 ? 'green' : 'ink', o: Math.max(o, out ? 0.5 : 0), size: 15 }); });
+      e.forEach((q, i) => { const out = i === drop ? (i === 1 && k < 6 ? at(3) : k >= 6 ? 1 : 0) : 0, kept = i === 0 ? at(2) : i === 2 ? at(4) : k >= 6 ? 1 : 0, o = at(1) * (1 - 0.75 * out); S.arrow([0, 0, 0], q, { c: out > 0.5 ? 'red' : kept > 0.5 ? 'green' : 'soft', w: 3.5, upto: k === 1 ? at(1) : 1, o }); S.tex(`\\vec e_${i + 1}`, i ? by3(1.2, q) : [1.8, 0, -0.1], { c: out > 0.5 ? 'red' : kept > 0.5 ? 'green' : 'ink', o: Math.max(o, out ? 0.5 : 0), size: 15 }); }); S.done();
       const T = [[1, 1, 0, 0], [1, 0, 1, 0], [n1(h), 0, 0, 1]]; if (k >= 5) { sheet(g, T, 14, 14, { w: 30, t: 22, size: 13, o: at(5), bar: 1, each: (i, j) => ({ fill: j === 0 ? 'yellow' : j - 1 === drop ? undefined : 'green', c: j - 1 === drop ? 'red' : 'ink' }) }); }
       if (k === 6) words(g, `dropped: e${drop + 1}`, 14, 98, { c: 'red', o: end });
     },

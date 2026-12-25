@@ -19,7 +19,7 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 
 export default {
   21.3: {
-    title: 'The determinant of a box in space', view: [-1.9, 3.1, -1.05, 2.7],
+    title: 'The determinant of a box in space', orbit: true, view: [-1.9, 3.1, -1.05, 2.7],
     beats: [
       { say: 'Three arrows, the columns of a 3 by 3 matrix, are the edges of a slanted box. The determinant is its volume. How do we find it?' },
       { say: 'Volume is base times height. So slide the top along the base: the box leans less, but base and height stay as they are.', move: 5 },
@@ -29,16 +29,16 @@ export default {
       { say: 'Push it through to the other side and the volume counts as negative: the three arrows are now a left hand instead of a right one.', move: 4 },
       { say: 'Lean the third arrow any way you like. Only its height changes the volume.' },
     ],
-    controls: [slider('l', 'lean', -1, 1, 0.05, 0.6, n2), slider('h', 'height', -0.8, 1.6, 0.05, 1, n2), slider('t', 'view', 0, 80, 1, 25, deg)],
+    controls: [slider('l', 'lean', -1, 1, 0.05, 0.6, n2), slider('h', 'height', -0.8, 1.6, 0.05, 1, n2)],
     draw(g, at, v) {
-      const end = at(6), G = space(g, mix(36 + 8 * at(2), v.t, end), 0.34), fl = at(4) * (1 - end), dn = at(5) * (1 - end), h = mix(mix(mix(1.5, 0, fl), -0.7, dn), v.h, end), s = 1 - at(1), a = [1.5, 0, 0], b = [mix(0.6 * (1 - at(3)), 0, 0), 1.2, 0], c = mix([0.55 * s, 0.35 * s, h], [v.l, 0.3 * v.l, v.h], end), vol = det3(a, b, c);
+      const end = at(6), G = space(g, 36 + 8 * at(2) - 14 * at(6), 0.34, v, { about: [0.9, 0.6, 0.6] }), fl = at(4) * (1 - end), dn = at(5) * (1 - end), h = mix(mix(mix(1.5, 0, fl), -0.7, dn), v.h, end), s = 1 - at(1), a = [1.5, 0, 0], b = [mix(0.6 * (1 - at(3)), 0, 0), 1.2, 0], c = mix([0.55 * s, 0.35 * s, h], [v.l, 0.3 * v.l, v.h], end), vol = det3(a, b, c);
       if (end < 1) { const b0 = [0.6, 1.2, 0], c0 = [0.55, 0.35, 1.5]; G.box(a, b0, c0, { c: 'soft', fill: 0.02, w: 1, o: 0.5 * Math.min(1, 3 * at(1)) * (1 - at(4)) }); }
-      G.box(a, b, c, { c: vol < -0.01 ? 'red' : 'yellow', o: at(0) }); G.line([c, [c[0], c[1], 0]], { c: 'ink', dash: true, w: 1.5, o: 0.7 * at(1) }); G.arrow(Z, a, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, b, { c: 'pink', w: 5, upto: at(0) }); G.arrow(Z, c, { c: 'blue', w: 5, upto: at(0) });
+      G.box(a, b, c, { c: vol < -0.01 ? 'red' : 'yellow', o: at(0) }); G.line([c, [c[0], c[1], 0]], { c: 'ink', dash: true, w: 1.5, o: 0.7 * at(1) }); G.arrow(Z, a, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, b, { c: 'pink', w: 5, upto: at(0) }); G.arrow(Z, c, { c: 'blue', w: 5, upto: at(0) }); G.done();
       note(g, `\\det = {${z2(vol)}}`, 14, 24, 100, { c: vol < -0.01 ? 'red' : 'yellow', o: at(0) }); note(g, '1.5 \\times 1.2 \\times 1.5', 386, 24, 130, { align: 'right', o: during2(at, 3, 4) });
     },
   },
   22.2: {
-    title: 'Where cofactors and their signs come from', view: [0, 400, 300, 0], stretch: true,
+    title: 'Where cofactors and their signs come from', orbit: true, view: [0, 400, 300, 0], stretch: true,
     beats: [
       { say: 'The first column of a 3 by 3 matrix is a walk: some along the first axis, some along the second, some along the third.', move: 5 },
       { say: 'A determinant splits when one column is a sum. So the box is the sum of three boxes, each with one edge along an axis.' },
@@ -48,12 +48,12 @@ export default {
       { say: 'The third needs two swaps: plus again. So the signs alternate like a chessboard, $(-1)^{i+j}$, and each signed small determinant is a cofactor.', move: 4 },
       { say: 'Step through the three boxes. Their signed volumes add up to the determinant.' },
     ],
-    controls: [slider('k', 'which box', 1, 3, 1, 2), slider('t', 'view', 0, 80, 1, 40, deg)],
+    controls: [slider('k', 'which box', 1, 3, 1, 2)],
     draw(g, at, v) {
       const end = at(6), u = [1.4, 0.8, 0.9], a = [0.4, 1.2, 0.3], b = [0.3, 0.4, 1.1], k = end > 0.5 ? v.k - 1 : at(5) > 0 ? 2 : at(4) > 0 ? 1 : 0, split = at(1) > 0, s = end > 0 ? 1 : k === 2 ? during(at(5), 0.2, 1) : k === 1 ? during(at(4), 0.2, 1) : at(2), E = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? u[i] : 0))), slide = (p) => p.map((x, i) => (i === k ? x * (1 - s) : x)), M = (i) => { const r = [0, 1, 2].filter((x) => x !== i); return a[r[0]] * b[r[1]] - a[r[1]] * b[r[0]]; }, sg = [1, -1, 1];
-      g.panel([150, 0, 250, 262], [-1.5, 2.5, -0.6, 3.55], () => { const G = space(g, mix(24, v.t, end), 0.36), c = ['x', 'y', 'z']; [[1.9, 0, 0], [0, 1.9, 0], [0, 0, 1.9]].forEach((p, i) => { G.line([Z, p], { c: 'soft', w: 1, o: 0.6 }); void c[i]; });
+      g.panel([150, 0, 250, 262], [-1.5, 2.5, -0.6, 3.55], () => { const G = space(g, 24 + 16 * at(6), 0.36, v, { about: [0.6, 0.6, 0.7] }); [[1.9, 0, 0], [0, 1.9, 0], [0, 0, 1.9]].forEach((p) => { G.line([Z, p], { c: 'soft', w: 1, o: 0.6 }); });
         if (!split) { G.box(u, a, b, { o: 0.7 }); let p = Z; E.forEach((e, i) => { const q = add3(p, by3(during(at(0), i / 3, (i + 1) / 3), e)); G.arrow(p, q, { c: 'green', w: 3 }); p = q; }); G.arrow(Z, u, { c: 'green', w: 5 }); G.arrow(Z, a, { c: 'pink', w: 4 }); G.arrow(Z, b, { c: 'blue', w: 4 }); }
-        else { G.box(u, a, b, { o: 0.25 * (1 - at(1)), c: 'soft' }); G.box(E[k], slide(a), slide(b), { c: sg[k] > 0 ? 'yellow' : 'red', o: at(1) }); if (s > 0.98) G.poly([Z, slide(a), add3(slide(a), slide(b)), slide(b)], { c: 'ink', fill: 0.25, w: 1, o: Math.max(at(3), 0) }); G.arrow(Z, E[k], { c: 'green', w: 5 }); G.arrow(Z, slide(a), { c: 'pink', w: 4 }); G.arrow(Z, slide(b), { c: 'blue', w: 4 }); } }, false);
+        else { G.box(u, a, b, { o: 0.25 * (1 - at(1)), c: 'soft' }); G.box(E[k], slide(a), slide(b), { c: sg[k] > 0 ? 'yellow' : 'red', o: at(1) }); if (s > 0.98) G.poly([Z, slide(a), add3(slide(a), slide(b)), slide(b)], { c: 'ink', fill: 0.25, w: 1, o: Math.max(at(3), 0) }); G.arrow(Z, E[k], { c: 'green', w: 5 }); G.arrow(Z, slide(a), { c: 'pink', w: 4 }); G.arrow(Z, slide(b), { c: 'blue', w: 4 }); } G.done(); }, false);
       const cut = Math.max(at(3), 0); sheet(g, [0, 1, 2].map((i) => [u[i], a[i], b[i]]), 20, 50, { w: 38, t: 34, size: 16, each: (i, j) => ({ c: ['green', 'pink', 'blue'][j], o: split && cut > 0 ? (j === 0 ? (i === k ? 1 : 0.25) : i === k ? 1 - 0.75 * cut : 1) : split && j === 0 && i !== k ? 0.3 : 1, fill: cut > 0 && j > 0 && i !== k ? 'yellow' : null, deep: 0.22 * cut }) });
       words(g, ['no swap: plus', 'one swap: minus', 'two swaps: plus'][k], 20, 176, { c: sg[k] > 0 ? 'yellow' : 'red', o: k ? s : 0 }); note(g, `${sg[k] < 0 ? '-' : ''}${u[k]} \\times {${n2(M(k))}} = {${n2(sg[k] * u[k] * M(k))}}`, 16, 206, 138, { size: 13.5, o: cut });
       note(g, `\\det = ${[0, 1, 2].map((i) => `${i ? (sg[i] * M(i) < 0 ? '- ' : '+ ') : ''}${n2(Math.abs(u[i] * M(i)))}`).join(' ')} = {${n2(det3(u, a, b))}}`, 20, 280, 340, { c: 'yellow', o: at(5) });

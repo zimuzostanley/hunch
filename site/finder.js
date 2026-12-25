@@ -25,7 +25,7 @@ export function finder({ main, subjects, state }) {
   const lens = h('button', { type: 'button', 'aria-label': 'Search', title: 'Search ( / )', 'aria-expanded': 'false', onclick: () => begin(true) }, icon('search'));
   const input = h('input', { type: 'search', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false, maxLength: 80, placeholder: 'Search skills and lessons', role: 'combobox', 'aria-label': 'Search skills and lessons', 'aria-controls': 'found', 'aria-expanded': 'false', 'aria-autocomplete': 'list', oninput: () => { query = input.value; shown = FIRST; active = 0; clearTimeout(writing); writing = setTimeout(remember, 300); draw(); main.scrollTop = 0; } });
   const cross = h('button', { type: 'button', 'aria-label': 'Close search', onclick: () => close(true) }, icon('close'));
-  const glass = icon('search'), form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, glass, input, cross), title = h('h1', null, 'Pick anything');
+  const glass = icon('search'), form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, glass, input, cross), title = h('h1', null, 'Skills');
   const box = h('div', { class: 'find' }, title, lens, form), status = h('div', { class: 'quiet', role: 'status' }), list = h('div'), page = h('div', { class: 'sheet' }, box, status, list);
   form.inert = true;
   for (const e of ['pointerenter', 'focus', 'touchstart']) lens.addEventListener(e, () => fetchIndex(), { passive: true });
@@ -53,7 +53,7 @@ export function finder({ main, subjects, state }) {
     const at = glass.getBoundingClientRect(), slide = from.left + (from.width - at.width) / 2 - at.left;
     moved = glass.animate([{ transform: `translateX(${slide}px)` }, { transform: 'none' }], OPENING).finished.catch(() => {});
     form.animate([{ clipPath: `inset(-4px -20px -4px ${slide}px)` }, { clipPath: 'inset(-4px -20px -4px 0)' }], OPENING);
-    title.animate([{ opacity: 1, clipPath: 'inset(0 0 0 0)' }, { opacity: 1, clipPath: `inset(0 ${wide}px 0 0)` }], OPENING);
+    title.animate([{ opacity: 1, clipPath: `inset(0 ${wide - slide}px 0 0)` }, { opacity: 1, clipPath: `inset(0 ${wide}px 0 0)` }], OPENING);
     input.animate([{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1 }], { duration: OPENING.duration });
   }
   function close(back) {

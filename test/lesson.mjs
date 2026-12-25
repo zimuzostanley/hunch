@@ -2,7 +2,7 @@
 import katex from 'katex'; import { readdirSync } from 'node:fs';
 globalThis.katex = katex; globalThis.document ??= {};
 const { painter, W, H, ease, clamp } = await import('../site/lessons/stage.js');
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../site/lessons/', import.meta.url)).filter((f) => f.endsWith('.js') && !['stage.js', 'index.js'].includes(f)).map((f) => f.slice(0, -3)); let failed = 0;
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../site/lessons/', import.meta.url)).filter((f) => f.endsWith('.js') && !['stage.js', 'space.js', 'index.js'].includes(f)).map((f) => f.slice(0, -3)); let failed = 0;
 const texOk = (s) => { try { katex.renderToString(s, { throwOnError: true, strict: 'error' }); return null; } catch (e) { return e.message.slice(0, 110); } };
 const wide = (s, size) => s.replace(/\\(frac|dfrac|tfrac)\{([^{}]*)\}\{([^{}]*)\}/g, (_, _f, a, b) => (a.length > b.length ? a : b)).replace(/\\begin\{.*?\}|\\end\{.*?\}/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}^_\\& ]/g, '').length * size * 0.5;
 for (const id of ids) {

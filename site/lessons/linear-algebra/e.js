@@ -51,7 +51,7 @@ export default {
     },
   },
   3.1: {
-    title: 'How many arrows fill space?', view: [-2.7, 2.7, -1.7, 2.35],
+    title: 'How many arrows fill space?', orbit: true, view: [-2.7, 2.7, -1.7, 2.35],
     beats: [
       { say: 'Now three dimensions. All the multiples of one arrow make a line through the origin.' },
       { say: 'Add amounts of a second arrow and the line sweeps out a sheet: a plane through the origin.', move: 4 },
@@ -59,14 +59,14 @@ export default {
       { say: 'A third arrow that lies in the sheet brings nothing new. Whatever it reaches, the first two reached already.', move: 4 },
       { say: 'Lift it out of the sheet. Every multiple of it carries a copy of the sheet to a new height, and the copies fill space.', move: 5 },
       { say: 'In numbers: three equations need three pivots, and each column of a matrix can give only one. Two columns can’t do it.' },
-      { say: 'Lift the blue arrow and turn the view. How little lift is enough to reach everything?' },
+      { say: 'Lift the blue arrow and turn the picture. How little lift is enough to reach everything?' },
     ],
-    controls: [slider('z', 'lift', -1, 1.4, 0.05, 0.4, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('z', 'lift', -1, 1.4, 0.05, 0.4, n2)],
     draw(g, at, v) {
-      const end = at(6), look = at(2) * (1 - at(3)), T = mix(25 + 20 * at(1) + 10 * at(4), v.t, end), G = space(g, T, 0.4 - 0.39 * look), a = [1.2, 0.2, 0], b = [-0.2, 1.2, 0], z = mix(1.1 * at(4), v.z, end), c = [0.75, 0.75, z], full = Math.abs(z) > 0.001;
-      if (full) for (const k of [-1, 1]) { const s = Math.max(at(4), end); G.sheet(a, b, { p: by3(k * s, c), k: 1.1, c: 'yellow', o: 0.55 * s, fill: 0.08, lines: 0.2 }); }
-      G.line([by3(-1.8 * at(0), a), by3(1.8 * at(0), a)], { c: 'green', w: 1.5, o: 0.7 }); const s1 = at(1); if (s1 > 0) { const q = (i, j) => add3(by3(i, a), by3(j * s1, b)); G.poly([q(-1.4, -1.4), q(1.4, -1.4), q(1.4, 1.4), q(-1.4, 1.4)], { c: 'yellow', fill: 0.16, w: 1.2 }); for (const i of [-1, -0.5, 0, 0.5, 1]) G.line([q(-1.4, i * 1.4), q(1.4, i * 1.4)], { c: 'yellow', w: 1, o: 0.4 }); }
-      G.arrow([0, 0, 0], a, { c: 'green', w: 5, upto: at(0) }); G.arrow([0, 0, 0], b, { c: 'pink', w: 5, upto: s1 }); G.arrow([0, 0, 0], c, { c: 'blue', w: 5, upto: at(3) }); G.dot([0, 0, 0], { r: 4 });
+      const end = at(6), look = at(2) * (1 - at(3)), T = 25 + 20 * at(1) + 10 * at(4), G = space(g, T, 0.4 - 0.39 * look, v), a = [1.2, 0.2, 0], b = [-0.2, 1.2, 0], z = mix(1.1 * at(4), v.z, end), c = [0.75, 0.75, z], full = Math.abs(z) > 0.001;
+      if (full) for (const k of [-1, 1]) { const s = Math.max(at(4), end); G.sheet(a, b, { p: by3(k * s, c), k: 1.1, c: 'yellow', o: 0.6 * s, fill: 0.14, lines: 0.25 }); }
+      G.line([by3(-1.8 * at(0), a), by3(1.8 * at(0), a)], { c: 'green', w: 1.5, o: 0.7 }); const s1 = at(1); if (s1 > 0) { const q = (i, j) => add3(by3(i, a), by3(j * s1, b)); G.poly([q(-1.4, -1.4), q(1.4, -1.4), q(1.4, 1.4), q(-1.4, 1.4)], { c: 'yellow', fill: 0.24, w: 1.2 }); for (const i of [-1, -0.5, 0, 0.5, 1]) G.line([q(-1.4, i * 1.4), q(1.4, i * 1.4)], { c: 'yellow', w: 1, o: 0.4 }); }
+      G.arrow([0, 0, 0], a, { c: 'green', w: 5, upto: at(0) }); G.arrow([0, 0, 0], b, { c: 'pink', w: 5, upto: s1 }); G.arrow([0, 0, 0], c, { c: 'blue', w: 5, upto: at(3) }); G.dot([0, 0, 0], { r: 4 }); G.done();
       const what = at(1) < 0.5 ? 'a line' : !full || at(4) < 0.4 && end < 0.5 ? 'a plane' : 'all of space'; words(g, `reach: ${what}`, 14, 22, { c: 'yellow', o: at(0) });
       const pv = at(5) * (1 - end); if (pv > 0) { sheet(g, [['■', '*'], ['0', '■'], ['0', '0']], 316, 196, { w: 30, t: 26, o: pv, each: (i, j) => (i === j ? { c: 'yellow' } : i === 2 ? { fill: 'red' } : {}) }); }
     },
@@ -136,7 +136,7 @@ export default {
     },
   },
   6.2: {
-    title: 'Three planes and how they miss each other', view: [-2.7, 2.7, -1.95, 2.1],
+    title: 'Three planes and how they miss each other', orbit: true, view: [-2.7, 2.7, -1.95, 2.1],
     beats: [
       { say: 'One equation in $x, y, z$ is a plane. Two planes that are not parallel meet along a line, drawn in yellow.' },
       { say: 'A third plane cuts that line in one place. That point satisfies all three equations: exactly one solution.', move: 4 },
@@ -146,14 +146,14 @@ export default {
       { say: 'The left side is still a mix of the others, the right side no longer is. Elimination would show $0 = 5$: no solution.' },
       { say: 'Tilt and slide the third plane. Find all three cases. Which one is left when you choose at random?' },
     ],
-    controls: [slider('t', 'tilt', 0, 90, 1, 40, deg), slider('s', 'slide', -1, 1, 0.05, 0.4, n2), slider('w', 'view', 0, 60, 1, 22, deg)],
+    controls: [slider('t', 'tilt', 0, 90, 1, 40, deg), slider('s', 'slide', -1, 1, 0.05, 0.4, n2)],
     draw(g, at, v) {
-      const end = at(6), tilt = mix(90 * (1 - at(2)), v.t, end), s = mix(0.75 * at(4), v.s, end), T = mix(18 + 10 * at(2), v.w, end), G = space(g, T, 0.42), ph = (tilt * Math.PI) / 180, r2 = Math.SQRT1_2;
+      const end = at(6), tilt = mix(90 * (1 - at(2)), v.t, end), s = mix(0.75 * at(4), v.s, end), T = 18 + 10 * at(2), G = space(g, T, 0.42, v), ph = (tilt * Math.PI) / 180, r2 = Math.SQRT1_2;
       const n0 = [r2, r2, 0], along = [r2, -r2, 0], n = [n0[0] * Math.cos(ph), n0[1] * Math.cos(ph), Math.sin(ph)], up = [-n0[0] * Math.sin(ph), -n0[1] * Math.sin(ph), Math.cos(ph)], z = [0, 0, 1], flat = tilt < 0.6, p3 = by3(s, n);
-      G.sheet([1.25, 0, 0], z, { k: 1, c: 'blue', o: at(0), fill: 0.13 }); G.sheet([0, 1.25, 0], z, { k: 1, c: 'green', o: at(0), fill: 0.13 }); const o3 = at(1); G.sheet(by3(1.35, along), by3(1.05, up), { p: p3, k: 1, c: 'pink', o: o3, fill: 0.18 });
+      G.sheet([1.25, 0, 0], z, { k: 1, c: 'blue', o: at(0), fill: 0.34 }); G.sheet([0, 1.25, 0], z, { k: 1, c: 'green', o: at(0), fill: 0.34 }); const o3 = at(1); G.sheet(by3(1.35, along), by3(1.05, up), { p: p3, k: 1, c: 'pink', o: o3, fill: 0.38 });
       G.line([[0, 0, -1.25], [0, 0, 1.25]], { c: 'yellow', w: 4, upto: at(0) });
       const par = flat && Math.abs(s) > 0.001; if (par) { const d = (s / r2); G.line([[d, 0, -1], [d, 0, 1]], { c: 'yellow', w: 3, dash: true, o: o3 }); G.line([[0, d, -1], [0, d, 1]], { c: 'yellow', w: 3, dash: true, o: o3 }); }
-      if (!flat) { const h = s / Math.sin(ph); if (Math.abs(h) < 1.3) G.dot([0, 0, h], { c: 'ink', r: 7, o: o3 }); }
+      if (!flat) { const h = s / Math.sin(ph); if (Math.abs(h) < 1.3) G.dot([0, 0, h], { c: 'ink', r: 7, o: o3 }); } G.done();
       const say = flat ? (par ? 'no solution' : 'a line of solutions') : 'one solution'; words(g, say, 386, 22, { align: 'right', c: flat ? (par ? 'red' : 'yellow') : 'ink', o: at(1) }); note(g, par ? '0 = 5' : '0 = 0', 386, 46, 70, { align: 'right', c: par ? 'red' : 'yellow', o: flat && (at(3) > 0) ? Math.max(at(3) * (1 - at(4)), at(5), 0) * (1 - end) : 0 });
     },
   },

@@ -1,4 +1,4 @@
-// Shared by the calculus lessons: number formats, captions in stage pixels, a model curve, an ODE path and a 3D view.
+// Shared by the calculus lessons: number formats, captions in stage pixels, a model curve and an ODE path.
 import { clamp, during, mix } from '../stage.js';
 export { clamp, during, mix };
 
@@ -12,5 +12,3 @@ export const math = (g, s, x, y, o = {}) => { hud(g); g.tex(s, [x, y], { align: 
 export const word = (g, s, x, y, o = {}) => { hud(g); g.text(s, [x, y], { align: 'left', ...o }); };
 /** Four-step path of a differential equation, as a list of points [t, ...y]. */
 export const path = (F, y, h, n) => { const out = [[0, ...y]], go = (k, c) => y.map((v, i) => v + c * k[i]); for (let i = 0; i < n; i++) { const t = i * h, a = F(t, y), b = F(t + h / 2, go(a, h / 2)), c = F(t + h / 2, go(b, h / 2)), d = F(t + h, go(c, h)); y = y.map((v, j) => v + (h / 6) * (a[j] + 2 * b[j] + 2 * c[j] + d[j])); out.push([t + h, ...y]); } return out; };
-/** A point of space seen from the side: x to the right, y going back, z up, turned by t degrees. */
-export const see = ([x, y, z], t = 25, tilt = 0.4) => { const c = Math.cos(t * RAD), s = Math.sin(t * RAD); return [c * x - s * y, z * Math.sqrt(1 - tilt * tilt) + (s * x + c * y) * tilt]; };

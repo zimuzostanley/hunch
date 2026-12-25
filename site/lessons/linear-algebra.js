@@ -1,5 +1,6 @@
 // Lessons for the linear algebra book. Helpers are in linear-algebra/lib.js; the second pass is in linear-algebra/a.js to d.js, the third in e.js onwards.
-import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './linear-algebra/lib.js';
+import { space } from './space.js';
+import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, seeded, slider, sub, through } from './linear-algebra/lib.js';
 import a from './linear-algebra/a.js'; import b from './linear-algebra/b.js'; import c from './linear-algebra/c.js'; import d from './linear-algebra/d.js'; import e from './linear-algebra/e.js'; import f from './linear-algebra/f.js'; import g from './linear-algebra/g.js'; import h from './linear-algebra/h.js'; import i from './linear-algebra/i.js'; import j from './linear-algebra/j.js'; import k from './linear-algebra/k.js'; import l from './linear-algebra/l.js'; import m from './linear-algebra/m.js'; import n from './linear-algebra/n.js'; import o from './linear-algebra/o.js';
 
 
@@ -183,7 +184,7 @@ export default {
     },
   },
   9: {
-    title: 'Why elimination costs a third of a cube', view: [-8.8, 9.2, -4.9, 8.6],
+    title: 'Why elimination costs a third of a cube', view: [-7.6, 10.4, -4.9, 8.6],
     beats: [
       { say: 'Solving with a big matrix is mostly multiplying. Lay the matrix flat: clearing the first column updates the whole square.' },
       { say: 'Clearing the next column updates a square one smaller. Then smaller again, down to a single entry.', move: 4.5 },
@@ -193,14 +194,13 @@ export default {
       { say: 'That’s why you factor once and reuse it. The pyramid is paid for once, the thin layer each time.' },
       { say: 'Make the matrix bigger and watch the pyramid outgrow the layer.' },
     ],
-    controls: [slider('n', '$n$', 2, 12, 1, 9)],
+    controls: [slider('n', '$n$', 2, 12, 1, 9)], orbit: [-20, 60],
     draw(g, at, v) {
-      const n = Math.round(mix(6, v.n, at(6))), s = 6 / n, T = 38, P = (x, y, z) => see([x - 3, y - 3, z], T, 0.42), stack = at(2), slab = at(4), fade = 1 - 0.6 * slab * (1 - at(5));
-      const box = (x, y, z, w, d, t, c, o) => { if (o <= 0) return; const q = (a, b, e) => P(x + a * w, y + b * d, z + e * t); if (t > 0.01) { g.poly([q(0, 0, 0), q(1, 0, 0), q(1, 0, 1), q(0, 0, 1)], { c, fill: 0.32, o, w: 1 }); g.poly([q(0, 0, 0), q(0, 1, 0), q(0, 1, 1), q(0, 0, 1)], { c, fill: 0.2, o, w: 1 }); } g.poly([q(0, 0, 1), q(1, 0, 1), q(1, 1, 1), q(0, 1, 1)], { c, fill: 0.6, o, w: 1 }); };
-      for (let i = 0; i <= n; i++) { g.line([P(i * s, 0, 0), P(i * s, 6, 0)], { c: 'soft', w: 1, o: 0.5 }); g.line([P(0, i * s, 0), P(6, i * s, 0)], { c: 'soft', w: 1, o: 0.5 }); }
-      const cube = at(3) * (1 - slab); for (const [a, b] of [[[0, 0], [6, 0]], [[6, 0], [6, 6]], [[6, 6], [0, 6]], [[0, 6], [0, 0]]]) { g.line([P(...a, 6), P(...b, 6)], { c: 'yellow', w: 1.5, dash: true, o: cube }); g.line([P(...a, 0), P(...a, 6)], { c: 'yellow', w: 1.5, dash: true, o: cube }); }
-      for (let k = 0; k < n; k++) { const w = 6 - k * s, on = k ? during(at(1), (k - 1) / n, k / n) : at(0); box(k * s, k * s, k * s * stack, w, w, s * stack, k % 2 ? 'blue' : 'green', on * (stack > 0.02 ? 1 : 0.55) * fade); }
-      if (slab > 0) { const drop = (x, y) => add(P(x, y, 0), [0, -2.5 * slab]); g.poly([[0, 0], [6, 0], [6, 6]].map(([x, y]) => drop(x, y)), { c: 'pink', fill: 0.55, o: slab }); g.poly([[0, 0], [0, 6], [6, 6]].map(([x, y]) => drop(x, y)), { c: 'red', fill: 0.55, o: slab }); }
+      const n = Math.round(mix(6, v.n, at(6))), s = 6 / n, T = 38, P = (x, y, z) => [x - 3, y - 3, z], stack = at(2), slab = at(4), fade = 1 - 0.6 * slab * (1 - at(5)), G = space(g, T, 0.42, v, { about: [0, 0, 1.5] });
+      for (let i = 0; i <= n; i++) { G.line([P(i * s, 0, 0), P(i * s, 6, 0)], { c: 'soft', w: 1, o: 0.5 }); G.line([P(0, i * s, 0), P(6, i * s, 0)], { c: 'soft', w: 1, o: 0.5 }); }
+      const cube = at(3) * (1 - slab); for (const [a, b] of [[[0, 0], [6, 0]], [[6, 0], [6, 6]], [[6, 6], [0, 6]], [[0, 6], [0, 0]]]) { G.line([P(...a, 6), P(...b, 6)], { c: 'yellow', w: 1.5, dash: true, o: cube }); G.line([P(...a, 0), P(...a, 6)], { c: 'yellow', w: 1.5, dash: true, o: cube }); }
+      for (let k = 0; k < n; k++) { const w = 6 - k * s, on = (k ? during(at(1), (k - 1) / n, k / n) : at(0)) * fade, c = k % 2 ? 'blue' : 'green', p = P(k * s, k * s, k * s * stack); if (stack > 0.02) G.box([w, 0, 0], [0, w, 0], [0, 0, s * stack], { p, c, o: on, solid: true, edge: 'back', w: 1 }); else G.poly([[0, 0], [w, 0], [w, w], [0, w]].map(([x, y]) => [p[0] + x, p[1] + y, 0.002 * k]), { c, o: on * 0.55, fill: 0.6 }); }
+      if (slab > 0) { const drop = (x, y) => P(x, y, -2.7 * slab); G.poly([[0, 0], [6, 0], [6, 6]].map(([x, y]) => drop(x, y)), { c: 'pink', fill: 0.55, o: slab }); G.poly([[0, 0], [0, 6], [6, 6]].map(([x, y]) => drop(x, y)), { c: 'red', fill: 0.55, o: slab }); } G.done();
       let work = 0; for (let k = 1; k <= n; k++) work += k * k;
       note(g, `n = ${n}`, 14, 22, 70, { o: at(0) }); note(g, `\\text{pyramid: } ${work}`, 388, 22, 130, { align: 'right', c: 'green', o: at(2) }); note(g, `\\tfrac13n^3 = ${Math.round((n ** 3) / 3)}`, 388, 48, 130, { align: 'right', c: 'yellow', o: at(3) }); note(g, `\\text{layer: } n^2 = ${n * n}`, 388, 74, 130, { align: 'right', c: 'pink', o: at(4) });
     },
@@ -333,7 +333,7 @@ export default {
     },
   },
   16: {
-    title: 'Counting the dimensions that survive', view: [-2.6, 2.6, -1.55, 2.35],
+    title: 'Counting the dimensions that survive', orbit: true, view: [-2.6, 2.6, -1.55, 2.35],
     beats: [
       { say: 'A 3 by 3 matrix acts on space. Its three columns are where the edges of a cube land.' },
       { say: 'If the columns point three separate ways, the image is solid. Nothing has been lost: rank 3.', move: 4 },
@@ -345,11 +345,10 @@ export default {
     ],
     controls: [slider('b', 'blue lift', 0, 1, 0.05, 0, n2), slider('p', 'pink turn', 0, 1, 0.05, 1, n2)],
     draw(g, at, v) {
-      const end = at(6), B = mix(1 - at(2), v.b, end), K = mix(1 - at(4), v.p, end), T = 25 + 40 * at(1) + 15 * at(3), a = [1.5, 0, 0], b = [1.1 * (1 - K) + 0.2 * K, 1.4 * K, 0], c = [0.45, 0.5 * K, 1.35 * B], P = (i, j, k) => see([a[0] * i + b[0] * j + c[0] * k - 0.9, b[1] * j + c[1] * k - 0.6, c[2] * k], T, tilt), tilt = 0.45 - 0.44 * Math.sin(Math.PI * at(3)), rank = B > 0.001 ? (K > 0.001 ? 3 : 2) : K > 0.001 ? 2 : 1;
-      for (let i = -2; i <= 2; i++) { const a = i * 0.8; g.line([see([a, -1.6, 0], T, tilt), see([a, 1.6, 0], T, tilt)], { c: 'soft', w: 1, o: 0.35 }); g.line([see([-1.6, a, 0], T, tilt), see([1.6, a, 0], T, tilt)], { c: 'soft', w: 1, o: 0.35 }); }
-      const face = (q, col) => g.poly(q.map((z) => P(...z)), { c: col, fill: 0.16, o: at(0), w: 1.5 }); face([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], 'yellow'); face([[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], 'yellow'); face([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], 'yellow'); face([[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], 'yellow');
-      for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) for (let k = 0; k < 3; k++) g.dot(P(i / 4, j / 4, k / 2), { c: 'ink', r: 2.5, o: 0.6 * at(0) });
-      g.arrow(P(0, 0, 0), P(1, 0, 0), { c: 'green', w: 5, upto: at(0) }); g.arrow(P(0, 0, 0), P(0, 1, 0), { c: 'pink', w: 5, upto: at(0) }); g.arrow(P(0, 0, 0), P(0, 0, 1), { c: 'blue', w: 5, upto: at(0) });
+      const end = at(6), B = mix(1 - at(2), v.b, end), K = mix(1 - at(4), v.p, end), T = 25 + 40 * at(1) + 15 * at(3), a = [1.5, 0, 0], b = [1.1 * (1 - K) + 0.2 * K, 1.4 * K, 0], c = [0.45, 0.5 * K, 1.35 * B], P = (i, j, k) => [a[0] * i + b[0] * j + c[0] * k - 0.9, b[1] * j + c[1] * k - 0.6, c[2] * k], tilt = 0.45 - 0.44 * Math.sin(Math.PI * at(3)), G = space(g, T, tilt, v, { about: [0.2, 0.2, 0.4] }), rank = B > 0.001 ? (K > 0.001 ? 3 : 2) : K > 0.001 ? 2 : 1;
+      G.floor(2, 0.35, { step: 0.8 }); G.box(a, b, c, { p: P(0, 0, 0), o: at(0), fill: 0.2 });
+      for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) for (let k = 0; k < 3; k++) G.dot(P(i / 4, j / 4, k / 2), { c: 'ink', r: 2.5, o: 0.6 * at(0) });
+      G.arrow(P(0, 0, 0), P(1, 0, 0), { c: 'green', w: 5, upto: at(0) }); G.arrow(P(0, 0, 0), P(0, 1, 0), { c: 'pink', w: 5, upto: at(0) }); G.arrow(P(0, 0, 0), P(0, 0, 1), { c: 'blue', w: 5, upto: at(0) }); G.done();
       hud(g); const o = at(1), low = (i) => i < rank; for (let i = 0; i < 3; i++) { g.rect(16 + 34 * i, 262, 30, 24, { c: low(i) ? 'yellow' : 'red', fill: low(i) ? 0.7 : 0.25, o }); }
       g.text(`rank ${rank}`, [132, 274], { align: 'left', c: 'yellow', o }); g.text(`nullity ${3 - rank}`, [200, 274], { align: 'left', c: 'red', o: at(3) }); g.tex(`${rank} + ${3 - rank} = 3`, [384, 274], { align: 'right', o: at(5) });
     },
@@ -581,7 +580,7 @@ export default {
     },
   },
   27: {
-    title: 'Bowl, trough or saddle', view: [-3.1, 3.1, -1.75, 2.9],
+    title: 'Bowl, trough or saddle', orbit: true, view: [-2.7, 2.7, -1.75, 2.3],
     beats: [
       { say: 'Draw $x^2 + 2t\\,xy + y^2$ as a height above the plane. With $t = 0$ it’s a round bowl, with its lowest point at 0.' },
       { say: 'Turn up the cross term. Along one diagonal the bowl gets shallower, though it’s still a bowl.', move: 4 },
@@ -589,15 +588,14 @@ export default {
       { say: 'Any further and it drops below 0. The bottom of the bowl is now a pass between two hills: a saddle.', move: 3 },
       { say: 'Complete the square and you can see it coming: $(x + ty)^2 + (1 - t^2)y^2$. It all hangs on the sign of $1 - t^2$.' },
       { say: 'Those two numbers, $1$ and $1 - t^2$, are the pivots. All pivots positive means a true bowl: positive definite.' },
-      { say: 'Slide $t$ and spin the view. Does the sign of $t$ matter?' },
+      { say: 'Slide $t$ and turn the picture. Does the sign of $t$ matter?' },
     ],
-    controls: [slider('t', '$t$', -1.6, 1.6, 0.05, 0.5, n2), slider('r', 'spin', 0, 90, 1, 20, (x) => `${x}°`)],
+    controls: [slider('t', '$t$', -1.6, 1.6, 0.05, 0.5, n2)],
     draw(g, at, v) {
-      const end = at(6), t = mix(0.7 * at(1) + 0.3 * at(2) + 0.6 * at(3) - 1.1 * at(5), v.t, end), spin = mix(20 + 8 * at(4), v.r, end), f = (x, y) => x * x + 2 * t * x * y + y * y, P = (x, y) => see([x, y, 0.52 * f(x, y)], spin, 0.36), n = 10, S = 1.25, grow = at(0);
-      const floor = [[-S, -S], [S, -S], [S, S], [-S, S]].map(([x, y]) => see([x * 1.25, y * 1.25, 0], spin, 0.36)); g.poly(floor, { c: 'soft', fill: 0.12, w: 1 });
-      const strand = (F) => { for (let i = 0; i < 24; i++) { const a = -S + (2 * S * i) / 24, b = a + (2 * S) / 24, [p, q] = [F(a), F(b)], h = f((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); g.line([P(...p), P(...q)], { c: h < -0.002 ? 'red' : h > 0.9 ? 'blue' : 'green', w: h < 0 ? 2.5 : 1.6, o: 0.85 * grow }); } };
-      for (let i = 0; i <= n; i++) { const a = -S + (2 * S * i) / n; strand((s) => [a, s]); strand((s) => [s, a]); }
-      const D = Array.from({ length: 41 }, (_, i) => { const a = -S + (2 * S * i) / 40; return P(a, t < 0 ? a : -a); }); g.line(D, { c: 'yellow', w: 4, o: during(at(1), 0, 0.3) }); g.dot(P(0, 0), { c: 'yellow', r: 5 });
+      const end = at(6), t = mix(0.7 * at(1) + 0.3 * at(2) + 0.6 * at(3) - 1.1 * at(5), v.t, end), f = (x, y) => x * x + 2 * t * x * y + y * y, R = 1.32, K = 0.46, P = (x, y) => [x, y, K * f(x, y)], G = space(g, 10 - 40 * at(1) - 10 * at(4) + 18 * at(6), 0.5, v, { about: [0, 0, 0.5] });
+      G.sheet([1.5, 0, 0], [0, 1.5, 0], { c: 'soft', fill: 0.22, w: 1, n: 3, lines: 0.25 });
+      G.surface((r, a) => P(R * r * Math.cos(2 * Math.PI * a), R * r * Math.sin(2 * Math.PI * a)), { nu: 18, nv: 56, squares: 4, o: at(0), paint: (r, a) => (f(r * Math.cos(2 * Math.PI * a), r * Math.sin(2 * Math.PI * a)) < 0 ? 'red' : 'blue') });
+      G.line(Array.from({ length: 41 }, (_, i) => { const a = (R * Math.SQRT1_2 * (i - 20)) / 20; const p = P(a, t < 0 ? a : -a); return [p[0], p[1], p[2] + 0.02]; }), { c: 'yellow', w: 4, o: during(at(1), 0, 0.3), lift: 0.12 }); G.dot([0, 0, 0.03], { c: 'yellow', r: 5 }); G.done();
       const k = 1 - t * t, name = Math.abs(k) < 0.004 ? 'trough' : k > 0 ? 'bowl' : 'saddle'; note(g, `t = ${n2(t)}`, 14, 24, 80, { o: at(1) }); note(g, `1 - t^2 = ${n2(k)}`, 14, 276, 122, { c: k < -0.004 ? 'red' : 'green', o: at(4) }); note(g, `\\text{${name}}`, 388, 276, 70, { align: 'right', c: 'yellow', o: 1 });
     },
   },

@@ -1,5 +1,5 @@
 // Lessons for chapters 25 to 39 added in the second pass.
-import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, see, seeded, slider, sub, through } from './lib.js';
+import { O, RAD, V, add, amounts, ap, area, by, clamp, col, dot, during, grab, grip, hud, len, mat, mix, mm, n1, n2, note, pair, ray, rot, row, seeded, slider, sub, through } from './lib.js';
 
 const I2 = [1, 0, 0, 1], plusM = (a, b, t = 1) => a.map((x, i) => x + t * b[i]);
 

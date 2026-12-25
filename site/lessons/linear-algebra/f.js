@@ -30,7 +30,7 @@ export default {
     },
   },
   11.3: {
-    title: 'Every subspace of space', view: [-2.6, 2.6, -1.75, 2.15],
+    title: 'Every subspace of space', orbit: true, view: [-2.6, 2.6, -1.75, 2.15],
     beats: [
       { say: 'Build a subspace of three-dimensional space from the inside. The smallest one is a single point, the origin.' },
       { say: 'Suppose it holds one more vector. Then it must hold every multiple too: at least a whole line through the origin.', move: 4 },
@@ -40,15 +40,15 @@ export default {
       { say: 'A plane that misses the origin isn’t on the list. Add two of its vectors and the sum lands twice as high.', move: 4 },
       { say: 'Move the plane up and down. Where is the sum back in the plane?' },
     ],
-    controls: [slider('h', 'height', -1, 0.9, 0.05, 0.6, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('h', 'height', -1, 0.9, 0.05, 0.6, n2)],
     draw(g, at, v) {
-      const end = at(6), T = mix(25 + 15 * at(2) + 25 * at(4), v.t, end), G = space(g, T, 0.42), a = [1.3, 0.1, 0], b = [0.1, 1.3, 0], c = [0.3, 0.3, 1.2], miss = Math.max(at(5), end), full = at(3) * (1 - miss), h = mix(0.75 * at(5), v.h, end);
+      const end = at(6), T = 25 + 15 * at(2) + 25 * at(4) - 25 * at(5), G = space(g, T, 0.42, v), a = [1.3, 0.1, 0], b = [0.1, 1.3, 0], c = [0.3, 0.3, 1.2], miss = Math.max(at(5), end), full = at(3) * (1 - miss), h = mix(0.75 * at(5), v.h, end);
       G.dot(Z, { r: 5 + 5 * (1 - at(1)), c: at(1) < 1 ? 'yellow' : 'ink', o: at(0) });
-      if (full > 0) for (const k of [-0.9, 0.9]) G.sheet(a, b, { p: by3(k * full, c), c: 'yellow', o: 0.5 * full, fill: 0.08, lines: 0.2 });
+      if (full > 0) for (const k of [-0.9, 0.9]) G.sheet(a, b, { p: by3(k * full, c), c: 'yellow', o: 0.55 * full, fill: 0.14, lines: 0.25 });
       G.sheet(a, b, { k: Math.max(at(2), 0.001), c: 'yellow', o: at(2) * (1 - 0.6 * miss), p: Z }); G.line([by3(-1.7, a), by3(1.7, a)], { c: 'green', w: 3, o: at(1) * (1 - miss) });
       const live = 1 - miss; G.arrow(Z, a, { c: 'green', w: 5, upto: at(1), o: live }); G.arrow(Z, b, { c: 'pink', w: 5, upto: at(2), o: live }); G.arrow(Z, c, { c: 'blue', w: 5, upto: at(3), o: live });
-      if (miss > 0) { const p = [0.9, -0.3, h], q = [-0.2, 0.8, h], s = add3(p, q), on = Math.abs(h) < 0.01; G.sheet(a, b, { p: [0, 0, h], c: 'pink', o: miss }); G.arrow(Z, p, { c: 'green', w: 4, o: miss }); G.arrow(Z, q, { c: 'blue', w: 4, o: miss }); G.line([p, s], { c: 'blue', dash: true, w: 1.5, o: miss }); G.line([q, s], { c: 'green', dash: true, w: 1.5, o: miss }); G.dot(s, { c: on ? 'yellow' : 'red', r: 7, o: miss }); words(g, on ? 'the sum is in the plane' : 'the sum is outside', 386, 22, { align: 'right', c: on ? 'yellow' : 'red', o: miss }); }
-      ['point', 'line', 'plane', 'space'].forEach((t, i) => { const o = at(i), now = at(4) > 0 || i === [3, 2, 1, 0].find((k) => at(k) > 0); hud(g); g.rect(14 + 60 * i, 270, 54, 22, { c: now ? 'yellow' : 'soft', w: 1.5, fill: now ? 0.25 : 0.05, o: o * (1 - end) }); g.text(t, [41 + 60 * i, 281], { size: 13, o: o * (1 - end) }); });
+      if (miss > 0) { const p = [0.9, -0.3, h], q = [-0.2, 0.8, h], s = add3(p, q), on = Math.abs(h) < 0.01; G.sheet(a, b, { p: [0, 0, h], c: 'pink', o: miss }); G.arrow(Z, p, { c: 'green', w: 4, o: miss }); G.arrow(Z, q, { c: 'blue', w: 4, o: miss }); G.line([p, s], { c: 'blue', dash: true, w: 1.5, o: miss }); G.line([q, s], { c: 'green', dash: true, w: 1.5, o: miss }); G.dot(s, { c: on ? 'yellow' : 'red', r: 7, o: miss }); G.done(); words(g, on ? 'the sum is in the plane' : 'the sum is outside', 386, 22, { align: 'right', c: on ? 'yellow' : 'red', o: miss }); }
+      G.done(); ['point', 'line', 'plane', 'space'].forEach((t, i) => { const o = at(i), now = at(4) > 0 || i === [3, 2, 1, 0].find((k) => at(k) > 0); hud(g); g.rect(14 + 60 * i, 270, 54, 22, { c: now ? 'yellow' : 'soft', w: 1.5, fill: now ? 0.25 : 0.05, o: o * (1 - end) }); g.text(t, [41 + 60 * i, 281], { size: 13, o: o * (1 - end) }); });
     },
   },
   11.4: {
@@ -73,7 +73,7 @@ export default {
     },
   },
   12.2: {
-    title: 'Why the special solutions are enough', view: [-2.7, 2.7, -1.85, 2.2],
+    title: 'Why the special solutions are enough', orbit: true, view: [-2.7, 2.7, -1.85, 2.2],
     beats: [
       { say: 'One equation, $2x_1 + x_2 - x_3 = 0$. The unknowns $x_2$ and $x_3$ are free: they are the floor here. The height is $x_1$, and it is forced.' },
       { say: 'So the nullspace is a sheet over the floor: one point above every choice of the free unknowns.', move: 4 },
@@ -85,12 +85,12 @@ export default {
     ],
     controls: [slider('a', '$x_2$', -1.3, 1.3, 0.1, -0.9, n1), slider('b', '$x_3$', -1.3, 1.3, 0.1, 0.8, n1)],
     draw(g, at, v) {
-      const end = at(6), G = space(g, 28, 0.5), k = 1.15, up = (a, b) => [a * k, b * k, 0.62 * (b - a)], a = mix(1, v.a, end), b = mix(1.2, v.b, end), x = up(a, b);
+      const end = at(6), G = space(g, 28, 0.5, v), k = 1.15, up = (a, b) => [a * k, b * k, 0.62 * (b - a)], a = mix(1, v.a, end), b = mix(1.2, v.b, end), x = up(a, b);
       for (let i = -2; i <= 2; i++) { const q = i * 0.7; G.line([[q * k, -1.4 * k, 0], [q * k, 1.4 * k, 0]], { c: 'soft', w: 1, o: 0.35 * at(0) }); G.line([[-1.4 * k, q * k, 0], [1.4 * k, q * k, 0]], { c: 'soft', w: 1, o: 0.35 * at(0) }); }
-      const s = at(1); if (s > 0) { const q = (i, j) => { const p = up(i, j); return [p[0], p[1], p[2] * s]; }; G.poly([q(-1.4, -1.4), q(1.4, -1.4), q(1.4, 1.4), q(-1.4, 1.4)], { c: 'yellow', fill: 0.15, w: 1.5, o: s }); }
+      const s = at(1); if (s > 0) { const q = (i, j) => { const p = up(i, j); return [p[0], p[1], p[2] * s]; }; G.poly([q(-1.4, -1.4), q(1.4, -1.4), q(1.4, 1.4), q(-1.4, 1.4)], { c: 'yellow', fill: 0.26, w: 1.5, o: s }); }
       G.arrow(Z, [k, 0, 0], { c: 'green', w: 2, o: at(0) }); G.arrow(Z, [0, k, 0], { c: 'pink', w: 2, o: at(0) }); G.tex('x_2', [k * 1.25, 0, 0], { c: 'green', dy: 12, size: 15, o: at(0) }); G.tex('x_3', [0, k * 1.3, 0], { c: 'pink', dy: 0, dx: -8, size: 15, o: at(0) });
       const s1 = up(1, 0), s2 = up(0, 1); G.line([[k, 0, 0], s1], { c: 'green', dash: true, w: 1.5, o: at(2) }); G.line([[0, k, 0], s2], { c: 'pink', dash: true, w: 1.5, o: during(at(2), 0.5, 1) }); G.arrow(Z, s1, { c: 'green', w: 5, upto: during(at(2), 0, 0.5) }); G.arrow(Z, s2, { c: 'pink', w: 5, upto: during(at(2), 0.5, 1) });
-      const w = at(3), m = by3(a, s1); if (w > 0) { G.dot(x, { c: 'blue', r: 8, o: w }); G.line([[x[0], x[1], 0], x], { c: 'blue', w: 1.5, dash: true, o: w }); G.dot([x[0], x[1], 0], { c: 'blue', r: 4, o: w }); G.arrow(Z, m, { c: 'green', w: 3, upto: during(w, 0, 0.5), o: 0.9 }); if (w > 0.5) G.arrow(m, add3(m, by3(b * during(w, 0.5, 1), s2)), { c: 'pink', w: 3, o: 0.9 }); }
+      const w = at(3), m = by3(a, s1); if (w > 0) { G.dot(x, { c: 'blue', r: 8, o: w }); G.line([[x[0], x[1], 0], x], { c: 'blue', w: 1.5, dash: true, o: w }); G.dot([x[0], x[1], 0], { c: 'blue', r: 4, o: w }); G.arrow(Z, m, { c: 'green', w: 3, upto: during(w, 0, 0.5), o: 0.9 }); if (w > 0.5) G.arrow(m, add3(m, by3(b * during(w, 0.5, 1), s2)), { c: 'pink', w: 3, o: 0.9 }); } G.done();
       note(g, `\\vec x = ${n1(a)}\\,\\vec s_1 ${sg(b)}\\,\\vec s_2`, 14, 22, 160, { c: 'blue', o: at(4) }); note(g, 'n - r = 3 - 1 = 2', 386, 22, 140, { align: 'right', c: 'yellow', o: at(5) }); note(g, '\\vec s_1 = (-\\tfrac12, 1, 0),\\ \\vec s_2 = (\\tfrac12, 0, 1)', 14, 280, 230, { size: 15, o: at(2) });
     },
   },
@@ -196,7 +196,7 @@ export default {
     },
   },
   17.2: {
-    title: 'The nullspace is square to the rows', view: [-2.6, 2.6, -1.85, 2.05],
+    title: 'The nullspace is square to the rows', orbit: true, view: [-2.6, 2.6, -1.85, 2.05],
     beats: [
       { say: 'Write out $A\\vec x = \\vec 0$ row by row: $\\vec r_1 \\cdot \\vec x = 0$ and $\\vec r_2 \\cdot \\vec x = 0$. Each entry of $A\\vec x$ is a dot product with a row.' },
       { say: 'The first condition says $\\vec x$ is square to $\\vec r_1$. In space that leaves a whole plane.', move: 4 },
@@ -204,20 +204,20 @@ export default {
       { say: 'Square to both rows means square to every mix of them, because $(a\\vec r_1 + b\\vec r_2) \\cdot \\vec x = a \\cdot 0 + b \\cdot 0$. The mixes are the row space.', move: 5 },
       { say: 'So the nullspace is exactly what is perpendicular to the row space, its orthogonal complement. Here $2 + 1 = 3$ dimensions, and that is no accident.' },
       { say: 'Any vector of space splits into a part in the plane and a part on the line, in one way. That is why the dimensions must add up.', move: 4 },
-      { say: 'Turn the second row towards the first, and turn the view. What happens to the two spaces when the rows line up?' },
+      { say: 'Turn the second row towards the first. What happens to the two spaces when the rows line up?' },
     ],
-    controls: [slider('a', 'angle between rows', 0, 120, 1, 60, deg), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('a', 'angle between rows', 0, 120, 1, 60, deg)],
     draw(g, at, v) {
-      const end = at(6), ang = (mix(70, v.a, end) * Math.PI) / 180, T = mix(28, v.t, end), G = space(g, T, 0.36), r1 = [1.25, 0, 0], r2 = [1.15 * Math.cos(ang), 1.15 * Math.sin(ang), 0], flat = Math.sin(ang) < 0.02, u2 = unit3([-r2[1], r2[0], 0]), pl = 1 - Math.min(1, 2 * at(3));
-      G.sheet([0, 1.3, 0], [0, 0, 1.3], { c: 'green', o: at(1) * pl, fill: 0.12 }); G.sheet(by3(1.3, u2), [0, 0, 1.3], { c: 'pink', o: at(2) * pl, fill: 0.12 });
-      const o3 = Math.max(at(3), end); if (flat) { G.line([[-1.5, 0, 0], [1.5, 0, 0]], { c: 'yellow', w: 3, o: o3 }); G.sheet([0, 1.3, 0], [0, 0, 1.3], { c: 'blue', o: o3, fill: 0.2 }); } else { G.sheet([1.4, 0, 0], [0, 1.4, 0], { c: 'yellow', o: o3, fill: 0.16 }); G.line([[0, 0, -1.4], [0, 0, 1.4]], { c: 'blue', w: 4, upto: Math.max(at(2), o3), o: at(2) }); }
+      const end = at(6), ang = (mix(70, v.a, end) * Math.PI) / 180, G = space(g, 28 + 14 * at(3), 0.36, v), r1 = [1.25, 0, 0], r2 = [1.15 * Math.cos(ang), 1.15 * Math.sin(ang), 0], flat = Math.sin(ang) < 0.02, u2 = unit3([-r2[1], r2[0], 0]), pl = 1 - Math.min(1, 2 * at(3));
+      G.sheet([0, 1.3, 0], [0, 0, 1.3], { c: 'green', o: at(1) * pl, fill: 0.32 }); G.sheet(by3(1.3, u2), [0, 0, 1.3], { c: 'pink', o: at(2) * pl, fill: 0.32 });
+      const o3 = Math.max(at(3), end); if (flat) { G.line([[-1.5, 0, 0], [1.5, 0, 0]], { c: 'yellow', w: 3, o: o3 }); G.sheet([0, 1.3, 0], [0, 0, 1.3], { c: 'blue', o: o3, fill: 0.2 }); } else { G.sheet([1.4, 0, 0], [0, 1.4, 0], { c: 'yellow', o: o3, fill: 0.26 }); G.line([[0, 0, -1.4], [0, 0, 1.4]], { c: 'blue', w: 4, upto: Math.max(at(2), o3), o: at(2) }); }
       G.arrow(Z, r1, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, r2, { c: 'pink', w: 5, upto: at(0) }); if (o3 > 0 && !flat) { const q = 0.17; G.line([[q, 0, 0], [q, 0, q], [0, 0, q]], { c: 'ink', w: 1.5, o: o3 }); }
-      const s = at(5) * (1 - end); if (s > 0) { const x = [1.2, -0.6, 1.05]; G.arrow(Z, x, { c: 'ink', w: 4, o: s }); G.arrow(Z, [x[0], x[1], 0], { c: 'yellow', w: 4, upto: during(s, 0.3, 0.7) }); G.line([[x[0], x[1], 0], x], { c: 'blue', w: 2.5, dash: true, o: during(s, 0.6, 1) }); G.line([[0, 0, x[2]], x], { c: 'soft', w: 1.5, dash: true, o: during(s, 0.6, 1) }); }
+      const s = at(5) * (1 - end); if (s > 0) { const x = [1.2, -0.6, 1.05]; G.arrow(Z, x, { c: 'ink', w: 4, o: s }); G.arrow(Z, [x[0], x[1], 0], { c: 'yellow', w: 4, upto: during(s, 0.3, 0.7) }); G.line([[x[0], x[1], 0], x], { c: 'blue', w: 2.5, dash: true, o: during(s, 0.6, 1) }); G.line([[0, 0, x[2]], x], { c: 'soft', w: 1.5, dash: true, o: during(s, 0.6, 1) }); } G.done();
       words(g, flat ? 'row space: a line' : 'row space: a plane', 14, 22, { c: 'yellow', o: o3 }); words(g, flat ? 'nullspace: a plane' : 'nullspace: a line', 386, 22, { align: 'right', c: 'blue', o: at(2) }); note(g, flat ? '1 + 2 = 3' : '2 + 1 = 3', 14, 280, 90, { o: at(4) });
     },
   },
   18.2: {
-    title: 'Straight down onto a plane', view: [-2.6, 2.6, -1.45, 2.45],
+    title: 'Straight down onto a plane', orbit: true, view: [-2.6, 2.6, -1.45, 2.45],
     beats: [
       { say: 'Two columns, $\\vec a_1$ and $\\vec a_2$, span a plane in space. The target $\\vec b$ hovers above it. Which point of the plane is nearest?' },
       { say: 'The one straight below: $\\vec p$. The error $\\vec e = \\vec b - \\vec p$ stands square on the plane, so it is square to both columns.', move: 4 },
@@ -228,14 +228,14 @@ export default {
       { say: 'Turn $\\vec a_2$ onto $\\vec a_1$ and the plane shrinks to a line. A nearest point still exists, but many pairs of weights reach it.', move: 5 },
       { say: 'Choose the weights. Make the error as short as you can, and check that both dot products are 0 there.' },
     ],
-    controls: [slider('x', '$x_1$', -1, 2, 0.05, 0.3, n2), slider('y', '$x_2$', -1, 2, 0.05, 1.2, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('x', '$x_1$', -1, 2, 0.05, 0.3, n2), slider('y', '$x_2$', -1, 2, 0.05, 1.2, n2)],
     draw(g, at, v) {
-      const end = at(7), bad = at(6) * (1 - end), G = space(g, mix(25, v.t, end), 0.4), a1 = [1.25, 0, 0], full = [0.3, 1.2, 0], a2 = mix(full, [0.8, 0, 0], bad), b = [1.05, 0.9, 1.45], best = [1.05, mix(0.9, 0, bad), 0], x2 = bad > 0 ? 0.75 * (1 - bad) : 0.75, w0 = [(1.05 - 0.3 * 0.75) / 1.25, 0.75], w = mix(w0, [v.x, v.y], end), p = end > 0 ? add3(by3(w[0], a1), by3(w[1], full)) : best, e = add3(b, by3(-1, p)), far = [-0.7, -0.4, 0];
-      if (bad < 0.98) G.sheet([1.7, 0, 0], [0, 1.55 * (1 - bad), 0], { c: 'yellow', o: at(0), p: [0.15, 0.15 * (1 - bad), 0], fill: 0.14, n: 3 }); else G.line([[-1.6, 0, 0], [1.9, 0, 0]], { c: 'yellow', w: 3 });
+      const end = at(7), bad = at(6) * (1 - end), G = space(g, 25, 0.4, v), a1 = [1.25, 0, 0], full = [0.3, 1.2, 0], a2 = mix(full, [0.8, 0, 0], bad), b = [1.05, 0.9, 1.45], best = [1.05, mix(0.9, 0, bad), 0], x2 = bad > 0 ? 0.75 * (1 - bad) : 0.75, w0 = [(1.05 - 0.3 * 0.75) / 1.25, 0.75], w = mix(w0, [v.x, v.y], end), p = end > 0 ? add3(by3(w[0], a1), by3(w[1], full)) : best, e = add3(b, by3(-1, p)), far = [-0.7, -0.4, 0];
+      if (bad < 0.98) G.sheet([1.7, 0, 0], [0, 1.55 * (1 - bad), 0], { c: 'yellow', o: at(0), p: [0.15, 0.15 * (1 - bad), 0], fill: 0.24, n: 3 }); else G.line([[-1.6, 0, 0], [1.9, 0, 0]], { c: 'yellow', w: 3 });
       G.arrow(Z, a1, { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, a2, { c: 'pink', w: 5, upto: at(0) }); G.arrow(Z, b, { c: 'blue', w: 4, upto: at(0) }); G.tex('\\vec b', b, { c: 'blue', dx: -16, dy: -4, o: at(0) });
       const s = at(1); G.line([b, p], { c: 'red', w: 3.5, upto: s, o: s }); G.dot(p, { c: 'yellow', r: 7, o: during(s, 0.7, 1) }); if (end < 0.5 && bad === 0) { const q = 0.18; G.line([add3(p, [-q, 0, 0]), add3(p, [-q, 0, q]), add3(p, [0, 0, q])], { c: 'ink', w: 1.5, o: s }); G.line([add3(p, [0, -q, 0]), add3(p, [0, -q, q]), add3(p, [0, 0, q])], { c: 'ink', w: 1.5, o: s }); }
       const m = at(2), mid = by3(w[0], a1); if (m > 0 && bad < 0.05) { G.arrow(Z, mid, { c: 'green', w: 2.5, upto: during(m, 0, 0.5), o: 0.9 }); if (m > 0.5) G.arrow(mid, add3(mid, by3(w[1] * during(m, 0.5, 1), full)), { c: 'pink', w: 2.5, o: 0.9 }); }
-      const f = during2(at, 4, 5); G.dot(far, { c: 'ink', r: 5, o: f }); G.line([far, b], { c: 'ink', w: 2, upto: at(4), o: f }); G.line([far, p], { c: 'soft', w: 2, dash: true, o: f }); G.tex('\\vec q', far, { dx: -12, dy: 8, o: f });
+      const f = during2(at, 4, 5); G.dot(far, { c: 'ink', r: 5, o: f }); G.line([far, b], { c: 'ink', w: 2, upto: at(4), o: f }); G.line([far, p], { c: 'soft', w: 2, dash: true, o: f }); G.tex('\\vec q', far, { dx: -12, dy: 8, o: f }); G.done();
       note(g, 'A^{\\mathsf T}A\\hat x = A^{\\mathsf T}\\vec b', 14, 24, 130, { c: 'yellow', o: at(3) }); const d1 = dot3(a1, e), d2 = dot3(end > 0 ? full : a2, e), z0 = (x) => n2(Math.abs(x) < 0.005 ? 0 : x); note(g, `\\vec a_1 \\cdot \\vec e = {${z0(d1)}}`, 386, 24, 120, { align: 'right', c: 'green', o: m }); note(g, `\\vec a_2 \\cdot \\vec e = {${z0(d2)}}`, 386, 48, 120, { align: 'right', c: 'pink', o: m }); note(g, `\\|\\vec e\\| = ${n2(Math.hypot(...e))}`, 386, 280, 100, { align: 'right', c: 'red', o: end });
       note(g, '\\|A\\vec x\\|^2 = \\vec x^{\\mathsf T}(A^{\\mathsf T}A\\vec x) = 0', 14, 280, 210, { o: during2(at, 5, 6) });
     },
@@ -303,7 +303,7 @@ export default {
     },
   },
   20.2: {
-    title: 'Three arrows made square', view: [-2.5, 2.6, -1.35, 2.45],
+    title: 'Three arrows made square', orbit: true, view: [-2.5, 2.6, -1.35, 2.45],
     beats: [
       { say: 'Three independent arrows in space, leaning on one another. We want a perpendicular set that reaches the same things in the same order.' },
       { say: 'Keep the first direction. From the second, take away its shadow on the first. What is left is square to it.', move: 5 },
@@ -311,14 +311,14 @@ export default {
       { say: 'Take both away. What is left stands straight up from the plane, square to everything before it.', move: 4 },
       { say: 'Scale all three to length 1. These are $\\vec q_1, \\vec q_2, \\vec q_3$, the columns of $Q$.', move: 4 },
       { say: 'Now go back: $\\vec a_1$ needs only $\\vec q_1$, $\\vec a_2$ needs two, $\\vec a_3$ all three. That is why $R$ is upper triangular in $A = QR$.', move: 3 },
-      { say: 'Tilt the third arrow and turn the view. When does the last step have nothing left to scale?' },
+      { say: 'Lower the third arrow and turn the picture. When does the last step have nothing left to scale?' },
     ],
-    controls: [slider('z', 'height of a₃', 0, 1.6, 0.05, 0.9, n2), slider('t', 'view', 0, 90, 1, 30, deg)],
+    controls: [slider('z', 'height of a₃', 0, 1.6, 0.05, 0.9, n2)],
     draw(g, at, v) {
-      const end = at(6), G = space(g, mix(50, v.t, end), 0.36), a1 = [1.6, 0, 0], a2 = [0.75, 1.3, 0], a3 = [0.7, 0.8, mix(1.5, v.z, end)], z = a3[2], v2 = [0, 1.3, 0], v3 = [0, 0, z], done = at(4) > 0, u = at(4), b2 = mix(a2, v2, during(at(1), 0.4, 1)), b3 = mix(a3, v3, at(3));
-      G.sheet([1.5, 0, 0], [0, 1.4, 0], { p: [0.2, 0.2, 0], c: 'yellow', o: at(1), fill: 0.1 }); const gh = Math.max(at(1), 0.0); G.arrow(Z, a2, { c: 'pink', w: 2, o: 0.45 * gh }); G.arrow(Z, a3, { c: 'blue', w: 2, o: 0.45 * Math.max(at(3), 0) });
+      const end = at(6), G = space(g, 50 - 20 * at(6), 0.36, v), a1 = [1.6, 0, 0], a2 = [0.75, 1.3, 0], a3 = [0.7, 0.8, mix(1.5, v.z, end)], z = a3[2], v2 = [0, 1.3, 0], v3 = [0, 0, z], done = at(4) > 0, u = at(4), b2 = mix(a2, v2, during(at(1), 0.4, 1)), b3 = mix(a3, v3, at(3));
+      G.sheet([1.5, 0, 0], [0, 1.4, 0], { p: [0.2, 0.2, 0], c: 'yellow', o: at(1), fill: 0.2 }); const gh = Math.max(at(1), 0.0); G.arrow(Z, a2, { c: 'pink', w: 2, o: 0.45 * gh }); G.arrow(Z, a3, { c: 'blue', w: 2, o: 0.45 * Math.max(at(3), 0) });
       G.line([a2, [a2[0], 0, 0]], { c: 'pink', dash: true, w: 1.5, o: during2(at, 1, 2) }); G.line([Z, [a2[0], 0, 0]], { c: 'pink', w: 7, o: 0.4 * during2(at, 1, 2) }); const s = during2(at, 2, 4); G.line([a3, [a3[0], a3[1], 0]], { c: 'blue', dash: true, w: 1.5, o: s }); G.arrow(Z, [a3[0], 0, 0], { c: 'blue', w: 4, upto: during(at(2), 0.3, 0.6), o: 0.7 * s }); G.arrow([a3[0], 0, 0], [a3[0], a3[1], 0], { c: 'blue', w: 4, upto: during(at(2), 0.6, 1), o: 0.7 * s });
-      const f = (p, q) => (done ? mix(p, q, u) : p); G.arrow(Z, f(a1, [1, 0, 0]), { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, f(b2, [0, 1, 0]), { c: 'pink', w: 5, upto: at(0) }); if (z > 0.02) G.arrow(Z, f(b3, [0, 0, 1]), { c: 'blue', w: 5, upto: at(0) });
+      const f = (p, q) => (done ? mix(p, q, u) : p); G.arrow(Z, f(a1, [1, 0, 0]), { c: 'green', w: 5, upto: at(0) }); G.arrow(Z, f(b2, [0, 1, 0]), { c: 'pink', w: 5, upto: at(0) }); if (z > 0.02) G.arrow(Z, f(b3, [0, 0, 1]), { c: 'blue', w: 5, upto: at(0) }); G.done();
       const R = [[1.6, 0.75, 0.7], [0, 1.3, 0.8], [0, 0, z]], o = at(5); if (o > 0) { sheet(g, R.map((w) => w.map((x) => n2(x).replace(/0$/, '').replace(/\.0$/, ''))), 288, 14, { w: 34, t: 24, size: 13, o, each: (i, j) => ({ c: ['green', 'pink', 'blue'][j], o: i > j ? 0.35 : 1 }) }); note(g, 'R =', 278, 50, 40, { align: 'right', o }); }
       words(g, 'nothing left: the arrows are dependent', 14, 284, { c: 'red', o: end * (z < 0.02 ? 1 : 0) });
     },
