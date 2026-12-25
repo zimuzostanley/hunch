@@ -5,10 +5,12 @@ const { painter, W, H, ease, clamp } = await import('../site/lessons/stage.js');
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../site/lessons/', import.meta.url)).filter((f) => f.endsWith('.js') && !['stage.js', 'space.js', 'index.js'].includes(f)).map((f) => f.slice(0, -3)); let failed = 0;
 const texOk = (s) => { try { katex.renderToString(s, { throwOnError: true, strict: 'error' }); return null; } catch (e) { return e.message.slice(0, 110); } };
 const wide = (s, size) => s.replace(/\\(frac|dfrac|tfrac)\{([^{}]*)\}\{([^{}]*)\}/g, (_, _f, a, b) => (a.length > b.length ? a : b)).replace(/\\begin\{.*?\}|\\end\{.*?\}/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}^_\\& ]/g, '').length * size * 0.5;
+/** Does the last step have a picture in space that the reader can turn? */
+const turns = (L) => { if (!L.orbit) return false; const g = painter(new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 20 }) : () => {}), set: () => true }), { put() {}, trim() {} }), v = { ...structuredClone(L.state ?? {}), turn: 0, tilt: 0 }; g.begin(); if (L.view) g.view(L.view, L.stretch); L.draw(g, () => 1, v); return v.solid !== false; };
 for (const id of ids) {
   const set = (await import(`../site/lessons/${id}.js`)).default, bad = new Map(), say = (n, x) => { const k = `ch${n}: ${x}`; bad.set(k, (bad.get(k) ?? 0) + 1); };
   for (const [n, L] of Object.entries(set)) {
-    if (!L.title || L.title.length > 60) say(n, 'title missing or over 60 characters'); if (!(L.beats?.length >= 4 && L.beats.length <= 9)) say(n, 'needs 4 to 9 beats'); if (!L.controls?.length && !L.drag?.length) say(n, 'nothing to touch at the end');
+    if (!L.title || L.title.length > 60) say(n, 'title missing or over 60 characters'); if (!(L.beats?.length >= 4 && L.beats.length <= 9)) say(n, 'needs 4 to 9 beats'); if (!L.controls?.length && !L.drag?.length && !turns(L)) say(n, 'nothing to touch at the end');
     L.beats.forEach((b, i) => { if (b.say.length > 230) say(n, `beat ${i} is ${b.say.length} characters`); if (/—|!(?!\$)/.test(b.say.replace(/\$[^$]*\$/g, ''))) say(n, `beat ${i} has an em dash or exclamation mark`); const p = b.say.split('$'); if (p.length % 2 === 0) say(n, `beat ${i}: odd dollar signs`); p.forEach((x, j) => { if (j % 2) { const e = texOk(x); if (e) say(n, `beat ${i} TeX ${e}`); } }); });
     let calls = [], words = [];
     const num = (where, a) => a.forEach((x) => { if (typeof x === 'number' && !Number.isFinite(x)) say(n, `${where} got ${x}`); });

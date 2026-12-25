@@ -1,12 +1,41 @@
 // Pictures in space, shared by any lesson: x to the right, y going back, z up.
 // A lesson puts sheets, boxes, surfaces, lines, arrows and dots into a space and calls done() once. Sheets that cross
 // cut each other exactly, whatever the angle, so the picture stays right while the reader turns it.
-import { INK, clamp } from './stage.js';
+import { INK, clamp, painter } from './stage.js';
 
 const RAD = Math.PI / 180, EPS = 1e-6, LIGHT = [-0.38, 0.62, 0.68], tint = new Map();
 const rgb = (c) => (INK[c] ?? c).slice(1).match(/../g).map((h) => parseInt(h, 16)), DARK = rgb('back');
 /** A colour darkened (l from 0 to 1) towards the background; remembered, since a surface asks for it hundreds of times. */
 export const shade = (c, l) => { const k = Math.round(clamp(l) * 48), key = `${c}${k}`; let s = tint.get(key); if (!s) { const a = rgb(c); s = `#${a.map((x, i) => Math.round(DARK[i] + ((x - DARK[i]) * k) / 48).toString(16).padStart(2, '0')).join('')}`; tint.set(key, s); } return s; };
+// Lessons with cameras of their own (topology, manifolds) are turned here. reader is set only while such a lesson draws.
+const reader = { turn: 0, tilt: 0, seen: false, boxes: null, fits: null };
+const box = () => [Infinity, -Infinity, Infinity, -Infinity], grow = (b, [x, y]) => { if (x < b[0]) b[0] = x; if (x > b[1]) b[1] = x; if (y < b[2]) b[2] = y; if (y > b[3]) b[3] = y; };
+/**
+ * A camera the reader can turn. make(yaw, pitch, at, k) gives the projection of a point to the stage, about at, with k pixels per unit.
+ * room is where the turned picture has to stay: [left, right, top, bottom]. Without it, that is the stage above the written lines, or for a picture at one side the place it already had.
+ */
+export function steer(make, yaw, pitch, at, k, room) {
+  const seen = (C) => Object.assign((p) => { reader.seen = true; return C(p); }, C); if (!reader.turn && !reader.tilt) return seen(make(yaw, pitch, at, k));
+  const Y = yaw + reader.turn, T = Math.max(Math.min(-89, pitch), Math.min(Math.max(89, pitch), pitch + reader.tilt)), key = at.join();
+  if (!reader.boxes) { const f = reader.fits?.get(key); return seen(f ? make(Y, T, [f.x + f.z * at[0], f.y + f.z * at[1]], k * f.z) : make(Y, T, at, k)); }
+  if (!reader.boxes.has(key)) reader.boxes.set(key, { at, room, was: box(), now: box() });
+  const b = reader.boxes.get(key), A = make(yaw, pitch, at, k), B = make(Y, T, at, k); return Object.assign((p) => { const q = B(p); if (Number.isFinite(q[0] + q[1])) { grow(b.was, A(p)); grow(b.now, q); } return q; }, B);
+}
+/** How far a turned picture has to shrink (z) and slide (x, y) to stay in its room. */
+function fit({ at, room, was, now }) {
+  if (now[0] > now[1]) return { x: 0, y: 0, z: 1 };
+  const mid = Math.abs(at[0] - 200) < 40, wide = 0.06 * (was[1] - was[0]), R = room ?? [mid ? 6 : was[0] - wide, mid ? 394 : was[1] + wide, at[1] < 90 ? was[2] - 4 : 14, at[1] < 90 ? was[3] + 4 : mid ? 214 : 196], r = [Math.min(R[0], was[0]), Math.max(R[1], was[1]), Math.min(R[2], was[2]), Math.max(R[3], was[3])];
+  const z = Math.min(1, (r[1] - r[0]) / (now[1] - now[0] || 1), (r[3] - r[2]) / (now[3] - now[2] || 1)), slide = (a, b, lo, hi, c) => { const s = c * (1 - z), p = s + z * a, q = s + z * b; return s + (p < lo ? lo - p : q > hi ? hi - q : 0); };
+  return { z, x: slide(now[0], now[1], r[0], r[1], at[0]), y: slide(now[2], now[3], r[2], r[3], at[1]) };
+}
+/** Lets every lesson of a set be turned through its cameras. v.solid says whether the picture just drawn has anything to turn; the stage offers no turning when it hasn't. A turned picture is measured first, then drawn to fit. */
+export const turnable = (set) => { let mute; return Object.fromEntries(Object.entries(set).map(([k, L]) => [k, { orbit: true, ...L, draw(g, at, v) {
+  Object.assign(reader, { turn: v.turn ?? 0, tilt: v.tilt ?? 0, seen: false, boxes: null, fits: null });
+  try {
+    if (reader.turn || reader.tilt) { mute ??= painter(new Proxy({}, { get: (_, m) => (m === 'measureText' ? () => ({ width: 20 }) : () => {}), set: () => true }), { put() {}, trim() {} }); reader.boxes = new Map(); mute.begin(); if (L.view) mute.view(L.view, L.stretch); L.draw(mute, at, v); reader.fits = new Map([...reader.boxes].map(([key, b]) => [key, fit(b)])); reader.boxes = null; }
+    L.draw(g, at, v);
+  } finally { v.solid = reader.seen; Object.assign(reader, { turn: 0, tilt: 0, boxes: null, fits: null }); }
+} }])); };
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], go = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], middle = (ps) => { let x = 0, y = 0, z = 0; for (const p of ps) { x += p[0]; y += p[1]; z += p[2]; } return [x / ps.length, y / ps.length, z / ps.length]; };
 /** The first part of a path, up to a fraction t of its pieces. */
 const part = (ps, t) => { if (t >= 1) return ps; const n = (ps.length - 1) * clamp(t), k = Math.floor(n); return n <= 0 ? [] : [...ps.slice(0, k + 1), ...(n > k ? [go(ps[k], ps[k + 1], n - k)] : [])]; };

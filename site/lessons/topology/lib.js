@@ -1,7 +1,7 @@
 // Shared by the topology lessons. Everything is drawn in stage pixels, 400 x 300 with y downwards:
 // a picture in the top 210 or so, and up to three written lines under it (row). Surfaces are real 3D points, projected and sorted by depth.
 import { INK, clamp, during, ease, mix } from '../stage.js';
-import { shade } from '../space.js';
+import { shade, steer } from '../space.js';
 export { shade };
 export { INK, clamp, during, ease, mix };
 export const PI = Math.PI, TAU = 2 * Math.PI, RAD = PI / 180, range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), mod = (a, m) => ((a % m) + m) % m, whole = (x) => String(Math.round(x)).replace('-', '−');
@@ -37,7 +37,7 @@ export const verdict = (g, ok, s, x, y, o = {}) => word(g, s, x, y, { c: ok ? 'g
 
 // ---------- Space: x to the right, y up, z towards the reader.
 /** A camera: turns space by yaw, then pitch (degrees), and projects with a little perspective. at is the centre on the stage, k pixels per unit. */
-export const camera = (yaw = 30, pitch = 25, { at = [200, 112], k = 60, far = 9 } = {}) => { const a = yaw * RAD, b = pitch * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return ([x, y, z]) => { const X = ca * x + sa * z, Z = -sa * x + ca * z, Y = cb * y - sb * Z, D = sb * y + cb * Z, s = (k * far) / (far - D); return [at[0] + s * X, at[1] - s * Y, D]; }; };
+export const camera = (yaw = 30, pitch = 25, { at = [200, 112], k = 60, far = 9, room } = {}) => steer((yaw, pitch, at, k) => { const a = yaw * RAD, b = pitch * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return ([x, y, z]) => { const X = ca * x + sa * z, Z = -sa * x + ca * z, Y = cb * y - sb * Z, D = sb * y + cb * Z, s = (k * far) / (far - D); return [at[0] + s * X, at[1] - s * Y, D]; }; }, yaw, pitch, at, k, room);
 const LIGHT = [-0.35, -0.65, 0.68];
 /** The quads of a surface F(u, v), u and v from 0 to 1. paint(u, v) may give a colour or null (a hole); line draws the mesh. */
 export const surface = (cam, F, { nu = 28, nv = 12, c = 'blue', o = 1, paint, line = 0, flat = false, lo = 0.28 } = {}) => {
@@ -49,7 +49,7 @@ export const surface = (cam, F, { nu = 28, nv = 12, c = 'blue', o = 1, paint, li
 export const curve3 = (cam, pts, { c = 'yellow', w = 3, o = 1, upto = 1, up = 0.09, hidden = 0 } = {}) => { if (o <= 0 || upto <= 0) return []; const n = (pts.length - 1) * clamp(upto), out = [], P = pts.map(cam); for (let i = 0; i < n; i++) { const a = P[i], b = i + 1 > n ? lerp(P[i], P[i + 1], n - i) : P[i + 1]; out.push({ z: (a[2] + b[2]) / 2 + up, l: [a, b], c, w, o }); if (hidden) out.push({ z: 99, l: [a, b], c, w: 1.2, o: o * hidden }); } return out; };
 export const dot3 = (cam, p, { c = 'yellow', r = 6, o = 1, up = 0.15 } = {}) => { const q = cam(p); return o > 0 ? [{ z: q[2] + up, d: q, c, r, o }] : []; };
 /** Draws everything from the back to the front. */
-export const scene = (g, ...lists) => { hud(g); for (const x of lists.flat(3).sort((a, b) => a.z - b.z)) { if (x.q) g.poly(x.q, { c: x.c, fill: 1, w: x.o < 1 ? 0 : 0.8, o: x.o }); else if (x.l) g.line(x.l, x); else g.dot(x.d, x); if (x.line) g.line([...x.q, x.q[0]], { c: 'back', w: 0.6, o: x.line * x.o }); } };
+export const scene = (g, ...lists) => { hud(g); for (const x of lists.flat(3).sort((a, b) => a.z - b.z)) { if (x.q) g.tile(x.q, x.c, x.o); else if (x.l) g.line(x.l, x); else g.dot(x.d, x); if (x.line) g.line([...x.q, x.q[0]], { c: 'back', w: 0.6, o: x.line * x.o }); } };
 export const torus = (R = 1.4, r = 0.6) => (u, v) => { const a = TAU * u, b = TAU * v, q = R + r * Math.cos(b); return [q * Math.sin(a), r * Math.sin(b), q * Math.cos(a)]; };
 export const sphere = (r = 1.4) => (u, v) => { const a = TAU * u, b = PI * (v - 0.5); return [r * Math.cos(b) * Math.sin(a), r * Math.sin(b), r * Math.cos(b) * Math.cos(a)]; };
 /** A band of width w round a circle of radius R with h half twists. */
@@ -65,6 +65,6 @@ export const roll = (a, b, { L = 5.4, W = 2.6 } = {}) => (u, v) => { const x = L
 
 // Where a picture has to jump (a new choice, or the reader's own settings), the old one fades out and the new one in.
 const SLOT = { line: 1, poly: 1, rect: 4, dot: 1, circle: 2, arrow: 2, plot: 3, area: 3, grid: 1, text: 2, tex: 2, bars: 1, cells: 2, node: 2, axes: 0 };
-const faded = (g, f) => new Proxy(g, { get: (o, k) => (k in SLOT ? (...a) => { a[SLOT[k]] = { ...a[SLOT[k]], o: (a[SLOT[k]]?.o ?? 1) * f }; return o[k](...a); } : o[k]) });
+const faded = (g, f) => new Proxy(g, { get: (o, k) => (k === 'tile' ? (p, c, a = 1) => o.tile(p, c, a * f) : k in SLOT ? (...a) => { a[SLOT[k]] = { ...a[SLOT[k]], o: (a[SLOT[k]]?.o ?? 1) * f }; return o[k](...a); } : o[k]) });
 /** Every lesson crossfades into its last beat, and into the beats listed in fade, unless own is true. */
 export const films = (set) => Object.fromEntries(Object.entries(set).map(([n, { fade = [], own, draw, ...L }]) => { const jumps = [...fade, ...(own ? [] : [L.beats.length - 1])]; return [n, { ...L, draw(g, at, v) { const i = jumps.find((k) => at(k) > 0 && at(k) < 1); if (i === undefined) return draw(g, at, v); const t = at(i), on = t >= 0.5; return draw(faded(g, on ? 2 * t - 1 : 1 - 2 * t), (k) => (k === i ? (on ? 1 : 0) : at(k)), v); } }]; }));

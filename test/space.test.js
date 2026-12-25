@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { painter } from '../site/lessons/stage.js';
-import { space } from '../site/lessons/space.js';
+import { space, steer, turnable } from '../site/lessons/space.js';
 
 const dot = (p, q) => p.reduce((s, x, i) => s + x * q[i], 0), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
@@ -28,4 +28,12 @@ test('lessons that can be turned draw from every side, and the pivot stays put',
     for (const [k, L] of Object.entries((await import(`../site/lessons/${f}`)).default)) if (L.orbit) for (let b = 0; b < L.beats.length; b++) for (const [turn, tilt] of [[0, 0], [90, 30], [-135, -20], [180, 45]]) { const g = painter(pen, { put: (i, s, x, y) => assert.ok(Number.isFinite(x + y), `${f} ${k}: ${s}`), trim() {} }), v = { ...Object.fromEntries((L.controls ?? []).map((c) => [c.id, c.value])), ...structuredClone(L.state ?? {}), turn, tilt }; g.begin(); if (L.view) g.view(L.view, L.stretch); L.draw(g, (i) => (i <= b ? 1 : 0), v); n++; }
   }
   assert.ok(n > 300); const p = [0.4, 0.7, 1.1], g = { X: (x) => x }, A = space(g, 20, 0.4, {}, { about: p }).at(p), B = space(g, 20, 0.4, { turn: 70, tilt: -30 }, { about: p }).at(p); assert.ok(Math.hypot(A[0] - B[0], A[1] - B[1]) < 1e-9);
+});
+
+test('a turned picture keeps to its room, and only a picture in space offers turning', async () => {
+  const make = (yaw, pitch, at, k) => { const a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180; return Object.assign(([x, y, z]) => { const u = x * Math.cos(a) + z * Math.sin(a), w = z * Math.cos(a) - x * Math.sin(a); return [at[0] + k * u, at[1] - k * (y * Math.cos(b) - w * Math.sin(b)), w]; }, { k, at }); };
+  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [2.4 * x, y, 1.4 * z]))), pen = { line(q) { seen.push(...q); } }; let seen = [];
+  const { box, flat } = turnable({ box: { draw(g) { const C = steer(make, 20, 15, [200, 110], 60); g.view([0, 400, 300, 0], true); g.line(corners.map(C)); } }, flat: { draw(g) { steer(make, 20, 15, [200, 110], 60); g.line([[0, 0]]); } } });
+  for (const turn of [0, 45, 90, -135, 180]) for (const tilt of [-20, 0, 40]) { seen = []; const v = { turn, tilt }; box.draw(painter(new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 9 }) : (...a) => { if (k === 'moveTo' || k === 'lineTo') seen.push(a); }), set: () => true }), { put() {}, trim() {} }), () => 1, v); assert.equal(v.solid, true); assert.ok(seen.length >= 8); if (turn || tilt) for (const [x, y] of seen) assert.ok(x > 5 && x < 395 && y > 13 && y < 215, `turn ${turn}, tilt ${tilt}: ${x}, ${y}`); }
+  const v = { turn: 0, tilt: 0 }; flat.draw(pen, () => 1, v); assert.equal(v.solid, false);
 });

@@ -30,7 +30,7 @@ export function painter(c, layer) {
     line(pts, o = {}) { if ((o.o ?? 1) <= 0) return; let q = pts; if (o.upto !== undefined && o.upto < 1) { const n = (pts.length - 1) * clamp(o.upto), k = Math.floor(n); if (n <= 0) return; q = pts.slice(0, k + 1); if (k < pts.length - 1) q.push(mix(pts[k], pts[k + 1], n - k)); } pen(o); trace(q); c.stroke(); },
     poly(pts, o = {}) { if ((o.o ?? 1) <= 0) return; pen({ ...o, o: (o.o ?? 1) * (o.fill ?? 0.25) }); trace(pts, true); c.fill(); if (o.w !== 0) { pen(o); c.stroke(); } },
     /** One small tile of a lit surface: filled only, and grown by a hair so that no gap shows between neighbours. */
-    tile(pts, col, o = 1) { const n = pts.length; let mx = 0, my = 0; for (const p of pts) { mx += p[0] / n; my += p[1] / n; } mx = X(mx); my = Y(my); c.globalAlpha = o; c.fillStyle = col; c.beginPath(); for (let i = 0; i < n; i++) { const x = X(pts[i][0]), y = Y(pts[i][1]), d = Math.sqrt((x - mx) ** 2 + (y - my) ** 2) || 1, k = o < 1 ? 0 : 0.55 / d; c[i ? 'lineTo' : 'moveTo'](x + (x - mx) * k, y + (y - my) * k); } c.fill(); },
+    tile(pts, col, o = 1) { const n = pts.length; let mx = 0, my = 0, area = 0, round = 0; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], a = X(p[0]), b = Y(p[1]), e = X(q[0]), f = Y(q[1]); mx += p[0] / n; my += p[1] / n; area += a * f - e * b; round += Math.abs(e - a) + Math.abs(f - b); } mx = X(mx); my = Y(my); c.globalAlpha = o; c.fillStyle = col; c.beginPath(); for (let i = 0; i < n; i++) { const x = X(pts[i][0]), y = Y(pts[i][1]), d = Math.sqrt((x - mx) ** 2 + (y - my) ** 2) || 1, k = o < 1 ? 0 : 0.55 / d; c[i ? 'lineTo' : 'moveTo'](x + (x - mx) * k, y + (y - my) * k); } c.closePath(); c.fill(); if (o >= 1 && Math.abs(area) < 1.6 * round) { c.strokeStyle = col; c.lineWidth = 0.9; c.setLineDash([]); c.stroke(); } },
     rect: (x, y, w, t, o) => g.poly([[x, y], [x + w, y], [x + w, y + t], [x, y + t]], o),
     dot(p, o = {}) { if ((o.o ?? 1) <= 0) return; pen(o); c.beginPath(); c.arc(...P(p), o.r ?? 5, 0, 7); if (o.ring) c.stroke(); else c.fill(); },
     /** r is in the view's units. from and to are degrees, anticlockwise. */
@@ -83,14 +83,16 @@ export function mount(root, lesson, { done } = {}) {
   const [low, high] = Array.isArray(lesson.orbit) ? lesson.orbit : [-20, 45], level = lesson.orbit ? h('button', { type: 'button', class: 'level', disabled: true, onclick: () => orbit(0, 0) }, 'Drag to turn') : null;
   function orbit(turn, tilt) { v.turn = ((turn + 540) % 360) - 180; v.tilt = clamp(tilt, low, high); level.disabled = !v.turn && !v.tilt; level.textContent = level.disabled ? 'Drag to turn' : 'Turn back'; if (!playing) later(); }
   let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; paint(); }); };
-  if (lesson.orbit) { box.classList.add('orbit'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', `${lesson.title}. The arrow keys turn it.`); canvas.onkeydown = (e) => { const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); orbit(v.turn + d[0], v.tilt + d[1]); }; }
+  // A step with nothing in space (v.solid is false after it is drawn) offers no turning.
+  let solid = null; const offer = () => { const yes = v.solid !== false; if (yes === solid) return; solid = yes; box.classList.toggle('orbit', yes); level.style.visibility = yes ? '' : 'hidden'; canvas.tabIndex = yes ? 0 : -1; canvas.setAttribute('aria-label', yes ? `${lesson.title}. The arrow keys turn it.` : lesson.title); };
+  if (lesson.orbit) { canvas.onkeydown = (e) => { if (!solid) return; const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); orbit(v.turn + d[0], v.tilt + d[1]); }; }
   // Just short of the end of a beat, so its own words are still showing.
   const endOf = (i) => (i === spans.length - 1 ? total : starts[i] + spans[i] - 0.02);
   let size = 0;
   function paint() {
     const w = canvas.clientWidth; if (!w) return; const d = Math.min(3, devicePixelRatio || 1);
     if (size !== w * d) { size = w * d; canvas.width = Math.round(w * d); canvas.height = Math.round((w * d * H) / W); scale = w / W; }
-    c.setTransform((w * d) / W, 0, 0, (w * d) / W, 0, 0); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); lesson.draw(g, at, v); if (free && lesson.drag) g.view(lesson.view, lesson.stretch); if (free) for (const k of lesson.drag ?? []) g.dot(k.at(v), { c: 'ink', r: 9, ring: true }); g.end();
+    c.setTransform((w * d) / W, 0, 0, (w * d) / W, 0, 0); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); lesson.draw(g, at, v); if (lesson.orbit) offer(); if (free && lesson.drag) g.view(lesson.view, lesson.stretch); if (free) for (const k of lesson.drag ?? []) g.dot(k.at(v), { c: 'ink', r: 9, ring: true }); g.end();
   }
   function seek(t) {
     now = clamp(t, 0, total); let i = starts.findLastIndex((x) => x <= now + 1e-6); if (i !== beat) { beat = i; say.replaceChildren(...tex(lesson.beats[i].say)); }
@@ -102,7 +104,7 @@ export function mount(root, lesson, { done } = {}) {
   function pause() { playing = false; cancelAnimationFrame(raf); if (now >= total - 0.01) face(toggle, 'replay', 'Replay'); else face(toggle, 'play', 'Play'); }
   let held = null, spin = null; const point = (e) => { const r = canvas.getBoundingClientRect(); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); const px = ((e.clientX - r.left) * W) / r.width, py = ((e.clientY - r.top) * H) / r.height; return { world: [(px - g.X(0)) / (g.X(1) - g.X(0)), (py - g.Y(0)) / (g.Y(1) - g.Y(0))], px, py }; };
   canvas.onpointerdown = (e) => { if (!free || !lesson.drag) return turning(e); const { px, py } = point(e), near = lesson.drag.map((k) => { const p = k.at(v); return [Math.hypot(g.X(p[0]) - px, g.Y(p[1]) - py), k]; }).sort((a, b) => a[0] - b[0])[0]; paint(); if (near[0] < 60) { held = near[1]; canvas.setPointerCapture(e.pointerId); } else turning(e); };
-  const turning = (e) => { if (!lesson.orbit || spin || e.button) return; spin = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: v.turn, tilt: v.tilt }; canvas.setPointerCapture(e.pointerId); };
+  const turning = (e) => { if (!lesson.orbit || !solid || spin || e.button) return; spin = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: v.turn, tilt: v.tilt }; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = (e) => { if (spin?.id === e.pointerId) { const k = 200 / canvas.clientWidth; orbit(spin.turn + (e.clientX - spin.x) * k, spin.tilt + (e.clientY - spin.y) * k); } if (!held) return; held.set(v, point(e).world); paint(); }; canvas.onpointerup = canvas.onpointercancel = () => { held = spin = null; };
   const hide = () => document.hidden && playing && pause(); document.addEventListener('visibilitychange', hide);
   const sizes = new ResizeObserver(paint); sizes.observe(canvas);

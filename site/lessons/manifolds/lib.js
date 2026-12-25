@@ -1,5 +1,6 @@
 // Shared by the Manifolds lessons, on top of base.js: a camera for space, spheres, surfaces and arrows on them.
 // Space is x, y across and z up. Everything in 3D is drawn in stage pixels (400 x 300, y down) after hud(g).
+import { shade, steer } from '../space.js';
 import { INK } from '../stage.js';
 import { PI, clamp, during, ease, hud, m1, m2, math, mix, n0, n1, n2, n3, pic, range, row, rowC, rowR, slider, word } from './base.js';
 export { INK, PI, clamp, during, ease, hud, m1, m2, math, mix, n0, n1, n2, n3, pic, range, row, rowC, rowR, slider, word };
@@ -15,11 +16,9 @@ export const each = (p, i, n) => clamp(p * n - i);
 export const flat = (g, [cx, cy], r, draw, o = {}) => { const h = o.h ?? 194, w = o.w ?? 372, k = (r * w) / h; pic(g, [cx - k, cx + k, cy - r, cy + r], draw, { ...o, h, w }); };
 
 // ---------- Space
-const hex = (c) => (INK[c] ?? c).slice(1).match(/../g).map((h) => parseInt(h, 16)), tint = new Map();
-/** A colour darkened (l from 0 to 1) towards the background. */
-export const shade = (c, l) => { const k = Math.round(clamp(l) * 24), key = `${c}${k}`; let s = tint.get(key); if (!s) { const a = hex(c), b = [14, 17, 22]; s = `#${a.map((x, i) => Math.round(b[i] + ((x - b[i]) * k) / 24).toString(16).padStart(2, '0')).join('')}`; tint.set(key, s); } return s; };
-/** A camera turned by yaw and raised by pitch (degrees). It gives [x, y on the stage, nearness]. */
-export const cam = (yaw = 30, pitch = 22, { at = [200, 110], k = 80 } = {}) => { const ca = Math.cos(yaw * RAD), sa = Math.sin(yaw * RAD), cb = Math.cos(pitch * RAD), sb = Math.sin(pitch * RAD), C = ([x, y, z = 0]) => { const X = x * ca - y * sa, Y = x * sa + y * ca; return [at[0] + k * X, at[1] - k * (z * cb + Y * sb), z * sb - Y * cb]; }; C.k = k; C.at = at; C.eye = [-sa * cb, -ca * cb, sb]; return C; };
+export { shade };
+/** A camera turned by yaw and raised by pitch (degrees). It gives [x, y on the stage, nearness]. The reader can turn it, unless it is fixed: a direction the lesson itself is about. */
+export const cam = (yaw = 30, pitch = 22, { at = [200, 110], k = 80, fixed, room } = {}) => { const make = (yaw, pitch, at, k) => { const ca = Math.cos(yaw * RAD), sa = Math.sin(yaw * RAD), cb = Math.cos(pitch * RAD), sb = Math.sin(pitch * RAD), C = ([x, y, z = 0]) => { const X = x * ca - y * sa, Y = x * sa + y * ca; return [at[0] + k * X, at[1] - k * (z * cb + Y * sb), z * sb - Y * cb]; }; C.k = k; C.at = at; C.eye = [-sa * cb, -ca * cb, sb]; return C; }; return fixed ? make(yaw, pitch, at, k) : steer(make, yaw, pitch, at, k, room); };
 /** A curve in space. With ball: true the part behind a sphere about the origin is drawn faint. */
 export const line3 = (g, C, pts, { ball, back = 0.22, upto = 1, ...o } = {}) => { hud(g); if ((o.o ?? 1) <= 0 || upto <= 0) return; let q = pts; if (upto < 1) { const n = (pts.length - 1) * upto, k = Math.floor(n); q = pts.slice(0, k + 1); if (k < pts.length - 1) q.push(lerp(pts[k], pts[k + 1], n - k)); } const s = q.map(C); if (!ball) { g.line(s, o); return; } let run = [s[0]], was = s[0][2] >= 0; const flush = () => { if (run.length > 1) g.line(run, { ...o, o: (o.o ?? 1) * (was ? 1 : back) }); }; for (let i = 1; i < s.length; i++) { const now = s[i][2] >= 0; run.push(s[i]); if (now !== was) { flush(); run = [s[i]]; was = now; } } flush(); };
 export const arrow3 = (g, C, a, v, { upto = 1, ...o } = {}) => { hud(g); if (upto > 0) g.arrow(C(a), C(add(a, by(upto, v))), o); };
