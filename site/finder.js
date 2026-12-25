@@ -1,12 +1,12 @@
-// The search on the Skills page: a lens beside the heading that opens into a box, and the list of what was found.
+// The search at the top of the Skills page, and the list of what was found.
 // What was typed lives in the address (#skills?q=...), so Back, a reload and a shared link all return to the same list.
 import { icon } from './icons.js';
 import { load } from './search.js';
 import { h, tex } from './views.js';
 
-const FIRST = 20, ALL = 30, MORE = 40, OPENING = { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' };
+const FIRST = 20, ALL = 30, MORE = 40;
 const typed = () => { const m = location.hash.match(/^#skills\?q=(.*)$/); try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; } };
-const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches, touch = () => matchMedia('(pointer:coarse)').matches;
+const touch = () => matchMedia('(pointer:coarse)').matches;
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Text with the found words marked whole. Formulas are typeset and never marked. */
@@ -19,47 +19,27 @@ function marked(text, says) {
  * state(kind, about): what stands at the right of a result, such as the learner's progress, or null.
  */
 export function finder({ main, subjects, state }) {
-  let search = null, loading = null, failed = false, open = false, query = '', found = null, shown = FIRST, active = 0, moved = null, later = 0, slow = 0, writing = 0, address = '';
+  let search = null, loading = null, failed = false, query = '', found = null, shown = FIRST, active = 0, later = 0, slow = 0, writing = 0, address = '';
 
-  // ---------- The heading and the box over it. One set of elements for good, so a redraw never costs the typed text or the focus.
-  const lens = h('button', { type: 'button', 'aria-label': 'Search', title: 'Search ( / )', 'aria-expanded': 'false', onclick: () => begin(true) }, icon('search'));
-  const input = h('input', { type: 'search', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false, maxLength: 80, placeholder: 'Search skills and lessons', role: 'combobox', 'aria-label': 'Search skills and lessons', 'aria-controls': 'found', 'aria-expanded': 'false', 'aria-autocomplete': 'list', oninput: () => { query = input.value; shown = FIRST; active = 0; clearTimeout(writing); writing = setTimeout(remember, 300); draw(); main.scrollTop = 0; } });
-  const cross = h('button', { type: 'button', 'aria-label': 'Close search', onclick: () => close(true) }, icon('close'));
-  const glass = icon('search'), form = h('form', { role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, glass, input, cross), title = h('h1', null, 'Skills');
-  const box = h('div', { class: 'find' }, title, lens, form), status = h('div', { class: 'quiet', role: 'status' }), list = h('div'), page = h('div', { class: 'sheet' }, box, status, list);
-  form.inert = true;
-  for (const e of ['pointerenter', 'focus', 'touchstart']) lens.addEventListener(e, () => fetchIndex(), { passive: true });
-  // Leaving an empty box closes it. A tap on the cross or the lens is handled there.
+  // ---------- The box. One set of elements for good, so a redraw never costs the typed text or the focus.
+  const input = h('input', { type: 'search', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', title: 'Search ( / )', spellcheck: false, maxLength: 80, placeholder: 'Search skills and lessons', role: 'combobox', 'aria-label': 'Search skills and lessons', 'aria-controls': 'found', 'aria-expanded': 'false', 'aria-autocomplete': 'list', oninput: () => { query = input.value; shown = FIRST; active = 0; clearTimeout(writing); writing = setTimeout(remember, 300); draw(); main.scrollTop = 0; } });
+  const cross = h('button', { type: 'button', 'aria-label': 'Clear search', onclick: clear }, icon('close'));
+  const box = h('form', { class: 'find', role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, h('label', null, icon('search'), input), cross);
+  const status = h('div', { class: 'quiet', role: 'status' }), list = h('div'), page = h('div', { class: 'sheet' }, h('h1', { class: 'quiet' }, 'Skills'), box, status, list);
+  for (const e of ['pointerenter', 'focusin', 'touchstart']) box.addEventListener(e, () => fetchIndex(), { passive: true });
   input.addEventListener('blur', () => { if (writing) remember(); });
-  input.addEventListener('blur', () => setTimeout(() => { if (open && !input.value && !form.contains(document.activeElement) && document.hasFocus()) close(false); }));
   list.addEventListener('touchmove', () => { if (document.activeElement === input) input.blur(); }, { passive: true });
-  page.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(true); } });
+  page.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (query) { e.preventDefault(); clear(); } else input.blur(); });
   input.addEventListener('keydown', (e) => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found?.hits.length) { e.preventDefault(); point(active + (e.key === 'ArrowDown' ? 1 : -1)); }
   });
 
   function fetchIndex() {
     if (search || loading) return; failed = false;
-    loading = fetch('search.json').then((r) => { if (!r.ok) throw new Error(`search.json: ${r.status}`); return r.json(); }).then(async (index) => { await moved; search = load(index); }).catch((e) => { console.error(e); failed = true; }).finally(() => { loading = null; if (query && page.isConnected) draw(); });
+    loading = fetch('search.json').then((r) => { if (!r.ok) throw new Error(`search.json: ${r.status}`); return r.json(); }).then((index) => { search = load(index); }).catch((e) => { console.error(e); failed = true; }).finally(() => { loading = null; if (query && page.isConnected) draw(); });
   }
 
-  // ---------- Opening and closing
-  function begin(moving) {
-    fetchIndex(); if (open) { if (moving) input.focus({ preventScroll: true }); return; }
-    const from = lens.getBoundingClientRect(), wide = title.getBoundingClientRect().width; open = true; box.dataset.open = ''; form.inert = false; lens.setAttribute('aria-expanded', 'true');
-    input.value = query; if (moving) input.focus({ preventScroll: true });
-    if (!moving || still()) return;
-    // The lens slides to the margin, wiping the heading away in front of it and uncovering the box behind it.
-    const at = glass.getBoundingClientRect(), slide = from.left + (from.width - at.width) / 2 - at.left;
-    moved = glass.animate([{ transform: `translateX(${slide}px)` }, { transform: 'none' }], OPENING).finished.catch(() => {});
-    form.animate([{ clipPath: `inset(-4px -20px -4px ${slide}px)` }, { clipPath: 'inset(-4px -20px -4px 0)' }], OPENING);
-    title.animate([{ opacity: 1, clipPath: `inset(0 ${wide - slide}px 0 0)` }, { opacity: 1, clipPath: `inset(0 ${wide}px 0 0)` }], OPENING);
-    input.animate([{ opacity: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1 }], { duration: OPENING.duration });
-  }
-  function close(back) {
-    open = false; query = ''; found = null; shown = FIRST; active = 0; clearTimeout(later); delete box.dataset.open; form.inert = true; input.value = ''; lens.setAttribute('aria-expanded', 'false');
-    if (location.hash.startsWith('#skills')) remember(); draw(); main.scrollTop = 0; if (back) lens.focus({ preventScroll: true });
-  }
+  function clear() { query = input.value = ''; found = null; shown = FIRST; active = 0; clearTimeout(later); remember(); draw(); main.scrollTop = 0; input.focus({ preventScroll: true }); }
   // The address is written when typing pauses, and always before leaving: Safari allows only about a hundred writes in half a minute.
   function remember() { clearTimeout(writing); writing = 0; history.replaceState({ shown, active, top: main.scrollTop }, '', query ? `#skills?q=${encodeURIComponent(query)}` : '#skills'); address = location.hash; }
 
@@ -81,7 +61,7 @@ export function finder({ main, subjects, state }) {
   // ---------- The list
   const say = (text) => { clearTimeout(later); later = setTimeout(() => { status.textContent = text; }, 500); };
   function draw() {
-    input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+    box.toggleAttribute('data-open', !!query); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
     if (!query.trim()) { say(''); list.replaceChildren(subjects()); return; }
     if (!search) {
       if (failed) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Search didn’t load. ', h('button', { type: 'button', class: 'text', onclick: () => { fetchIndex(); draw(); } }, 'Try again'))), subjects());
@@ -102,10 +82,10 @@ export function finder({ main, subjects, state }) {
     if (writing) { if (page.isConnected && location.hash === address) remember(); else { clearTimeout(writing); writing = 0; } }
     const was = page.isConnected, q = typed(); address = location.hash;
     if (was && q === query) { const at = main.scrollTop; draw(); main.scrollTop = at; return; }
-    const kept = q ? history.state : null; if (open && !q) { open = false; delete box.dataset.open; form.inert = true; lens.setAttribute('aria-expanded', 'false'); }
+    const kept = q ? history.state : null;
     query = q; input.value = q; shown = kept?.shown ?? FIRST; active = kept?.active ?? 0; if (!was) main.replaceChildren(page);
-    if (q) { begin(false); draw(); if (!search) loading?.then(() => { main.scrollTop = kept?.top ?? 0; }); if (!touch()) { input.focus({ preventScroll: true }); input.setSelectionRange(q.length, q.length); } } else draw();
+    if (q) { fetchIndex(); draw(); if (!search) loading?.then(() => { main.scrollTop = kept?.top ?? 0; }); if (!touch()) { input.focus({ preventScroll: true }); input.setSelectionRange(q.length, q.length); } } else draw();
     main.scrollTop = kept?.top ?? 0;
   }
-  return { show, begin: () => begin(true) };
+  return { show, begin: () => input.focus({ preventScroll: true }) };
 }

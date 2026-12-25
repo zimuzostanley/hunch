@@ -11,9 +11,10 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);fo
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}main:focus{outline:0}
 h1,h2,p,ol{margin:0;padding:0}
-nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 16px;height:48px}
-nav b{margin-right:auto;font-size:18px;font-weight:700}
-nav a{color:var(--soft);text-decoration:none;padding:11px 10px}nav a[aria-current]{color:var(--ink);font-weight:700}
+nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 20px;height:48px}
+nav b{margin-right:auto;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}nav svg{width:22px;height:22px;flex:none}
+nav a{color:var(--soft);text-decoration:none;padding:12px 10px 10px}nav a:last-child{margin-right:-10px}nav a[aria-current]{color:var(--ink);font-weight:700}
+@media(max-width:359px){nav{gap:0}nav a{padding:12px 6px 10px}nav a:last-child{margin-right:-6px}nav b{gap:6px;font-size:17px}}
 main{flex:1;min-height:0;overflow-y:auto;position:relative}
 /* One problem: the field holds it, the panel is where you answer */
 .work{min-height:100%;display:flex;flex-direction:column}
@@ -150,29 +151,20 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .top .mine{margin-left:auto}.lesson .copy span:not(:empty){background:var(--ink);color:var(--bg)}
 .after-this{margin:-14px 0 0;padding:0 20px 26px;color:var(--soft);font-size:16px}.after-this a{color:inherit}
 .lesson .copy{margin-top:-1px}
-/* Search on the Skills page. The heading and the box share one row of 44 px, so nothing below moves when it opens. */
-.find{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;margin:-4px 20px 14px}
-.find h1{font-size:34px;letter-spacing:-.02em;line-height:1.05;font-weight:700;white-space:nowrap}
-.find button{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;color:var(--soft)}
-.find button:hover{color:var(--ink)}
-.find .icon{width:22px;height:22px}
-/* Open: the box lies over the heading. The heading stays in the page for screen readers. */
-.find>button{margin-right:-11px}
-.find form{position:absolute;inset:0;max-width:720px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 0 var(--line);visibility:hidden;opacity:0}
-.find form:focus-within{box-shadow:0 2px 0 var(--ink)}
-.find form>.icon{color:var(--soft)}
-.find input{flex:1;height:44px;padding:0;border:0;border-radius:0;background:none;outline:0;font-size:20px;font-weight:600;appearance:none;-webkit-appearance:none}
+/* Search on the Skills page: one row, always there. It stays in sight while it's in use. */
+.find{position:relative;display:flex;align-items:center;height:44px;margin:-8px 20px 14px;max-width:720px}
+.find label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--soft);cursor:text}
+.find .icon{flex:none;width:22px;height:22px}.find label .icon{margin-left:-3px}
+.find input{flex:1;min-width:0;height:44px;padding:0;border:0;border-radius:0;background:none;outline:0;color:var(--ink);font-size:20px;font-weight:600;text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
 .find input::placeholder{color:var(--soft);font-weight:500;opacity:1}
 .find input::-webkit-search-cancel-button{display:none}
-.find form button{margin-right:-11px}
-.find[data-open]{position:sticky;top:8px;z-index:2}
-.find[data-open]::before{content:'';position:absolute;inset:-28px -20px -3px;background:var(--bg);z-index:-1}
-.find[data-open] h1{opacity:0;pointer-events:none}
-.find[data-open]>button{visibility:hidden}
-.find[data-open] form{visibility:visible;opacity:1}
-/* Opening is one movement, done with animations in finder.js: the lens slides left, wiping the heading away, and the box follows it.
-   Closing: the box goes at once and the heading fades back. */
-@media(prefers-reduced-motion:no-preference){.find:not([data-open]) h1{transition:opacity .12s}}
+.find button{flex:none;width:44px;height:44px;margin-right:-11px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;color:var(--soft)}
+.find button:hover{color:var(--ink)}
+.find:not([data-open]) button{display:none}
+.find[data-open],.find:focus-within{position:sticky;top:8px;z-index:2}
+.find[data-open]::after,.find:focus-within::after{content:'';position:absolute;inset:auto 0 0;height:1px;background:var(--line)}
+.find:focus-within::after{height:2px;background:var(--ink)}
+.find[data-open]::before,.find:focus-within::before{content:'';position:absolute;inset:-28px -20px -3px;background:var(--bg);z-index:-1}
 
 /* What was found: one list, best first. */
 .found{margin:0 20px;max-width:720px}
