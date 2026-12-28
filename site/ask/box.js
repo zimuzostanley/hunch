@@ -2,6 +2,7 @@
 import { H, W, mount, painter } from '../lessons/stage.js';
 import { h, tex } from '../dom.js';
 import { icon } from '../icons.js';
+import { onPace, setPace } from '../pace.js';
 import { built } from './check.js';
 
 const tell = (x) => parent.postMessage(x, '*'), LIMIT = 12000;
@@ -42,9 +43,11 @@ addEventListener('message', ({ source, data }) => {
   if (source !== parent || !data) return;
   if ('big' in data) document.documentElement.classList.toggle('big', data.big);
   for (const k of ['inset', 'larger']) if (k in data) document.documentElement.classList.toggle(k, data[k]);
+  if (data.pace) setPace(data.pace, true);
   if (data.check !== undefined) check(data.check);
   if (data.show !== undefined) show(data.show, data.rest);
 });
+onPace((x) => tell({ pace: x }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') tell({ escape: true }); });
 new ResizeObserver(() => tell({ height: Math.ceil(document.body.getBoundingClientRect().height), width: innerWidth })).observe(document.body);
 // Labels are drawn with the maths fonts and library, which the page's own script tag brings first.

@@ -8,6 +8,7 @@ import { AFTER, GROUPS } from './map.js';
 import { COUNTS } from './counts.js';
 import { finder } from './finder.js';
 import { asked, forAI, grid, lessonForAI, lessonNow, markOf, problemNow } from './share.js';
+import { pacer } from './pace.js';
 import * as sketch from './sketch.js';
 import { board, h, matrix, picture, tex, views } from './views.js';
 
@@ -62,7 +63,7 @@ const filmsOf = (book, n) => Object.keys(lessons).filter((x) => x.startsWith(`${
 const bookOf = (k) => (k.subject === 'mental' ? 'mental' : k.id.split('/')[0]);
 const filmOf = (k) => { const book = bookOf(k), own = `${book}/${k.film}`; return k.film !== undefined && lessons[own] ? own : k.n === undefined || book === 'mental' || filmsOf(book, k.n).length !== 1 ? null : filmsOf(book, k.n)[0]; }, filmLink = (key) => `#lesson-${key.replace('/', '-')}`;
 /** A picture that draws itself. Tap it to see it again. */
-function drawing(p) { let t = 0; const b = board((g, w, k) => sketch.draw(g, w, k, t, p), 'A picture of the sum'), go = () => b.play(sketch.long(p), (x) => { t = x; }); b.el.classList.add('sketch'); b.el.title = 'Play again'; b.el.onclick = go; return { el: b.el, go }; }
+function drawing(p) { let t = 0; const b = board((g, w, k) => sketch.draw(g, w, k, t, p), 'A picture of the sum'), go = () => b.play(sketch.long(p), (x) => { t = x; }, true); b.el.classList.add('sketch'); b.el.title = 'Play again'; b.el.onclick = go; return { el: h('div', { class: 'moving' }, b.el, pacer(go)), go }; }
 /** Puts text on the clipboard, in old browsers and inside frames too. */
 async function toClipboard(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* not allowed here: the old way */ }

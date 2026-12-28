@@ -1,5 +1,6 @@
 // What each kind of problem looks like. A view gives back
 // {field, panel, value(), reveal(given), hint?()} and calls changed(ready).
+import { pace, pacer } from './pace.js';
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
 import { inBase } from './core.js';
 import { exact, fmt } from './easy.js';
@@ -82,9 +83,10 @@ export function board(draw, label) {
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, t); g.lineCap = g.lineJoin = 'round'; g.font = '17px KaTeX_Main, serif'; draw(g, w, t);
   };
   const sizes = new ResizeObserver(paint); sizes.observe(el); document.fonts?.load('17px KaTeX_Main').then(() => el.isConnected && paint(), () => {});
-  const play = (ms, step) => new Promise((done) => {
+  /** paced: at the speed that was picked, also when that changes on the way. */
+  const play = (ms, step, paced) => new Promise((done) => {
     cancelAnimationFrame(raf); if (still()) { step(1); paint(); done(); return; }
-    let t0 = 0; const tick = (now) => { if (!el.isConnected) return done(); t0 ||= now; const t = Math.min(1, (now - t0) / ms); step(t); paint(); if (t < 1) raf = requestAnimationFrame(tick); else done(); };
+    let last = 0, t = 0; const tick = (now) => { if (!el.isConnected) return done(); t = Math.min(1, t + ((now - (last || now)) / ms) * (paced ? pace() : 1)); last = now; step(t); paint(); if (t < 1) raf = requestAnimationFrame(tick); else done(); };
     raf = requestAnimationFrame(tick);
   });
   return { el, paint, play };
@@ -175,7 +177,7 @@ function plane(q) {
     q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffd866'); const [x, y] = P(p); word(g, names[i], p[0] < 0 ? x - gap - 16 : x + gap + 4, y + 6, '#ffd866', w); });
     q.starts.forEach((p, i) => { const [x, y] = P(at[i]), hit = same(at[i], q.goals[i]), c = !ended ? '#fff' : hit ? '#83c167' : '#fc6255'; if (s.t) { dot(g, P(p), 4, 'rgba(255,255,255,.6)'); seg(g, P(p), [x, y], 'rgba(255,255,255,.35)', 1.5, [3, 5]); } if (ended && !hit) seg(g, [x, y], P(q.goals[i]), '#fc6255', 2, [6, 5]); dot(g, [x, y], 8, c); if (!(ended && hit)) word(g, names[i], x - 6, y - 14, '#fff', w); });
   }, 'A grid with the points to move and where they must land');
-  const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(1100, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); s.on?.(s.t); }); };
+  const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(1100, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); s.on?.(s.t); }, true); };
   const set = (stages) => { s.stages = stages; s.t = stages.length; b.paint(); };
   /** What each answer does to the plane: yours first, the right one when you ask. */
   const compare = (mine, right, { note, edit } = {}) => {
@@ -188,7 +190,7 @@ function plane(q) {
     slide.max = stages.length; if (edit && mine) extra.append(h('p', { class: 'soft' }, 'Change yours and watch the plane follow.'), edit((m) => { mine[0] = m; set(mine); at(1); tell(); }));
     // On a phone the grid stays in view while you read and change things below it.
     requestAnimationFrame(() => { const f = b.el.closest('.field'); if (f && document.getElementById('main').clientWidth < 820) { f.style.top = `${-(b.el.getBoundingClientRect().top - f.getBoundingClientRect().top)}px`; f.classList.add('held'); } play(); });
-    return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'bare', title: 'Play again', 'aria-label': 'Play again', onclick: play }, icon('replay')), slide), extra);
+    return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'bare', title: 'Play again', 'aria-label': 'Play again', onclick: play }, icon('replay')), slide, pacer(play)), extra);
   };
   return { ...b, compare };
 }

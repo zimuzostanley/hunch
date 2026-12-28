@@ -192,3 +192,10 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .panel .aside{margin:0;font:500 15px/1.45 Nunito,system-ui,sans-serif;color:var(--soft)}
 .copy:has(+.copy){margin-right:-16px}
+.pacer{display:contents}.pace{flex:none;min-width:44px;height:40px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--soft);font:600 15px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;cursor:pointer}.pace[aria-expanded=true]{color:var(--ink)}@media(hover:hover){.pace:hover{color:var(--ink)}}
+.time{display:grid;grid-template-columns:1fr auto;align-items:center}
+.paces{position:fixed;inset:auto;margin:0;padding:5px 0;min-width:104px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.2);opacity:0;translate:0 4px;transition:opacity .12s,translate .12s,display .12s allow-discrete,overlay .12s allow-discrete}
+.paces:popover-open{opacity:1;translate:0 0}@starting-style{.paces:popover-open{opacity:0;translate:0 4px}}@media(prefers-reduced-motion:reduce){.paces{transition:none}}
+.paces button{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 16px 0 12px;border:0;border-radius:0;background:none;color:inherit;font:500 15px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}.paces button .icon{width:16px;height:16px;visibility:hidden}.paces [aria-checked=true]{font-weight:700}.paces [aria-checked=true] .icon{visibility:visible}.paces button:hover,.paces button:focus-visible{background:color-mix(in srgb,currentColor 9%,transparent);outline:none}
+@media(pointer:coarse){.paces button{height:40px}}
+.moving{display:flex;align-items:flex-end;gap:4px;max-width:692px}.moving canvas.sketch{flex:1;min-width:0}.field .moving .pace{color:inherit;opacity:.72}.run:has(.pace){grid-template-columns:auto 1fr auto}.run:has(.pace){gap:12px}

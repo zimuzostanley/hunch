@@ -1,6 +1,7 @@
 // The lesson stage: a dark picture that is a pure function of where you are in
 // the lesson, so it can play, pause and scrub either way. Drawn on a 400 x 300
 // canvas with maths labels laid over it.
+import { pace, pacer } from '../pace.js';
 import { icon } from '../icons.js';
 import { h, tex, quotes } from '../dom.js';
 
@@ -103,7 +104,7 @@ export function mount(root, lesson, { done } = {}) {
     bar.value = now; bar.style.setProperty('--at', `${(now / total) * 100}%`); back.disabled = i === 0; const end = now >= total - 0.01; if (end && !free) { free = true; hands.hidden = !(lesson.controls ?? []).length; if (hands.hidden === false || lesson.drag) box.classList.add('live'); done?.(); }
     if (end) { playing = false; face(toggle, 'replay', 'Replay'); } on.disabled = end; paint();
   }
-  const tick = (t) => { if (!root.isConnected) return stop(); if (playing) { seek(now + Math.min(0.1, (t - (last || t)) / 1000)); last = t; raf = requestAnimationFrame(tick); } };
+  const tick = (t) => { if (!root.isConnected) return stop(); if (playing) { seek(now + Math.min(0.1, (t - (last || t)) / 1000) * pace()); last = t; raf = requestAnimationFrame(tick); } };
   function play() { if (now >= total - 0.01) seek(0); playing = true; last = 0; face(toggle, 'pause', 'Pause'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
   function pause() { playing = false; cancelAnimationFrame(raf); if (now >= total - 0.01) face(toggle, 'replay', 'Replay'); else face(toggle, 'play', 'Play'); }
   let held = null, spin = null; const point = (e) => { const r = canvas.getBoundingClientRect(); g.begin(); if (lesson.view) g.view(lesson.view, lesson.stretch); const px = ((e.clientX - r.left) * W) / r.width, py = ((e.clientY - r.top) * H) / r.height; return { world: [(px - g.X(0)) / (g.X(1) - g.X(0)), (py - g.Y(0)) / (g.Y(1) - g.Y(0))], px, py }; };
@@ -113,7 +114,7 @@ export function mount(root, lesson, { done } = {}) {
   const hide = () => document.hidden && playing && pause(); document.addEventListener('visibilitychange', hide);
   const sizes = new ResizeObserver(paint); sizes.observe(canvas);
   function stop() { playing = false; cancelAnimationFrame(raf); cancelAnimationFrame(due); sizes.disconnect(); document.removeEventListener('visibilitychange', hide); }
-  root.append(box, h('div', { class: 'talk' }, say, bar, h('div', { class: 'play' }, back, toggle, on, level), hands));
+  root.append(box, h('div', { class: 'talk' }, say, h('div', { class: 'time' }, bar, pacer()), h('div', { class: 'play' }, back, toggle, on, level), hands));
   seek(0); if (still) { seek(endOf(0)); pause(); } else play();
   document.fonts?.load('14px KaTeX_Main').then(() => root.isConnected && paint(), () => {});
   return { stop, pause: () => { if (playing) pause(); }, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };

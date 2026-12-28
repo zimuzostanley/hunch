@@ -1,5 +1,6 @@
 // The panel beside a problem or a lesson where the learner asks an AI. Answers are words, and pictures to watch and touch.
 // A chat belongs to what it was asked about, and carries on by itself when the panel is closed.
+import { onPace, pace, setPace } from '../pace.js';
 import { edged, h, tex } from '../dom.js';
 import { icon } from '../icons.js';
 import { SYSTEM, mend, parts, told } from './brief.js';
@@ -175,14 +176,15 @@ export function asker({ page, room, bar }) {
     function enlarge(on) { box.classList.toggle('big', on); frame.contentWindow?.postMessage({ big: on }, '*'); if (on) shrink.focus({ preventScroll: true }); else settle(); }
     box.addEventListener('shrink', () => enlarge(false));
     films.set(frame, (data) => {
-      if (data.ready) { frame.contentWindow.postMessage({ show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset'), larger }, '*'); fresh.delete(t); }
+      if (data.ready) { frame.contentWindow.postMessage({ pace: pace(), show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset'), larger }, '*'); fresh.delete(t); }
       if (data.height && !box.classList.contains('big')) { p.tail = Math.round(data.height - data.width * 0.75); frame.style.setProperty('--tail', `${p.tail}px`); settle(); }
       if (data.still && data.still !== p.still && typeof data.still === 'string' && data.still.startsWith('data:image/')) { p.still = data.still; const c = store.all().find((x) => x.turns.includes(t)); if (c) store.keep(c, c.t); }
-      if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true);
+      if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true); if (data.pace) setPace(data.pace);
     });
     return box;
   }
   const films = new Map();
+  onPace((x) => { for (const f of films.keys()) if (f.isConnected) f.contentWindow.postMessage({ pace: x }, '*'); });
   addEventListener('message', ({ source, data }) => { if (!data || typeof data !== 'object') return; for (const [f, hear] of films) if (f.isConnected && f.contentWindow === source) hear(data); });
 
   function send(words) {
