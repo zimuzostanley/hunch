@@ -5,6 +5,8 @@ import { edged, h, tex } from '../dom.js';
 import { icon } from '../icons.js';
 import { SYSTEM, mend, parts, told } from './brief.js';
 import { COMPANIES, choose, connect, forget, has, inUse, modelOf, modelsOf, ownerOf, talk, troubleFor, use } from './models.js';
+import { bounds, draw, pictures } from './ink.js';
+import { pad } from './pad.js';
 import { rich } from './rich.js';
 import * as store from './store.js';
 
@@ -17,7 +19,7 @@ const OFFERS = {
   lesson: [['Explain this step', 'Explain this step of the lesson.'], ['Why is that?', 'Why is what this step says true?'], ['Draw it another way', 'Draw me a different picture of this step.']],
   after: [['Simpler', 'Explain it more simply.'], ['Deeper', 'Go deeper.'], ['Draw it', DRAW]],
 };
-const wide = matchMedia('(min-width:1100px)'), short = matchMedia('(max-height:519px)'), touch = () => matchMedia('(pointer:coarse)').matches;
+const wide = matchMedia('(min-width:1100px)'), short = matchMedia('(max-height:519px)'), dark = matchMedia('(prefers-color-scheme:dark)'), touch = () => matchMedia('(pointer:coarse)').matches;
 const tool = (name, label, onclick) => h('button', { type: 'button', class: 'tool', title: label, 'aria-label': label, onclick }, icon(name));
 const modelName = () => { const c = inUse(); return c ? modelsOf(c).find((m) => m.id === modelOf(c))?.name ?? COMPANIES[c].name : ''; };
 
@@ -53,12 +55,19 @@ export function asker({ page, room, bar }) {
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
   const offers = h('div', { class: 'offers' }), counts = h('p', { class: 'counts' }, 'Asking before you answer counts this one for half.');
   const input = h('textarea', { id: 'ask-words', rows: 1, maxLength: 4000, enterKeyHint: 'send', autocomplete: 'off', oninput: () => { grow(); ready(); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!chat?.run) send(input.value); } } });
-  const go = h('button', { type: 'submit', class: 'send' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, input, go);
+  const byHand = tool('pen', 'Write by hand', () => write(chat.draft));
+  const go = h('button', { type: 'submit', class: 'send' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, input, byHand, go);
   const foot = h('div', { class: 'below' }, offers, form, counts);
   const el = h('aside', { class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, h('header', null, back, name, more, shut, menu), thread, other, foot);
+  // The sheet to write on by hand. What is on it stays with its chat until it is sent.
+  const paper = pad({ down: () => step(), changed: (ink) => { chat.draft = ink; }, done: (ink) => { const c = chat; c.draft = null; lower(); if (!send(input.value, ink)) c.draft = ink; ready(); } }); el.append(paper.el);
+  const holdDraft = () => { if (paper.up() && chat) store.keep(chat, chat.t); }; document.addEventListener('visibilitychange', () => document.hidden && holdDraft()); addEventListener('pagehide', holdDraft);
+  function write(ink) { if (!chat || chat.run) return; if (touch()) input.blur(); chat.draft = ink ?? []; paper.open(chat.draft); place(); }
+  /** Takes the sheet down. Beside the page it had put a step in the browser's history of its own. */
+  function lower() { holdDraft(); paper.close(); ready(); place(); if (wide.matches && pushed) { pushed = false; history.back(); } if (!touch()) input.focus({ preventScroll: true }); }
   room.append(el);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`; };
-  const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); };
+  const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); byHand.disabled = run; byHand.classList.toggle('begun', !!chat?.draft?.length); };
   function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { there.hidden = !chat?.link || about?.id === chat.id; there.lastChild.textContent = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question'; model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
   addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) menuUp(false); });
   for (const x of [thread, other]) x.addEventListener('scroll', () => el.classList.toggle('scrolled', x.scrollTop > 0), { passive: true });
@@ -96,14 +105,14 @@ export function asker({ page, room, bar }) {
   /** One step back: out of the menu or a large picture, then to where the panel was opened, then out of the panel. */
   function step() {
     const big = el.querySelector('.painted.big');
-    if (!menu.hidden) { menuUp(false); more.focus({ preventScroll: true }); place(); } else if (big) { big.dispatchEvent(new Event('shrink')); place(); } else if (returns()) turnTo('chat', false); else if (face !== home && (home !== 'chat' || (chat && inUse()))) turnTo(home); else close();
+    if (paper.up()) lower(); else if (!menu.hidden) { menuUp(false); more.focus({ preventScroll: true }); place(); } else if (big) { big.dispatchEvent(new Event('shrink')); place(); } else if (returns()) turnTo('chat', false); else if (face !== home && (home !== 'chat' || (chat && inUse()))) turnTo(home); else close();
   }
   const returns = () => away && !!chat && (!!inUse() || chat.turns.length > 0);
   function aside(to) { turnTo(to); away = true; place(); }
   /** To what this chat is about. On a phone the chat makes way for it. */
   function visit() { const to = chat.link; menuUp(false); if (!wide.matches) { open = false; place(); } if (pushed) { pushed = false; location.replace(to); } else location.hash = to; }
   function place() {
-    const on = open && (!!chat || face !== 'chat'), over = on && !wide.matches, was = !el.hidden; el.hidden = !on; room.classList.toggle('asking', on);
+    const on = open && (!!chat || face !== 'chat'), over = on && (!wide.matches || paper.up()), was = !el.hidden; el.hidden = !on; room.classList.toggle('asking', on);
     // Where the panel covers the page, the page is out of reach as well as out of sight.
     page.inert = over; bar.inert = over; if (over) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); } else { el.removeAttribute('role'); el.removeAttribute('aria-modal'); }
     if (over && !pushed) { history.pushState({ ...history.state, asking: true }, ''); pushed = location.hash || '#'; } if (over && !was) name.focus({ preventScroll: true });
@@ -134,8 +143,8 @@ export function asker({ page, room, bar }) {
     return b;
   }
   const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, link: about.link, screen: '', turns: [], t: 0 };
-  function leave() { about = null; pushed = false; chat = null; face = 'chat'; if (!wide.matches) open = false; place(); }
-  function take(c) { chat = c; pin = null; input.value = ''; }
+  function leave() { holdDraft(); paper.close(); about = null; pushed = false; chat = null; face = 'chat'; if (!wide.matches) open = false; place(); }
+  function take(c) { if (c !== chat) { holdDraft(); paper.close(); } chat = c; pin = null; input.value = ''; }
 
   /** The question, whole, as it stood when the chat was opened. Beside the question itself there is no need of it. */
   function pose() {
@@ -165,9 +174,15 @@ export function asker({ page, room, bar }) {
   }
   function turn(t) {
     let x = drawn.get(t); if (x) return x;
-    x = t.who === 'you' ? h('p', { class: 'you' }, t.text) : h('div', { class: 'answer' }, rich(t.text), t.picture ? card(t) : null); drawn.set(t, x); return x;
+    x = t.ink ? h('div', { class: 'you by-hand' }, written(t.ink), t.text ? h('p', null, t.text) : null) : t.who === 'you' ? h('p', { class: 'you' }, t.text) : h('div', { class: 'answer' }, rich(t.text), t.picture ? card(t) : null); drawn.set(t, x); return x;
   }
 
+  /** A page written by hand, in the conversation. Tapped, it is there again to go on with, and the one that was sent stays as it was. */
+  function written(ink) {
+    const [l, t, r, b] = bounds(ink), w = r - l + 16, tall = b - t + 16, c = h('canvas', { style: `aspect-ratio:${w}/${tall};width:min(85cqi - 12px,${Math.ceil(w)}px,${Math.ceil((340 * w) / tall)}px)` });
+    const paint = () => { const k = Math.min(3, devicePixelRatio || 1) * Math.min(1, 520 / w, 340 / tall); c.width = Math.ceil(w * k); c.height = Math.ceil(tall * k); const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, (8 - l) * k, (8 - t) * k); draw(g, ink, getComputedStyle(el).color); };
+    paint(); dark.addEventListener('change', () => requestAnimationFrame(paint)); return h('button', { type: 'button', title: 'Go on writing', 'aria-label': 'Your page, written by hand. Go on writing.', onclick: () => write(ink) }, c);
+  }
   /** A picture in the conversation. It keeps its place from the start, so nothing moves when it comes in. */
   function card(t) {
     const p = t.picture, frame = h('iframe', { title: p.title, class: 'player', src: 'ask/box.html' }); frame.setAttribute('sandbox', 'allow-scripts');
@@ -187,14 +202,15 @@ export function asker({ page, room, bar }) {
   onPace((x) => { for (const f of films.keys()) if (f.isConnected) f.contentWindow.postMessage({ pace: x }, '*'); });
   addEventListener('message', ({ source, data }) => { if (!data || typeof data !== 'object') return; for (const [f, hear] of films) if (f.isConnected && f.contentWindow === source) hear(data); });
 
-  function send(words) {
-    const text = words.trim(); if (!text || !chat || chat.run) return;
-    if (!inUse()) { turnTo('key'); input.value = text; return; }
+  /** Sends words, or a page written by hand with whatever words were typed beside it. */
+  function send(words, ink = null) {
+    const text = words.trim(); if (!(text || ink) || !chat || chat.run) return false;
+    if (!inUse()) { turnTo('key'); input.value = text; return false; }
     if (about?.id === chat.id) { if (about.undone?.()) about.helped?.(); chat.screen = about.screen(); }
     if (words === input.value) { input.value = ''; grow(); } if (touch()) input.blur();
     // A question that never got its answer makes way for the next one.
     while (chat.turns.at(-1)?.who === 'you') chat.turns.pop();
-    chat.turns.push({ who: 'you', text }); store.keep(chat); answer(chat);
+    chat.turns.push({ who: 'you', text, ...(ink ? { ink } : {}) }); store.keep(chat); answer(chat); return true;
   }
 
   async function answer(c) {
@@ -207,7 +223,7 @@ export function asker({ page, room, bar }) {
     let due = 0, latest = ''; const onText = (all) => { latest = all; due ||= requestAnimationFrame(() => { due = 0; show(latest); }); };
     let made = null, trouble = null;
     try {
-      const messages = told(c.turns, c.screen); let said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }), p = parts(said); cancelAnimationFrame(due); due = 0; show(said); made = { who: 'ai', text: p.words };
+      const messages = told(c.turns, c.screen, pictures); let said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }), p = parts(said); cancelAnimationFrame(due); due = 0; show(said); made = { who: 'ai', text: p.words };
       if (p.code !== null) {
         let faults = [], code = p.code;
         for (let k = 1; ; k++) {
@@ -236,7 +252,7 @@ export function asker({ page, room, bar }) {
   const emptied = (list) => { if (list?.isConnected && !list.children.length) savedPage(); };
   function savedPage() {
     const row = (c, t) => {
-      const p = t?.picture, first = c.turns.find((x) => x.who === 'you')?.text ?? '', li = h('li', null, h('button', { type: 'button', class: 'row', onclick: () => reopen(c, t) }, p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null, h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, p ? tex(c.title) : first))), tool('close', p ? 'Remove this picture' : 'Remove this chat', () => {
+      const p = t?.picture, first = c.turns.find((x) => x.who === 'you')?.text || 'Written by hand', li = h('li', null, h('button', { type: 'button', class: 'row', onclick: () => reopen(c, t) }, p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null, h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, p ? tex(c.title) : first))), tool('close', p ? 'Remove this picture' : 'Remove this chat', () => {
         if (c.run) return; if (p) { delete t.picture; drawn.delete(t); store.keep(c, c.t); removed(li, 'Picture removed', () => { t.picture = p; drawn.delete(t); store.keep(c, c.t); }, emptied); }
         else { const turns = c.turns.splice(0), trouble = c.trouble; c.trouble = null; store.drop(c.id); removed(li, 'Chat removed', () => { c.turns.push(...turns); c.trouble = trouble; store.keep(c, c.t); }, emptied); }
       })); return li;

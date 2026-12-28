@@ -1,5 +1,5 @@
 // Every chat, kept in this browser. A chat: { id, title, sub, text, link, screen, turns, t }.
-// A turn: { who: 'you' or 'ai', text, picture? }, and a picture: { title, code, still, rough? }.
+// draft: strokes written but not sent. A turn: { who: 'you' or 'ai', text, ink?, picture? }, ink being the strokes of a page written by hand, and a picture: { title, code, still, rough? }.
 const wait = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 let db = null;
 const chats = new Map();
@@ -15,5 +15,5 @@ export const chat = (id) => chats.get(id);
 /** Newest first. */
 export const all = () => [...chats.values()].sort((a, b) => b.t - a.t);
 /** t: when it was last talked in. Given when only something about it changed. */
-export function keep(c, t0 = Date.now()) { c.t = t0; chats.set(c.id, c); const { id, title, sub, text, link, screen, turns, t } = c; write((x) => x.put({ id, title, sub, text, link, screen, turns, t })); }
+export function keep(c, t0 = Date.now()) { c.t = t0; chats.set(c.id, c); const { id, title, sub, text, link, screen, turns, draft, t } = c; write((x) => x.put({ id, title, sub, text, link, screen, turns, draft, t })); }
 export function drop(id) { chats.delete(id); write((x) => x.delete(id)); }

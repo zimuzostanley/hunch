@@ -66,27 +66,27 @@ export async function connect(company, key) {
 
 // Older Claude models refuse these settings.
 const EFFORT = /^claude-(fable|mythos|opus|sonnet|haiku)-(5|4-[678])(-|$)/, FALLS_BACK = /^claude-(opus-5|fable-5-|sonnet-5-[56])/;
-/** One answer. messages: [{ role, text }]. onText gets all of the answer so far, each time there is more. */
+/** One answer. messages: [{ role, text, images? }], images as data addresses of PNGs. onText gets all of the answer so far, each time there is more. */
 export async function talk({ system, messages, signal, onText = () => {} }) {
   const company = inUse(), key = s.keys[company], model = s.models[company]; if (!key) throw new Trouble('Add a key first.', true);
   let text = ''; const more = (x) => { if (x) { text += x; onText(text); } };
   try {
     if (company === 'claude') {
       const stream = (await anthropic(key)).beta.messages.stream({
-        model, max_tokens: LONGEST, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: messages.map((m) => ({ role: m.role, content: m.text })),
+        model, max_tokens: LONGEST, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: messages.map((m) => ({ role: m.role, content: m.images ? [...m.images.map((x) => ({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: x.split(',')[1] } })), { type: 'text', text: m.text }] : m.text })),
         ...(EFFORT.test(model) ? { output_config: { effort: 'medium' } } : {}), ...(FALLS_BACK.test(model) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
       }, { signal });
       stream.on("text", (x) => more(x)); const end = await stream.finalMessage();
       if (end.stop_reason === 'refusal') throw declined(company); if (end.stop_reason === 'max_tokens') throw unfinished(company);
     } else if (company === 'openai') {
-      for await (const e of await (await openai(company, key)).responses.create({ model, instructions: system, input: messages.map((m) => ({ role: m.role, content: m.text })), store: false, stream: true }, { signal })) {
+      for await (const e of await (await openai(company, key)).responses.create({ model, instructions: system, input: messages.map((m) => ({ role: m.role, content: m.images ? [...m.images.map((x) => ({ type: 'input_image', image_url: x, detail: 'high' })), { type: 'input_text', text: m.text }] : m.text })), store: false, stream: true }, { signal })) {
         if (e.type === 'response.output_text.delta') more(e.delta);
         else if (e.type === 'response.refusal.delta') throw declined(company);
         else if (e.type === 'response.incomplete') throw unfinished(company);
         else if (e.type === 'response.failed' || e.type === 'error') throw new Trouble(`OpenAI couldn’t answer that. ${(e.response?.error?.message ?? e.message ?? '').slice(0, 160)}`.trim());
       }
     } else {
-      for await (const e of await (await openai(company, key)).chat.completions.create({ model, messages: [{ role: 'system', content: system }, ...messages.map((m) => ({ role: m.role, content: m.text }))], stream: true }, { signal })) {
+      for await (const e of await (await openai(company, key)).chat.completions.create({ model, messages: [{ role: 'system', content: system }, ...messages.map((m) => ({ role: m.role, content: m.images ? [...m.images.map((x) => ({ type: 'image_url', image_url: { url: x } })), { type: 'text', text: m.text }] : m.text }))], stream: true }, { signal })) {
         const c = e.choices?.[0]; more(c?.delta?.content); if (c?.finish_reason === 'length') throw unfinished(company); if (c?.finish_reason === 'content_filter') throw declined(company);
       }
     }

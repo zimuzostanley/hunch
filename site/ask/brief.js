@@ -9,6 +9,11 @@ export const SYSTEM = String.raw`You answer questions inside Overlearn, a maths 
 - Plain, exact British English for an adult. No greeting, praise, jokes, exclamation marks, emoji or em dashes. Don't end by offering more help.
 - Plain paragraphs. All maths in $…$, a long formula alone in $$…$$. "- " for a list, **bold** for the odd word, fenced blocks for program code. No headings or tables. Write "5 dollars", never a dollar sign for money.
 
+# Their handwriting
+- They can write by hand: then their message is a picture of the page, or several from the top down. Read all of it, the crossed out parts as crossed out. It may be a question, their working, a sketch, or a mix.
+- With working, go down it line by line and check each one. Say which is the first line that is wrong, quoting it in maths as you read it, and why. If all of it holds, say so and what comes next.
+- If you can't read something that matters, say how you read it and go on from there. Don't describe the page, or their handwriting.
+
 # Drawing
 You can also make moving pictures the learner can touch, in the spirit of 3Blue1Brown. Make one when they ask for a picture, a diagram, an animation or something to play with or see, or want the last one changed. Otherwise don't; if a picture would settle it, say so in one short sentence. To make one, write one or two sentences, then the picture as one block, then nothing. They see only the picture, so never speak of code. To change a picture, write all of it again and keep what they didn't ask to change. If the problem is unanswered, use other numbers, so that the picture doesn't give the answer away. If they want something this can't do, such as sound or a photograph, say so and make the nearest thing it can.
 
@@ -80,7 +85,9 @@ export function parts(answer) {
 /** What is said when a picture didn't pass. */
 export const mend = (faults) => `The app ran that picture and looked at it at many moments. These things are wrong:\n${faults.slice(0, 12).map((f) => `- ${f.text}`).join('\n')}\n\nFix them and write the whole picture again, as one block and nothing else.`;
 /** The conversation as an AI is told it: the screen as it is now, and the code of the last two pictures only. */
-export function told(turns, screen) {
+/** Of the pages written by hand, the last two go along. pictures: makes the pictures of one. */
+export function told(turns, screen, pictures) {
+  const pages = turns.map((t, i) => (t.ink ? i : -1)).filter((i) => i >= 0).slice(-2);
   const last = turns.map((t, i) => (t.picture ? i : -1)).filter((i) => i >= 0).slice(-2);
-  return turns.map((t, i) => ({ role: t.who === 'you' ? 'user' : 'assistant', text: `${i === turns.length - 1 ? `<screen>\n${screen}\n</screen>\n\n` : ''}${t.text}${t.picture ? (last.includes(i) ? `\n\n\`\`\`picture\n${t.picture.code}\n\`\`\`` : `\n\n(An earlier picture stood here: ${t.picture.title})`) : ''}`.trim() || '(nothing)' }));
+  return turns.map((t, i) => ({ role: t.who === 'you' ? 'user' : 'assistant', text: `${i === turns.length - 1 ? `<screen>\n${screen}\n</screen>\n\n` : ''}${t.text}${t.ink ? (pages.includes(i) ? `\n\n(${t.text ? 'With' : 'I wrote'} the page in my handwriting above.)` : '\n\n(A page of handwriting stood here.)') : ''}${t.picture ? (last.includes(i) ? `\n\n\`\`\`picture\n${t.picture.code}\n\`\`\`` : `\n\n(An earlier picture stood here: ${t.picture.title})`) : ''}`.trim() || '(nothing)', ...(pages.includes(i) ? { images: pictures(t.ink) } : {}) }));
 }

@@ -45,11 +45,19 @@
 .tutor .below{flex:none;padding:10px var(--side) 12px;border-top:1px solid var(--line)}
 .tutor .offers{display:flex;gap:8px;padding-bottom:10px}.tutor .offers button{position:relative;background:none;border:1px solid var(--line);border-radius:3px;height:36px;padding:0 13px;font-size:15px;font-weight:600}.tutor .offers button::after{content:'';position:absolute;inset:-5px -4px}.tutor .offers button:disabled{opacity:.45}
 .tutor .offers.opening{flex-direction:column;gap:0;margin-top:-10px}.tutor .offers.opening button{border:0;border-bottom:1px solid var(--line);border-radius:0;height:48px;padding:0;text-align:left;font-size:16px}.tutor .offers.opening button::after{content:none}
-.tutor .composer{position:relative}.tutor .composer textarea{display:block;width:100%;box-sizing:border-box;height:44px;min-height:44px;font:inherit;font-size:17px;line-height:24px;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;outline:0;resize:none;padding:9px 48px 9px 12px}.tutor .composer textarea::placeholder{color:var(--soft);opacity:1}.tutor .composer textarea:focus{border-color:var(--ink)}
+.tutor .composer{position:relative}.tutor .composer textarea{display:block;width:100%;box-sizing:border-box;height:44px;min-height:44px;font:inherit;font-size:17px;line-height:24px;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;outline:0;resize:none;padding:9px 88px 9px 12px}.tutor .composer textarea::placeholder{color:var(--soft);opacity:1}.tutor .composer textarea:focus{border-color:var(--ink)}
+.tutor .composer .tool{position:absolute;right:42px;bottom:0;width:42px}.tutor .composer .tool.begun{color:var(--ink)}.tutor .composer .tool:disabled{opacity:.4}
 .tutor .send{border:0;position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}.tutor .send .icon{box-sizing:border-box;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--key);color:var(--soft);stroke-width:2.2}.tutor .send.on .icon{background:var(--ink);color:var(--bg)}.tutor .send .icon-stop{padding:8px}.tutor .send .icon-stop path{fill:currentColor}
 .tutor .counts{margin-top:8px;font-size:14px;line-height:20px;color:var(--soft)}
 /* With the keyboard up, only what is needed to write */
 @media(max-height:519px){.tutor .offers{display:none!important}.tutor .thread{--pad:8px;padding-bottom:8px}.tutor .below{padding-block:8px}.tutor .counts{margin-top:4px}}
+
+/* Writing by hand: the sheet, over everything, and a page of it in the conversation */
+.tutor .pad{--side:16px;position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-left:0 solid light-dark(#e1e7ee,#24282e);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform .24s cubic-bezier(.2,.8,.2,1),display .24s allow-discrete}.tutor .pad[hidden]{transform:translateY(100%);pointer-events:none}@starting-style{.tutor .pad:not([hidden]){transform:translateY(100%)}}
+.tutor .tools{flex:none;display:flex;align-items:center;gap:4px;height:52px;padding:0 8px 0 4px;border-bottom:1px solid var(--line)}.tutor .tools .tool{position:relative}.tutor .tools .tool:first-child{margin-right:auto;color:var(--ink)}.tutor .tools .tool:disabled{opacity:.35;cursor:default}.tutor .tools .tool[aria-pressed=true]{color:var(--ink)}.tutor .tools .tool[aria-pressed=true]::after{content:'';position:absolute;left:11px;right:11px;bottom:4px;height:2px;background:currentColor}
+.tutor .tools .send{position:static;margin-left:8px}.tutor .tools .send:disabled{cursor:default}
+.tutor .leaf{flex:1;width:100%;min-height:0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;outline:0}.tutor .leaf.rubbing{cursor:cell}
+.tutor .by-hand{display:grid;gap:8px;padding:6px;white-space:normal}.tutor .by-hand button{display:block;padding:0;background:none}.tutor .by-hand canvas{display:block;height:auto;min-height:0;touch-action:auto}.tutor .by-hand p{padding:0 7px 3px;white-space:pre-wrap}
 
 /* The key, and what was saved */
 .tutor .spans{margin:-10px 0 -10px;position:static;gap:24px;justify-content:flex-start}
@@ -66,4 +74,4 @@
 .mine-saved{display:flex;justify-content:space-between;align-items:center;margin:34px 20px 0;padding:0;width:calc(100% - 40px);max-width:560px;min-height:56px;background:none;border-block:1px solid var(--line);text-align:left}.mine-saved b{font-size:18px;font-weight:700}.mine-saved .icon{width:18px;height:18px;color:var(--soft)}
 @media(hover:hover){.tutor .tool:hover{color:var(--ink)}.tutor .menu button:hover{background:var(--key)}.tutor .offers button:not(:disabled):hover{border-color:var(--soft)}.tutor .whose button:hover{border-color:var(--ink)}}
 .tutor :is(button,select,a):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.tutor{transition:none}.tutor :is(.state b,.making::after){animation:none}}
+@media(prefers-reduced-motion:reduce){.tutor,.tutor .pad{transition:none}.tutor :is(.state b,.making::after){animation:none}}
