@@ -42,14 +42,6 @@ export function asked(q) {
   return [said, form].filter(Boolean).join('\n\n');
 }
 
-/** The question in a line or two: what is asked, without the choices or the lines to pick from. */
-export function inShort(q) {
-  const ask = typeof q.ask === 'string' ? q.ask : q.ask?.rows ? grid(q.ask.rows) : '';
-  if (['flaw', 'next', 'order'].includes(q.kind)) return `${{ flaw: 'Which line is wrong, if any?', next: 'Which line comes next?', order: 'Put the proof in order.' }[q.kind]} ${q.claim}`;
-  if (q.kind === 'cards') return `Pick ${['', 'one matrix', 'two matrices', 'three matrices', 'four matrices'][q.k]}, in order, to take ${q.starts.map((x) => at(x)).join(' and ')} to ${q.goals.map((x) => at(x)).join(' and ')}.`;
-  return (['pick', 'num', 'nums', 'text'].includes(q.kind) && [ask, q.say ? `${q.say} …` : ''].filter(Boolean).join(' ')) || asked(q);
-}
-
 const number = (x, near) => exact(x, near ?? 1e-6);
 function answerOf(q) {
   if (q.kind === 'num') return `${number(q.answer, q.near)}${q.unit ? ` ${q.unit}` : ''}`;

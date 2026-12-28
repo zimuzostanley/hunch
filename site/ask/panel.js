@@ -35,7 +35,7 @@ function faultsIn(code) {
 
 /**
  * page: the element that holds the problem or lesson, which steps aside. room: where the panel goes, beside it. bar: the bar above both.
- * On a wide screen the panel stands beside the page. On a narrow one it is a page of its own, over everything, and the phone's Back leaves it.
+ * On a wide screen the panel stands beside the page. On a narrow one it is a page of its own, over everything, and the arrow at its top, or the phone's Back, takes it down again.
  */
 export function asker({ page, room, bar }) {
   // face: what is showing (chat, key or saved). home: the face it was opened on, which Back leads to.
@@ -44,19 +44,18 @@ export function asker({ page, room, bar }) {
   try { open = localStorage.getItem(KEPT_OPEN) === 'yes'; } catch { /* private window */ }
   const fresh = new WeakSet(), drawn = new WeakMap(), buttons = new Set();
 
-  // ---------- The frame: a header, the question, the conversation, and the line to write on. Only the conversation scrolls.
+  // ---------- The frame: a header, the conversation, and the line to write on. The question is the first thing in the conversation, and scrolls away with it.
   const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), back = tool('prev', 'Back', () => step()), shut = tool('close', 'Close', () => close()), more = tool('more', 'More', () => menuUp(menu.hidden));
   const model = h('small'), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); (document.activeElement === menu.firstChild ? menu.lastChild : menu.firstChild).focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, 'AI key', model)));
   more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-haspopup', 'menu'); shut.classList.add('wide');
-  const posed = h('div', { class: 'posed' }), gist = h('p', { class: 'gist' }), fold = tool('down', 'Show all of it', () => { unfolded = !unfolded; folding(); }), asked = h('div', { class: 'asked' }, posed, gist, fold);
+  const asked = h('div', { class: 'asked' });
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
   const offers = h('div', { class: 'offers' }), counts = h('p', { class: 'counts' }, 'Asking before you answer counts this one for half.');
   const input = h('textarea', { id: 'ask-words', rows: 1, maxLength: 4000, enterKeyHint: 'send', autocomplete: 'off', oninput: () => { grow(); ready(); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!chat?.run) send(input.value); } } });
   const go = h('button', { type: 'submit', class: 'send' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, input, go);
   const foot = h('div', { class: 'below' }, offers, form, counts);
-  const el = h('aside', { class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, h('header', null, back, name, more, shut, menu), asked, thread, other, foot);
+  const el = h('aside', { class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, h('header', null, back, name, more, shut, menu), thread, other, foot);
   room.append(el);
-  const below = () => asked.classList.toggle('longer', asked.scrollHeight - asked.clientHeight - asked.scrollTop > 2); asked.addEventListener('scroll', below, { passive: true }); new ResizeObserver(below).observe(asked); new ResizeObserver(below).observe(posed);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`; };
   const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); };
   function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
@@ -66,23 +65,23 @@ export function asker({ page, room, bar }) {
   // pin: what stays at the top of the conversation while things around it find their size, until the learner scrolls.
   let pin = null, held = null, heldAt = ''; for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) thread.addEventListener(e, () => { pin = null; }, { passive: true });
   function settle() {
-    if (!thread.clientHeight) return; thread.style.setProperty('--tall', `${thread.clientHeight - 44}px`); fit(); stages();
-    if (!pin?.isConnected) return;
+    if (!thread.clientHeight) return; fit(); stages();
     // Where a question and its picture don't fit together, the picture is what stays in view, with its controls.
-    const film = pin.querySelector('.painted'), beyond = film && film.offsetTop + film.offsetHeight - pin.offsetTop + 20 > thread.clientHeight, top = beyond ? film : pin;
-    // Only when its place has changed: otherwise this would undo a scroll that came some other way.
+    const room = thread.clientHeight, turn = pin?.isConnected ? pin.closest('.turn') : null, film = turn && pin.querySelector('.painted'), beyond = film && film.offsetTop + film.offsetHeight - pin.offsetTop + 20 > room, top = beyond ? film : pin;
+    // The last answer has room enough below it for its top to come all the way up. Set once: setting it lower for a moment would move the scroll.
+    if (turn || !thread.style.getPropertyValue('--tall')) thread.style.setProperty('--tall', `${beyond ? film.offsetTop - turn.offsetTop + room - 36 : room - 44}px`); if (!turn) return;
     const y = Math.max(0, top.offsetTop - (top === film || top.classList.contains('painted') ? 12 : 20)), at = `${y} ${thread.clientHeight}`; if (top === held && at === heldAt) return;
     const glide = held === pin && top === film && !matchMedia('(prefers-reduced-motion:reduce)').matches; held = top; heldAt = at; thread.scrollTo({ top: y, behavior: glide ? 'smooth' : 'instant' });
   }
-  /** How wide a picture is: edge to edge, unless its words and controls (about 201 px) would then not fit below it. */
-  let laid = '';
+  /** How wide a picture is: edge to edge, unless its words and controls (about 165 px) would then not fit below it. */
+  let laid = '', larger = false;
   function stages() {
     // A keyboard on a phone comes and goes: pictures stay as they are.
     if (laid && short.matches && innerWidth < 600) return;
-    const css = getComputedStyle(thread), column = thread.clientWidth - 2 * parseFloat(css.paddingLeft), edges = innerWidth < 680 || wide.matches, most = Math.max(267, Math.floor(((thread.clientHeight - 201) * 4) / 3)), inset = !edges || most < thread.clientWidth, width = inset ? Math.min(column, most) : thread.clientWidth;
-    const larger = Math.min(innerWidth, ((innerHeight - 56 - 165) * 4) / 3) > width * 1.12, now = `${width} ${inset} ${larger}`; if (now === laid) return; laid = now;
-    thread.style.setProperty('--stage', `${width}px`); thread.classList.toggle('inset', inset); thread.classList.toggle('largest', !larger);
-    for (const f of thread.querySelectorAll('.player')) f.contentWindow?.postMessage({ inset }, '*');
+    const css = getComputedStyle(thread), column = thread.clientWidth - 2 * parseFloat(css.paddingLeft), edges = innerWidth < 680 || wide.matches, most = Math.max(267, Math.floor(((thread.clientHeight - 165) * 4) / 3)), inset = !edges || most < thread.clientWidth, width = inset ? Math.min(column, most) : thread.clientWidth;
+    larger = Math.min(innerWidth, ((innerHeight - 56 - 165) * 4) / 3) > width * 1.12; const now = `${width} ${inset} ${larger}`; if (now === laid) return; laid = now;
+    thread.style.setProperty('--stage', `${width}px`); thread.classList.toggle('inset', inset);
+    for (const f of thread.querySelectorAll('.player')) f.contentWindow?.postMessage({ inset, larger }, '*');
   }
   /** Maths and code that are too wide: a little smaller, then to be scrolled, with the cut edge fading. */
   function fit() {
@@ -106,10 +105,13 @@ export function asker({ page, room, bar }) {
     page.inert = over; bar.inert = over; if (over) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); } else { el.removeAttribute('role'); el.removeAttribute('aria-modal'); }
     if (over && !pushed) { history.pushState({ ...history.state, asking: true }, ''); pushed = location.hash || '#'; } if (over && !was) name.focus({ preventScroll: true });
     for (const b of buttons) { if (!b.isConnected) buttons.delete(b); else b.setAttribute('aria-expanded', String(on)); }
-    keyTab?.setAttribute('aria-expanded', String(on && face === 'key')); back.hidden = wide.matches && !returns() && (face === home || (home === 'chat' && !inUse())); if (on && chat && face === 'chat') chat.unseen = false; dots();
+    keyTab?.setAttribute('aria-expanded', String(on && face === 'key')); 
+    // The first control goes back a step, or, where there is none left, takes the page down to show what is under it.
+    const last = !returns() && (face === home || (home === 'chat' && !inUse())), label = last ? 'Close' : 'Back'; back.hidden = wide.matches && last; if (back.title !== label) { back.title = label; back.setAttribute('aria-label', label); back.replaceChildren(icon(last ? 'down' : 'prev')); }
+    if (on && chat && face === 'chat') chat.unseen = false; dots();
   }
   wide.addEventListener('change', () => { if (open && face === 'chat' && chat) { pose(); turnTo('chat', false); } else place(); });
-  short.addEventListener('change', () => { folding(); grow(); });
+  short.addEventListener('change', grow);
   addEventListener('popstate', () => { const same = pushed === (location.hash || '#'); if (pushed) { pushed = false; if (same) step(); } });
   const remember = () => { try { localStorage.setItem(KEPT_OPEN, open && wide.matches ? 'yes' : 'no'); } catch { /* private window */ } };
   function begin() { open = true; home = 'chat'; if (about && chat?.id !== about.id) take(chatAbout()); pose(); turnTo(inUse() ? 'chat' : 'key'); remember(); }
@@ -120,7 +122,7 @@ export function asker({ page, room, bar }) {
   const dots = () => { for (const b of buttons) b.classList.toggle('news', !!chat?.unseen); };
 
   // ---------- What it is about
-  /** The button that opens the panel, and what is now being asked about: { id, title, text, view(), gist(), screen(), done(), undone(), helped() }. */
+  /** The button that opens the panel, and what is now being asked about: { id, title, text, view(), screen(), done(), undone(), helped() }. */
   function button(what) {
     about = what; pushed = false; const b = h('button', { type: 'button', class: 'copy ask-ai', title: 'Ask an AI', 'aria-label': 'Ask an AI', 'aria-expanded': 'false', onclick: () => (open && !el.hidden ? close() : begin()) }, icon('ask'));
     buttons.add(b); take(chatAbout()); home = 'chat'; if (face === 'saved') face = 'chat'; if (open) pose(); turnTo(inUse() ? 'chat' : face, false);
@@ -128,21 +130,15 @@ export function asker({ page, room, bar }) {
     store.ready.then(() => { const kept = store.chat(what.id); if (about === what && kept && kept !== chat && !chat.turns.length) { take(kept); fill(); } });
     return b;
   }
-  const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, short: about.short, screen: '', turns: [], t: 0 };
+  const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, screen: '', turns: [], t: 0 };
   function leave() { about = null; pushed = false; chat = null; face = 'chat'; if (!wide.matches) open = false; place(); }
-  function take(c) { chat = c; pin = null; input.value = ''; unfolded = false; }
+  function take(c) { chat = c; pin = null; input.value = ''; }
 
-  /** The question, as it stood when the chat was opened. Beside the question itself there is no need of it. */
-  let unfolded = false;
+  /** The question, whole, as it stood when the chat was opened. Beside the question itself there is no need of it. */
   function pose() {
     const here = about?.id === chat.id; asked.hidden = here ? wide.matches : (chat.text ?? chat.title) === chat.title; if (asked.hidden) return;
-    const live = here ? about.view?.() : null; posed.replaceChildren(...(live ? [live] : rich(chat.text ?? chat.title)));
-    for (const x of posed.querySelectorAll('.scroll')) edged(x);
-    const line = (here && about.gist?.()) || chat.short || (chat.text ?? chat.title).split('\n- ')[0]; gist.replaceChildren(...tex(line.replace(/\s*\n\s*/g, ' '))); folding();
-  }
-  /** Whole at first; two lines of it once there is a conversation, or a keyboard, that needs the room. */
-  function folding() {
-    const can = !!chat && (chat.turns.length > 0 || short.matches), shutIt = can && !unfolded; asked.classList.toggle('folded', shutIt); fold.hidden = !can; const label = shutIt ? 'Show all of it' : 'Show less'; fold.title = label; fold.setAttribute('aria-label', label); fold.setAttribute('aria-expanded', String(!shutIt));
+    const live = here ? about.view?.() : null; asked.replaceChildren(...(live ? [live] : rich(chat.text ?? chat.title)));
+    for (const x of asked.querySelectorAll('.scroll')) edged(x);
   }
 
   function turnTo(to, focus = true) {
@@ -155,14 +151,14 @@ export function asker({ page, room, bar }) {
   // ---------- The conversation: one block for each question with its answer
   function fill() {
     if (!chat) return; const blocks = []; for (const t of chat.turns) { if (t.who === 'you' || !blocks.length) blocks.push(h('div', { class: 'turn' })); blocks.at(-1).append(turn(t)); }
-    const doing = chat.run?.el ?? chat.trouble; if (doing) blocks.at(-1)?.append(doing); thread.replaceChildren(...blocks); foremost(); pin = blocks.at(-1) ?? null; held = null; settle(); requestAnimationFrame(settle);
+    const doing = chat.run?.el ?? chat.trouble; if (doing) blocks.at(-1)?.append(doing); thread.replaceChildren(asked, ...blocks); foremost(); pin = blocks.at(-1) ?? null; held = null; if (!pin) thread.scrollTop = 0; settle(); requestAnimationFrame(settle);
   }
   /** What stands around the conversation, as it should be now. */
   function foremost() {
     const lesson = chat.id.startsWith('lesson '), mine = about?.id === chat.id, begun = chat.turns.length > 0, idle = !chat.run && !chat.trouble, undone = !!(mine && about.undone?.());
     input.placeholder = chat.turns.some((t) => t.picture) ? 'Ask, or change the picture' : lesson ? 'Ask about this lesson' : 'Ask about this question'; input.setAttribute('aria-label', input.placeholder);
     counts.hidden = !undone; offers.classList.toggle('opening', !begun); const list = OFFERS[begun ? 'after' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
-    offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label))); folding(); ready();
+    offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label))); ready();
   }
   function turn(t) {
     let x = drawn.get(t); if (x) return x;
@@ -172,15 +168,15 @@ export function asker({ page, room, bar }) {
   /** A picture in the conversation. It keeps its place from the start, so nothing moves when it comes in. */
   function card(t) {
     const p = t.picture, frame = h('iframe', { title: p.title, class: 'player', src: 'ask/box.html' }); frame.setAttribute('sandbox', 'allow-scripts');
-    const size = tool('grow', 'Enlarge', () => enlarge(!box.classList.contains('big'))), made = h('span', null, p.rough ? 'Made by AI. Parts may be hard to read.' : 'Made by AI'), box = h('figure', { class: 'painted' }, frame, h('figcaption', null, h('b', null, tex(p.title)), made, size));
+    const shrink = tool('close', 'Close', () => enlarge(false)), note = h('p', { class: 'note', hidden: !p.rough }, p.rough ? 'Parts may be hard to read.' : ''), box = h('figure', { class: 'painted' }, h('figcaption', null, h('b', null, tex(p.title)), shrink), frame, note);
     if (p.tail) frame.style.setProperty('--tail', `${p.tail}px`);
-    function enlarge(on) { box.classList.toggle('big', on); const l = on ? 'Close' : 'Enlarge'; size.title = l; size.setAttribute('aria-label', l); size.replaceChildren(icon(on ? 'close' : 'grow')); frame.contentWindow?.postMessage({ big: on }, '*'); if (!on) settle(); }
+    function enlarge(on) { box.classList.toggle('big', on); frame.contentWindow?.postMessage({ big: on }, '*'); if (on) shrink.focus({ preventScroll: true }); else settle(); }
     box.addEventListener('shrink', () => enlarge(false));
     films.set(frame, (data) => {
-      if (data.ready) { frame.contentWindow.postMessage({ show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset') }, '*'); fresh.delete(t); }
+      if (data.ready) { frame.contentWindow.postMessage({ show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset'), larger }, '*'); fresh.delete(t); }
       if (data.height && !box.classList.contains('big')) { p.tail = Math.round(data.height - data.width * 0.75); frame.style.setProperty('--tail', `${p.tail}px`); settle(); }
       if (data.still && data.still !== p.still && typeof data.still === 'string' && data.still.startsWith('data:image/')) { p.still = data.still; const c = store.all().find((x) => x.turns.includes(t)); if (c) store.keep(c, c.t); }
-      if (data.escape) step(); if (data.broken) made.textContent = 'This picture stopped working. Ask for it again.';
+      if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true);
     });
     return box;
   }
@@ -194,7 +190,7 @@ export function asker({ page, room, bar }) {
     if (words === input.value) { input.value = ''; grow(); } if (touch()) input.blur();
     // A question that never got its answer makes way for the next one.
     while (chat.turns.at(-1)?.who === 'you') chat.turns.pop();
-    unfolded = false; chat.turns.push({ who: 'you', text }); store.keep(chat); answer(chat);
+    chat.turns.push({ who: 'you', text }); store.keep(chat); answer(chat);
   }
 
   async function answer(c) {

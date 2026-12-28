@@ -1,5 +1,7 @@
 // Inside the sealed box. The page sends { check: code } or { show: code, rest, big }; the box answers with { faults }, { still }, { height } and { broken }.
 import { H, W, mount, painter } from '../lessons/stage.js';
+import { h, tex } from '../dom.js';
+import { icon } from '../icons.js';
 import { built } from './check.js';
 
 const tell = (x) => parent.postMessage(x, '*'), LIMIT = 12000;
@@ -29,13 +31,17 @@ function show(code, rest) {
   document.body.replaceChildren();
   let L; try { L = built(code); } catch (e) { tell({ broken: e.message }); return; }
   const draw = L.draw; let told = false; L.draw = (...a) => { try { draw(...a); } catch (e) { if (!told) { told = true; tell({ broken: e.message }); } } };
-  const film = mount(document.body, L, {}); if (rest) film.seek(film.count - 1); still({ ...L, draw });
+  const film = mount(document.body, L, {}), say = document.querySelector('.say');
+  // The words of every step share one place, unseen but for the one that is said: it is as tall as the longest needs, and the controls never move.
+  for (const b of L.beats) say.after(h('p', { class: 'say unsaid', 'aria-hidden': 'true' }, tex(b.say)));
+  document.querySelector('.play').append(h('button', { type: 'button', class: 'grow', title: 'Enlarge', 'aria-label': 'Enlarge', onclick: () => tell({ grow: true }) }, icon('grow')));
+  if (rest) film.seek(film.count - 1); still({ ...L, draw });
 }
 
 addEventListener('message', ({ source, data }) => {
   if (source !== parent || !data) return;
   if ('big' in data) document.documentElement.classList.toggle('big', data.big);
-  if ('inset' in data) document.documentElement.classList.toggle('inset', data.inset);
+  for (const k of ['inset', 'larger']) if (k in data) document.documentElement.classList.toggle(k, data[k]);
   if (data.check !== undefined) check(data.check);
   if (data.show !== undefined) show(data.show, data.rest);
 });

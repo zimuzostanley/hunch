@@ -3,7 +3,9 @@
 .judge{position:fixed;left:-9999px;top:0;width:400px;height:300px;border:0;visibility:hidden}
 .tutor{--side:16px;--board:#0e1116;flex:none;display:flex;flex-direction:column;background:var(--bg);width:clamp(380px,36vw,520px);border-left:1px solid var(--line)}.tutor[hidden],.tutor [hidden]{display:none!important}
 /* On a narrow screen it is a page of its own */
-@media(max-width:1099px){.room.asking>main{visibility:hidden}.tutor{position:fixed;inset:0;z-index:5;width:auto;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.tutor .wide{display:none!important}}
+@media(max-width:1099px){.room.asking>main{visibility:hidden}.tutor{position:fixed;inset:0;z-index:5;width:auto;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.tutor .wide{display:none!important}
+ /* It comes up over the page, and goes down again */
+ .tutor{transition:transform .24s cubic-bezier(.2,.8,.2,1),display .24s allow-discrete}.tutor[hidden]{transform:translateY(100%);pointer-events:none}@starting-style{.tutor:not([hidden]){transform:translateY(100%)}}}
 @media(min-width:680px) and (max-width:1099px){.tutor{--side:calc(50vw - 320px)}}
 
 /* The header */
@@ -14,19 +16,14 @@
 .tutor .menu{position:absolute;z-index:4;top:44px;right:max(10px,calc(var(--side) - 6px));min-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 28px rgb(0 0 0/.22);padding:4px 0}
 .tutor .menu button{display:flex;align-items:center;gap:13px;width:100%;min-height:50px;padding:6px 18px 6px 15px;background:none;text-align:left;font-size:16px;font-weight:600}.tutor .menu .icon{width:20px;height:20px;color:var(--soft)}.tutor .menu small{display:block;font-size:14px;font-weight:500;color:var(--soft);line-height:1.3}.tutor .menu small:empty{display:none}
 
-/* The question, on the board it came from */
-.tutor .asked{flex:none;position:relative;container:page/inline-size;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;padding:14px var(--side) 16px;background:var(--board);color:#f4f3ee;--on:#f4f3ee;--f:var(--board);border-bottom:1px solid var(--line);font-size:18px;font-weight:400;line-height:1.45;overflow-wrap:break-word}
-.tutor .asked .posed>*{display:grid;gap:9px}.tutor .asked .posed{display:grid;gap:9px}.tutor .asked .posed>:is(p,ul,ol){display:block}
+/* The question, on the board it came from, edge to edge at the top of the conversation */
+.tutor .asked{container:page/inline-size;margin:calc(var(--pad)*-1) calc(var(--side)*-1) 0;padding:14px var(--side) 16px;background:var(--board);color:#f4f3ee;--on:#f4f3ee;--f:var(--board);font-size:18px;font-weight:400;line-height:1.45;overflow-wrap:break-word;display:grid;gap:9px;border-bottom:1px solid var(--line)}
+.tutor .asked>*{min-width:0}.tutor .asked>div{display:grid;gap:9px}
 .tutor .asked .work{display:block;min-height:0;height:auto}.tutor .asked .field{display:block;padding:0;background:none;overflow:visible}.tutor .asked .ask{margin:0;padding:0;font-size:clamp(20px,5.6cqi,28px);line-height:1.36}
-.tutor .asked img{display:block;width:100%;height:auto;max-height:32dvh;object-fit:contain;margin:6px 0 2px}.tutor .asked .field ul{margin-top:10px;font-size:18px}
-.tutor .asked .choices{margin:12px 0 0;word-spacing:.4em}.tutor .asked .gist{display:none;margin:0;font-size:17px;line-height:1.42}.tutor .asked .tool{position:absolute;top:8px;right:calc(var(--side) - 15px);color:#a9a9ae}.tutor .asked .gist{padding-right:40px}.tutor .asked:has(.tool:not([hidden])) :is(.ask,.posed>p:first-child)::before{content:'';float:right;width:38px;height:28px}.tutor .folded .tool{top:50%;transform:translateY(-50%)}
-.tutor .asked.longer:not(.folded)::after{content:'';display:block;position:sticky;bottom:-16px;height:44px;margin-top:-44px;background:linear-gradient(transparent,var(--board));pointer-events:none}
-/* Before anything is said, it has all the room there is */
-@media(min-height:520px){.tutor:has(.offers.opening) .asked{flex:0 1 auto;max-height:none}.tutor:has(.offers.opening) .asked~.thread:empty{padding-block:0}}
-.tutor .asked:not(.folded) .icon-down{transform:rotate(180deg)}.tutor:not(.talking) .asked{display:none}.tutor .folded{overflow:hidden;padding-block:10px}.tutor .folded .posed{display:none}.tutor .folded .gist{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.tutor .folded .gist .tex{overflow:visible}
+.tutor .asked img{display:block;width:100%;height:auto;max-height:32dvh;object-fit:contain;margin:6px 0 2px}.tutor .asked .field ul{margin-top:10px;font-size:18px}.tutor .asked .choices{margin:12px 0 0;word-spacing:.4em}
 
 /* The conversation */
-.tutor .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px var(--side) 24px;display:flex;flex-direction:column;gap:20px;position:relative;container-type:inline-size;outline:0}.tutor .thread:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.tutor .thread>*{flex:none}
+.tutor .thread{--pad:20px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--pad) var(--side) 24px;display:flex;flex-direction:column;gap:20px;position:relative;container-type:inline-size;outline:0}.tutor .thread:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.tutor .thread>*{flex:none}
 .tutor .turn{display:flex;flex-direction:column;gap:16px}.tutor .turn:last-child{min-height:var(--tall,0)}
 .tutor .you{align-self:flex-end;max-width:85%;background:var(--key);border-radius:4px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .tutor .answer{font-size:17px;line-height:1.5;overflow-wrap:break-word}.tutor .answer,.tutor .words{display:grid;gap:12px}.tutor .words:empty{display:none}.tutor .answer>*,.tutor .words>*{min-width:0}
@@ -37,13 +34,12 @@
 .tutor .trouble{color:var(--soft);font-size:16px}.tutor .again{display:flex;gap:22px;margin-top:-10px}.tutor .again button{background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
 /* A picture, edge to edge, and the place kept for it while it is made */
-.tutor .painted{margin:0 calc(var(--side)*-1)}.tutor .player{display:block;width:100%;border:0;height:calc(var(--stage)*.75 + var(--tail,145px))}
-.tutor .painted figcaption{display:flex;align-items:center;min-height:32px;padding:0 var(--side);color:var(--soft);font-size:14px}.tutor .painted:not(.big) .tool{margin-right:-15px}.tutor .painted figcaption span{flex:1}.tutor .painted figcaption b{display:none}
+.tutor .painted{margin:0 calc(var(--side)*-1)}.tutor .player{display:block;width:100%;border:0;height:calc(var(--stage)*.75 + var(--tail,113px))}
+.tutor .painted figcaption{display:none}.tutor .note{padding:0 var(--side);color:var(--soft);font-size:15px}
 .tutor .making{position:relative;overflow:hidden;aspect-ratio:4/3;margin:0 calc(var(--side)*-1);width:var(--stage);background:var(--board);display:grid;place-items:center}.tutor .making .state{color:#a9a9ae}.tutor .making::after{content:'';position:absolute;left:0;bottom:0;width:30%;height:2px;background:#58c4dd;animation:along 1.8s ease-in-out infinite}
 /* Where that would leave no room for its words and controls: smaller, in line with the text */
-.tutor .inset .painted:not(.big){margin-inline:0;width:var(--stage)}.tutor .inset .making{margin-inline:0}.tutor .inset .painted:not(.big) figcaption{padding-inline:0}
-.tutor .largest .painted:not(.big) .tool{display:none}
-.tutor .painted.big{position:fixed;inset:0;z-index:20;margin:0;background:var(--bg);display:flex;flex-direction:column}.tutor .painted.big .player{flex:1;height:auto!important;min-height:0}.tutor .painted.big figcaption{order:-1;gap:16px;min-height:56px;padding:env(safe-area-inset-top) 14px 0 24px}.tutor .painted.big figcaption b{display:block;color:var(--ink);font-size:17px}.tutor .painted.big figcaption .tool{color:var(--ink)}
+.tutor .inset .painted:not(.big){margin-inline:0;width:var(--stage)}.tutor .inset .making{margin-inline:0}.tutor .inset .painted:not(.big) .note{padding-inline:0}
+.tutor .painted.big{position:fixed;inset:0;z-index:20;margin:0;background:var(--bg);display:flex;flex-direction:column}.tutor .painted.big .player{flex:1;height:auto;min-height:0}.tutor .painted.big figcaption{display:flex;align-items:center;gap:16px;min-height:56px;padding:env(safe-area-inset-top) 9px 0 24px}.tutor .painted.big b{flex:1;font-size:17px;font-weight:700}.tutor .painted.big .tool{color:var(--ink)}.tutor .painted.big .note{padding:0 24px 12px}
 
 /* What to ask, the line to write on, and what asking costs */
 .tutor .below{flex:none;padding:10px var(--side) 12px;border-top:1px solid var(--line)}
@@ -53,7 +49,7 @@
 .tutor .send{border:0;position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}.tutor .send .icon{box-sizing:border-box;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--key);color:var(--soft);stroke-width:2.2}.tutor .send.on .icon{background:var(--ink);color:var(--bg)}.tutor .send .icon-stop{padding:8px}.tutor .send .icon-stop path{fill:currentColor}
 .tutor .counts{margin-top:8px;font-size:14px;line-height:20px;color:var(--soft)}
 /* With the keyboard up, only what is needed to write */
-@media(max-height:519px){.tutor .offers{display:none!important}.tutor .asked{max-height:30dvh}.tutor .thread{padding-block:8px}.tutor .below{padding-block:8px}.tutor .counts{margin-top:4px}}
+@media(max-height:519px){.tutor .offers{display:none!important}.tutor .thread{--pad:8px;padding-bottom:8px}.tutor .below{padding-block:8px}.tutor .counts{margin-top:4px}}
 
 /* The key, and what was saved */
 .tutor .spans{margin:-10px 0 -10px;position:static;gap:24px;justify-content:flex-start}
@@ -68,6 +64,6 @@
 /* Its button, beside the one that copies; and the way to what was saved */
 .copy.ask-ai{margin-right:-16px}.ask-ai.news::before{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#fc6255}.ask-ai[aria-expanded=true]{opacity:1}
 .mine-saved{display:flex;justify-content:space-between;align-items:center;margin:34px 20px 0;padding:0;width:calc(100% - 40px);max-width:560px;min-height:56px;background:none;border-block:1px solid var(--line);text-align:left}.mine-saved b{font-size:18px;font-weight:700}.mine-saved .icon{width:18px;height:18px;color:var(--soft)}
-@media(hover:hover){.tutor .tool:hover{color:var(--ink)}.tutor .asked .tool:hover{color:#fff}.tutor .menu button:hover{background:var(--key)}.tutor .offers button:not(:disabled):hover{border-color:var(--soft)}.tutor .whose button:hover{border-color:var(--ink)}}
+@media(hover:hover){.tutor .tool:hover{color:var(--ink)}.tutor .menu button:hover{background:var(--key)}.tutor .offers button:not(:disabled):hover{border-color:var(--soft)}.tutor .whose button:hover{border-color:var(--ink)}}
 .tutor :is(button,select,a):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.tutor :is(.state b,.making::after){animation:none}}
+@media(prefers-reduced-motion:reduce){.tutor{transition:none}.tutor :is(.state b,.making::after){animation:none}}
