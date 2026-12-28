@@ -2,11 +2,15 @@
 .room{flex:1;min-height:0;position:relative;display:flex}.room>main{flex:1;container:page/inline-size}
 .judge{position:fixed;left:-9999px;top:0;width:400px;height:300px;border:0;visibility:hidden}
 .tutor{flex:none;display:flex;flex-direction:column;background:var(--bg);width:clamp(380px,36vw,560px);border-left:1px solid var(--line)}.tutor[hidden],.tutor [hidden]{display:none!important}
-@media(max-width:1099px){.room.asking>main{visibility:hidden}.tutor{position:absolute;inset:0;z-index:5;width:auto;border:0;border-top:1px solid var(--line)}}
+@media(max-width:1099px){.room.asking>main{visibility:hidden}.tutor{position:fixed;inset:0;z-index:5;width:auto;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
 .tutor .thread,.tutor header,.tutor .below{--side:16px}@media(min-width:560px) and (max-width:1099px){.tutor .thread>*,.tutor .below>*{width:100%;max-width:640px;margin-inline:auto!important}}
 .tutor header{flex:none;display:flex;align-items:flex-start;padding:2px 6px 2px var(--side)}
-.tutor .name{flex:1;background:none;padding:11px 0;text-align:left;font-weight:700;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;color:inherit}.tutor .name[aria-expanded=true]{-webkit-line-clamp:9}.tutor .name:disabled{cursor:default}.tutor .name .tex{overflow:visible}
+.tutor .name{flex:1;margin:0;font-size:17px;font-weight:700;line-height:44px}.tutor header .narrow{display:none}
+/* The whole question, on the board it came from. Beside the question itself there is no need of it. */
+.tutor .asked .work{display:block;min-height:0;height:auto}.tutor .asked .field{padding:0;background:none;overflow:visible;display:block}.tutor .asked .ask{margin:0;padding:0;font-size:clamp(20px,5.6cqi,30px)}.tutor .asked img{display:block;width:100%;max-height:34vh;object-fit:contain;margin-top:12px}.tutor .asked>div:not(.work){display:grid;gap:9px}
+.tutor .asked{margin:-6px calc(var(--side)*-1) 0;container:page/inline-size;padding:14px var(--side) 16px;background:#0e1116;border-bottom:1px solid var(--line);color:#f4f3ee;--on:#f4f3ee;font-size:18px;font-weight:400;line-height:1.45;overflow-wrap:break-word}@media(min-width:1100px){.tutor.beside .asked{display:none}}
 .tutor .tool{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;color:var(--soft)}.tutor .tool:hover,.tutor .tool[aria-pressed=true],.tutor .tool.on{color:var(--ink)}.tutor .tool .icon{width:21px;height:21px}.tutor header .tool{width:40px}
+@media(max-width:1099px){.tutor header{padding-left:4px}.tutor header .tool.narrow{display:grid;width:44px}.tutor header .wide,.tutor:not(.talking) header .tool:not(:first-child){display:none}}
 .tutor .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px var(--side) 14px;display:flex;flex-direction:column;gap:16px;position:relative}.tutor .thread>*{flex:none}
 .tutor .thread .you{align-self:flex-end;margin-left:auto;width:fit-content!important;max-width:88%;background:var(--key);border-radius:4px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .tutor .answer{display:grid;gap:11px;font-size:17px;line-height:1.5;overflow-wrap:break-word}.tutor .answer>div:first-child{display:grid;gap:11px}.tutor .answer>div:empty{display:none}.tutor .answer>*{min-width:0}

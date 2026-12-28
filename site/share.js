@@ -27,7 +27,7 @@ export function described(show) {
 }
 
 /** The question itself, with everything the screen shows and nothing it hides. */
-function asked(q) {
+export function asked(q) {
   const ask = typeof q.ask === 'string' ? q.ask : q.ask?.rows ? grid(q.ask.rows) : '', said = [ask, q.say ? `${q.say} …` : ''].filter(Boolean).join('\n');
   if (q.kind === 'flaw') return `Claim: ${q.claim}\n\nThis proof may have a mistake in it. Which is the first line that doesn't follow, or does every line hold?\n\n${listed(q.lines)}\n\nReasons on offer for what is wrong:\n${q.because.map((x) => `- ${x}`).join('\n')}`;
   if (q.kind === 'next') return `Claim: ${q.claim}\n\nThe proof so far:\n\n${listed(q.lines)}\n\nWhich line carries it on?\n${q.opts.map((x) => `- ${x}`).join('\n')}`;
