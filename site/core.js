@@ -5,6 +5,7 @@ import { pools } from './sums.js';
 import { proof } from './proofs.js';
 import { deep } from './deep.js';
 import { mental, placed } from './mental.js';
+import { seeded } from './books/kit.js';
 export { exact, fmt } from './easy.js';
 
 const NAMES = {
@@ -41,20 +42,24 @@ export const inMix = (s) => { const on = open().filter((x) => !s.off?.list.inclu
 export const endless = (id) => deep.has(id);
 export const top = (id) => skills[id].rungs.at(-1)[0];
 
-/** One problem. `at` picks the rung; seen keeps proofs from repeating. */
+/** One problem. `at` picks the rung; seen keeps proofs from repeating. Each comes from one number, its seed, so that a link can bring the very same one back. */
 const asked = [];
 export function make(id, at = 0, r = Math.random, seen = []) {
-  let tries = 0;
-  const [rating, secs, f] = skills[id].rungs[at];
-  let empty = 0;
-  for (;;) { let q = null; try { q = f(r, seen); } catch (e) { if (!(e instanceof Dry)) throw e; empty += 1000; }
+  let tries = 0, empty = 0;
+  for (;;) { const seed = Math.floor(r() * 2147483647); let q = null; try { q = remake(id, at, seed); } catch (e) { if (!(e instanceof Dry)) throw e; empty += 1000; }
     // A level that can't make anything hands over to an easier one instead of trying for ever.
     if (!q) { if (++empty < 5000) continue; if (at > 0) return make(id, at - 1, r, seen); throw new Dry(`${id} made nothing`); }
-    // Not a sum you've just had, unless this level has nothing else.
+    // Not a sum or a proof you've just had, unless this level has nothing else.
+    if (q.key && seen.includes(q.key) && tries++ < 60) continue;
     if (q.kind === 'num' && typeof q.ask === 'string') { const key = `${id} ${q.ask} ${q.show ? JSON.stringify(q.show) : ''}`; if (asked.includes(key) && tries++ < 12) continue; asked.push(key); if (asked.length > 150) asked.shift(); }
-    if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (judge(q, q.mix)); }
-    return { skill: id, rating, secs, ...q };
+    return q;
   }
+}
+/** The problem that a seed makes at a rung, always the same one, or nothing. */
+export function remake(id, at, seed) {
+  const [rating, secs, f] = skills[id].rungs[at], r = seeded(seed), q = f(r); if (!q) return null;
+  if (q.kind === 'order' && !q.mix) { do q.mix = q.lines.map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); while (judge(q, q.mix)); }
+  return { skill: id, rating, secs, ...q, made: [at, seed] };
 }
 export const rung = (id, rating) => skills[id].rungs.reduce((b, x, i, all) => (Math.abs(x[0] - rating) < Math.abs(all[b][0] - rating) ? i : b), 0);
 
@@ -98,6 +103,10 @@ export const dueAt = (k) => k.due ?? k.t + (k.last.at(-1) === 1 ? 2 * DAY : 6e5)
 const thin = (log) => { const half = log.slice(0, 2000), last = new Map(half.map((x) => [`${x[1]} ${new Date(x[0] * 1000).toDateString()}`, x])); return [...half.filter((x) => last.get(`${x[1]} ${new Date(x[0] * 1000).toDateString()}`) === x), ...log.slice(2000)]; };
 // Before the log, each subject kept its last 60 ratings without times. They ran up to its last answer, about a minute each.
 const logOf = (s) => s?.log ?? Object.entries(s?.subjects ?? {}).flatMap(([sub, x]) => (x.h ?? []).map((r, i, all) => [Math.round(x.t / 1000) - 60 * (all.length - 1 - i), sub, r])).sort((a, b) => a[0] - b[0]);
+/** The name of one exact problem. */
+export const tag = (q) => [q.skill, ...q.made].join('~');
+/** Whether it has been answered before. A second answer to it is for practice only. */
+export const answered = (s, q) => !!s.done?.includes(tag(q));
 /** Saves one answer and returns how far your rating moved. score: 1 clean, 0.5 with a hint or very slowly, 0 missed. */
 export function record(s, q, score, now = Date.now()) {
   const sub = skills[q.skill].subject, a = (s.subjects[sub] ??= { r: mine(s, sub), n: 0 }), was = Math.round(a.r);
@@ -111,6 +120,7 @@ export function record(s, q, score, now = Date.now()) {
   k.due = now + (k.gap || 6e5);
   k.n++; k.t = now; k.last = [...k.last, score].slice(-6);
   const d = new Date(now), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; s.days[day] = (s.days[day] ?? 0) + 1;
+  if (q.made) s.done = [...(s.done ?? []), tag(q)].slice(-300);
   if (q.key) s.seen = [...s.seen.filter((x) => x !== q.key), q.key].slice(-20);
   return Math.round(a.r) - was;
 }
@@ -152,6 +162,7 @@ export function merge(a, b) {
   for (const d of new Set([...Object.keys(a?.days ?? {}), ...Object.keys(b?.days ?? {})])) out.days[d] = Math.max(a?.days?.[d] ?? 0, b?.days?.[d] ?? 0);
   out.log = [...new Map([...logOf(a), ...logOf(b)].map((x) => [`${x[0]} ${x[1]}`, x])).values()].sort((x, y) => x[0] - y[0]); if (out.log.length > 4000) out.log = thin(out.log);
   const off = [a?.off, b?.off].filter(Boolean).sort((x, y) => y.t - x.t)[0]; if (off) out.off = off;
+  const done = [...new Set([...(b?.done ?? []), ...(a?.done ?? [])])]; if (done.length) out.done = done.slice(-300);
   const films = { ...a?.films, ...b?.films }; if (Object.keys(films).length) out.films = films;
   out.seen = [...new Set([...(b?.seen ?? []), ...(a?.seen ?? [])])].slice(-20);
   return out;

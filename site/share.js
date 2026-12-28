@@ -42,6 +42,9 @@ export function asked(q) {
   return [said, form].filter(Boolean).join('\n\n');
 }
 
+/** A mark of what a problem says, to tell when a link brings back something else than it was made for. */
+export function markOf(q) { let x = 2166136261; for (const c of `${asked(q)}${described(q.show)}`) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return (x % 46656).toString(36); }
+
 const number = (x, near) => exact(x, near ?? 1e-6);
 function answerOf(q) {
   if (q.kind === 'num') return `${number(q.answer, q.near)}${q.unit ? ` ${q.unit}` : ''}`;

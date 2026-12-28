@@ -190,3 +190,5 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .found .more span{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
 .found+.subjects{margin-top:22px}
 .quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.panel .aside{margin:0;font:500 15px/1.45 Nunito,system-ui,sans-serif;color:var(--soft)}
+.copy:has(+.copy){margin-right:-16px}

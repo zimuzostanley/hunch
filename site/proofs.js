@@ -80,9 +80,9 @@ export const ORDERS = [
 ];
 
 const shuffle = (r, n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const rungs = (list, kind, base, secs) => [1, 2, 3].map((l) => [base + 330 * (l - 1), secs, (r, seen = []) => {
-  const all = list.map((x, i) => i).filter((i) => list[i].l === l), fresh = all.filter((i) => !seen.includes(`${kind}${i}`));
-  const k = pick(r, fresh.length ? fresh : all), p = list[k];
+const rungs = (list, kind, base, secs) => [1, 2, 3].map((l) => [base + 330 * (l - 1), secs, (r) => {
+  const all = list.map((x, i) => i).filter((i) => list[i].l === l);
+  const k = pick(r, all), p = list[k];
   let mix = shuffle(r, kind === 'order' ? p.lines.length : 3); if (kind === 'order' && mix.every((x, i) => x === i)) mix = mix.reverse();
   return { kind, key: `${kind}${k}`, claim: p.claim, ask: p.claim, lines: p.lines, bad: p.bad, because: p.no && mix.map((i) => p.no[i]), opts: p.opts && mix.map((i) => p.opts[i]), right: mix.indexOf(0), mix, steps: p.why };
 }]);

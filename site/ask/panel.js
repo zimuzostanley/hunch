@@ -46,7 +46,7 @@ export function asker({ page, room, bar }) {
 
   // ---------- The frame: a header, the conversation, and the line to write on. The question is the first thing in the conversation, and scrolls away with it.
   const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), back = tool('prev', 'Back', () => step()), shut = tool('close', 'Close', () => close()), more = tool('more', 'More', () => menuUp(menu.hidden));
-  const model = h('small'), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); (document.activeElement === menu.firstChild ? menu.lastChild : menu.firstChild).focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, 'AI key', model)));
+  const model = h('small'), there = h('button', { type: 'button', role: 'menuitem', onclick: () => visit() }, icon('open'), h('span')), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); const all = [...menu.children].filter((x) => !x.hidden), n = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); all[(n + all.length) % all.length].focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, 'AI key', model)), there);
   more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-haspopup', 'menu'); shut.classList.add('wide');
   const asked = h('div', { class: 'asked' });
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
@@ -58,7 +58,7 @@ export function asker({ page, room, bar }) {
   room.append(el);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`; };
   const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); };
-  function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
+  function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { there.hidden = !chat?.link || about?.id === chat.id; there.lastChild.textContent = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question'; model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
   addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) menuUp(false); });
   for (const x of [thread, other]) x.addEventListener('scroll', () => el.classList.toggle('scrolled', x.scrollTop > 0), { passive: true });
 
@@ -99,6 +99,8 @@ export function asker({ page, room, bar }) {
   }
   const returns = () => away && !!chat && (!!inUse() || chat.turns.length > 0);
   function aside(to) { turnTo(to); away = true; place(); }
+  /** To what this chat is about. On a phone the chat makes way for it. */
+  function visit() { const to = chat.link; menuUp(false); if (!wide.matches) { open = false; place(); } if (pushed) { pushed = false; location.replace(to); } else location.hash = to; }
   function place() {
     const on = open && (!!chat || face !== 'chat'), over = on && !wide.matches, was = !el.hidden; el.hidden = !on; room.classList.toggle('asking', on);
     // Where the panel covers the page, the page is out of reach as well as out of sight.
@@ -122,7 +124,7 @@ export function asker({ page, room, bar }) {
   const dots = () => { for (const b of buttons) b.classList.toggle('news', !!chat?.unseen); };
 
   // ---------- What it is about
-  /** The button that opens the panel, and what is now being asked about: { id, title, text, view(), screen(), done(), undone(), helped() }. */
+  /** The button that opens the panel, and what is now being asked about: { id, title, text, link, view(), screen(), done(), undone(), helped() }. */
   function button(what) {
     about = what; pushed = false; const b = h('button', { type: 'button', class: 'copy ask-ai', title: 'Ask an AI', 'aria-label': 'Ask an AI', 'aria-expanded': 'false', onclick: () => (open && !el.hidden ? close() : begin()) }, icon('ask'));
     buttons.add(b); take(chatAbout()); home = 'chat'; if (face === 'saved') face = 'chat'; if (open) pose(); turnTo(inUse() ? 'chat' : face, false);
@@ -130,7 +132,7 @@ export function asker({ page, room, bar }) {
     store.ready.then(() => { const kept = store.chat(what.id); if (about === what && kept && kept !== chat && !chat.turns.length) { take(kept); fill(); } });
     return b;
   }
-  const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, screen: '', turns: [], t: 0 };
+  const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, link: about.link, screen: '', turns: [], t: 0 };
   function leave() { about = null; pushed = false; chat = null; face = 'chat'; if (!wide.matches) open = false; place(); }
   function take(c) { chat = c; pin = null; input.value = ''; }
 
@@ -269,7 +271,7 @@ export function asker({ page, room, bar }) {
   }
 
   return {
-    button, leave, refresh: () => { if (chat) foremost(); }, saved: () => { open = true; home = 'saved'; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length),
+    button, leave, about: (id) => store.chat(id)?.turns.some((t) => t.who === 'ai'), refresh: () => { if (chat) foremost(); }, saved: () => { open = true; home = 'saved'; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length),
     /** The button in the bar above that shows the key. */
     keyed: (b) => { keyTab = b; b.onclick = () => { const up = open && !el.hidden; if (up && face === 'key') { step(); return; } if (!up) home = 'key'; open = true; turnTo('key'); }; },
   };
