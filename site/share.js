@@ -72,14 +72,20 @@ function givenOf(q, g) {
 
 /** A lesson as text. where: { subject, chapter }, now: { beat (from 0), sliders: [[label, value]] }. */
 export function lessonForAI(lesson, where, now) {
-  const last = now.beat === lesson.beats.length - 1, sliders = last && now.sliders?.length ? `\nThe sliders under the picture stand at: ${now.sliders.map(([l, x]) => `${l} = ${x}`).join(', ')}.` : '';
   return `${[
     'I\'m watching a short animated lesson in Overlearn, a practice app for maths and computer science. Please help me understand it.',
-    `Lesson: ${lesson.title}${where.subject ? `\nTopic: ${[where.subject, where.chapter].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}` : ''}`,
-    `## What the lesson says, step by step\n\nEach step has a moving picture, which you can't see. Work out from the words what it shows, and ask me if you need to know.\n\n${listed(lesson.beats.map((b) => b.say))}`,
-    `## Where I am\n\nI'm at step ${now.beat + 1} of ${lesson.beats.length}.${sliders}`,
+    ...lessonNow(lesson, where, now, 'Each step has a moving picture, which you can\'t see. Work out from the words what it shows, and ask me if you need to know.'),
     '## How to help me\n\nStart with one short question: is there a step I don\'t follow, do I want the whole idea told another way, or do I want to go deeper? Then wait for my reply.\n- If I\'m stuck: explain that step with the smallest example that shows it, one idea at a time, and check with a question that I have it.\n- If I want to go deeper: prove what the lesson only shows, say what breaks without each assumption and where it is used, and then give me a problem to try.\n- If something in the lesson looks wrong to you, say so and show why.\nWrite maths in LaTeX.',
   ].join('\n\n')}\n`;
+}
+/** Only the facts: what the lesson is, what it says, and where the learner is. */
+export function lessonNow(lesson, where, now, note = 'Each step has a moving picture, which you can\'t see.') {
+  const last = now.beat === lesson.beats.length - 1, sliders = last && now.sliders?.length ? `\nThe sliders under the picture stand at: ${now.sliders.map(([l, x]) => `${l} = ${x}`).join(', ')}.` : '';
+  return [
+    `Lesson: ${lesson.title}${where.subject ? `\nTopic: ${[where.subject, where.chapter].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}` : ''}`,
+    `## What the lesson says, step by step\n\n${note}\n\n${listed(lesson.beats.map((b) => b.say))}`,
+    `## Where I am\n\nI'm at step ${now.beat + 1} of ${lesson.beats.length}.${sliders}`,
+  ];
 }
 
 /**
@@ -87,8 +93,13 @@ export function lessonForAI(lesson, where, now) {
  * state: { done, given (null when it was only shown), right, hints (how many worked steps were seen) }.
  */
 export function forAI(q, where, state) {
+  const out = ['I\'m working on this problem in Overlearn, a practice app for maths and computer science. Please help me with it.', ...problemNow(q, where, state)], { done } = state;
+  out.push(`## How to help me\n\nStart with one short question: am I stuck, do I want ${done ? 'another explanation' : 'a hint'}, or do I want to go deeper? Then wait for my reply.\n- If I'm stuck: find the exact step where I lose the thread. Take one idea at a time with small numbers, and let me do the next step myself.\n- If I want to go deeper: show why the method works, what breaks without each assumption, where it is used, and then give me a harder problem of the same kind.\n- Check your own working. If you disagree with the site, say so and show why.\nWrite maths in LaTeX.`);
+  return `${out.join('\n\n')}\n`;
+}
+/** Only the facts: the problem, and where the learner stands with it. */
+export function problemNow(q, where, state) {
   const picture = described(q.show), { done, given, right, hints = 0 } = state, last = where.last ?? [], out = [];
-  out.push('I\'m working on this problem in Overlearn, a practice app for maths and computer science. Please help me with it.');
   out.push(`Topic: ${[where.subject, where.chapter, where.skill].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}\nLevel: ${q.rating}. My rating in this subject: ${where.rating}. (About 1000 is a first step, 2000 is hard.)${last.length > 1 ? `\nMy last ${last.length} tries at this skill: ${last.map((x) => (x > 0 ? 'right' : 'wrong')).join(', ')}.` : ''}`);
   out.push(`## The problem\n\n${asked(q)}${picture ? `\n\n${picture}` : ''}`);
   if (!done) out.push(`## Where I am\n\nI haven't answered yet, so don't tell me the answer unless I ask for it.${hints ? ` I've seen these hints:\n\n${listed(q.steps.slice(0, hints))}` : ''}`);
@@ -97,6 +108,5 @@ export function forAI(q, where, state) {
     out.push(`## Where I am\n\n${given === null || given === undefined ? 'I asked to see the solution.' : `My answer: ${givenOf(q, given)}\nThat was ${right ? 'right' : 'wrong'}.`}${answer && !right ? `\nThe right answer: ${answer}` : ''}`);
     out.push(`## The site's solution\n\n${listed(q.steps)}`);
   }
-  out.push(`## How to help me\n\nStart with one short question: am I stuck, do I want ${done ? 'another explanation' : 'a hint'}, or do I want to go deeper? Then wait for my reply.\n- If I'm stuck: find the exact step where I lose the thread. Take one idea at a time with small numbers, and let me do the next step myself.\n- If I want to go deeper: show why the method works, what breaks without each assumption, where it is used, and then give me a harder problem of the same kind.\n- Check your own working. If you disagree with the site, say so and show why.\nWrite maths in LaTeX.`);
-  return `${out.join('\n\n')}\n`;
+  return out;
 }

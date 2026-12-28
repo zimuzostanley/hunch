@@ -2,7 +2,7 @@
 // the lesson, so it can play, pause and scrub either way. Drawn on a 400 x 300
 // canvas with maths labels laid over it.
 import { icon } from '../icons.js';
-import { h, tex, quotes } from '../views.js';
+import { h, tex, quotes } from '../dom.js';
 
 export const W = 400, H = 300;
 export const INK = { ink: '#f4f3ee', soft: '#8b93a1', faint: '#2c3440', blue: '#58c4dd', yellow: '#ffd866', red: '#fc6255', green: '#83c167', pink: '#e48bc0', back: '#0e1116' };
@@ -19,6 +19,8 @@ export function painter(c, layer) {
   const setView = (v, stretch) => { view = v; const [a, b, lo, hi] = v; sx = box[2] / (b - a); sy = box[3] / (hi - lo); if (!stretch) sx = sy = Math.min(sx, sy); ox = box[0] + box[2] / 2 - (sx * (a + b)) / 2; oy = box[1] + box[3] / 2 + (sy * (lo + hi)) / 2; };
   const X = (x) => ox + sx * x, Y = (y) => oy - sy * y, P = (p) => [X(p[0]), Y(p[1])];
   const pen = ({ c: col, o = 1, w = 2, dash } = {}) => { c.globalAlpha = clamp(o); c.strokeStyle = c.fillStyle = colour(col); c.lineWidth = w; c.setLineDash(dash ? [5, 5] : []); };
+  // fill says how solid the inside is, 0 to 1; the name of a colour gives it that colour instead.
+  const inside = (o) => { const f = o.fill ?? 0.25, n = typeof f === 'number'; return { ...o, c: typeof f === 'string' ? f : o.c, o: (o.o ?? 1) * (n ? f : f ? 0.25 : 0) }; };
   const trace = (pts, close) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...P(p)) : c.moveTo(...P(p)))); if (close) c.closePath(); };
   const g = {
     /** Units for what follows: [left, right, bottom, top]. Kept in proportion unless stretch is true. */
@@ -28,13 +30,13 @@ export function painter(c, layer) {
     X, Y,
     /** A line through points; upto draws only the first part of it (0..1). */
     line(pts, o = {}) { if ((o.o ?? 1) <= 0) return; let q = pts; if (o.upto !== undefined && o.upto < 1) { const n = (pts.length - 1) * clamp(o.upto), k = Math.floor(n); if (n <= 0) return; q = pts.slice(0, k + 1); if (k < pts.length - 1) q.push(mix(pts[k], pts[k + 1], n - k)); } pen(o); trace(q); c.stroke(); },
-    poly(pts, o = {}) { if ((o.o ?? 1) <= 0) return; pen({ ...o, o: (o.o ?? 1) * (o.fill ?? 0.25) }); trace(pts, true); c.fill(); if (o.w !== 0) { pen(o); c.stroke(); } },
+    poly(pts, o = {}) { if ((o.o ?? 1) <= 0) return; pen(inside(o)); trace(pts, true); c.fill(); if (o.w !== 0) { pen(o); c.stroke(); } },
     /** One small tile of a lit surface: filled only, and grown by a hair so that no gap shows between neighbours. */
     tile(pts, col, o = 1) { const n = pts.length; let mx = 0, my = 0, area = 0, round = 0; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], a = X(p[0]), b = Y(p[1]), e = X(q[0]), f = Y(q[1]); mx += p[0] / n; my += p[1] / n; area += a * f - e * b; round += Math.abs(e - a) + Math.abs(f - b); } mx = X(mx); my = Y(my); c.globalAlpha = o; c.fillStyle = col; c.beginPath(); for (let i = 0; i < n; i++) { const x = X(pts[i][0]), y = Y(pts[i][1]), d = Math.sqrt((x - mx) ** 2 + (y - my) ** 2) || 1, k = o < 1 ? 0 : 0.55 / d; c[i ? 'lineTo' : 'moveTo'](x + (x - mx) * k, y + (y - my) * k); } c.closePath(); c.fill(); if (o >= 1 && Math.abs(area) < 1.6 * round) { c.strokeStyle = col; c.lineWidth = 0.9; c.setLineDash([]); c.stroke(); } },
     rect: (x, y, w, t, o) => g.poly([[x, y], [x + w, y], [x + w, y + t], [x, y + t]], o),
     dot(p, o = {}) { if ((o.o ?? 1) <= 0) return; pen(o); c.beginPath(); c.arc(...P(p), o.r ?? 5, 0, 7); if (o.ring) c.stroke(); else c.fill(); },
     /** r is in the view's units. from and to are degrees, anticlockwise. */
-    circle(p, r, o = {}) { if ((o.o ?? 1) <= 0) return; const a = o.from ?? 0, b = o.to ?? 360, n = Math.max(2, Math.ceil(Math.abs(b - a) / 4)); const pts = Array.from({ length: n + 1 }, (_, i) => { const t = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [p[0] + r * Math.cos(t), p[1] + r * Math.sin(t)]; }); if (o.fill) { pen({ ...o, o: (o.o ?? 1) * o.fill }); trace([p, ...pts], true); c.fill(); } pen(o); trace(pts); if (o.w !== 0) c.stroke(); },
+    circle(p, r, o = {}) { if ((o.o ?? 1) <= 0) return; const a = o.from ?? 0, b = o.to ?? 360, n = Math.max(2, Math.ceil(Math.abs(b - a) / 4)); const pts = Array.from({ length: n + 1 }, (_, i) => { const t = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [p[0] + r * Math.cos(t), p[1] + r * Math.sin(t)]; }); if (o.fill) { pen(inside(o)); trace([p, ...pts], true); c.fill(); } pen(o); trace(pts); if (o.w !== 0) c.stroke(); },
     /** upto grows it from its tail. */
     arrow(a, b, o = {}) { const e = o.upto === undefined ? b : mix(a, b, clamp(o.upto)), [x, y] = P(a), [u, v] = P(e), d = Math.hypot(u - x, v - y); if (d < 1 || (o.o ?? 1) <= 0) return; const w = o.w ?? 3, s = Math.min(6 + w * 1.8, d * 0.7), t = Math.atan2(v - y, u - x); pen({ ...o, w }); c.beginPath(); c.moveTo(x, y); c.lineTo(u - s * 0.8 * Math.cos(t), v - s * 0.8 * Math.sin(t)); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(u, v); c.lineTo(u - s * Math.cos(t - 0.42), v - s * Math.sin(t - 0.42)); c.lineTo(u - s * Math.cos(t + 0.42), v - s * Math.sin(t + 0.42)); c.fill(); },
     /** y = f(x) from a to b. */

@@ -3,10 +3,11 @@ import { lessons, loadAll, landed, want } from './books/index.js';
 import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
+import { asker } from './ask/panel.js';
 import { AFTER, GROUPS } from './map.js';
 import { COUNTS } from './counts.js';
 import { finder } from './finder.js';
-import { forAI, lessonForAI } from './share.js';
+import { forAI, lessonForAI, lessonNow, problemNow } from './share.js';
 import * as sketch from './sketch.js';
 import { board, h, matrix, picture, tex, views } from './views.js';
 
@@ -31,28 +32,11 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch
     s = merge(s, theirs); save(); if (location.hash === '#progress' || onSkills()) show();
   }, (e) => console.error(e));
 })().catch((e) => console.error(e));
-let sample = null;
-globalThis.claude?.use('sample').then((x) => { sample = x; dispatchEvent(new Event('can-ask')); }, () => {});
-
 const main = document.getElementById('main'), onSkills = () => /^#skills(\?|$)/.test(location.hash);
 let enter = null;
 addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter || e.target.closest?.('button, a, form, summary')) return; e.preventDefault(); enter(); });
 
-// ---------- Ask Claude. The page worked out the answer; Claude only explains it.
-function askBox(q, given, right) {
-  const turns = [], thread = h('div'), input = h('input', { id: 'question', placeholder: 'Ask about this', 'aria-label': 'Ask about this', autocomplete: 'off', maxLength: 500 }), send = h('button', { type: 'submit' }, 'Ask');
-  const { secs: _, rating, mix, key, ...facts } = q;
-  const brief = `You're helping an adult get strong at maths in a practice app. They just answered this problem and can see the answer and method.\n${JSON.stringify({ topic: skills[q.skill].name, ...facts, their_answer: given, they_were_right: right })}\nMatrices are [a, b, c, d] with rows (a b) and (c d). The answer and method were computed and are correct: never contradict them. Explain plainly and concretely. Two to six short sentences, plain text only: no Markdown, no LaTeX, no greeting, no praise.`;
-  return h('div', null, thread, h('form', { onsubmit: async (e) => {
-    e.preventDefault(); const text = input.value.trim(); if (!text || send.disabled) return;
-    input.value = ''; send.disabled = true; const you = h('p', { class: 'asked' }, text), said = h('p', { class: 'said', 'aria-live': 'polite' }, 'Thinking…'); thread.append(you, said);
-    try {
-      const all = [...turns, { role: 'user', content: text }], { text: t } = await sample([{ role: 'user', content: `${brief}\n\nTheir question: ${all[0].content}` }, ...all.slice(1)], { cache: false, onText: ({ text: x }) => { said.textContent = x; } });
-      said.textContent = t; turns.push({ role: 'user', content: text }, { role: 'assistant', content: t });
-    } catch (err) { you.remove(); said.textContent = err?.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : 'Claude couldn’t answer that. Try again.'; input.value = text; }
-    send.disabled = false;
-  } }, input, send));
-}
+const desk = asker({ page: main, room: main.parentElement }), plainly = (q) => [q.ask, q.claim, q.say].find((x) => typeof x === 'string') ?? '';
 
 // ---------- One problem
 const secs = (ms) => (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000));
@@ -92,11 +76,15 @@ function copyButton(text, what = 'problem') {
   } }, icon('copy'), said);
   return el;
 }
+/** A chat stays with its problem for as long as the problem is there. */
+const talks = new WeakMap(), chatOf = (q) => { if (!talks.has(q)) talks.set(q, `question ${Date.now()} ${Math.random().toString(36).slice(2, 8)}`); return talks.get(q); };
 function problem(raw, { drill, retry, then, answered }) {
   const q = typeset(raw);
   const k = skills[q.skill], sub = k.subject, met = s.skills[q.skill], rating = h('span', { class: 'mine', title: 'Your rating' }, Math.round(mine(s, sub)));
   const state = { done: false, given: null, right: false, hints: 0 }, before = met?.last.slice(-6);
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
+  const where = () => ({ subject: subjects[sub], chapter: k.chapter, skill: k.name, rating: Math.round(mine(s, sub)), last: before });
+  const askButton = desk.button({ id: chatOf(raw), kind: 'question', title: k.name, text: plainly(q) || k.name, screen: () => problemNow(q, where(), state).join('\n\n'), undone: () => !state.done && !helped, helped: () => { helped = true; } });
   const hide = () => { away ||= document.hidden; }; document.addEventListener('visibilitychange', hide);
   const go = h('button', { type: 'button', class: 'go', disabled: true, onclick: () => enter?.() }, 'Check');
   const check = () => { const g = v.value(); if (g !== null && !go.disabled) finish(g); };
@@ -115,14 +103,13 @@ function problem(raw, { drill, retry, then, answered }) {
     const move = record(s, q, !right ? 0 : helped || slow ? 0.5 : 1); save(); answered?.(right);
     rating.replaceChildren(String(Math.round(mine(s, sub))), h('i', null, move > 0 ? `+${move}` : move < 0 ? `−${-move}` : ''));
     go.replaceChildren('Next', icon('next')); go.disabled = false; panel.classList.remove('keyed', 'asking');
-    const more = h('div'), ask = h('div'), canAsk = () => { if (sample && !ask.firstChild) ask.append(askBox(q, given, right)); };
-    canAsk(); addEventListener('can-ask', canAsk, { once: true });
+    const more = h('div'); desk.refresh();
     enter = () => then(right);
-    panel.replaceChildren(...[verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), !right && filmOf(k) ? h('a', { class: 'watch', href: filmLink(filmOf(k)), 'aria-label': `Watch: ${lessons[filmOf(k)].title.replace(/[$\\]/g, '')}` }, icon('watch'), h('span', null, tex(lessons[filmOf(k)].title))) : null, go, ask].filter(Boolean));
+    panel.replaceChildren(...[verdict(q, given, right, ms, slow, helped), more, list(q.steps), ...(right || retry || drill ? [] : [h('p', { style: 'color:var(--soft)' }, 'Next is the same idea with something new to work out.')]), !right && filmOf(k) ? h('a', { class: 'watch', href: filmLink(filmOf(k)), 'aria-label': `Watch: ${lessons[filmOf(k)].title.replace(/[$\\]/g, '')}` }, icon('watch'), h('span', null, tex(lessons[filmOf(k)].title))) : null, go].filter(Boolean));
     if (mastered(s, q.skill) && !(met && was)) more.append(h('p', { class: 'asked' }, `You’ve mastered ${k.name}.`));
-    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next', 'forge', 'cards', 'aim'].includes(q.kind)) main.scrollTop = 0;
+    if (main.clientWidth < 820 && ['num', 'nums', 'text', 'pick', 'next', 'forge', 'cards', 'aim'].includes(q.kind)) main.scrollTop = 0;
     // Under a tall question the verdict would be off the screen, so bring it up.
-    if (matchMedia('(max-width:819px)').matches && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = Math.max(0, panel.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.5);
+    if (main.clientWidth < 820 && ['num', 'nums', 'text', 'pick', 'next'].includes(q.kind)) main.scrollTop = Math.max(0, panel.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight * 0.5);
     if (!matchMedia('(pointer: coarse)').matches) go.focus({ preventScroll: true });
     // The sum as a picture, under the question. It plays by itself when you missed; otherwise it's there if you want it.
     const p = sketch.plan(raw); if (p) { const look = () => { const b = drawing(p); v.field.after(b.el); b.go(); return b; }; if (right) more.append(h('button', { type: 'button', class: 'text', onclick: (e) => { e.target.remove(); look(); } }, 'See it')); else look(); }
@@ -130,7 +117,7 @@ function problem(raw, { drill, retry, then, answered }) {
   }
   const was = mastered(s, q.skill);
   main.replaceChildren(h('div', { class: 'work', 'data-s': sub },
-    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', { class: 'tint' }, tex(k.name)), retry ? h('small', null, 'Same idea again') : null), rating, copyButton(() => forAI(q, { subject: subjects[sub], chapter: k.chapter, skill: k.name, rating: Math.round(mine(s, sub)), last: before }, state))),
+    h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, h('b', { class: 'tint' }, tex(k.name)), retry ? h('small', null, 'Same idea again') : null), rating, askButton, copyButton(() => forAI(q, where(), state))),
       v.title ? h('h1', { class: 'ask long', style: 'margin:0' }, [v.title].flat().map((x) => (typeof x === 'string' ? tex(x) : x)), v.sub ? h('p', null, v.sub) : null, v.extra ? h('p', { style: 'font-size:30px;font-weight:700' }, v.extra) : null) : null, v.field),
     panel));
   main.scrollTop = 0; enter = check;
@@ -158,7 +145,9 @@ function stateOf(kind, a) {
   if (kind === 'chapter') return icon('next');
   return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
-const search = finder({ main, subjects: subjectList, state: stateOf });
+desk.ready.then(() => { if (desk.some() && onSkills()) show(); });
+const withSaved = () => [subjectList(), desk.some() ? h('button', { type: 'button', class: 'mine-saved', onclick: () => desk.saved() }, icon('saved'), 'Your pictures and chats') : null].filter(Boolean);
+const search = finder({ main, subjects: withSaved, state: stateOf });
 function skillsPage() { enter = null; search.show(); }
 addEventListener('keydown', (e) => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
 function subjectPage(sub, chapter) {
@@ -173,8 +162,8 @@ function subjectPage(sub, chapter) {
   if (chapter) main.querySelector(`[data-n="${chapter}"]`)?.scrollIntoView();
 }
 function lessonPage(key) {
-  const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div');
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), copyButton(() => lessonForAI(L, { subject: subjects[sub], chapter: here[0]?.chapter }, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
+  const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div'), where = { subject: subjects[sub], chapter: here[0]?.chapter };
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), desk.button({ id: `lesson ${key}`, kind: 'lesson', title: L.title, text: L.title, screen: () => lessonNow(L, where, stage.now()).join('\n\n') }), copyButton(() => lessonForAI(L, where, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
   const stage = mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };
@@ -237,7 +226,9 @@ function show() {
   if ((id && !Object.hasOwn(skills, id)) || (sub && (!landed(sub[2]) || !open().includes(sub[2])))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
   if (id) drill(id); else if (sub?.[1] === 'practice') trainOne(sub[2]); else if (sub) subjectPage(sub[2], sub[3]); else if (tab === '#skills') skillsPage(); else if (tab === '#progress') progress(); else train();
 }
-addEventListener('hashchange', show);
+// Only a problem or a lesson can be asked about.
+const turn = () => { show(); if (!main.querySelector('.work, .lesson')) desk.leave(); };
+addEventListener('hashchange', turn);
 
 // The screen stays on while a problem or a lesson is open, until nothing has been touched for half an hour.
 const IDLE = 30 * 60e3;

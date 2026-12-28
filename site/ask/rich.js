@@ -1,0 +1,31 @@
+// An AI's answer as nodes: paragraphs, lists, code, bold and maths. Everything it wrote goes in as text or through KaTeX, never as HTML.
+import { h, tex } from '../dom.js';
+
+const INLINE = /(\$\$[\s\S]+?\$\$|\$(?!\s)[^$\n]+?(?<![\s\\])\$(?!\d)|`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![\w*])\*[^*\s][^*\n]*\*(?![\w*]))/;
+const maths = (t) => { const el = h('span', { class: 'display' }); try { globalThis.katex.render(t, el, { throwOnError: false, displayMode: true }); } catch { el.textContent = t; } return el; };
+const plain = (t) => t.replace(/\\\$/g, '$');
+const inline = (t) => t.split(INLINE).map((x, i) => {
+  if (!(i % 2)) return plain(x);
+  if (x.startsWith('$$')) return maths(x.slice(2, -2)); if (x.startsWith('$')) return tex(x); if (x.startsWith('`')) return h('code', null, x.slice(1, -1));
+  return x.startsWith('**') ? h('b', null, inline(x.slice(2, -2))) : h('i', null, inline(x.slice(1, -1)));
+}).filter((x) => x !== '');
+
+export function rich(text) {
+  // The other way of marking maths, which some models can't leave alone.
+  const t = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, x) => `$$${x}$$`).replace(/\\\(([\s\S]+?)\\\)/g, (_, x) => `$${x.trim()}$`), out = [];
+  t.split(/(?:^|\n)```[^\n]*\n([\s\S]*?)(?:\n```(?=\n|$)|$)/).forEach((part, i) => {
+    if (i % 2) { out.push(h('pre', null, part)); return; }
+    let list = null; const lines = part.replace(/\$\$[\s\S]+?\$\$/g, (m) => m.replace(/\s*\n\s*/g, ' ')).split('\n'); let para = [];
+    const end = () => { if (para.length) out.push(h('p', null, inline(para.join(' ')))); para = []; };
+    for (const raw of lines) {
+      const line = raw.trim(), item = /^([-*•]|\d+[.)])\s+(.*)$/.exec(line);
+      if (item) { end(); const kind = /\d/.test(item[1]) ? 'ol' : 'ul'; if (!list || list.localName !== kind) { list = h(kind, kind === 'ol' ? { start: parseInt(item[1], 10) } : null); out.push(list); } list.append(h('li', null, inline(item[2]))); }
+      else if (!line) { end(); }
+      else if (/^#{1,6}\s/.test(line)) { end(); list = null; out.push(h('p', null, h('b', null, inline(line.replace(/^#+\s*/, ''))))); }
+      else if (list && /^\s{2,}/.test(raw) && !para.length) list.lastElementChild.append(' ', ...inline(line));
+      else { list = null; para.push(line); }
+    }
+    end();
+  });
+  return out;
+}

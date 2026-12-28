@@ -11,6 +11,8 @@ Try it at https://overlearn.overboard.workers.dev
 - `site/books`: one file per textbook, chapter by chapter. `site/lessons`: the moving lessons and their player. Each has a `FORMAT.md`.
 - `npm test` works every answer out again a different way, plays every bet 20,000 times and simulates learners at four levels.
 - `node tools/pools.mjs --write` counts how many different problems each skill can make and lists the ones that never run out in `site/deep.js`, which puts the ∞ beside them. Run it after changing a book.
-- No build step: serve `site/`. On the web, progress stays in your browser. As a Claude artifact it also follows your account, and you can ask Claude about a problem.
+- `site/ask`: asking an AI about any problem or lesson, with your own key, and the pictures it makes. `brief.js` is what the AI is told, `check.js` looks a picture over before anyone sees it, `box.html` is the sealed frame it runs in (no network, no access to the page), `panel.js` is the chat. `node test/ask.mjs` runs it all in a browser against made-up AI companies; `node tools/trial.mjs` puts real questions to a real one.
+- `site/vendor`: the AI companies' own libraries, each packed into one file by `node tools/vendor.mjs`.
+- No build step: serve `site/` with the headers in `site/_headers`. Progress, keys and chats stay in your browser.
 
-The page works out every answer; Claude only explains.
+The page works out every answer; the AI only explains.

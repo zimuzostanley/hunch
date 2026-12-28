@@ -24,12 +24,12 @@ main{flex:1;min-height:0;overflow-y:auto;position:relative}
 .top .mine{text-align:right;font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}
 .mine i{font-style:normal;font-size:15px;margin-left:6px}
 .ask,.panel ol,.opts,.lines,.given,.say,.under table,.under.big,.mat,.asked,.pic text,.forge output,.typed input,.typed.words+p{font-family:KaTeX_Main,'Latin Modern Roman','Times New Roman',serif}
-.ask{margin:auto 0;padding:14px 0;font-weight:400;line-height:1.12;font-size:clamp(36px,11.5vw,84px);overflow-wrap:anywhere}
-.ask.long{font-size:clamp(23px,6vw,36px);line-height:1.28;max-width:27em}
-.ask.mid{font-size:clamp(27px,8vw,54px)}
+.ask{margin:auto 0;padding:14px 0;font-weight:400;line-height:1.12;font-size:clamp(36px,11.5cqi,84px);overflow-wrap:anywhere}
+.ask.long{font-size:clamp(23px,6cqi,36px);line-height:1.28;max-width:27em}
+.ask.mid{font-size:clamp(27px,8cqi,54px)}
 .ask p{font-size:21px;line-height:1.4;margin-top:10px}.route{display:block}
-.mat{display:inline-block;vertical-align:middle;max-width:100%}@media(max-width:819px){.under .mat .katex{font-size:.88em!important}}
-canvas{display:block;width:100%;height:min(38vh,100vw - 40px);min-height:200px;touch-action:none}
+.mat{display:inline-block;vertical-align:middle;max-width:100%}@container page (max-width:819px){.under .mat .katex{font-size:.88em!important}}
+canvas{display:block;width:100%;height:min(38vh,100cqi - 40px);min-height:200px;touch-action:none}
 .panel{flex:none;padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .go{background:var(--ink);color:var(--bg);border-radius:3px;min-height:46px;padding:0 22px;font-weight:600;font-size:16px;width:100%}.go:disabled{background:none!important;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plain{background:none;border:1px solid var(--line);border-radius:3px;min-height:46px;font-weight:600;font-size:16px;padding:0 14px}
@@ -60,13 +60,13 @@ table{border-collapse:collapse;font-size:15px;width:100%}td,th{text-align:right;
 form{display:flex;gap:8px}form input{flex:1;height:48px;border-radius:3px;border:1px solid var(--line);background:none;padding:0 14px}form button{background:none;border:1px solid var(--line);border-radius:3px;padding:0 18px;font-weight:600}
 .said{white-space:pre-wrap;max-width:44em}.asked{font-weight:700}
 /* The button stays put and in reach, whatever appears around it */
-@media(max-width:819px){.panel>.go{position:sticky;bottom:12px;z-index:1;box-shadow:0 0 0 12px var(--bg)}.panel>.go:disabled{background:var(--bg)!important;box-shadow:inset 0 0 0 1px var(--line),0 0 0 12px var(--bg)}}
-@media(min-width:820px){
+@container page (max-width:819px){.panel>.go{position:sticky;bottom:12px;z-index:1;box-shadow:0 0 0 12px var(--bg)}.panel>.go:disabled{background:var(--bg)!important;box-shadow:inset 0 0 0 1px var(--line),0 0 0 12px var(--bg)}}
+@container page (min-width:820px){
  .work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);height:100%}.field{padding:24px 32px 32px;overflow:auto}.panel{padding:28px 32px;overflow:auto;justify-content:center}.panel>*{flex:none}
- .ask{font-size:clamp(48px,7.5vw,112px)}.ask.long{font-size:clamp(24px,2.6vw,36px)}.ask.mid{font-size:clamp(34px,4.6vw,64px)}canvas{height:auto;flex:1;min-height:320px}}
-@media(max-width:819px){.work:has(.cards) canvas{height:26vh;min-height:160px}}
-@media(max-width:819px){.panel{gap:10px}.slots{min-height:60px}.card,.slot{min-height:58px;min-width:64px;font-size:17px;padding:5px 8px}.cards,.slots{gap:7px}.dial button{height:44px}.top{font-size:14px}.ask.long p{margin-top:6px;font-size:19px}}
-@media(max-width:819px) and (max-height:700px){.ask.long{font-size:20px}.field{padding-bottom:12px}canvas{height:32vh;min-height:170px}.keys button{min-height:43px}}
+ .ask{font-size:clamp(48px,7.5cqi,112px)}.ask.long{font-size:clamp(24px,2.6cqi,36px)}.ask.mid{font-size:clamp(34px,4.6cqi,64px)}canvas{height:auto;flex:1;min-height:320px}}
+@container page (max-width:819px){.work:has(.cards) canvas{height:26vh;min-height:160px}}
+@container page (max-width:819px){.panel{gap:10px}.slots{min-height:60px}.card,.slot{min-height:58px;min-width:64px;font-size:17px;padding:5px 8px}.cards,.slots{gap:7px}.dial button{height:44px}.top{font-size:14px}.ask.long p{margin-top:6px;font-size:19px}}
+@media(max-height:700px){@container page (max-width:819px){.ask.long{font-size:20px}.field{padding-bottom:12px}canvas{height:32vh;min-height:170px}.keys button{min-height:43px}}}
 /* Pictures under a question */
 .under{margin-top:16px;font-size:18px;line-height:1.4}.under.big{font-size:32px}
 pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);border-radius:3px;padding:12px 14px;margin:0;font:500 14.5px/1.5 ui-monospace,Menlo,Consolas,monospace!important}.scroll{overflow-x:auto}
@@ -74,10 +74,10 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .pic{display:block;width:100%;max-width:560px;height:auto;max-height:46vh}.pic .edge{stroke:var(--on);stroke-width:2;fill:none}.pic .tip,.pic .name{fill:var(--on)}.pic .node{fill:var(--on)}.pic .name{fill:var(--f);font-weight:700}.pic text{font-size:15px;text-anchor:middle}.pic .pad{fill:var(--f)}.pic .weight{fill:var(--on);font-weight:700}
 .pic .grid{stroke:var(--on);opacity:.18}.pic .axis{stroke:var(--on);opacity:.75}.pic .tick{fill:var(--on);font-size:12px}.pic .end{text-anchor:end}.pic .curve{fill:none;stroke:var(--on);stroke-width:3}.pic .dot{fill:var(--on)}.pic .at{fill:var(--on);text-anchor:start;font-weight:700}
 .panel .under,.panel pre{--f:var(--bg);--on:var(--ink)}
-.katex{font-size:1em!important}h1 .katex,h2 .katex,.chapters .katex,.top .katex,.typed span .katex{font-size:1.1em!important}.ask .katex{white-space:normal}.tex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}.ask.more{font-size:clamp(20px,5.1vw,26px)!important;line-height:1.36}
+.katex{font-size:1em!important}h1 .katex,h2 .katex,.chapters .katex,.top .katex,.typed span .katex{font-size:1.1em!important}.ask .katex{white-space:normal}.tex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}.ask.more{font-size:clamp(20px,5.1cqi,26px)!important;line-height:1.36}
 .many{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 18px}.many .typed{font-size:25px;min-height:42px}.typed span{flex:none}.many .typed{flex-wrap:wrap;gap:0 8px;align-content:end}.many .typed>span{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.2}.many .typed input{flex:1 1 64px;width:64px;min-width:0}.typed.words{font-size:28px}.typed.words+p{font-size:18px}.soft{color:var(--soft)}.wait{padding:40px 20px}
 .ask{overflow:visible}
-@media(max-width:819px){.under{margin-top:10px}.pic{max-height:31vh}.work:has(.pic) .keys button{min-height:41px}.work:has(.pic) .typed{min-height:40px;font-size:27px}.work:has(.pic) .ask{padding:8px 0}}
+@container page (max-width:819px){.under{margin-top:10px}.pic{max-height:31vh}.work:has(.pic) .keys button{min-height:41px}.work:has(.pic) .typed{min-height:40px;font-size:27px}.work:has(.pic) .ask{padding:8px 0}}
 /* Skills and progress */
 .book{--f:var(--bg);--on:var(--ink)}.book h1{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 20px}.book header{padding-bottom:18px}.tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:14px 20px 0}.tools .go{width:auto;min-height:44px;padding:0;background:none;color:var(--ink);font-size:16px;border-radius:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.tools label{display:flex;gap:10px;align-items:center;min-height:44px}.tools input{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;border:1px solid var(--soft);border-radius:2px;display:grid;place-content:center}.tools input:checked::before{content:'';width:10px;height:5px;margin-top:-3px;border:solid var(--ink);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}.tools input:disabled{opacity:.4}
 .chapters{columns:340px;column-gap:40px;padding:0 20px}.chapters section{break-inside:avoid;padding-bottom:22px}.chapters h2{font-size:17px;line-height:1.3;padding-bottom:6px}.chapters a{color:inherit;text-decoration:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;border-top:1px solid color-mix(in srgb,var(--on) 26%,transparent)}.chapters a:hover span{text-decoration:underline}
@@ -93,7 +93,7 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .spark,.bars{touch-action:pan-y;cursor:crosshair}.spark{position:relative;height:96px;margin-right:4px}.spark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.spark polyline,.spark line{fill:none;vector-effect:non-scaling-stroke}.spark polyline{stroke:var(--tint);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.spark .base{stroke:var(--soft);stroke-width:1;stroke-dasharray:1 4;opacity:.75}.wash-top{stop-color:var(--tint);stop-opacity:.16}.wash-end{stop-color:var(--tint);stop-opacity:0}.spark i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--bg)}.spark u{position:absolute;inset:0 auto 0;width:1px;background:var(--soft)}.spark u[hidden]{display:none}
 .bars{display:flex;gap:2px;height:64px;align-items:flex-end;border-bottom:1px solid var(--line)}.bars i{--b:color-mix(in srgb,var(--ink) 38%,transparent);flex:1;background:linear-gradient(var(--b),var(--b)) center/min(100%,3px) 100% no-repeat}.bars i.on{--b:var(--ink)}.dates{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;padding-top:6px}
 .weak{padding:48px 20px 0;display:grid}.weak b{padding-bottom:4px}.weak a{color:inherit;min-height:44px;display:flex;align-items:center;text-underline-offset:3px}.none{padding:0 20px 20px}.first{margin:0 20px;width:auto!important;display:inline-flex!important}
-@media(max-width:560px){.trends{gap:44px}.spans{gap:0;justify-content:space-between}}
+@container page (max-width:560px){.trends{gap:44px}.spans{gap:0;justify-content:space-between}}
 /* A long problem: quiet setup, the formula on its own line, then the question */
 .setup,.want{display:block;text-wrap:pretty}.setup{color:color-mix(in srgb,var(--on) 74%,transparent)}.setup+.want,.setup+.setup,.want+.setup{margin-top:.6em}.note{display:block;margin-top:.7em;font-size:.82em;color:color-mix(in srgb,var(--on) 62%,transparent)}.shown{display:block;margin:.55em 0;overflow:hidden;color:var(--on);font-size:1.12em}.shown>span{display:block}.shown .katex-display{margin:0;padding:3px 0;text-align:left}.shown .katex-display>.katex{text-align:left;white-space:nowrap}
 .work:has(.forge) canvas{height:30vh}
@@ -109,28 +109,28 @@ a.go,a.plain{display:flex;align-items:center;justify-content:center;text-decorat
 /* What your matrix did, beside what the right one does */
 .compare{display:grid;gap:12px}.duo{position:static;margin:0;z-index:auto}.landed{display:grid;gap:6px;font-size:17px;line-height:1.4}.landed p{display:flex;gap:9px;align-items:baseline}.landed b{font-weight:700}.landed .hit b{color:var(--good)}.landed .miss b{color:var(--bad)}.run{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.edit{display:grid;gap:8px}.edit[hidden]{display:none}.edit .forge{justify-self:center}
 .ever{font-style:normal;font-weight:500;color:var(--soft);font-size:15px;margin-left:7px}.key{color:var(--soft);font-size:15px}.key .ever{margin:0}
-.duo{justify-content:flex-start;gap:26px}@media(max-width:819px){.field.held{position:sticky;z-index:2;flex:none;padding-bottom:0}.compare+*{margin-top:0}}
+.duo{justify-content:flex-start;gap:26px}@container page (max-width:819px){.field.held{position:sticky;z-index:2;flex:none;padding-bottom:0}.compare+*{margin-top:0}}
 .many{align-items:end}.many .typed{display:grid;grid-template-columns:1fr auto;gap:0 8px}.many .typed>span:first-child:not(:last-child){grid-column:1/-1;font-size:15px;line-height:1.25;align-self:end}.many .typed input{width:100%}
 .panel{overflow-wrap:break-word}.panel ol,.panel li,.panel h2,.under.big{min-width:0;overflow-wrap:anywhere}
 .under td,.under th{overflow-wrap:normal}.panel ol .katex{white-space:normal}.help{gap:22px}
 .shown.wraps .katex-display>.katex{white-space:normal;line-height:1.5}.lying td{text-align:center!important;padding:6px 9px!important}.lying th{padding-right:12px!important}
 /* On a phone the answer stays in reach and a long question scrolls behind it. Hint and Show me stay too, which is why the keys are 46px. */
-@media(max-width:819px) and (min-height:560px){.panel.keyed:not(:has(>div:first-child>*)),.panel:has(.typed.words):not(:has(>div:first-child>*)){position:sticky;bottom:0;z-index:2;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.panel.keyed{padding:10px 20px 6px;gap:6px}.panel.keyed .keys button{min-height:46px}.work:has(.pic) .panel.keyed .keys button{min-height:41px}.panel.keyed .help button,.panel.keyed .help a{padding:8px 0}}
+@media(min-height:560px){@container page (max-width:819px){.panel.keyed:not(:has(>div:first-child>*)),.panel:has(.typed.words):not(:has(>div:first-child>*)){position:sticky;bottom:0;z-index:2;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.panel.keyed{padding:10px 20px 6px;gap:6px}.panel.keyed .keys button{min-height:46px}.work:has(.pic) .panel.keyed .keys button{min-height:41px}.panel.keyed .help button,.panel.keyed .help a{padding:8px 0}}}
 /* With no keys it's only Check and the help that stay. The panel steps aside so they can stick below the question too. */
 .foot{display:flex;flex-direction:column;gap:14px}
-@media(max-width:819px) and (min-height:560px){.panel.asking{display:contents}.panel.asking>*{flex:none;margin:0 20px 14px}.panel.asking>div:first-child:not(:has(>*)){margin:0 0 16px}.panel.asking>div:first-child:has(>*){margin-top:16px}.panel.asking>.foot{position:sticky;bottom:0;z-index:2;margin:auto 0 0;padding:10px 20px 6px;gap:4px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.foot .help button,.foot .help a{padding:8px 0}}
+@media(min-height:560px){@container page (max-width:819px){.panel.asking{display:contents}.panel.asking>*{flex:none;margin:0 20px 14px}.panel.asking>div:first-child:not(:has(>*)){margin:0 0 16px}.panel.asking>div:first-child:has(>*){margin-top:16px}.panel.asking>.foot{position:sticky;bottom:0;z-index:2;margin:auto 0 0;padding:10px 20px 6px;gap:4px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.foot .help button,.foot .help a{padding:8px 0}}}
 /* Code shrinks a little to fit a phone before it has to scroll. */
-@media(max-width:819px){pre.under{font-size:clamp(11px,calc((100vw - 70px)/var(--n)/.605),14.5px)!important}}
+@container page (max-width:819px){pre.under{font-size:clamp(11px,calc((100cqi - 70px)/var(--n)/.605),14.5px)!important}}
 /* The sum as a picture, under the question once it's answered. */
-canvas.sketch{flex:none;height:clamp(200px,31vh,300px);min-height:0;max-width:640px;touch-action:manipulation;cursor:pointer}.work:has(.sketch) .ask{padding:6px 0;font-size:clamp(22px,7vw,44px)}.work:has(.sketch) .ask.long{font-size:clamp(19px,5vw,28px)}
-@media(min-width:820px){canvas.sketch{height:min(46vh,380px)}}
+canvas.sketch{flex:none;height:clamp(200px,31vh,300px);min-height:0;max-width:640px;touch-action:manipulation;cursor:pointer}.work:has(.sketch) .ask{padding:6px 0;font-size:clamp(22px,7cqi,44px)}.work:has(.sketch) .ask.long{font-size:clamp(19px,5cqi,28px)}
+@container page (min-width:820px){canvas.sketch{height:min(46vh,380px)}}
 /* A long label, such as a nested type, wraps inside its own box. */
 .many>.typed{min-width:0}.many .typed>span:first-child:not(:last-child){min-width:0;overflow-wrap:anywhere}
 /* Icons: thin lines in the colour of the words beside them */
 .icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}.icon-play{fill:currentColor}
 .go{display:flex;align-items:center;justify-content:center;gap:6px}.keys .go{display:grid}.go .icon{width:18px;height:18px;stroke-width:2}.keyed>.go{display:none}@media(hover:hover) and (pointer:fine){.keyed>.go{display:flex}}
 .help button,.help a{display:inline-flex;align-items:center;gap:7px;text-decoration:none}.help button:hover,.help a:hover{color:var(--ink)}
-@media(max-width:819px){.help{gap:0;flex-wrap:nowrap}.help>*{flex:1;flex-direction:column;justify-content:center;gap:2px;font-size:13px;line-height:1.2;padding:5px 0!important;text-align:center}}
+@container page (max-width:819px){.help{gap:0;flex-wrap:nowrap}.help>*{flex:1;flex-direction:column;justify-content:center;gap:2px;font-size:13px;line-height:1.2;padding:5px 0!important;text-align:center}}
 .bare{background:none;width:44px;height:44px;display:grid;place-items:center;padding:0;margin-left:-10px}.watch{display:flex;gap:9px;align-items:center;text-decoration:none}.watch span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.film small{color:var(--soft)}
 .after .onward{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--soft);min-height:46px;padding:6px 0}.after .onward:hover{color:var(--ink)}
 /* The controls stay in reach however long the words are */
@@ -141,15 +141,15 @@ canvas.sketch{flex:none;height:clamp(200px,31vh,300px);min-height:0;max-width:64
 table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 12px 7px 0}.taps tbody td:first-child{white-space:nowrap}.taps td button{background:none;color:inherit;padding:0 6px;min-width:40px;min-height:40px;font-weight:700}.taps td button i{font-style:normal}.taps tr.on{--r:#ffd866;color:#1d1600}.taps tr.true{--r:#5fd6a6;color:#04251a}.taps tr.false{--r:#ff8a8f;color:#340309}.taps tr.missed{--r:transparent;color:#5fd6a6}.taps tbody td{background:var(--r,transparent)}.taps tbody td:not(:last-child){box-shadow:1px 0 0 var(--r,transparent)}.taps td b{margin-left:4px}
 /* Keys for hex, octal and binary */
 .keys.base-16{grid-template-columns:repeat(6,1fr)}.keys.base-16 .go{grid-row:span 3}.keys.base-16>:last-child{grid-column:span 5}.keys.base-8>:last-child{grid-column:span 2}.keys.base-2 button{min-height:62px!important;font-size:26px}.keys.base-2 .go{grid-row:auto;font-size:16px}
-.digits input,.typed input[inputmode=text]{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}.digits{font-size:clamp(19px,6vw,30px)}.how{font-size:15px;padding-top:4px}
+.digits input,.typed input[inputmode=text]{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}.digits{font-size:clamp(19px,6cqi,30px)}.how{font-size:15px;padding-top:4px}
 .hexa{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}.hexa.whole{white-space:nowrap}
 
-.copy{position:relative;flex:none;align-self:flex-end;margin:-8px -9px -10.5px -8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;opacity:.72;cursor:pointer}
+.copy{position:relative;flex:none;align-self:flex-end;align-content:center;margin:-12.75px -9px -5.75px -8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;opacity:.72;cursor:pointer}
 .copy:hover,.copy.done{opacity:1}.copy:hover{background:color-mix(in srgb,currentColor 10%,transparent)}.copy::after{content:'';position:absolute;inset:-3px}.copy .icon{width:21px;height:21px}
 .copy span:not(:empty){position:absolute;z-index:3;top:calc(100% + 2px);right:0;padding:7px 11px;border-radius:4px;background:var(--on);color:var(--f);font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
 .top .mine{margin-left:auto;flex:none}.lesson .copy span:not(:empty){background:var(--ink);color:var(--bg)}
 .after-this{margin:-14px 0 0;padding:0 20px 26px;color:var(--soft);font-size:16px}.after-this a{color:inherit}
-.lesson .copy{align-self:flex-start;margin-top:-1px}
+.lesson .copy{align-self:flex-start;margin-top:-5.75px}
 /* Search on the Skills page: one row, always there. It stays in sight while it's in use. */
 .find{position:relative;display:flex;align-items:center;height:44px;margin:-8px 20px 14px;max-width:720px}
 .find label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--soft);cursor:text}

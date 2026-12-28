@@ -3,9 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && node test/book.mjs && node test/lesson.mjs"
+    "test": "node --test test/*.test.js test/books/*.test.js && node test/book.mjs && node test/lesson.mjs"
   },
   "devDependencies": {
-    "katex": "^0.16.11"
+    "@anthropic-ai/sdk": "1.25.0",
+    "esbuild": "^0.25.0",
+    "katex": "^0.16.11",
+    "openai": "7.82.1"
   }
 }

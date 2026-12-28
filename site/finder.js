@@ -15,7 +15,7 @@ function marked(text, says) {
 }
 
 /**
- * main: the element that scrolls. subjects(): the list of subjects, drawn when nothing is typed.
+ * main: the element that scrolls. subjects(): the nodes of the list of subjects, drawn when nothing is typed.
  * state(kind, about): what stands at the right of a result, such as the learner's progress, or null.
  */
 export function finder({ main, subjects, state }) {
@@ -62,14 +62,14 @@ export function finder({ main, subjects, state }) {
   const say = (text) => { clearTimeout(later); later = setTimeout(() => { status.textContent = text; }, 500); };
   function draw() {
     box.toggleAttribute('data-open', !!query); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
-    if (!query.trim()) { say(''); list.replaceChildren(subjects()); return; }
+    if (!query.trim()) { say(''); list.replaceChildren(...subjects()); return; }
     if (!search) {
-      if (failed) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Search didn’t load. ', h('button', { type: 'button', class: 'text', onclick: () => { fetchIndex(); draw(); } }, 'Try again'))), subjects());
+      if (failed) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Search didn’t load. ', h('button', { type: 'button', class: 'text', onclick: () => { fetchIndex(); draw(); } }, 'Try again'))), ...subjects());
       else { fetchIndex(); clearTimeout(slow); slow = setTimeout(() => { if (!search && !failed && query && page.isConnected) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Loading…'))); }, 150); }
       return;
     }
     found = search.find(query); const { hits } = found, n = hits.length <= ALL ? hits.length : Math.min(shown, hits.length);
-    if (!n) { say('No results'); list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Nothing for ', h('b', null, `“${query.trim()}”`), '. Check the spelling, or pick a subject.')), subjects()); return; }
+    if (!n) { say('No results'); list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Nothing for ', h('b', null, `“${query.trim()}”`), '. Check the spelling, or pick a subject.')), ...subjects()); return; }
     const note = found.whole ? null : found.words === 2 ? 'Nothing has both words. These have one of them.' : 'Nothing has every word. These have some of them.', count = n < hits.length ? `${n} of ${hits.length}` : null;
     list.replaceChildren(h('div', { class: 'found' }, note ? h('p', null, note) : null, h('div', { id: 'found', role: 'listbox', 'aria-label': 'Results' }, hits.slice(0, n).map(result)),
       count ? h('button', { type: 'button', class: 'more', onclick: () => { shown = n + MORE; remember(); draw(); if (!touch()) { input.focus({ preventScroll: true }); point(n); } } }, h('b', null, 'Show more'), h('span', null, count)) : null));

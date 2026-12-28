@@ -3,17 +3,10 @@
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
 import { inBase } from './core.js';
 import { exact, fmt } from './easy.js';
+import { h, loose, minus, quotes, tex } from './dom.js';
 import { icon } from './icons.js';
+export { h, loose, minus, quotes, tex };
 
-export function h(tag, props, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props ?? {})) {
-    if (v === undefined || v === false || v === null) continue;
-    if (k.startsWith('on')) el[k] = v; else if (k in el && k !== 'style') el[k] = v; else el.setAttribute(k, v === true ? '' : v);
-  }
-  el.append(...kids.flat(3).filter((x) => x !== null && x !== undefined && x !== false));
-  return el;
-}
 export const matrix = (rows) => h('span', { class: 'mat', role: 'img', 'aria-label': `matrix, rows ${rows.map((r) => r.join(' ')).join(' and ')}` }, tex(`$\\begin{pmatrix}${rows.map((r) => r.map((x) => fmt(x).replace('−', '-').replace(/,/g, '{,}')).join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`));
 /** Shrinks a formula on its own line until it fits, so none of it is hidden. */
 const fit = (el) => { el.style.fontSize = ''; el.classList.remove('wraps'); const k = el.querySelector('.katex-html') ?? el.firstElementChild, room = el.clientWidth; if (!k || !room) return; const all = [...k.querySelectorAll('.base')], need = all.length ? Math.max(...all.map((x) => x.getBoundingClientRect().right)) - el.getBoundingClientRect().left : k.scrollWidth; if (room / need < 0.74 && all.length > 2) el.classList.add('wraps'); else if (need > room - 2) el.style.fontSize = `${(Math.max(0.5, (room - 4) / need) * parseFloat(getComputedStyle(el).fontSize)).toFixed(2)}px`; };
@@ -43,41 +36,6 @@ function spoken(ask, how) {
   });
   return [...blocks.map((x) => h('span', { class: x.voice }, x.kids)), how ? h('span', { class: 'note' }, how) : null];
 }
-/** A hyphen before a number is a minus sign, unless it's an option of a command, as in kill -9. */
-export const minus = (t) => t.replace(/(?<!\b(?:kill|head|tail|nice|gzip|zip|ls|diff|git \w+)\s)(?<=[\s(\[{,=:+×÷·→≤≥<>|])-(?=\.?\d)/g, '−');
-/** Numbers such as 0x7f3a, and code between backticks, stand in even-width type. */
-const digits = (t) => t.split(/(`[^`]+`|\b0[xb][0-9a-fA-F_]+\b)/).map((x, i) => (i % 2 ? h('span', { class: x.length < 21 ? 'hexa whole' : 'hexa' }, x.replace(/`/g, '')) : minus(i ? x : ` ${x}`).slice(i ? 0 : 1))).filter((x) => x !== '');
-/** Straight quotes become opening and closing ones. Maths and code between backticks keep theirs. */
-export const quotes = (t) => (t.includes('"') ? t.split(/(\$[^$]*\$|`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(/"/g, (_, at) => (/[\s([{–—/]/.test(at ? x[at - 1] : i ? 'x' : ' ') ? '“' : '”')))).join('') : t);
-/** Text with $TeX$ in it, as nodes. */
-export function tex(text) {
-  const parts = quotes(String(text)).split('$');
-  return parts.flatMap((part, i) => {
-    if (!(i % 2)) return digits((i ? part.replace(TAIL, '') : part).replace(/([0-9a-f]{4}):(?=[0-9a-f]{4})/g, '$1:\u200b'));
-    // A full stop or comma stays with the maths before it.
-    const el = h('span', { class: 'tex' }), end = parts[i + 1]?.match(TAIL)?.[0]; try { globalThis.katex.render(airy(part), el, { throwOnError: false }); } catch { el.textContent = part; } if (end) el.append(end); return el;
-  });
-}
-const TAIL = /^[.,;:?!)”]+(?=\s|$)/;
-/** TeX never breaks a line inside \left( … \right). In a long formula the outer brackets become plain ones, so that it fits on a phone. */
-export const loose = (t) => {
-  if (t.length < 45 || !t.includes('\\left(') || t.includes('\\begin')) return t;
-  let out = '', deep = 0;
-  for (let i = 0; i < t.length; i++) {
-    if (!deep && t.startsWith('\\left(', i)) {
-      let open = 0, end = -1; for (const m of t.slice(i).matchAll(/\\(left|right)(?![a-zA-Z])/g)) { open += m[1] === 'left' ? 1 : -1; if (!open) { end = i + m.index; break; } }
-      if (end > 0 && t.startsWith('\\right)', end)) {
-        const inner = t.slice(i + 6, end), tall = /\\([dt]?frac|sum|int|prod|left|binom)(?![a-zA-Z])/.test(inner), power = /^\^(\{[^{}]*\}|\w)/.exec(t.slice(end + 7))?.[0] ?? '';
-        out += `${tall ? '\\Bigl(' : '('}${inner}${tall ? '\\Bigr)' : ')'}${power}`; i = end + 6 + power.length; if (/^\s*(\\left)?\(/.test(t.slice(i + 1))) out += '\\allowbreak '; continue;
-      }
-    }
-    if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; }
-    deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i];
-  }
-  return out;
-};
-/** A long list may break after its commas. */
-const airy = (raw) => { const t = loose(raw); if (t.length < 26 || t.includes('\\begin') || t.includes('\\left')) return t; let deep = 0, out = ''; for (let i = 0; i < t.length; i++) { if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; } deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i] === ',' && !deep ? ',\\allowbreak ' : t[i]; } return out; };
 const NS = 'http://www.w3.org/2000/svg', v = (tag, at, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(at)) el.setAttribute(k, x); el.append(...kids.filter((x) => x !== null)); return el; };
 function graphPicture({ nodes, edges, directed }) {
   const W = 340, H = 270, at = Object.fromEntries(nodes.map((n) => [n.id, [30 + n.x * (W - 60), 28 + n.y * (H - 56)]])), pairs = new Set(edges.map(([a, b]) => `${a}>${b}`));
@@ -229,7 +187,7 @@ function plane(q) {
     const tabs = mine ? h('div', { class: 'spans duo', role: 'group', 'aria-label': 'Whose matrix' }, [['Yours', mine], ['The answer', right]].map(([name, x]) => h('button', { type: 'button', 'aria-pressed': String(x === stages), onclick: (e) => { [...tabs.children].forEach((y) => y.setAttribute('aria-pressed', String(y === e.currentTarget))); stages = x; slide.max = x.length; extra.hidden = x !== mine; play(); } }, name))) : null;
     slide.max = stages.length; if (edit && mine) extra.append(h('p', { class: 'soft' }, 'Change yours and watch the plane follow.'), edit((m) => { mine[0] = m; set(mine); at(1); tell(); }));
     // On a phone the grid stays in view while you read and change things below it.
-    requestAnimationFrame(() => { const f = b.el.closest('.field'); if (f && matchMedia('(max-width:819px)').matches) { f.style.top = `${-(b.el.getBoundingClientRect().top - f.getBoundingClientRect().top)}px`; f.classList.add('held'); } play(); });
+    requestAnimationFrame(() => { const f = b.el.closest('.field'); if (f && document.getElementById('main').clientWidth < 820) { f.style.top = `${-(b.el.getBoundingClientRect().top - f.getBoundingClientRect().top)}px`; f.classList.add('held'); } play(); });
     return h('div', { class: 'compare' }, tabs, says, h('div', { class: 'run' }, h('button', { type: 'button', class: 'bare', title: 'Play again', 'aria-label': 'Play again', onclick: play }, icon('replay')), slide), extra);
   };
   return { ...b, compare };
