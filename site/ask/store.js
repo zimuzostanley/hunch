@@ -14,5 +14,6 @@ const write = (job) => { if (!db) return; try { job(db.transaction('chats', 'rea
 export const chat = (id) => chats.get(id);
 /** Newest first. */
 export const all = () => [...chats.values()].sort((a, b) => b.t - a.t);
-export function keep(c) { c.t = Date.now(); chats.set(c.id, c); const { id, title, sub, text, screen, turns, t } = c; write((x) => x.put({ id, title, sub, text, screen, turns, t })); }
+/** t: when it was last talked in. Given when only something about it changed. */
+export function keep(c, t0 = Date.now()) { c.t = t0; chats.set(c.id, c); const { id, title, sub, text, screen, turns, t } = c; write((x) => x.put({ id, title, sub, text, screen, turns, t })); }
 export function drop(id) { chats.delete(id); write((x) => x.delete(id)); }

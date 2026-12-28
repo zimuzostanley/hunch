@@ -3,7 +3,7 @@
 import { apply, bearing, bets, best, growth, norm, solutions, times } from './boards.js';
 import { inBase } from './core.js';
 import { exact, fmt } from './easy.js';
-import { h, loose, minus, quotes, tex } from './dom.js';
+import { h, loose, minus, quotes, scrolls, tex } from './dom.js';
 import { icon } from './icons.js';
 export { h, loose, minus, quotes, tex };
 
@@ -65,8 +65,8 @@ export function picture(show) {
   if (show.matrix) return h('div', { class: 'under big' }, matrix(show.matrix));
   if (show.code) return h('pre', { class: 'under', style: `--n:${Math.max(...String(show.code).split('\n').map((x) => x.length))}` }, h('code', null, show.code));
   // A long, narrow table lies on its side, which leaves room to answer.
-  const t = show.table; if (t && t.head.length === 2 && t.rows.length > 3 && t.rows.length < 9 && t.rows.every((r) => r.every((x) => String(x).length < 5))) return h('div', { class: 'under scroll' }, h('table', { class: 'lying' }, [0, 1].map((i) => h('tr', null, h('th', null, tex(t.head[i])), t.rows.map((r) => h('td', null, tex(String(r[i]).replace(/^-(?=\d)/, '−'))))))));
-  if (show.table) return h('div', { class: 'under scroll' }, h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(String(x).replace(/\\[t]?frac/g, '\\dfrac').replace(/^-(?=\d)/, '−')))))))));
+  const t = show.table; if (t && t.head.length === 2 && t.rows.length > 3 && t.rows.length < 9 && t.rows.every((r) => r.every((x) => String(x).length < 5))) return scrolls(h('table', { class: 'lying' }, [0, 1].map((i) => h('tr', null, h('th', null, tex(t.head[i])), t.rows.map((r) => h('td', null, tex(String(r[i]).replace(/^-(?=\d)/, '−'))))))));
+  if (show.table) return scrolls(h('table', null, h('thead', null, h('tr', null, show.table.head.map((x) => h('th', null, tex(x))))), h('tbody', null, show.table.rows.map((r) => h('tr', null, r.map((x) => h('td', null, tex(String(x).replace(/\\[t]?frac/g, '\\dfrac').replace(/^-(?=\d)/, '−')))))))));
   return h('div', { class: 'under' }, show.graph ? graphPicture(show.graph) : plotPicture(show.plot));
 }
 const square = (m) => matrix([[m[0], m[1]], [m[2], m[3]]]);
@@ -133,7 +133,7 @@ function rows(q, { changed }, { mode, own, all, none, gap }) {
   const keys = t.rows.map((r, n) => h('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': wide ? `Row ${own[n]}` : undefined, onclick: (e) => { e.stopPropagation(); tap(n); } }, h('i', null, own[n]), wide ? null : h('span', null, cell(r[1])), mode === 'order' && !wide ? h('b') : null));
   const lines = wide ? t.rows.map((r, n) => h('tr', { onclick: () => tap(n) }, h('td', null, keys[n], mode === 'order' ? h('b') : null), r.slice(1).map((x) => h('td', null, cell(x))))) : keys;
   const show = () => { lines.forEach((x, n) => { const i = picked.indexOf(n); press(keys[n], i >= 0); x.classList.toggle('on', i >= 0); if (mode === 'order') x.querySelector('b').textContent = i >= 0 ? i + 1 : ''; }); changed(all ? picked.length === own.length : none || picked.length > 0); };
-  const box = wide ? h('div', { class: 'under scroll' }, h('table', { class: 'taps' }, h('thead', null, h('tr', null, t.head.map((x) => h('th', null, tex(x))))), h('tbody', null, lines))) : h('div', { class: 'lines taps' }, t.head[1] && !/^(statement|claim|line|case|option|set|map)s?$/i.test(t.head[1]) ? h('p', { class: 'note' }, tex(t.head[1])) : null, lines);
+  const box = wide ? scrolls(h('table', { class: 'taps' }, h('thead', null, h('tr', null, t.head.map((x) => h('th', null, tex(x))))), h('tbody', null, lines))) : h('div', { class: 'lines taps' }, t.head[1] && !/^(statement|claim|line|case|option|set|map)s?$/i.test(t.head[1]) ? h('p', { class: 'note' }, tex(t.head[1])) : null, lines);
   const how = mode === 'one' ? (none ? 'Tap one, or none of them.' : 'Tap one.') : mode === 'order' ? 'Tap them in order.' : none ? 'Tap every one that fits. It may be none.' : 'Tap every one that fits.';
   setTimeout(show);
   return { field: h('div', { class: 'asked-rows' }, question(q, how), box), panel: [], ready: none, value: () => (mode === 'some' ? (picked.length ? picked.map((n) => own[n]).sort().join(gap) : none ? 'none' : null) : picked.length ? picked.map((n) => own[n]).join(gap) : none ? 'none' : null),

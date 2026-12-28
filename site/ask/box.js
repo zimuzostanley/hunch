@@ -35,10 +35,11 @@ function show(code, rest) {
 addEventListener('message', ({ source, data }) => {
   if (source !== parent || !data) return;
   if ('big' in data) document.documentElement.classList.toggle('big', data.big);
+  if ('inset' in data) document.documentElement.classList.toggle('inset', data.inset);
   if (data.check !== undefined) check(data.check);
   if (data.show !== undefined) show(data.show, data.rest);
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') tell({ escape: true }); });
-new ResizeObserver(() => tell({ height: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
+new ResizeObserver(() => tell({ height: Math.ceil(document.body.getBoundingClientRect().height), width: innerWidth })).observe(document.body);
 // Labels are drawn with the maths fonts and library, which the page's own script tag brings first.
 tell({ ready: true });

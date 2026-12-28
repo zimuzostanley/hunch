@@ -21,7 +21,8 @@ export const modelOf = (company) => s.models[company];
 export const modelsOf = (company) => s.lists[company] ?? [];
 export function use(company) { if (has(company)) { s.company = company; keep(); } }
 export function choose(company, id) { s.models[company] = id; keep(); }
-export function forget(company) { for (const x of ['keys', 'models', 'lists']) delete s[x][company]; if (s.company === company) s.company = Object.keys(s.keys)[0] ?? null; keep(); }
+/** Forgets a key. What it returns puts everything back. */
+export function forget(company) { const was = structuredClone(s); for (const x of ['keys', 'models', 'lists']) delete s[x][company]; if (s.company === company) s.company = Object.keys(s.keys)[0] ?? null; keep(); return () => { s = was; keep(); }; }
 export const ownerOf = (key) => Object.keys(COMPANIES).find((c) => COMPANIES[c].begins.test(key)) ?? null;
 
 // ---------- Talking to them
@@ -40,7 +41,7 @@ export function troubleFor(e, company) {
   if (status === 401 || status === 403 || /api key not valid|valid api key|api_key_invalid/i.test(said)) return new Trouble(`${who} didn’t accept the key.`, true);
   if (status === 402 || /credit balance|billing|insufficient_quota|exceeded your current quota/i.test(said)) return new Trouble(company === 'gemini' ? 'That’s all this Google key allows for now.' : `Your ${who} account is out of credit.`);
   if (status === 404) return new Trouble(`${who} doesn’t offer that model to your key.`, true);
-  if (status === 429 || status >= 500) return new Trouble(`${who} is busy. Try again in a minute.`);
+  if (status === 429 || status >= 500) return new Trouble(`${who} is busy.`);
   return new Trouble(`${who} couldn’t answer that. ${said.replace(/^\d+\s*/, '').slice(0, 160)}`.trim());
 }
 const unfinished = (company) => new Trouble(`${COMPANIES[company].name} couldn’t finish that answer.`), declined = (company) => new Trouble(`${COMPANIES[company].name} declined to answer that.`);

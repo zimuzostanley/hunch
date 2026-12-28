@@ -7,7 +7,7 @@ import { asker } from './ask/panel.js';
 import { AFTER, GROUPS } from './map.js';
 import { COUNTS } from './counts.js';
 import { finder } from './finder.js';
-import { asked, forAI, lessonForAI, lessonNow, problemNow } from './share.js';
+import { asked, forAI, grid, inShort, lessonForAI, lessonNow, problemNow } from './share.js';
 import * as sketch from './sketch.js';
 import { board, h, matrix, picture, tex, views } from './views.js';
 
@@ -76,16 +76,20 @@ function copyButton(text, what = 'problem') {
   } }, icon('copy'), said);
   return el;
 }
-/** The question as it stands on the board now, drawings and all, to look at beside a chat. */
-function standing(field, sub) {
+/** The question as it stands on the board now, drawings and all, to look at above a chat. Where the lines are for tapping, it is told in words instead. */
+function standing(q, sub) {
+  const field = main.querySelector('.work .field'); if (!field || ['flaw', 'next', 'order'].includes(q.kind)) return null;
   const copy = field.cloneNode(true), drawn = field.querySelectorAll('canvas'); copy.inert = true; copy.querySelector('.top').remove();
-  copy.querySelectorAll('canvas').forEach((c, i) => c.replaceWith(h('img', { src: drawn[i].toDataURL(), alt: c.getAttribute('aria-label') ?? '' })));
+  copy.querySelectorAll('canvas').forEach((c, i) => c.replaceWith(still(drawn[i])));
+  if (q.kind === 'pick') copy.append(h('ul', null, q.options.map((x) => h('li', null, tex(x)))));
+  if (q.kind === 'cards') copy.append(h('p', { class: 'choices' }, tex(q.cards.map(grid).join(' '))));
   return h('div', { class: 'work', 'data-s': sub }, copy);
 }
-/** The lesson where it was left: its picture, and what it was saying. */
-function paused(title) {
-  const c = main.querySelector('.lesson canvas'), say = main.querySelector('.lesson .say'); if (!c?.width || !say) return null;
-  const words = say.cloneNode(true); words.removeAttribute('class'); return h('div', null, h('b', null, tex(title)), h('img', { src: c.toDataURL(), alt: '' }), words);
+const still = (c) => h('img', { src: c.toDataURL(), width: c.width, height: c.height, alt: c.getAttribute('aria-label') ?? '' });
+/** The lesson where it was left: its picture, and what it was saying. It waits there. */
+function paused(stage) {
+  stage.pause(); const c = main.querySelector('.lesson canvas'), say = main.querySelector('.lesson .say'); if (!c?.width || !say) return null;
+  const words = say.cloneNode(true); words.removeAttribute('class'); words.removeAttribute('aria-live'); return h('div', null, still(c), words);
 }
 /** A chat stays with its problem for as long as the problem is there. */
 const talks = new WeakMap(), chatOf = (q) => { if (!talks.has(q)) talks.set(q, `question ${Date.now()} ${Math.random().toString(36).slice(2, 8)}`); return talks.get(q); };
@@ -95,7 +99,7 @@ function problem(raw, { drill, retry, then, answered }) {
   const state = { done: false, given: null, right: false, hints: 0 }, before = met?.last.slice(-6);
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
   const where = () => ({ subject: subjects[sub], chapter: k.chapter, skill: k.name, rating: Math.round(mine(s, sub)), last: before });
-  const askButton = desk.button({ id: chatOf(raw), kind: 'question', title: k.name, text: asked(q) || k.name, view: () => { const f = main.querySelector('.work .field'); return f && standing(f, sub); }, screen: () => problemNow(q, where(), state).join('\n\n'), undone: () => !state.done && !helped, helped: () => { helped = true; } });
+  const askButton = desk.button({ id: chatOf(raw), kind: 'question', title: k.name, text: asked(q) || k.name, short: inShort(q), view: () => standing(q, sub), done: () => state.done, screen: () => problemNow(q, where(), state).join('\n\n'), undone: () => !state.done && !helped, helped: () => { helped = true; } });
   const hide = () => { away ||= document.hidden; }; document.addEventListener('visibilitychange', hide);
   const go = h('button', { type: 'button', class: 'go', disabled: true, onclick: () => enter?.() }, 'Check');
   const check = () => { const g = v.value(); if (g !== null && !go.disabled) finish(g); };
@@ -157,7 +161,7 @@ function stateOf(kind, a) {
   return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
 desk.ready.then(() => { if (desk.some() && onSkills()) show(); });
-const withSaved = () => [subjectList(), desk.some() ? h('button', { type: 'button', class: 'mine-saved', onclick: () => desk.saved() }, icon('saved'), 'Your pictures and chats') : null].filter(Boolean);
+const withSaved = () => [subjectList(), desk.some() ? h('button', { type: 'button', class: 'mine-saved', onclick: () => desk.saved() }, h('b', null, 'Saved pictures and chats'), icon('next')) : null].filter(Boolean);
 desk.keyed(document.getElementById('key'));
 const search = finder({ main, subjects: withSaved, state: stateOf });
 function skillsPage() { enter = null; search.show(); }
@@ -175,7 +179,7 @@ function subjectPage(sub, chapter) {
 }
 function lessonPage(key) {
   const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div'), where = { subject: subjects[sub], chapter: here[0]?.chapter };
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), desk.button({ id: `lesson ${key}`, kind: 'lesson', title: L.title, text: L.title, view: () => paused(L.title), screen: () => lessonNow(L, where, stage.now()).join('\n\n') }), copyButton(() => lessonForAI(L, where, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), desk.button({ id: `lesson ${key}`, kind: 'lesson', title: L.title, text: L.title, view: () => paused(stage), gist: () => L.beats[stage.now().beat]?.say, screen: () => lessonNow(L, where, stage.now()).join('\n\n') }), copyButton(() => lessonForAI(L, where, stage.now()), 'lesson')), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
   const stage = mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };

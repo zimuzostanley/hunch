@@ -3,7 +3,7 @@
 import { exact } from './core.js';
 
 const rowsOf = (m) => (Array.isArray(m[0]) ? m : [[m[0], m[1]], [m[2], m[3]]]);
-const grid = (m) => `$\\begin{pmatrix}${rowsOf(m).map((r) => r.join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`;
+export const grid = (m) => `$\\begin{pmatrix}${rowsOf(m).map((r) => r.join(' & ')).join(' \\\\ ')}\\end{pmatrix}$`;
 const cell = (x) => String(x).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const at = (p, digits = 5) => `(${p.map((x) => (typeof x === 'number' ? Number(x.toPrecision(digits)) : x)).join(', ')})`;
 const listed = (list) => list.map((x, i) => `${i + 1}. ${x}`).join('\n');
@@ -40,6 +40,14 @@ export function asked(q) {
   if (q.kind === 'aim') return `${said}${q.eigen ? ` The matrix: ${grid(q.m)}` : ''}\n(Answered by turning an arrow at the origin, angles from the positive x-axis: ${q.bearingOnly ? 'only the angle counts' : 'angle and distance count'}.)`;
   const form = q.kind === 'nums' ? `Wanted: ${q.fields.map((f) => f.label).join('; ')}.` : q.kind === 'pick' ? q.options.map((x) => `- ${x}`).join('\n') : q.kind === 'text' && q.hint ? `Form of the answer: ${q.hint}.` : q.kind === 'num' && q.unit ? `Unit: ${q.unit}.` : '';
   return [said, form].filter(Boolean).join('\n\n');
+}
+
+/** The question in a line or two: what is asked, without the choices or the lines to pick from. */
+export function inShort(q) {
+  const ask = typeof q.ask === 'string' ? q.ask : q.ask?.rows ? grid(q.ask.rows) : '';
+  if (['flaw', 'next', 'order'].includes(q.kind)) return `${{ flaw: 'Which line is wrong, if any?', next: 'Which line comes next?', order: 'Put the proof in order.' }[q.kind]} ${q.claim}`;
+  if (q.kind === 'cards') return `Pick ${['', 'one matrix', 'two matrices', 'three matrices', 'four matrices'][q.k]}, in order, to take ${q.starts.map((x) => at(x)).join(' and ')} to ${q.goals.map((x) => at(x)).join(' and ')}.`;
+  return (['pick', 'num', 'nums', 'text'].includes(q.kind) && [ask, q.say ? `${q.say} …` : ''].filter(Boolean).join(' ')) || asked(q);
 }
 
 const number = (x, near) => exact(x, near ?? 1e-6);

@@ -43,3 +43,10 @@ export const loose = (t) => {
 };
 /** A long list may break after its commas. */
 const airy = (raw) => { const t = loose(raw); if (t.length < 26 || t.includes('\\begin') || t.includes('\\left')) return t; let deep = 0, out = ''; for (let i = 0; i < t.length; i++) { if (t[i] === '\\') { out += t[i] + (t[++i] ?? ''); continue; } deep += { '{': 1, '}': -1 }[t[i]] ?? 0; out += t[i] === ',' && !deep ? ',\\allowbreak ' : t[i]; } return out; };
+
+/** Something that may be too wide: its cut edge fades for as long as there is more that way. */
+export function edged(el) {
+  const see = () => el.classList.toggle('cut', el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+  el.addEventListener('scroll', see, { passive: true }); new ResizeObserver(see).observe(el); return el;
+}
+export const scrolls = (...inside) => edged(h('div', { class: 'under scroll' }, ...inside));
