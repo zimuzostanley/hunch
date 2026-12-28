@@ -48,7 +48,7 @@ export function faults(L, katex) {
         const bad = [0.2, 0.5, 0.8].filter((f) => { const p = [a.x + a.w * f, a.y + a.t / 2]; let back = rgb(INK.back), top = null; shapes.forEach((s, i) => { if (!within(s.path, p)) return; if (i >= a.under) top ??= a.c; back = over(s.c, back, s.o); if (top) top = over(s.c, top, s.o); }); return contrast(top ?? a.c, back) < 1.9; });
         if (bad.length > 1) say(`"${short(a.s)}" can't be read against what is drawn there, at ${where}`);
       }
-      for (let i = 0; i < words.length; i++) for (let j = 0; j < i; j++) { const [a, b] = [words[i], words[j]], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.t, b.y + b.t) - Math.max(a.y, b.y); if (ox > 4 && oy > 4) say(`"${short(a.s)}" and "${short(b.s)}" are on top of each other at ${where}`); }
+      for (let i = 0; i < words.length; i++) for (let j = 0; j < i; j++) { const [a, b] = [words[i], words[j]], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.t, b.y + b.t) - Math.max(a.y, b.y); if (ox > 2 && oy > 1.5) say(`"${short(a.s)}" and "${short(b.s)}" are on top of each other at ${where}`); }
     }
     return calls.join('|');
   };

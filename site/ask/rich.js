@@ -4,9 +4,12 @@ import { h, tex } from '../dom.js';
 const INLINE = /(\$\$[\s\S]+?\$\$|\$(?!\s)[^$\n]+?(?<![\s\\])\$(?!\d)|`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![\w*])\*[^*\s][^*\n]*\*(?![\w*]))/;
 const maths = (t) => { const el = h('span', { class: 'display' }); try { globalThis.katex.render(t, el, { throwOnError: false, displayMode: true }); } catch { el.textContent = t; } return el; };
 const plain = (t) => t.replace(/\\\$/g, '$');
-const inline = (t) => t.split(INLINE).map((x, i) => {
-  if (!(i % 2)) return plain(x);
-  if (x.startsWith('$$')) return maths(x.slice(2, -2)); if (x.startsWith('$')) return tex(x); if (x.startsWith('`')) return h('code', null, x.slice(1, -1));
+const TAIL = /^[.,;:?!)”]+(?=\s|$)/;
+/** A list of nodes and strings. A full stop or comma stays with the maths before it. */
+const inline = (t) => t.split(INLINE).flatMap((x, i, all) => {
+  const short = (y) => y?.startsWith('$') && !y.startsWith('$$');
+  if (!(i % 2)) return plain(short(all[i - 1]) ? x.replace(TAIL, '') : x);
+  if (x.startsWith('$$')) return maths(x.slice(2, -2)); if (short(x)) return tex(x + (all[i + 1].match(TAIL)?.[0] ?? '')); if (x.startsWith('`')) return h('code', null, x.slice(1, -1));
   return x.startsWith('**') ? h('b', null, inline(x.slice(2, -2))) : h('i', null, inline(x.slice(1, -1)));
 }).filter((x) => x !== '');
 
@@ -22,7 +25,7 @@ export function rich(text) {
       if (item) { end(); const kind = /\d/.test(item[1]) ? 'ol' : 'ul'; if (!list || list.localName !== kind) { list = h(kind, kind === 'ol' ? { start: parseInt(item[1], 10) } : null); out.push(list); } list.append(h('li', null, inline(item[2]))); }
       else if (!line) { end(); }
       else if (/^#{1,6}\s/.test(line)) { end(); list = null; out.push(h('p', null, h('b', null, inline(line.replace(/^#+\s*/, ''))))); }
-      else if (list && /^\s{2,}/.test(raw) && !para.length) list.lastElementChild.append(' ', ...inline(line));
+      else if (list && (/^\s{2,}/.test(raw) || /^\$\$[^$]+\$\$$/.test(line)) && !para.length) list.lastElementChild.append(' ', ...inline(line));
       else { list = null; para.push(line); }
     }
     end();

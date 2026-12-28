@@ -14,6 +14,10 @@ const pick = (sub, word) => Object.values(core.skills).filter((k) => k.subject =
 const lesson = (word) => Object.entries(lessons).find(([, L]) => new RegExp(word, 'i').test(L.title));
 // [what it's about, whether it has been answered, what is said, one message after another]
 const ASKS = [
+  [['complex-analysis', 'maximum'], false, 'Give me the worked example.', 'The example is super confusing. Show clearer working, and also diagrams.'],
+  [['complex-analysis', 'maximum'], false, 'Work this one out for me, all the steps.'],
+  [['number-theory', ''], true, 'Explain the solution, one step at a time.'],
+  [['linear', 'eigen'], false, 'Show me a worked example.'],
   [['linear', 'determinant'], false, 'I have no idea how to start.'],
   [['chance', 'bayes'], false, 'Is it about a half? I just want to check mine.'],
   [['algebra', 'chain|slope'], true, 'Why does that work?', 'Draw me a picture of it.'],
