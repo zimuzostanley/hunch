@@ -21,6 +21,8 @@
 .tutor .asked img{display:block;width:100%;height:auto;max-height:32dvh;object-fit:contain;margin:6px 0 2px}.tutor .asked .field ul{margin-top:10px;font-size:18px}
 .tutor .asked .choices{margin:12px 0 0;word-spacing:.4em}.tutor .asked .gist{display:none;margin:0;font-size:17px;line-height:1.42}.tutor .asked .tool{position:absolute;top:8px;right:calc(var(--side) - 15px);color:#a9a9ae}.tutor .asked .gist{padding-right:40px}.tutor .asked:has(.tool:not([hidden])) :is(.ask,.posed>p:first-child)::before{content:'';float:right;width:38px;height:28px}.tutor .folded .tool{top:50%;transform:translateY(-50%)}
 .tutor .asked.longer:not(.folded)::after{content:'';display:block;position:sticky;bottom:-16px;height:44px;margin-top:-44px;background:linear-gradient(transparent,var(--board));pointer-events:none}
+/* Before anything is said, it has all the room there is */
+@media(min-height:520px){.tutor:has(.offers.opening) .asked{flex:0 1 auto;max-height:none}.tutor:has(.offers.opening) .asked~.thread:empty{padding-block:0}}
 .tutor .asked:not(.folded) .icon-down{transform:rotate(180deg)}.tutor:not(.talking) .asked{display:none}.tutor .folded{overflow:hidden;padding-block:10px}.tutor .folded .posed{display:none}.tutor .folded .gist{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.tutor .folded .gist .tex{overflow:visible}
 
 /* The conversation */
