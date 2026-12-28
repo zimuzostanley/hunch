@@ -1,7 +1,7 @@
 // The sheet to write on by hand: the whole screen, squared like an exercise book, with a pen, a finger or a mouse.
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
-import { GRID, bounds, boxOf, draw, finish, piece, touches } from './ink.js';
+import { GRID, bounds, boxOf, draw, finish, isInk, isPrint, load, moved, over, piece, span, touches, withArt } from './ink.js';
 
 const LONGEST = 8000, RUB = 11, STILL = 500;
 // Once a pen has been here, it alone writes: a finger moves the page, and a resting hand does nothing.
@@ -11,15 +11,16 @@ let penned = false;
 export function pad({ done, down, changed }) {
   const tool = (name, label, onclick) => h('button', { type: 'button', class: 'tool', title: label, 'aria-label': label, onclick }, icon(name));
   const sheet = h('canvas', { class: 'leaf', tabIndex: 0, role: 'img', 'aria-label': 'A sheet to write on' }), c = sheet.getContext('2d', { alpha: false, desynchronized: true });
-  const rubber = tool('eraser', 'Eraser', () => { rubbing = !rubbing; face(); }), undo = tool('undo', 'Undo', () => { if (past.length) set(past.pop()); }), clear = tool('bin', 'Clear', () => { if (ink.length) { past.push(ink); set([]); y = 0; } }), send = h('button', { type: 'button', class: 'send', title: 'Send', 'aria-label': 'Send', onclick: () => go() }, icon('send'));
-  const el = h('div', { class: 'pad', role: 'group', 'aria-label': 'Write by hand', hidden: true }, h('div', { class: 'tools' }, tool('down', 'Close', () => down()), rubber, undo, clear, send), sheet);
-  let ink = [], past = [], rubbing = false, y = 0, scale = 1, W = 0, T = 0, colours = null;
+  const rubber = tool('eraser', 'Eraser', () => { rubbing = !rubbing; face(); }), undo = tool('undo', 'Undo', () => { if (past.length) set(past.pop()); }), clear = tool('bin', 'Clear', () => { if (ink.some(isInk)) { past.push(ink); set(ink.filter(isPrint)); y = 0; } }), send = h('button', { type: 'button', class: 'send', title: 'Send', 'aria-label': 'Send', onclick: () => go() }, icon('send'));
+  const marks = h('div', { class: 'marks' });
+  const el = h('div', { class: 'pad', role: 'group', 'aria-label': 'Write by hand', hidden: true }, h('div', { class: 'tools' }, tool('down', 'Close', () => down()), rubber, undo, clear, send), h('div', { class: 'spread' }, sheet, marks));
+  let ink = [], past = [], rubbing = false, y = 0, scale = 1, W = 0, T = 0, colours = null, busy = false;
 
   // ---------- What is on the screen
   const page = document.createElement('canvas'), under = page.getContext('2d', { alpha: false });
   const limit = () => Math.max(0, Math.min(LONGEST - T / scale, (ink.length ? bounds(ink)[3] : 0) - (T / scale) * 0.4));
   /** Drawn out of sight and put up in one go, so that no half-drawn page is ever seen. Only what has changed since the last time is drawn: on a full page, moving it slides what is there. */
-  let shown = null;
+  let shown = null, prints = [];
   function paint() {
     if (!W) return; const d = sheet.width / W, k = d * scale, tall = page.height; y = Math.round(Math.max(0, Math.min(limit(), y)) * k) / k;
     const top = Math.round(y * k), strips = [], by = shown ? top - shown.top : 0;
@@ -34,7 +35,7 @@ export function pad({ done, down, changed }) {
       for (let x = step; x < page.width; x += step) under.fillRect(Math.round(x), a, thin, b - a); for (let n = Math.max(1, Math.floor((top + a) / step)); n * step <= top + b; n++) under.fillRect(0, Math.round(n * step) - top, page.width, thin);
       under.setTransform(k, 0, 0, k, 0, -top); draw(under, ink, colours.ink, (top + a) / k - 2, (top + b) / k + 2); under.restore();
     }
-    shown = { ink, top }; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(page, 0, 0); c.setTransform(k, 0, 0, k, 0, -top); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = colours.ink;
+    shown = { ink, top }; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(page, 0, 0); c.setTransform(k, 0, 0, k, 0, -top); prints = ink.filter(isPrint); handles();
   }
   let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; paint(); }); };
   function size() {
@@ -45,8 +46,35 @@ export function pad({ done, down, changed }) {
     const css = getComputedStyle(el); colours = { paper: css.backgroundColor, ink: css.color, line: css.getPropertyValue('border-left-color') }; shown = null; paint();
   }
   new ResizeObserver(size).observe(sheet); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => requestAnimationFrame(size));
-  function face() { const at = document.activeElement; rubber.setAttribute('aria-pressed', String(rubbing)); sheet.classList.toggle('rubbing', rubbing); undo.disabled = !past.length; clear.disabled = !ink.length; send.disabled = !ink.length; send.classList.toggle('on', !!ink.length); if (at?.disabled && el.contains(at)) sheet.focus({ preventScroll: true }); }
+  function face() { const at = document.activeElement; rubber.setAttribute('aria-pressed', String(rubbing)); sheet.classList.toggle('rubbing', rubbing); const any = ink.some(isInk); undo.disabled = !past.length; clear.disabled = !any; send.disabled = !any || busy; send.classList.toggle('on', any && !busy); if (at?.disabled && el.contains(at)) sheet.focus({ preventScroll: true }); }
   function set(next) { ink = next; face(); later(); changed(ink); }
+
+  // ---------- Prints: each can be moved, made larger or smaller, and taken off. What is written on one goes with it.
+  /** One small handle. drag: from where the print was to where it is wanted. step: the same by the arrow keys. */
+  function handle(name, label, i, corner, act) {
+    const b = h('button', { type: 'button', class: `mark ${corner}`, title: label, 'aria-label': label }, icon(name)); if (act.click) { b.onclick = () => act.click(i()); return b; }
+    let from = null; const nth = () => ink.indexOf(ink.filter(isPrint)[i()]);
+    const to = (dx, dy, snap) => { const p = from.page[from.at], sq = (v) => (snap ? Math.round(v / GRID) * GRID : v), most = Math.max(W / scale, p.x + p.w); let [x, v, w] = act.drag(p, dx, dy).map(sq); w = Math.max(GRID * 5, Math.min(w, most - p.x)); x = Math.max(0, Math.min(x, most - w)); v = Math.max(0, v); ink = moved(from.page, from.at, [x, v, w]); from.gone = true; later(); };
+    const end = (e) => { if (!from) return; if (from.gone) { to((e.clientX - from.x) / scale, (e.clientY - from.y) / scale, true); past.push(from.page); face(); changed(ink); } from = null; b.classList.remove('on'); };
+    b.onpointerdown = (e) => { if (e.button || live || from || (e.pointerType === 'touch' && e.timeStamp - penAt < STILL)) return; e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId); cancelAnimationFrame(glide); from = { page: ink, at: nth(), x: e.clientX, y: e.clientY }; b.classList.add('on'); };
+    b.onpointermove = (e) => { if (!from) return; const dx = (e.clientX - from.x) / scale, dy = (e.clientY - from.y) / scale; if (from.gone || Math.hypot(dx, dy) > 3) to(dx, dy); }; b.onpointerup = end; b.onpointercancel = end;
+    b.onkeydown = (e) => { const d = { ArrowLeft: [-GRID, 0], ArrowRight: [GRID, 0], ArrowUp: [0, -GRID], ArrowDown: [0, GRID] }[e.key]; if (!d || from) return; e.preventDefault(); from = { page: ink, at: nth() }; to(...d, true); past.push(from.page); from = null; face(); changed(ink); };
+    return b;
+  }
+  function handles() {
+    while (marks.children.length > prints.length) marks.lastChild.remove();
+    while (marks.children.length < prints.length) { const at = h('div'), i = () => [...marks.children].indexOf(at); at.append(handle('move', 'Move', i, 'to-move', { drag: (p, dx, dy) => [p.x + dx, p.y + dy, p.w] }), handle('close', 'Take it off', i, 'to-drop', { click: (n) => { const p = ink.filter(isPrint)[n]; past.push(ink); set(ink.filter((x) => x !== p)); sheet.focus({ preventScroll: true }); } }), handle('resize', 'Larger or smaller', i, 'to-size', { drag: (p, dx, dy) => [p.x, p.y, p.w + (dx + (dy * p.w) / p.h) / 2] })); marks.append(at); }
+    prints.forEach((p, n) => { marks.children[n].style.cssText = `left:${p.x * scale}px;top:${(p.y - y) * scale}px;width:${p.w * scale}px;height:${p.h * scale}px`; });
+  }
+  /** Puts a print beside the last one if there is room for it there, or else below all there is, with its corner on a square. */
+  function put({ picture, about, auto, w = span(W) }) {
+    const src = picture.toDataURL('image/png'), there = ink.find((x) => x.print === src); if (there) { y = Math.max(0, there.y - GRID); return; }
+    const h = (picture.height * w) / picture.width, up = (v) => Math.ceil(v / GRID) * GRID, last = ink.findLast(isPrint), x = last ? up(last.x + last.w + GRID) : 0, free = last && x + w + 14 <= W / scale && ink.every((s) => { const [l, t, r, b] = boxOf(s); return r < x || l > x + w || b < last.y || t > last.y + h; });
+    const p = withArt({ print: src, x: free ? x : GRID, y: free ? last.y : ink.length ? up(bounds(ink)[3] + GRID) : GRID, w, h, about, ...(auto ? { auto } : {}) }, picture);
+    if (!auto) past.push(ink); ink = [...ink, p];
+  }
+  /** Where to begin: at the top if all of it is in view from there, or else at the end of the writing, but with the last print whole. */
+  const start = () => { const last = ink.at(-1); if (!last || bounds(ink)[3] < T / scale - 60) return 0; return Math.max(0, Math.min(limit(), last && isPrint(last) ? last.y - GRID : Infinity)); };
 
   // ---------- The hand
   let live = null, moving = null, penAt = -Infinity, glide = 0; const fingers = new Map();
@@ -56,7 +84,7 @@ export function pad({ done, down, changed }) {
   function add(e) {
     const s = live.stroke, [x, v] = spot(e), n = s.length; if (n && Math.hypot(x - s[n - 3], v - s[n - 2]) < 0.6 / scale) return;
     // The thickness follows the hand a little behind it, so that a line swells and thins without steps.
-    s.push(near(x), near(v), near(n ? s[n - 1] * 0.7 + thick(e) * 0.3 : thick(e) * (e.pointerType === 'pen' ? 0.8 : 1))); piece(c, s, n);
+    s.push(near(x), near(v), near(n ? s[n - 1] * 0.7 + thick(e) * 0.3 : thick(e) * (e.pointerType === 'pen' ? 0.8 : 1))); over(c, prints, colours.ink, () => piece(c, s, n));
   }
   function rub(e) { const to = spot(e), kept = ink.filter((s) => !touches(s, live.at, to, RUB / scale)); live.at = to; if (kept.length !== ink.length) { if (!live.rubbed) past.push(ink); live.rubbed = true; ink = kept; face(); later(); } }
   /** Lets go of what is being drawn, as if it had not begun. */
@@ -83,7 +111,7 @@ export function pad({ done, down, changed }) {
   function up(e, lost) {
     if (live?.id === e.pointerId) {
       if (e.pointerType === 'pen') penAt = e.timeStamp;
-      if (lost && !live.pen) drop(); else { const { stroke, rubbed } = live; live = null; if (stroke) { finish(c, stroke); boxOf(stroke); past.push(ink); if (past.length > 200) past.shift(); ink = [...ink, stroke]; face(); changed(ink); } else if (rubbed) changed(ink); }
+      if (lost && !live.pen) drop(); else { const { stroke, rubbed } = live; live = null; if (stroke) { over(c, prints, colours.ink, () => finish(c, stroke)); boxOf(stroke); past.push(ink); if (past.length > 200) past.shift(); ink = [...ink, stroke]; face(); changed(ink); } else if (rubbed) changed(ink); }
     }
     if (!fingers.delete(e.pointerId) || !moving) return; if (fingers.size) { hold(); return; }
     // It runs on for a moment, as pages do.
@@ -93,14 +121,20 @@ export function pad({ done, down, changed }) {
   // Some browsers begin to select, or to go back a page, from a touch that nobody turned down.
   sheet.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   sheet.addEventListener('wheel', (e) => { e.preventDefault(); if (live) return; y += (e.deltaY * (e.deltaMode ? 24 : 1)) / scale; later(); }, { passive: false });
-  const go = () => { if (!ink.length || live) return; const all = ink; ink = []; past = []; done(all); };
+  const go = () => { if (!ink.some(isInk) || live || busy) return; const all = ink; ink = []; past = []; done(all); };
   el.onkeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo.click(); } else if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); go(); }
   };
   face();
   return {
-    el, up: () => !el.hidden,
-    open(start = []) { ink = start; past = []; y = 0; rubbing = false; face(); el.hidden = false; W = 0; size(); y = limit(); paint(); sheet.focus({ preventScroll: true }); },
+    el, up: () => !el.hidden, page: () => ink,
+    /** While an answer is on its way, one can write but not send. */
+    busy(on) { if (busy !== on) { busy = on; face(); } },
+    /** print: { picture: a canvas, about, auto }, to be put on the page. */
+    open(page = [], print = null) {
+      ink = page; past = []; y = 0; rubbing = false; el.hidden = false; W = 0; size(); if (print) { put(print); size(); } face(); y = print && ink.at(-1)?.about !== print.about ? y : start(); shown = null; paint(); sheet.focus({ preventScroll: true });
+      const all = ink; load(all).then(() => { if (!el.hidden) { shown = null; paint(); } });
+    },
     close() { drop(); cancelAnimationFrame(glide); fingers.clear(); moving = null; el.hidden = true; },
   };
 }

@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
 import { asker } from './ask/panel.js';
+import { shot } from './ask/shot.js';
 import { AFTER, GROUPS } from './map.js';
 import { COUNTS } from './counts.js';
 import { finder } from './finder.js';
@@ -86,11 +87,11 @@ function standing(q, sub) {
   if (q.kind === 'cards') copy.append(h('p', { class: 'choices' }, tex(q.cards.map(grid).join(' '))));
   return h('div', { class: 'work', 'data-s': sub }, copy);
 }
-const still = (c) => h('img', { src: c.toDataURL(), width: c.width, height: c.height, alt: c.getAttribute('aria-label') ?? '' });
-/** The lesson where it was left: its picture, and what it was saying. It waits there. */
-function paused(stage) {
-  stage.pause(); const c = main.querySelector('.lesson canvas'), say = main.querySelector('.lesson .say'); if (!c?.width || !say) return null;
-  const words = say.cloneNode(true); words.removeAttribute('class'); words.removeAttribute('aria-live'); return h('div', null, still(c), words);
+const still = (c) => { const copy = h('canvas', { width: c.width, height: c.height, role: 'img', 'aria-label': c.getAttribute('aria-label') ?? '' }); copy.getContext('2d').drawImage(c, 0, 0); return copy; };
+/** The lesson where it was left: its picture, labels and all, and what it was saying. It waits there. */
+function frameOf(stage, L) { stage.pause(); const box = main.querySelector('.lesson .stagebox'), { beat } = stage.now(); return { picture: shot(box, 1120 / box.clientWidth), about: `the lesson at step ${beat + 1}, where it says: ${L.beats[beat].say}` }; }
+function paused(stage, L) {
+  const say = main.querySelector('.lesson .say'), { picture } = frameOf(stage, L), words = say.cloneNode(true); words.removeAttribute('class'); words.removeAttribute('aria-live'); return h('div', null, picture, words);
 }
 // ---------- Links to one exact problem: where it was met, then its rung, its seed and a mark of what it says, as in #practice?q=mental--add~1~k3f9x~7b.
 const place = () => location.hash.replace(/\?q=.*/, '').replace(/^#?$/, '#practice');
@@ -197,8 +198,8 @@ function subjectPage(sub, chapter) {
 }
 function lessonPage(key) {
   const [book, n] = key.split('/'), here = Object.values(skills).filter((k) => bookOf(k) === book && k.n === Number(n.split('.')[0])), L = lessons[key], sub = here[0]?.subject, after = filmsOf(book), nextKey = after[after.indexOf(key) + 1], box = h('div'), where = { subject: subjects[sub], chapter: here[0]?.chapter };
-  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), desk.button({ id: `lesson ${key}`, link: filmLink(key), kind: 'lesson', title: L.title, text: L.title, view: () => paused(stage), screen: () => lessonNow(L, where, stage.now()).join('\n\n') }), copyButton(() => lessonForAI(L, where, stage.now()), 'lesson'), shareButton(filmLink(key), 'lesson', L.title.replace(/[$\\]/g, ''))), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
-  const stage = mount(box, L, { done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
+  enter = null; main.replaceChildren(h('article', { class: 'lesson' }, h('header', null, h('div', null, h('h1', null, tex(L.title)), sub ? h('a', { href: `#subject-${sub}` }, tex(here[0].chapter)) : null), desk.button({ id: `lesson ${key}`, link: filmLink(key), kind: 'lesson', title: L.title, text: L.title, view: () => paused(stage, L), frame: () => frameOf(stage, L), screen: () => lessonNow(L, where, stage.now()).join('\n\n') }), copyButton(() => lessonForAI(L, where, stage.now()), 'lesson'), shareButton(filmLink(key), 'lesson', L.title.replace(/[$\\]/g, ''))), box, h('div', { class: 'after' }, now?.q && filmOf(skills[now.q.skill]) === key ? h('a', { class: 'go', href: '#practice' }, 'Back to your problem') : here.length ? h('a', { class: 'go', href: `#skill-${encode((here.find((k) => String(k.film) === n) ?? here[0]).id)}` }, 'Try one') : null, nextKey ? h('a', { class: 'onward', href: filmLink(nextKey), 'aria-label': `Next lesson: ${lessons[nextKey].title.replace(/[$\\]/g, '')}` }, h('span', null, tex(lessons[nextKey].title)), icon('next')) : null)));
+  const stage = mount(box, L, { write: () => desk.write(), done: () => { (s.films ??= {})[key] ??= Date.now(); save(); } });
 }
 const encode = (id) => id.replace('%', '-pct').replace('/', '--'), decode = (x) => { const id = x.replace('--', '/'); return skills[id] ? id : id.replace('-pct', '%'); };
 // ---------- Progress: one chart per subject, all over the same stretch of time

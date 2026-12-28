@@ -11,6 +11,7 @@ export const SYSTEM = String.raw`You answer questions inside Overlearn, a maths 
 
 # Their handwriting
 - They can write by hand: then their message is a picture of the page, or several from the top down. Read all of it, the crossed out parts as crossed out. It may be a question, their working, a sketch, or a mix.
+- A dark panel on the page is printed, not written: the question, or a frame of a lesson or of a picture of yours. The message says which. What they wrote or drew over it is light, and by hand. Where they circle, underline or point at something, that is what they are asking about: name it, and answer about it.
 - With working, go down it line by line and check each one. Say which is the first line that is wrong, quoting it in maths as you read it, and why. If all of it holds, say so and what comes next.
 - If you can't read something that matters, say how you read it and go on from there. Don't describe the page, or their handwriting.
 
@@ -84,10 +85,11 @@ export function parts(answer) {
 }
 /** What is said when a picture didn't pass. */
 export const mend = (faults) => `The app ran that picture and looked at it at many moments. These things are wrong:\n${faults.slice(0, 12).map((f) => `- ${f.text}`).join('\n')}\n\nFix them and write the whole picture again, as one block and nothing else.`;
+const printed = (page) => { const all = page.filter((x) => x.print).map((x) => x.about); return all.length ? ` Printed on it, from the top down: ${all.join('; ')}.` : ''; };
 /** The conversation as an AI is told it: the screen as it is now, and the code of the last two pictures only. */
 /** Of the pages written by hand, the last two go along. pictures: makes the pictures of one. */
 export function told(turns, screen, pictures) {
   const pages = turns.map((t, i) => (t.ink ? i : -1)).filter((i) => i >= 0).slice(-2);
   const last = turns.map((t, i) => (t.picture ? i : -1)).filter((i) => i >= 0).slice(-2);
-  return turns.map((t, i) => ({ role: t.who === 'you' ? 'user' : 'assistant', text: `${i === turns.length - 1 ? `<screen>\n${screen}\n</screen>\n\n` : ''}${t.text}${t.ink ? (pages.includes(i) ? `\n\n(${t.text ? 'With' : 'I wrote'} the page in my handwriting above.)` : '\n\n(A page of handwriting stood here.)') : ''}${t.picture ? (last.includes(i) ? `\n\n\`\`\`picture\n${t.picture.code}\n\`\`\`` : `\n\n(An earlier picture stood here: ${t.picture.title})`) : ''}`.trim() || '(nothing)', ...(pages.includes(i) ? { images: pictures(t.ink) } : {}) }));
+  return turns.map((t, i) => ({ role: t.who === 'you' ? 'user' : 'assistant', text: `${i === turns.length - 1 ? `<screen>\n${screen}\n</screen>\n\n` : ''}${t.text}${t.ink ? (pages.includes(i) ? `\n\n(${t.text ? 'With' : 'I wrote'} the page in my handwriting above.${printed(t.ink)})` : '\n\n(A page of handwriting stood here.)') : ''}${t.picture ? (last.includes(i) ? `\n\n\`\`\`picture\n${t.picture.code}\n\`\`\`` : `\n\n(An earlier picture stood here: ${t.picture.title})`) : ''}`.trim() || '(nothing)', ...(pages.includes(i) ? { images: pictures(t.ink) } : {}) }));
 }

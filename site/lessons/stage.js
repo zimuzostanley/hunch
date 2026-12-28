@@ -67,7 +67,7 @@ export function painter(c, layer) {
 export const wait = (say) => Math.max(3.4, 1.4 + say.replace(/\$[^$]*\$/g, 'xxxx').length / 15);
 
 /** Mounts a lesson in root. Returns a function that stops it. */
-export function mount(root, lesson, { done } = {}) {
+export function mount(root, lesson, { done, write } = {}) {
   const canvas = h('canvas', { class: 'scene', role: 'img', 'aria-label': lesson.title }), over = h('div', { class: 'over', 'aria-hidden': 'true' }), box = h('div', { class: 'stagebox' }, canvas, over), c = canvas.getContext('2d');
   const labels = []; let scale = 1;
   const layer = {
@@ -114,8 +114,8 @@ export function mount(root, lesson, { done } = {}) {
   const hide = () => document.hidden && playing && pause(); document.addEventListener('visibilitychange', hide);
   const sizes = new ResizeObserver(paint); sizes.observe(canvas);
   function stop() { playing = false; cancelAnimationFrame(raf); cancelAnimationFrame(due); sizes.disconnect(); document.removeEventListener('visibilitychange', hide); }
-  root.append(box, h('div', { class: 'talk' }, say, h('div', { class: 'time' }, bar, pacer()), h('div', { class: 'play' }, back, toggle, on, level), hands));
+  root.append(box, h('div', { class: 'talk' }, say, h('div', { class: 'time' }, bar, pacer()), h('div', { class: 'play' }, back, toggle, on, level, write ? h('button', { type: 'button', class: 'mark-up', title: 'Write on it', 'aria-label': 'Write on it', onclick: () => { pause(); write(); } }, icon('pen')) : null), hands));
   seek(0); if (still) { seek(endOf(0)); pause(); } else play();
-  document.fonts?.load('14px KaTeX_Main').then(() => root.isConnected && paint(), () => {});
+  Promise.all(['', '700 '].map((x) => document.fonts?.load(`${x}14px KaTeX_Main`))).then(() => root.isConnected && paint(), () => {});
   return { stop, pause: () => { if (playing) pause(); }, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };
 }

@@ -5,9 +5,10 @@ import { edged, h, tex } from '../dom.js';
 import { icon } from '../icons.js';
 import { SYSTEM, mend, parts, told } from './brief.js';
 import { COMPANIES, choose, connect, forget, has, inUse, modelOf, modelsOf, ownerOf, talk, troubleFor, use } from './models.js';
-import { bounds, draw, pictures } from './ink.js';
+import { GRID, bounds, draw, isInk, load, pictures, span } from './ink.js';
 import { pad } from './pad.js';
 import { rich } from './rich.js';
+import { shot } from './shot.js';
 import * as store from './store.js';
 
 const TRIES = 3, KEPT_OPEN = 'overlearn-ask-open';
@@ -60,14 +61,26 @@ export function asker({ page, room, bar }) {
   const foot = h('div', { class: 'below' }, offers, form, counts);
   const el = h('aside', { class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, h('header', null, back, name, more, shut, menu), thread, other, foot);
   // The sheet to write on by hand. What is on it stays with its chat until it is sent.
-  const paper = pad({ down: () => step(), changed: (ink) => { chat.draft = ink; }, done: (ink) => { const c = chat; c.draft = null; lower(); if (!send(input.value, ink)) c.draft = ink; ready(); } }); el.append(paper.el);
+  const paper = pad({ down: () => step(), changed: (ink) => { chat.draft = kept(ink); }, done: (ink) => { const c = chat; c.draft = null; lower(); if (!send(input.value, ink)) c.draft = ink; ready(); } }); el.append(paper.el);
   const holdDraft = () => { if (paper.up() && chat) store.keep(chat, chat.t); }; document.addEventListener('visibilitychange', () => document.hidden && holdDraft()); addEventListener('pagehide', holdDraft);
-  function write(ink) { if (!chat || chat.run) return; if (touch()) input.blur(); chat.draft = ink ?? []; paper.open(chat.draft); place(); }
+  /** A page with nothing on it but what came by itself is not worth keeping. */
+  const kept = (page) => (page.some((x) => isInk(x) || !x.auto) ? page : null);
+  /** Opens the sheet on a page, and puts a print on it: the one given, or on a new page what the chat is about. */
+  function write(page, print = null) { if (!chat) return; if (touch()) input.blur(); const from = page ?? []; paper.open(from, print ?? (from.length ? null : subject())); chat.draft = kept(paper.page()); place(); }
+  function subject() {
+    const here = about?.id === chat.id; if (here && about.frame) return { ...about.frame(), auto: true }; if (chat.id.startsWith('lesson ')) return null;
+    // The question is set again at the width it will have on the page, or wider if a table or a line of code needs it, and in whole squares.
+    const want = span(innerWidth), set = h('div', { class: 'asked proof', 'aria-hidden': 'true', style: `width:${want}px` }, (here && about.view?.()) || rich(chat.text ?? chat.title)); set.inert = true; el.append(set); let w = want;
+    for (let i = 0; i < 3 && w < want * 2; i++) { const more = Math.max(1, ...[...set.querySelectorAll('.scroll,pre,.tex,.display')].map((x) => (x.clientWidth && x.scrollWidth - x.clientWidth > 3 ? x.scrollWidth / x.clientWidth : 1))); if (more < 1.005) break; w = Math.min(want * 2, Math.ceil(w * more) + 2); set.style.width = `${w}px`; }
+    const square = (GRID * w) / want; set.style.height = `${Math.ceil(set.offsetHeight / square) * square}px`; // A short question takes no more of the page than it needs.
+    const at = set.getBoundingClientRect(), all = document.createRange(); all.selectNodeContents(set); const end = Math.max(...[...set.querySelectorAll('.ask,li,p,td,th,pre,svg,canvas')].map((x) => { all.selectNodeContents(x); return ['svg', 'canvas', 'pre'].includes(x.localName) ? x.getBoundingClientRect().right : Math.max(...[...all.getClientRects()].map((r) => r.right)); }), at.left + 5 * square), wide = Math.min(w, Math.ceil((end - at.left + 18) / square) * square);
+    const picture = shot(set, (2 * want) / w, wide); set.remove(); return { picture, w: Math.round((wide * want) / w), about: 'the question', auto: true };
+  }
   /** Takes the sheet down. Beside the page it had put a step in the browser's history of its own. */
   function lower() { holdDraft(); paper.close(); ready(); place(); if (wide.matches && pushed) { pushed = false; history.back(); } if (!touch()) input.focus({ preventScroll: true }); }
   room.append(el);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`; };
-  const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); byHand.disabled = run; byHand.classList.toggle('begun', !!chat?.draft?.length); };
+  const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); paper.busy(run); byHand.classList.toggle('begun', !!chat?.draft?.length); };
   function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { there.hidden = !chat?.link || about?.id === chat.id; there.lastChild.textContent = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question'; model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
   addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) menuUp(false); });
   for (const x of [thread, other]) x.addEventListener('scroll', () => el.classList.toggle('scrolled', x.scrollTop > 0), { passive: true });
@@ -181,7 +194,7 @@ export function asker({ page, room, bar }) {
   function written(ink) {
     const [l, t, r, b] = bounds(ink), w = r - l + 16, tall = b - t + 16, c = h('canvas', { style: `aspect-ratio:${w}/${tall};width:min(85cqi - 12px,${Math.ceil(w)}px,${Math.ceil((340 * w) / tall)}px)` });
     const paint = () => { const k = Math.min(3, devicePixelRatio || 1) * Math.min(1, 520 / w, 340 / tall); c.width = Math.ceil(w * k); c.height = Math.ceil(tall * k); const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, (8 - l) * k, (8 - t) * k); draw(g, ink, getComputedStyle(el).color); };
-    paint(); dark.addEventListener('change', () => requestAnimationFrame(paint)); return h('button', { type: 'button', title: 'Go on writing', 'aria-label': 'Your page, written by hand. Go on writing.', onclick: () => write(ink) }, c);
+    paint(); load(ink).then(paint); dark.addEventListener('change', () => requestAnimationFrame(paint)); return h('button', { type: 'button', title: 'Go on writing', 'aria-label': 'Your page, written by hand. Go on writing.', onclick: () => write(ink) }, c);
   }
   /** A picture in the conversation. It keeps its place from the start, so nothing moves when it comes in. */
   function card(t) {
@@ -194,11 +207,16 @@ export function asker({ page, room, bar }) {
       if (data.ready) { frame.contentWindow.postMessage({ pace: pace(), show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset'), larger }, '*'); fresh.delete(t); }
       if (data.height && !box.classList.contains('big')) { p.tail = Math.round(data.height - data.width * 0.75); frame.style.setProperty('--tail', `${p.tail}px`); settle(); }
       if (data.still && data.still !== p.still && typeof data.still === 'string' && data.still.startsWith('data:image/')) { p.still = data.still; const c = store.all().find((x) => x.turns.includes(t)); if (c) store.keep(c, c.t); }
-      if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true); if (data.pace) setPace(data.pace);
+      if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true); if (data.write) bring(data.write, p.title); if (data.pace) setPace(data.pace);
     });
     return box;
   }
   const films = new Map();
+  /** A frame of a picture an AI made, to write on. It comes from the sealed box, so it is taken for a picture and words, and nothing more. */
+  async function bring({ still, step, say }, title) {
+    if (typeof still !== 'string' || !still.startsWith('data:image/png;base64,') || still.length > 2e7) return; const im = new Image(), c = chat; im.src = still; try { await im.decode(); } catch { return; } if (c !== chat || el.hidden || paper.up()) return;
+    const picture = h('canvas', { width: im.naturalWidth, height: im.naturalHeight }); picture.getContext('2d').drawImage(im, 0, 0); write(chat.draft, { picture, about: `your picture “${title}” at step ${Number(step)}, where it says: ${String(say).slice(0, 600)}` });
+  }
   onPace((x) => { for (const f of films.keys()) if (f.isConnected) f.contentWindow.postMessage({ pace: x }, '*'); });
   addEventListener('message', ({ source, data }) => { if (!data || typeof data !== 'object') return; for (const [f, hear] of films) if (f.isConnected && f.contentWindow === source) hear(data); });
 
@@ -223,7 +241,7 @@ export function asker({ page, room, bar }) {
     let due = 0, latest = ''; const onText = (all) => { latest = all; due ||= requestAnimationFrame(() => { due = 0; show(latest); }); };
     let made = null, trouble = null;
     try {
-      const messages = told(c.turns, c.screen, pictures); let said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }), p = parts(said); cancelAnimationFrame(due); due = 0; show(said); made = { who: 'ai', text: p.words };
+      await Promise.all(c.turns.map((t) => t.ink && load(t.ink))); const messages = told(c.turns, c.screen, pictures); let said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }), p = parts(said); cancelAnimationFrame(due); due = 0; show(said); made = { who: 'ai', text: p.words };
       if (p.code !== null) {
         let faults = [], code = p.code;
         for (let k = 1; ; k++) {
@@ -289,6 +307,8 @@ export function asker({ page, room, bar }) {
   }
 
   return {
+    /** Straight to the sheet, with what is being shown on it. */
+    write: () => { begin(); if (inUse() && about?.frame) write(chat.draft, about.frame()); },
     button, leave, about: (id) => store.chat(id)?.turns.some((t) => t.who === 'ai'), refresh: () => { if (chat) foremost(); }, saved: () => { open = true; home = 'saved'; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length),
     /** The button in the bar above that shows the key. */
     keyed: (b) => { keyTab = b; b.onclick = () => { const up = open && !el.hidden; if (up && face === 'key') { step(); return; } if (!up) home = 'key'; open = true; turnTo('key'); }; },
