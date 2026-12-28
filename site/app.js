@@ -117,7 +117,7 @@ function problem(raw, { drill, retry, then, answered, changed }) {
   const talked = () => !!desk.about(chatId);
   let helped = false, done = false, hints = 0, away = document.hidden; const t0 = performance.now();
   const where = () => ({ subject: subjects[sub], chapter: k.chapter, skill: k.name, rating: Math.round(mine(s, sub)), last: last6 });
-  const askButton = desk.button({ id: chatId, link, kind: 'question', title: k.name, text: asked(q) || k.name, view: () => standing(q, sub), done: () => state.done, screen: () => problemNow(q, where(), state).join('\n\n'), undone: () => !state.done && !helped && !twice && !talked(), helped: () => { helped = true; } });
+  const askButton = desk.button({ id: chatId, link, kind: 'question', title: k.name, text: asked(q) || k.name, view: () => standing(q, sub), done: () => state.done, screen: () => problemNow(q, { ...where(), film: lessons[filmOf(k)] }, state).join('\n\n'), undone: () => !state.done && !helped && !twice && !talked(), helped: () => { helped = true; } });
   const hide = () => { away ||= document.hidden; }; document.addEventListener('visibilitychange', hide);
   const go = h('button', { type: 'button', class: 'go', disabled: true, onclick: () => enter?.() }, 'Check');
   const check = () => { const g = v.value(); if (g !== null && !go.disabled) finish(g); };

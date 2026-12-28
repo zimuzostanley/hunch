@@ -37,3 +37,9 @@ test('every lesson, at its first and last step', async () => {
     assert.ok(!/\bundefined\b|\[object|\bNaN\b/.test(t) || /undefined|NaN/.test(JSON.stringify(L)), key); assert.ok(t.includes(L.title) && L.beats.every((b) => t.includes(b.say)), key); assert.ok(t.length < 9000, `${key} is ${t.length} long`);
   }
 });
+
+test('an AI is given the site’s lesson on a question, where there is one', async () => {
+  const { problemNow } = await import('../site/share.js'), q = typeset(core.make('algorithms/floyd-warshall', 0)), film = { title: 'A title', beats: [{ say: 'First this.' }, { say: 'Then that.' }] };
+  assert.match(problemNow(q, { ...where, film }, start).join('\n'), /own lesson on this idea: A title[^]*1\. First this\.\n2\. Then that\./);
+  assert.doesNotMatch(problemNow(q, where, start).join('\n'), /own lesson/);
+});

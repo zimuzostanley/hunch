@@ -92,7 +92,7 @@ export function lessonNow(lesson, where, now, note = 'Each step has a moving pic
 }
 
 /**
- * The whole text. where: { subject, chapter, skill, rating (mine), last (earlier results here, 1 right, 0 wrong) }.
+ * The whole text. where: { subject, chapter, skill, rating (mine), last (earlier results here, 1 right, 0 wrong), film (the lesson on it, if there is one) }.
  * state: { done, given (null when it was only shown), right, hints (how many worked steps were seen) }.
  */
 export function forAI(q, where, state) {
@@ -105,6 +105,7 @@ export function problemNow(q, where, state) {
   const picture = described(q.show), { done, given, right, hints = 0 } = state, last = where.last ?? [], out = [];
   out.push(`Topic: ${[where.subject, where.chapter, where.skill].filter((x, i, a) => x && a.indexOf(x) === i).join(' > ')}\nLevel: ${q.rating}. My rating in this subject: ${where.rating}. (About 1000 is a first step, 2000 is hard.)${last.length > 1 ? `\nMy last ${last.length} tries at this skill: ${last.map((x) => (x > 0 ? 'right' : 'wrong')).join(', ')}.` : ''}`);
   out.push(`## The problem\n\n${asked(q)}${picture ? `\n\n${picture}` : ''}`);
+  if (where.film) out.push(`## The site's own lesson on this idea: ${where.film.title}\n\nA short animated lesson, step by step. I may not have seen it.\n\n${listed(where.film.beats.map((b) => b.say))}`);
   if (!done) out.push(`## Where I am\n\nI haven't answered yet, so don't tell me the answer unless I ask for it.${hints ? ` I've seen these hints:\n\n${listed(q.steps.slice(0, hints))}` : ''}`);
   else {
     const answer = answerOf(q);
