@@ -1,5 +1,6 @@
 // Chapters 18 to 25 and the two envelopes, third pass: sections that had problems but no picture of the idea.
 import { PIX, Phi, bell, clamp, fix, memo, mix, normals, pool, range, say, total, tour } from './tools.js';
+import { inkOn } from '../stage.js';
 
 const pois = (m, k) => { let p = Math.exp(-m); for (let i = 1; i <= k; i++) p *= m / i; return p; };
 const RUNS = memo((seed, p, n) => { const u = pool(seed, n + 1); let s = 0; return range(1, n).map((i) => (s += u[i] < p ? 1 : 0) / i); });
@@ -191,7 +192,7 @@ export default {
     draw(g, at, v) {
       g.view(PIX, true);
       const end = at(5), d = end > 0 ? v.d : at(3) > 0 ? 0.85 : 1, k = end > 0 ? Math.round(tour(end, v.n, 0)) : at(4) > 0 ? Math.round(12 * at(4)) : at(2) > 0 ? 1 + Math.round(29 * at(2)) : at(1) > 0 ? 1 : 0, r = RANK(d, k), lim = RANK(d, 400), P = [[60, 60], [190, 60], [125, 150], [60, 230]], sz = (x) => 13 + 13 * x;
-      WEB.forEach((row, i) => row.forEach((l, j) => { if (!l) return; const [x, y] = P[i], [X, Y] = P[j], L = Math.hypot(X - x, Y - y), ux = (X - x) / L, uy = (Y - y) / L, both = WEB[j][i] ? 5 : 0; g.arrow([x + ux * 26 - uy * both, y + uy * 26 + ux * both], [X - ux * 27 - uy * both, Y - uy * 27 + ux * both], { c: 'soft', w: 2, o: at(0) }); })); if (at(3) > 0) P.forEach(([x, y]) => g.circle([x, y], sz(0.55), { c: 'pink', w: 1, o: 0.6 * Math.max(at(3) * (1 - at(4)), 0) })); P.forEach((p, i) => { g.circle(p, sz(r[i]), { c: 'yellow', w: 2, fill: 0.3 + 0.5 * r[i], o: 1 }); say(g, String(i + 1), p[0], p[1], 1, 'ink', 15, 'center', true); });
+      WEB.forEach((row, i) => row.forEach((l, j) => { if (!l) return; const [x, y] = P[i], [X, Y] = P[j], L = Math.hypot(X - x, Y - y), ux = (X - x) / L, uy = (Y - y) / L, both = WEB[j][i] ? 5 : 0; g.arrow([x + ux * 26 - uy * both, y + uy * 26 + ux * both], [X - ux * 27 - uy * both, Y - uy * 27 + ux * both], { c: 'soft', w: 2, o: at(0) }); })); if (at(3) > 0) P.forEach(([x, y]) => g.circle([x, y], sz(0.55), { c: 'pink', w: 1, o: 0.6 * Math.max(at(3) * (1 - at(4)), 0) })); P.forEach((p, i) => { g.circle(p, sz(r[i]), { c: 'yellow', w: 2, fill: 0.3 + 0.5 * r[i], o: 1 }); say(g, String(i + 1), p[0], p[1], 1, inkOn('yellow', 0.3 + 0.5 * r[i]), 15, 'center', true); });
       const o = Math.max(at(1), end), X0 = 250; say(g, `after ${k} click${k === 1 ? '' : 's'}`, X0, 38, o, 'soft', 13); r.forEach((x, i) => { const y = 54 + i * 26; say(g, String(i + 1), X0 - 6, y + 9, o, 'soft', 13, 'right'); g.rect(X0, y, 90 * x, 18, { c: 'yellow', w: 0, fill: 0.8, o }); g.line([[X0 + 90 * lim[i], y - 2], [X0 + 90 * lim[i], y + 20]], { c: 'green', w: 2.5, o: Math.max(at(2), end) }); say(g, fix(x, 2), X0 + 98, y + 9, o, 'ink', 13); }); say(g, 'green: the row with rP = r', X0 - 14, 172, Math.max(at(2), end), 'green', 12); const gap = total(range(0, 3).map((i) => Math.abs(r[i] - lim[i]))) / 2; say(g, `distance ${fix(gap, 3)}`, X0 - 14, 200, Math.max(at(4), end), 'blue', 15, 'left', true); say(g, `${fix(d, 2)}ⁿ = ${fix(d ** k, 3)}`, X0 - 14, 222, Math.max(at(4), end), 'soft', 12);
     },
   },

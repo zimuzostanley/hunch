@@ -1,5 +1,5 @@
 // Tools for the lessons of chapters 22 to 42. The stage is measured in pixels, 400 across and 300 down.
-import { clamp, during, ease, mix } from '../stage.js';
+import { clamp, during, ease, mix, inkOn } from '../stage.js';
 import { seeded, shuffle } from '../../books/kit.js';
 export { clamp, during, ease, mix, seeded, shuffle };
 
@@ -18,7 +18,7 @@ export const now = (at, n) => { let k = 0; for (let i = 0; i < n; i++) if (at(i)
 export const words = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 14, align: 'left', ...o });
 export const mid = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 14, ...o });
 /** A labelled box round a centre point. */
-export const box = (g, p, w, t, s = '', { size = 14, textc = 'ink', ...o } = {}) => { g.rect(p[0] - w / 2, p[1] - t / 2, w, t, { fill: 0.2, w: 1.5, ...o }); if (s !== '') g.text(s, p, { size, c: textc, o: o.o ?? 1 }); };
+export const box = (g, p, w, t, s = '', { size = 14, textc, ...o } = {}) => { textc ??= inkOn(o.c, o.fill); g.rect(p[0] - w / 2, p[1] - t / 2, w, t, { fill: 0.2, w: 1.5, ...o }); if (s !== '') g.text(s, p, { size, c: textc, o: o.o ?? 1 }); };
 /** A line or an arrow between two discs of radius r, touching neither. */
 const ends = (a, b, r) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [((b[0] - a[0]) * r) / d, ((b[1] - a[1]) * r) / d]; return [[a[0] + u[0], a[1] + u[1]], [b[0] - u[0], b[1] - u[1]]]; };
 export const link = (g, a, b, { r = 15, ...o } = {}) => g.arrow(...ends(a, b, r), { w: 2, ...o });

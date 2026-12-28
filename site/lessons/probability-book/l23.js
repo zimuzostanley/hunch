@@ -28,7 +28,7 @@ export default {
       const ko = Math.max(at(3), end); g.text(e > 0 ? 'transient' : 'recurrent', [80, 192], { size: 13, bold: true, c: 'blue', o: ko }); g.text('recurrent', [220, 192], { size: 13, bold: true, c: 'green', o: ko });
       g.text(`step ${Math.round(t)}`, [330, 30], { size: 14, bold: true, c: 'ink' }); g.text(`left: ${fix(100 * (u[0] + u[1]), 1)}%`, [330, 54], { size: 14, bold: true, c: 'blue' });
       const s = Math.max(at(4), end), X = (n) => 40 + n * 5.4, Y = (p) => 284 - p * 72; g.line([[40, 284], [366, 284]], { c: 'soft', w: 1 }); range(0, 60).filter((n) => n <= t + 0.01).forEach((n) => g.rect(X(n), Y(H[n][0]), 4.2, 284 - Y(H[n][0]), { c: s * 62 > n ? 'yellow' : 'blue', w: 0, fill: 0.85 })); g.text('share in state 1 at each step', [250, 216], { size: 12, c: 'soft', o: clamp(at(1) * 3) });
-      g.text(e > 0.004 ? `visits to 1: ${fix(2 / e, 1)}` : 'visits to 1: no end', [250, 238], { size: 13.5, bold: true, c: 'yellow', o: s });
+      g.text(e > 0.004 ? `visits to 1: ${fix(2 / e, 1)}` : 'visits to 1: no end', [326, 192], { size: 13.5, bold: true, c: 'yellow', o: s });
     },
   },
   '23.2': {

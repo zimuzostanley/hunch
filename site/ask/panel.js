@@ -188,5 +188,5 @@ export function asker({ page, room }) {
     if (!touch()) key.focus({ preventScroll: true });
   }
 
-  return { button, leave, refresh: () => { if (chat) foremost(); }, saved: () => { open = true; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length) };
+  return { button, leave, refresh: () => { if (chat) foremost(); }, saved: () => { open = true; turnTo('saved'); }, key: () => { open = true; turnTo('key'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length) };
 }

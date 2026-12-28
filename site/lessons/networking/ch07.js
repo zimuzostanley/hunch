@@ -21,7 +21,7 @@ lesson('7.1', 'A switch learns from who is speaking', [
   g.text('address', [176, 242], { size: 11, c: 'soft', o: show }); g.text('port', [224, 242], { size: 11, c: 'soft', o: show });
   HOSTS.forEach(([name], i) => { const o = known[i] ? 1 : 0; g.text(name, [176, 254 + i * 13], { size: 12, bold: true, c: 'green', o: o * show }); g.text(String(i + 1), [224, 254 + i * 13], { size: 12, c: 'green', o: o * show }); });
   if (!known.some(Boolean)) g.text('(empty)', [200, 258], { size: 12, c: 'soft', o: show });
-  if (!end) { if (at(2) === 0) send(g, 0, 1, at(1) * 0.44); else if (at(3) === 0) send(g, 0, 1, 0.45 + at(2) * 0.5, false); else if (at(4) === 0) send(g, 1, 0, at(3) * 0.95, true, 'green'); if (at(4) > 0) { g.circle(HOSTS[3][1], 19, { c: 'red', w: 2.5, o: at(4) }); g.text('never spoke', [330, 228], { size: 12, c: 'red', o: at(4) }); } return; }
+  if (!end) { if (at(2) === 0) send(g, 0, 1, at(1) * 0.34); else if (at(3) === 0) send(g, 0, 1, 0.34 + at(2) * 0.61, false); else if (at(4) === 0) send(g, 1, 0, at(3) * 0.95, true, 'green'); if (at(4) > 0) { g.circle(HOSTS[3][1], 19, { c: 'red', w: 2.5, o: at(4) }); g.text('never spoke', [330, 228], { size: 12, c: 'red', o: at(4) }); } return; }
   g.text(same ? 'choose two different hosts' : hit ? `known: out of port ${to + 1} only` : 'D is unknown: sent out of every other port', [200, 16], { size: 13, bold: true, c: same ? 'soft' : hit ? 'green' : 'yellow', o: end });
   g.text(from === 3 && !same ? 'and the switch learns D' : '', [330, 228], { size: 12, c: 'green' });
 });

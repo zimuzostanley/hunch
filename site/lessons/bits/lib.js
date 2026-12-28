@@ -1,5 +1,5 @@
 // Drawing helpers for the "Binary, hex and memory" lessons. The stage is measured in pixels: 400 across, 300 down.
-import { clamp, during, ease, mix } from '../stage.js';
+import { clamp, during, ease, mix, inkOn } from '../stage.js';
 import { mark } from '../../books/bits/mark.js';
 export { clamp, during, ease, mix };
 export const range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i));
@@ -19,7 +19,7 @@ export const words = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 13, c: 's
 export const code = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 15, mono: true, ...o });
 export const left = { align: 'left' }, right = { align: 'right' };
 /** One box with something in it. */
-export const box = (g, s, x, y, w, h, { size = 15, textc = 'ink', mono = true, bold, dy = 0, ...o } = {}) => { if ((o.o ?? 1) <= 0) return; g.rect(x, y, w, h, { fill: 0.18, w: 1.5, c: 'soft', ...o }); if (s !== '' && s !== null && s !== undefined) g.text(s, [x + w / 2, y + h / 2], { size, mono, bold, c: textc, dy, o: o.o ?? 1 }); };
+export const box = (g, s, x, y, w, h, { size = 15, mono = true, bold, dy = 0, ...o } = {}) => { const textc = o.textc ?? inkOn(o.c ?? 'soft', o.fill ?? 0.18); if ((o.o ?? 1) <= 0) return; g.rect(x, y, w, h, { fill: 0.18, w: 1.5, c: 'soft', ...o }); if (s !== '' && s !== null && s !== undefined) g.text(s, [x + w / 2, y + h / 2], { size, mono, bold, c: textc, dy, o: o.o ?? 1 }); };
 /** Bits as a row of cells, ones lit. each(i) may move, recolour or fade one of them. */
 export const bitRow = (g, s, x, y, { w = 22, h = 24, c = 'blue', size = 14, each, o = 1 } = {}) => [...s].forEach((b, i) => { if (b === ' ') return; const e = { c, x: x + i * w, y, o, b, ...(each?.(i, b) ?? {}) }; box(g, e.b, e.x + 1, e.y, w - 2, h, { c: e.b === '1' ? e.c : 'faint', textc: e.b === '1' ? 'ink' : 'soft', fill: e.b === '1' ? 0.4 : 0.12, size, o: e.o }); });
 /** A curly line under or over a span, with a word. */

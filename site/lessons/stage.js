@@ -7,6 +7,8 @@ import { h, tex, quotes } from '../dom.js';
 export const W = 400, H = 300;
 export const INK = { ink: '#f4f3ee', soft: '#8b93a1', faint: '#2c3440', blue: '#58c4dd', yellow: '#ffd866', red: '#fc6255', green: '#83c167', pink: '#e48bc0', back: '#0e1116' };
 const colour = (c) => INK[c] ?? c ?? INK.ink;
+/** The colour of writing on a shape of colour c and fill strength f: dark where the fill is bright. */
+export const inkOn = (c, f = 0.25) => (f > 0.55 && !['faint', 'back', 'soft'].includes(c) ? 'back' : 'ink');
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
 export const mix = (a, b, t) => (Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : a + (b - a) * t);
@@ -20,7 +22,7 @@ export function painter(c, layer) {
   const X = (x) => ox + sx * x, Y = (y) => oy - sy * y, P = (p) => [X(p[0]), Y(p[1])];
   const pen = ({ c: col, o = 1, w = 2, dash } = {}) => { c.globalAlpha = clamp(o); c.strokeStyle = c.fillStyle = colour(col); c.lineWidth = w; c.setLineDash(dash ? [5, 5] : []); };
   // fill says how solid the inside is, 0 to 1; the name of a colour gives it that colour instead.
-  const inside = (o) => { const f = o.fill ?? 0.25, n = typeof f === 'number'; return { ...o, c: typeof f === 'string' ? f : o.c, o: (o.o ?? 1) * (n ? f : f ? 0.25 : 0) }; };
+  const inside = (o) => { const f = o.fill ?? 0.25, n = typeof f === 'number'; return { ...o, c: typeof f === 'string' ? f : o.c, o: clamp(o.o ?? 1) * (n ? f : f ? 0.25 : 0) }; };
   const trace = (pts, close) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...P(p)) : c.moveTo(...P(p)))); if (close) c.closePath(); };
   const g = {
     /** Units for what follows: [left, right, bottom, top]. Kept in proportion unless stretch is true. */

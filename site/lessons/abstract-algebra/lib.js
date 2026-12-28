@@ -1,6 +1,6 @@
 // Shared by the abstract algebra lessons. Everything is drawn in stage pixels, 400 x 300 with y downwards:
 // a picture in the top 200 or so, and up to three written lines under it (row).
-import { clamp, during, ease, mix } from '../stage.js';
+import { clamp, during, ease, mix, inkOn } from '../stage.js';
 export { clamp, during, ease, mix };
 export const range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), mod = (a, m) => ((a % m) + m) % m, gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a)), RAD = Math.PI / 180, whole = (x) => String(Math.round(x)).replace('-', '−'), up = (x, k) => (k === 0 ? 'e' : k === 1 ? x : `${x}^{${k}}`);
 export const HUES = ['blue', 'yellow', 'green', 'pink', 'red', 'soft', '#b39ddb', '#f0a35e', '#4db6ac', '#c5e1a5', '#90a4ff', '#d4b483'];
@@ -23,14 +23,14 @@ export const act = (M, p, c) => { const x = p[0] - c[0], y = c[1] - p[1]; return
 /** A polygon with a letter just inside each corner, moved by M about c. */
 export const card = (g, pts, c, M = [1, 0, 0, 1], { labels = [...'ABCDEFGH'], col = 'blue', o = 1, fill = 0.18, cols } = {}) => { hud(g); if (o <= 0) return; const q = pts.map((p) => act(M, p, c)); g.poly(q, { c: col, fill, o, w: 2.5 }); q.forEach((p, i) => { if (labels[i]) g.text(labels[i], lerp(p, c, 0.24), { c: cols?.[i] ?? 'ink', size: 14, bold: true, o }); }); };
 /** A disc with a TeX name in it. */
-export const node = (g, s, p, { r = 13, c = 'soft', o = 1, size = 13, fill = 0.25, tc = 'ink', w = 2 } = {}) => { hud(g); if (o <= 0) return; g.dot(p, { c: 'back', r, o }); g.dot(p, { c, r, o: o * fill }); g.dot(p, { c, r, ring: true, o, w }); if (s !== '' && s !== undefined) g.tex(String(s), p, { size, c: tc, o }); };
+export const node = (g, s, p, { r = 13, c = 'soft', o = 1, size = 13, fill = 0.25, tc = inkOn(c, fill), w = 2 } = {}) => { hud(g); if (o <= 0) return; g.dot(p, { c: 'back', r, o }); g.dot(p, { c, r, o: o * fill }); g.dot(p, { c, r, ring: true, o, w }); if (s !== '' && s !== undefined) g.tex(String(s), p, { size, c: tc, o }); };
 /** An arrow from one node to another that stops short of both; bend curves it to its left. */
 export const link = (g, a, b, { gap = 15, bend = 0, c = 'soft', o = 1, w = 2, upto = 1, head = true, dash } = {}) => { hud(g); if (o <= 0 || upto <= 0) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / d, -(b[0] - a[0]) / d], q = (t) => { const p = lerp(a, b, t), k = 4 * bend * t * (1 - t); return [p[0] + n[0] * k, p[1] + n[1] * k]; }, t0 = gap / d, t1 = 1 - gap / d, e = t0 + (t1 - t0) * clamp(upto), pts = range(13, (i) => q(t0 + ((e - t0) * i) / 12)); if (e - t0 < 0.02) return; g.line(pts, { c, o, w, dash }); if (head) g.arrow(pts[9], pts[12], { c, o, w: Math.max(2, w) }); };
 /** A dot that travels along a list of points as t goes from 0 to 1. */
 export const along = (pts, t) => { const n = (pts.length - 1) * clamp(t), k = Math.min(pts.length - 2, Math.floor(n)); return pts.length < 2 ? pts[0] : lerp(pts[k], pts[k + 1], n - k); };
 /** A multiplication table. mul[i][j] is an index; order lists the rows and columns; show(i, j) is 0..1; paint(value, i, j) a colour. names gives TeX. */
 export const table = (g, mul, { x = 20, y = 16, s = 24, order = range(mul.length), cols = order, names, paint = (v) => HUES[v % HUES.length], show = () => 1, o = 1, fill = 0.45, size = 12, head = true, text = true } = {}) => {
-  hud(g); if (o <= 0) return; const cell = (px, py, v, a, col, f) => { if (a <= 0) return; if (f > 0) g.rect(px + 1, py + 1, s - 2, s - 2, { c: col, w: 0, fill: f, o: a }); if (text && names) g.tex(names[v], [px + s / 2, py + s / 2], { size, o: a, c: 'ink' }); };
+  hud(g); if (o <= 0) return; const cell = (px, py, v, a, col, f) => { if (a <= 0) return; if (f > 0) g.rect(px + 1, py + 1, s - 2, s - 2, { c: col, w: 0, fill: f, o: a }); if (text && names) g.tex(names[v], [px + s / 2, py + s / 2], { size, o: a, c: inkOn(col, f) }); };
   if (head) { order.forEach((v, i) => cell(x, y + s * (i + 1), v, o, 'faint', 0.9)); cols.forEach((v, j) => cell(x + s * (j + 1), y, v, o, 'faint', 0.9)); }
   order.forEach((a, i) => cols.forEach((b, j) => cell(x + s * (j + 1), y + s * (i + 1), mul[a][b], o * clamp(show(i, j)), paint(mul[a][b], i, j), typeof fill === 'function' ? fill(i, j) : fill)));
 };

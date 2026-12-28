@@ -1,5 +1,5 @@
 // Moving pictures for the systems and tracing book. The stage is measured in pixels, 400 across and 300 down.
-import { clamp, during, mix } from './stage.js';
+import { clamp, during, mix, inkOn } from './stage.js';
 import { seeded, shuffle } from '../books/kit.js';
 
 const L = {};
@@ -8,7 +8,7 @@ const lesson = (n, title, beats, controls, draw, more = {}) => { L[n] = { title,
 const slide = (id, label, min, max, value, step = 1, format) => ({ id, label, min, max, value, step, ...(format ? { format } : {}) });
 const range = (n, f = (i) => i) => Array.from({ length: n }, (_, i) => f(i)), sum = (l) => l.reduce((a, b) => a + b, 0), T = (n) => Math.round(n).toLocaleString('en-GB');
 /** A box from its top left corner, with a word in the middle. */
-const box = (g, x, y, w, t, s = '', { size = 12, textc = 'ink', mono, bold, ...o } = {}) => { g.rect(x, y, w, t, { fill: 0.2, w: 1.5, ...o }); if (s !== '') g.text(s, [x + w / 2, y + t / 2], { size, mono, bold, c: textc, o: o.o ?? 1 }); };
+const box = (g, x, y, w, t, s = '', { size = 12, mono, bold, textc, ...o } = {}) => { textc ??= inkOn(o.c, o.fill); g.rect(x, y, w, t, { fill: 0.2, w: 1.5, ...o }); if (s !== '') g.text(s, [x + w / 2, y + t / 2], { size, mono, bold, c: textc, o: o.o ?? 1 }); };
 const words = (g, s, x, y, o = {}) => g.text(s, [x, y], { size: 13, align: 'left', ...o });
 const note = (g, s, y, o = {}) => g.text(s, [200, y], { size: 15, bold: true, ...o });
 const yes = (x) => (x ? 'yes' : 'no'), pct = (x) => `${Math.round(x * 100)}%`;

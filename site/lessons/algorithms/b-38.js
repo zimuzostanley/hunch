@@ -197,7 +197,7 @@ const union = lesson('The chance that anything goes wrong', [
 // ---------- Add, take away, add again
 const V3 = [[160, 96], [240, 96], [200, 164]], V3R = 66, V3C = ['blue', 'pink', 'green'], REG = [[[130, 78], [1, 0, 0]], [[270, 78], [0, 1, 0]], [[200, 200], [0, 0, 1]], [[200, 68], [1, 1, 0]], [[154, 142], [1, 0, 1]], [[246, 142], [0, 1, 1]], [[200, 118], [1, 1, 1]]];
 /** Three circles; each region shows how often it has been counted. */
-const venn = (g, hot, value, prog = 1) => { V3.forEach((c, i) => g.circle(c, V3R, { c: V3C[i], fill: hot.circles.includes(i) ? 0.12 + 0.2 * prog : 0.05, w: 2.5 })); REG.forEach(([p, m]) => { const x = value(m), on = hot.regions && hot.regions(m); mid(g, x, p[0], p[1], { size: 22, bold: true, c: on ? 'yellow' : x === 1 ? 'ink' : 'red' }); }); [['A', 78, 60], ['B', 322, 60], ['C', 276, 214]].forEach(([s, x, y], i) => mid(g, s, x, y, { size: 18, c: V3C[i] })); };
+const venn = (g, hot, value, prog = 1) => { V3.forEach((c, i) => g.circle(c, V3R, { c: V3C[i], fill: hot.circles.includes(i) ? 0.08 + 0.12 * prog : 0.05, w: 2.5 })); REG.forEach(([p, m]) => { const x = value(m), on = hot.regions && hot.regions(m); mid(g, x, p[0], p[1], { size: 22, bold: true, c: on ? 'yellow' : x === 1 ? 'ink' : 'red' }); }); [['A', 78, 60], ['B', 322, 60], ['C', 276, 214]].forEach(([s, x, y], i) => mid(g, s, x, y, { size: 18, c: V3C[i] })); };
 const incl = lesson('Add, take away, add again', [
   'How many numbers can be divided by 4, by 6 or by 10? Three sets that overlap. In each part stands how often it has been counted. So far 0.',
   'Add the three sizes. Then what lies in two sets is counted twice, and the middle even three times.',

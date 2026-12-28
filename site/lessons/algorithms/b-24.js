@@ -55,7 +55,7 @@ const loops = lesson('A loop that pays you', [
 ], [slide('w', 'b to c', -6, 2, 1)], (g, at, v) => {
   const k = now(at, 7), w = k === 6 ? Math.round(mix(-5, v.w, at(6))) : -5, sum = 2 + w, bad = sum < 0, E = [['s', 'a', 4], ['a', 'b', 1], ['b', 'c', w], ['c', 'a', 1], ['b', 't', 2]], ringUp = k === 1 ? at(1) : k === 2 ? (at(2) * 3) % 1 : -1;
   net(g, LP, E, { directed: true, edge: (i) => { const inL = i > 0 && i < 4; return { c: inL && k > 0 ? (bad ? 'red' : 'green') : 'soft', w: inL && k > 0 ? 4 : 2, upto: k === 0 ? step(at(0), i, 5) : 1, textc: i === 2 && w < 0 ? 'red' : 'ink' }; }, node: (x) => ({ c: k >= 2 && bad && x !== 's' ? 'red' : 'blue' }) });
-  if (ringUp >= 0) { const P = [LP.a, LP.b, LP.c, LP.a], s = Math.min(2.999, ringUp * 3), i = Math.floor(s); g.dot([mix(P[i][0], P[i + 1][0], s - i), mix(P[i][1], P[i + 1][1], s - i)], { c: 'yellow', r: 9 }); }
+  if (ringUp >= 0) { const P = [LP.a, LP.b, LP.c, LP.a], s = Math.min(2.999, ringUp * 3), i = Math.floor(s); g.dot([mix(P[i][0], P[i + 1][0], s - i), mix(P[i][1], P[i + 1][1], s - i)], { c: 'yellow', r: 9, o: 1 - during(at(k), 0.97, 1) }); }
   if (k === 0) mid(g, 's to a to b to c: 4 + 1 − 5 = 0', 200, 215, { size: 16, c: 'yellow', o: during(at(0), 0.6, 1) });
   if (k === 1) mid(g, 'once round: −3', 200, 215, { size: 18, bold: true, c: 'red', o: at(1) });
   if (k === 2) { const n = Math.min(3, Math.floor(at(2) * 3 + 1e-9)); upto(n + 1).forEach((i) => box(g, [80 + i * 80, 215], 62, 30, dp(4 - 3 * i, 0), { c: 'red', size: 17 })); mid(g, 'length to a, after each time round', 200, 250, { c: 'soft' }); }
