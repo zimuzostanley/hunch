@@ -28,20 +28,20 @@ function faultsIn(code) {
  * page: the element that holds the problem or lesson, which steps aside. room: where the panel goes, beside it.
  */
 export function asker({ page, room }) {
-  let about = null, chat = null, open = false, face = 'chat', stick = true, seeing = 'pictures', tab = null;
+  let about = null, chat = null, open = false, face = 'chat', stick = true, seeing = 'pictures', tab = null, keyTab = null;
   try { open = localStorage.getItem(KEPT_OPEN) === 'yes'; } catch { /* private window */ }
   const fresh = new WeakSet(), drawn = new WeakMap(), buttons = new Set();
 
   // ---------- The frame
   const name = h('button', { type: 'button', class: 'name', 'aria-expanded': 'false', onclick: () => { const on = name.getAttribute('aria-expanded') !== 'true'; name.setAttribute('aria-expanded', String(on)); } });
-  const shelf = tool('saved', 'Saved', () => turnTo(face === 'saved' ? 'chat' : 'saved')), keys = tool('key', 'AI key', () => turnTo(face === 'key' ? 'chat' : 'key'));
+  const shelf = tool('saved', 'Saved', () => turnTo(face === 'saved' ? 'chat' : 'saved'));
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers' }), other = h('div', { class: 'thread', hidden: true });
   const chips = h('div', { class: 'chips' }, CHIPS.map(([label, words]) => h('button', { type: 'button', onclick: () => send(words) }, label)));
   const counts = h('p', { class: 'counts' }, 'Asking now counts this one for half');
   const input = h('textarea', { id: 'ask-words', rows: 1, maxLength: 4000, enterKeyHint: 'send', autocomplete: 'off', oninput: () => { grow(); ready(); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!chat?.run) send(input.value); } } });
   const go = h('button', { type: 'submit', class: 'tool' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, input, go);
   const foot = h('div', { class: 'below' }, counts, chips, form);
-  const el = h('aside', { class: 'tutor', 'aria-label': 'Ask an AI', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); escape(); } } }, h('header', null, name, shelf, keys, tool('close', 'Close', () => close())), thread, other, foot);
+  const el = h('aside', { class: 'tutor', 'aria-label': 'Ask an AI', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); escape(); } } }, h('header', null, name, shelf, tool('close', 'Close', () => close())), thread, other, foot);
   room.append(el);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(132, input.scrollHeight)}px`; };
   const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); };
@@ -60,12 +60,12 @@ export function asker({ page, room }) {
     const on = open && (!!chat || face !== 'chat'); el.hidden = !on; room.classList.toggle('asking', on);
     // Where the panel covers the page, the page is out of reach as well as out of sight.
     page.inert = on && !wide.matches; for (const b of buttons) { if (!b.isConnected) buttons.delete(b); else b.setAttribute('aria-expanded', String(on)); }
-    if (on && chat) chat.unseen = false; dots();
+    keyTab?.setAttribute('aria-expanded', String(on && face === 'key')); if (on && chat) chat.unseen = false; dots();
   }
   wide.addEventListener('change', place);
   const remember = () => { try { localStorage.setItem(KEPT_OPEN, open && wide.matches ? 'yes' : 'no'); } catch { /* private window */ } };
   function begin() { open = true; face = 'chat'; turnTo(inUse() ? 'chat' : 'key'); remember(); }
-  function close() { open = false; place(); remember(); for (const b of buttons) if (b.isConnected && b.offsetParent) { b.focus({ preventScroll: true }); break; } if (!about) { chat = null; face = 'chat'; } }
+  function close() { open = false; place(); remember(); for (const b of buttons) if (b.isConnected && b.offsetParent) { b.focus({ preventScroll: true }); break; } if (!about) keyTab?.focus({ preventScroll: true }); if (!about) { chat = null; face = 'chat'; } }
   const dots = () => { for (const b of buttons) b.classList.toggle('news', !!chat?.unseen); };
 
   // ---------- What it is about
@@ -82,7 +82,7 @@ export function asker({ page, room }) {
 
   function turnTo(to, focus = true) {
     face = to; const talking = to === 'chat'; thread.hidden = !talking; foot.hidden = !talking; other.hidden = talking;
-    for (const [b, x] of [[shelf, 'saved'], [keys, 'key']]) b.setAttribute('aria-pressed', String(to === x));
+    for (const [b, x] of [[shelf, 'saved']]) b.setAttribute('aria-pressed', String(to === x));
     name.replaceChildren(...(talking && chat ? tex(chat.text ?? chat.title) : [to === 'key' ? 'AI key' : 'Saved'])); name.disabled = !talking;
     if (to === 'key') { tab = inUse() ?? tab ?? 'claude'; keyPage(); } else if (to === 'saved') savedPage(); else fill();
     place(); if (talking) { grow(); if (focus && !touch() && !el.hidden) input.focus({ preventScroll: true }); }
@@ -188,5 +188,5 @@ export function asker({ page, room }) {
     if (!touch()) key.focus({ preventScroll: true });
   }
 
-  return { button, leave, refresh: () => { if (chat) foremost(); }, saved: () => { open = true; turnTo('saved'); }, key: () => { open = true; turnTo('key'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length) };
+  return { button, leave, refresh: () => { if (chat) foremost(); }, saved: () => { open = true; turnTo('saved'); }, keyed: (b) => { keyTab = b; let from = null; b.onclick = () => { const up = open && !el.hidden; if (up && face === 'key') { if (from) turnTo(from); else { close(); b.focus({ preventScroll: true }); } } else { from = up ? face : null; open = true; turnTo('key'); } }; }, ready: store.ready, some: () => store.all().some((c) => c.turns.length) };
 }

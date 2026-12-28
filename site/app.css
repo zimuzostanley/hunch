@@ -13,8 +13,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-act
 h1,h2,p,ol{margin:0;padding:0}
 nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 20px;height:48px}
 nav b{margin-right:auto;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}nav svg{width:22px;height:22px;flex:none}
-nav a{color:var(--soft);text-decoration:none;padding:12px 10px 10px}nav a:last-child{margin-right:-10px}nav a[aria-current]{color:var(--ink);font-weight:700}
-@media(max-width:359px){nav{gap:0}nav a{padding:12px 6px 10px}nav a:last-child{margin-right:-6px}nav b{gap:6px;font-size:0}}
+nav a{color:var(--soft);text-decoration:none;padding:12px 10px 10px}nav button{display:flex;align-items:center;gap:7px;min-height:44px;margin:0 -10px 0 0;padding:2px 10px 0;background:none;color:var(--soft)}nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button:hover,nav button[aria-expanded=true]{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:700}
+@media(max-width:519px){nav{gap:0}nav b{font-size:16px;gap:7px}nav a{padding:12px 6px 10px}nav button{min-width:44px;justify-content:center;margin-right:-12px}nav button span{display:none}}@media(max-width:374px){nav b{font-size:0}}
 main{flex:1;min-height:0;overflow-y:auto;position:relative}
 /* One problem: the field holds it, the panel is where you answer */
 .work{min-height:100%;display:flex;flex-direction:column}

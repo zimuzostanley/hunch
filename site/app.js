@@ -146,8 +146,8 @@ function stateOf(kind, a) {
   return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
 desk.ready.then(() => { if (desk.some() && onSkills()) show(); });
-const link = (name, words, onclick) => h('button', { type: 'button', onclick }, icon(name), words);
-const withSaved = () => [subjectList(), h('div', { class: 'of-ai' }, link('key', 'AI key', () => desk.key()), desk.some() ? link('saved', 'Your pictures and chats', () => desk.saved()) : null)];
+const withSaved = () => [subjectList(), desk.some() ? h('button', { type: 'button', class: 'mine-saved', onclick: () => desk.saved() }, icon('saved'), 'Your pictures and chats') : null].filter(Boolean);
+desk.keyed(document.getElementById('key'));
 const search = finder({ main, subjects: withSaved, state: stateOf });
 function skillsPage() { enter = null; search.show(); }
 addEventListener('keydown', (e) => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
