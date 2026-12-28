@@ -1,4 +1,4 @@
-// Inside the sealed box. The page sends { check: code } or { show: code, rest, big }; the box answers with { faults }, { still }, { height } and { broken }.
+// Inside the sealed box. The page sends { check: code } or { show: code, rest, wait, big }; the box answers with { faults }, { still }, { height } and { broken }.
 import { H, W, mount, painter } from '../lessons/stage.js';
 import { h, tex } from '../dom.js';
 import { icon } from '../icons.js';
@@ -7,6 +7,7 @@ import { built } from './check.js';
 import { shot } from './shot.js';
 
 const tell = (x) => parent.postMessage(x, '*'), LIMIT = 12000;
+let playing = null;
 
 function check(code) {
   // From in here a thread can start neither from an address nor as a module, so it starts from a line that brings the checker in.
@@ -29,7 +30,8 @@ function still(L) {
   } catch { /* the list does without */ }
 }
 
-function show(code, rest) {
+/** rest: it stands at its end. wait: it stands at its start until it is told to play. */
+function show(code, rest, wait) {
   document.body.replaceChildren();
   let L; try { L = built(code); } catch (e) { tell({ broken: e.message }); return; }
   const draw = L.draw; let told = false; L.draw = (...a) => { try { draw(...a); } catch (e) { if (!told) { told = true; tell({ broken: e.message }); } } };
@@ -37,7 +39,9 @@ function show(code, rest) {
   // The words of every step share one place, unseen but for the one that is said: it is as tall as the longest needs, and the controls never move.
   for (const b of L.beats) say.after(h('p', { class: 'say unsaid', 'aria-hidden': 'true' }, tex(b.say)));
   document.querySelector('.play').append(h('button', { type: 'button', class: 'grow', title: 'Enlarge', 'aria-label': 'Enlarge', onclick: () => tell({ grow: true }) }, icon('grow')));
-  if (rest) film.seek(film.count - 1); still({ ...L, draw });
+  // A still picture has nothing to play.
+  const one = film.count === 1; document.documentElement.classList.toggle('one', one); playing = wait && !one ? film.play : null;
+  if (rest || one) film.seek(film.count - 1); else if (wait) film.pause(); still({ ...L, draw });
 }
 
 addEventListener('message', ({ source, data }) => {
@@ -46,7 +50,8 @@ addEventListener('message', ({ source, data }) => {
   for (const k of ['inset', 'larger']) if (k in data) document.documentElement.classList.toggle(k, data[k]);
   if (data.pace) setPace(data.pace, true);
   if (data.check !== undefined) check(data.check);
-  if (data.show !== undefined) show(data.show, data.rest);
+  if (data.show !== undefined) show(data.show, data.rest, data.wait);
+  if (data.play) { playing?.(); playing = null; }
 });
 onPace((x) => tell({ pace: x }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') tell({ escape: true }); });

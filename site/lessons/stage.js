@@ -117,5 +117,5 @@ export function mount(root, lesson, { done, write } = {}) {
   root.append(box, h('div', { class: 'talk' }, say, h('div', { class: 'time' }, bar, pacer()), h('div', { class: 'play' }, back, toggle, on, level, write ? h('button', { type: 'button', class: 'mark-up', title: 'Write on it', 'aria-label': 'Write on it', onclick: () => { pause(); write(); } }, icon('pen')) : null), hands));
   seek(0); if (still) { seek(endOf(0)); pause(); } else play();
   Promise.all(['', '700 '].map((x) => document.fonts?.load(`${x}14px KaTeX_Main`))).then(() => root.isConnected && paint(), () => {});
-  return { stop, pause: () => { if (playing) pause(); }, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };
+  return { stop, play, pause: () => { if (playing) pause(); }, now: () => ({ beat, sliders: (lesson.controls ?? []).map((k) => [k.label, k.format ? k.format(v[k.id]) : String(v[k.id])]) }), seek: (i) => { pause(); seek(endOf(i)); }, count: spans.length };
 }

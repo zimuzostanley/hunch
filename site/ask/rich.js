@@ -1,5 +1,6 @@
 // An AI's answer as nodes: paragraphs, lists, code, bold and maths. Everything it wrote goes in as text or through KaTeX, never as HTML.
 import { h, tex } from '../dom.js';
+import { coloured } from './code.js';
 
 const INLINE = /(\$\$[\s\S]+?\$\$|\$(?!\s)[^$\n]+?(?<![\s\\])\$(?!\d)|`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![\w*])\*[^*\s][^*\n]*\*(?![\w*]))/;
 const maths = (t) => { const el = h('span', { class: 'display' }); try { globalThis.katex.render(t, el, { throwOnError: false, displayMode: true }); } catch { el.textContent = t; } return el; };
@@ -16,8 +17,9 @@ const inline = (t) => t.split(INLINE).flatMap((x, i, all) => {
 export function rich(text) {
   // The other way of marking maths, which some models can't leave alone.
   const t = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, x) => `$$${x}$$`).replace(/\\\(([\s\S]+?)\\\)/g, (_, x) => `$${x.trim()}$`), out = [];
-  t.split(/(?:^|\n)```[^\n]*\n([\s\S]*?)(?:\n```(?=\n|$)|$)/).forEach((part, i) => {
-    if (i % 2) { out.push(h('pre', null, part)); return; }
+  // Code may stand inside a step, and is then indented with it.
+  t.split(/(?:^|\n)([^\S\n]*)```([^\n]*)\n([\s\S]*?)(?:\n[^\S\n]*```(?=\s|$)|$)/).forEach((part, i, all) => {
+    if (i % 4 === 3) { const by = all[i - 2].length; out.push(h('pre', null, h('code', null, coloured(by ? part.split('\n').map((l) => l.slice(Math.min(by, l.search(/\S|$/)))).join('\n') : part, all[i - 1])))); return; } if (i % 4) return;
     let list = null; const lines = part.replace(/\$\$[\s\S]+?\$\$/g, (m) => m.replace(/\s*\n\s*/g, ' ')).split('\n'); let para = [];
     const end = () => { if (para.length) out.push(h('p', null, inline(para.join(' ')))); para = []; };
     for (const raw of lines) {

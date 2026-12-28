@@ -12,3 +12,5 @@ html,body{height:auto;overflow:hidden}body{display:block;padding:0}
 .hands{grid-column:1/-1;grid-row:3;padding-left:var(--side)}
 .big .stagebox{max-width:calc((100vh - 165px)*4/3)}.big .talk{max-width:calc((100vh - 165px)*4/3);--side:clamp(0px,16px - (100vw - (100vh - 165px)*4/3)/2,16px)}.big .say{font-size:21px}
 .time{display:contents}.pace{grid-row:2;grid-column:5;height:44px}
+/* A still picture: its words, and what can be done with it beside them */
+.one .time,.one .play button:nth-child(-n+3){display:none}.one .say{grid-area:1/1/2/6;padding-top:9px}.one .play :is(.level,.mark-up,.grow){grid-row:1;align-self:start}.one .hands{grid-row:2}.one .talk{padding-top:2px}

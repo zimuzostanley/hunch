@@ -24,8 +24,7 @@ export function faults(L, katex) {
   const tex = (s, where) => { try { katex.renderToString(s, { throwOnError: true, strict: false }); } catch (e) { say(`${where}: bad LaTeX "${short(s)}" (${String(e.message).slice(0, 80)})`); } };
   const n = L.beats.length;
   if (!L.title || L.title.length > 60) say('the title is missing or over 60 characters');
-  if (n < 2 || n > 7) say(`there are ${n} steps; 3 to 5 are wanted`);
-  if (!L.controls?.length && !L.drag?.length && !L.orbit) say('there is nothing to touch: add a slider or something to drag');
+  if (n < 1 || n > 7) say(`there are ${n} steps; one is wanted for a still picture, 3 to 5 for a moving one`);
   L.beats.forEach((b, i) => { const s = b?.say; if (typeof s !== 'string') return say(`step ${i} has no words`, true); if (s.length > 210) say(`step ${i} says ${s.length} characters; at most 170`); const p = s.split('$'); if (p.length % 2 === 0) say(`step ${i} has an odd number of dollar signs`); p.forEach((x, j) => j % 2 && tex(x, `step ${i}`)); });
   let calls = [], words = [], shapes = [], path = [], ink = null, shots = 0; const t0 = performance.now();
   const seen = (x, y) => { if (!ink) return; ink[0] = Math.min(ink[0], x); ink[1] = Math.max(ink[1], x); ink[2] = Math.min(ink[2], y); ink[3] = Math.max(ink[3], y); };
@@ -53,7 +52,7 @@ export function faults(L, katex) {
     return calls.join('|');
   };
   let was = shot(0, 0, base(), 'the start');
-  L.beats.forEach((_, i) => { const all = new Set([was]); for (const t of [0.25, 0.5, 0.75, 1]) { was = shot(i, t, base(), `the end of step ${i}`, t === 1); all.add(was); } if (all.size < 3 && !(i === n - 1 && (L.controls?.length || L.drag?.length || L.orbit))) say(`nothing moves in step ${i}`); });
+  L.beats.forEach((_, i) => { const all = new Set([was]); for (const t of [0.25, 0.5, 0.75, 1]) { was = shot(i, t, base(), `the end of step ${i}`, t === 1); all.add(was); } if (n > 1 && all.size < 3 && !(i === n - 1 && (L.controls?.length || L.drag?.length || L.orbit))) say(`nothing moves in step ${i}`); });
   ink = [W, 0, H, 0]; const end = n - 1, still = shot(end, 1, base(), 'the end'); if (ink[1] - ink[0] < 0.5 * W && ink[3] - ink[2] < 0.5 * H) say('the drawing is small: make it fill the stage'); ink = null;
   for (const k of L.controls ?? []) { const all = new Set(); if (k.label?.split('$').length % 2 === 0) say(`the label of slider ${k.id} has an odd number of dollar signs`); for (const f of [0, 0.25, 0.5, 0.75, 1]) { const s = k.step ?? 0.01, x = Math.min(k.max, k.min + Math.round(((k.max - k.min) * f) / s) * s); all.add(shot(end, 1, { ...base(), [k.id]: x }, `the end, with ${k.id} at ${Number(x.toFixed(3))}`, true)); } if (all.size < 2) say(`slider ${k.id} changes nothing`); }
   const [l, r, b, t] = L.view ?? [0, W, H, 0];

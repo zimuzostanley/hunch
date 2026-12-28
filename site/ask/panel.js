@@ -3,7 +3,7 @@
 import { onPace, pace, setPace } from '../pace.js';
 import { edged, h, tex } from '../dom.js';
 import { icon } from '../icons.js';
-import { SYSTEM, mend, parts, told } from './brief.js';
+import { SYSTEM, mend, parts, pictureIn, told } from './brief.js';
 import { COMPANIES, choose, connect, forget, has, inUse, modelOf, modelsOf, ownerOf, talk, troubleFor, use } from './models.js';
 import { GRID, bounds, draw, isInk, load, pictures, span } from './ink.js';
 import { pad } from './pad.js';
@@ -20,14 +20,18 @@ const OFFERS = {
   lesson: [['Explain this step', 'Explain this step of the lesson.'], ['Why is that?', 'Why is what this step says true?'], ['Draw it another way', 'Draw me a different picture of this step.']],
   after: [['Simpler', 'Explain it more simply.'], ['Deeper', 'Go deeper.'], ['Draw it', DRAW]],
 };
+const isPicture = (x) => !!x.code, picturesOf = (t) => (t.said ?? []).filter(isPicture);
+const titleOf = (code) => (/\btitle:\s*(['"`])((?:\\.|(?!\1).)*)\1/.exec(code)?.[2] ?? 'Picture').replace(/\\(.)/g, '$1').slice(0, 80);
 const wide = matchMedia('(min-width:1100px)'), short = matchMedia('(max-height:519px)'), dark = matchMedia('(prefers-color-scheme:dark)'), touch = () => matchMedia('(pointer:coarse)').matches;
 const tool = (name, label, onclick) => h('button', { type: 'button', class: 'tool', title: label, 'aria-label': label, onclick }, icon(name));
 const modelName = () => { const c = inUse(); return c ? modelsOf(c).find((m) => m.id === modelOf(c))?.name ?? COMPANIES[c].name : ''; };
 
 // ---------- Checking a picture, out of sight, before anyone sees it
 let judge = null;
-/** What is wrong with a picture's code: a list of { text, grave }. */
-function faultsIn(code) {
+/** What is wrong with a picture's code: a list of { text, grave }. One at a time. */
+let before = Promise.resolve();
+const faultsIn = (code) => { const now = before.then(() => judged(code)); before = now.catch(() => {}); return now; };
+function judged(code) {
   return new Promise((ok, no) => {
     const go = () => judge.contentWindow.postMessage({ check: code }, '*');
     const hear = ({ source, data }) => { if (source !== judge.contentWindow) return; if (data.ready) { judge.up = true; go(); } else if (data.faults || data.failed) { removeEventListener('message', hear); clearTimeout(late); if (data.faults) ok(data.faults); else no(new Error(data.failed)); } };
@@ -46,7 +50,7 @@ export function asker({ page, room, bar }) {
   // aside: gone from a chat to another face by its menu, so Back leads to that chat first.
   let away = false, about = null, chat = null, open = false, face = 'chat', home = 'chat', pushed = false, seeing = 'pictures', keyTab = null;
   try { open = localStorage.getItem(KEPT_OPEN) === 'yes'; } catch { /* private window */ }
-  const fresh = new WeakSet(), drawn = new WeakMap(), buttons = new Set();
+  const fresh = new WeakSet(), drawn = new WeakMap(), cards = new WeakMap(), buttons = new Set();
 
   // ---------- The frame: a header, the conversation, and the line to write on. The question is the first thing in the conversation, and scrolls away with it.
   const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), back = tool('prev', 'Back', () => step()), shut = tool('close', 'Close', () => close()), more = tool('more', 'More', () => menuUp(menu.hidden));
@@ -87,10 +91,12 @@ export function asker({ page, room, bar }) {
 
   // pin: what stays at the top of the conversation while things around it find their size, until the learner scrolls.
   let pin = null, held = null, heldAt = ''; for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) thread.addEventListener(e, () => { pin = null; }, { passive: true });
+  /** The picture an answer comes down to: its only one, at its end, after a few words. */
+  const filmOf = (block) => { if (block.classList.contains('painted')) return block; const all = block.querySelectorAll('.painted'), a = all[0]?.parentElement; return all.length === 1 && a.lastElementChild === all[0] && all[0].offsetTop - a.offsetTop < thread.clientHeight * 0.4 ? all[0] : null; };
   function settle() {
     if (!thread.clientHeight) return; fit(); stages();
-    // Where a question and its picture don't fit together, the picture is what stays in view, with its controls.
-    const room = thread.clientHeight, turn = pin?.isConnected ? pin.closest('.turn') : null, film = turn && pin.querySelector('.painted'), beyond = film && film.offsetTop + film.offsetHeight - pin.offsetTop + 20 > room, top = beyond ? film : pin;
+    // Where a question and its picture don't fit together, the picture is what stays in view, with its controls. An answer to be read is read from its top.
+    const room = thread.clientHeight, turn = pin?.isConnected ? pin.closest('.turn') : null, film = turn && filmOf(pin), beyond = film && film.offsetTop + film.offsetHeight - pin.offsetTop + 20 > room, top = beyond ? film : pin;
     // The last answer has room enough below it for its top to come all the way up. Set once: setting it lower for a moment would move the scroll.
     if (turn || !thread.style.getPropertyValue('--tall')) thread.style.setProperty('--tall', `${beyond ? film.offsetTop - turn.offsetTop + room - 36 : room - 44}px`); if (!turn) return;
     const y = Math.max(0, top.offsetTop - (top === film || top.classList.contains('painted') ? 12 : 20)), at = `${y} ${thread.clientHeight}`; if (top === held && at === heldAt) return;
@@ -181,14 +187,16 @@ export function asker({ page, room, bar }) {
   /** What stands around the conversation, as it should be now. */
   function foremost() {
     const lesson = chat.id.startsWith('lesson '), mine = about?.id === chat.id, begun = chat.turns.length > 0, idle = !chat.run && !chat.trouble, undone = !!(mine && about.undone?.());
-    input.placeholder = chat.turns.some((t) => t.picture) ? 'Ask, or change the picture' : lesson ? 'Ask about this lesson' : 'Ask about this question'; input.setAttribute('aria-label', input.placeholder);
+    input.placeholder = chat.turns.some((t) => picturesOf(t).length) ? 'Ask, or change the picture' : lesson ? 'Ask about this lesson' : 'Ask about this question'; input.setAttribute('aria-label', input.placeholder);
     counts.hidden = !undone; offers.classList.toggle('opening', !begun); const list = OFFERS[begun ? 'after' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
     offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label))); ready();
   }
   function turn(t) {
     let x = drawn.get(t); if (x) return x;
-    x = t.ink ? h('div', { class: 'you by-hand' }, written(t.ink), t.text ? h('p', null, t.text) : null) : t.who === 'you' ? h('p', { class: 'you' }, t.text) : h('div', { class: 'answer' }, rich(t.text), t.picture ? card(t) : null); drawn.set(t, x); return x;
+    x = t.ink ? h('div', { class: 'you by-hand' }, written(t.ink), t.text ? h('p', null, t.text) : null) : t.who === 'you' ? h('p', { class: 'you' }, t.text) : h('div', { class: 'answer' }, t.said.map(part)); drawn.set(t, x); return x;
   }
+
+  const part = (x) => (typeof x === 'string' ? h('div', { class: 'words' }, rich(x)) : x.code ? card(x) : h('p', { class: 'trouble' }, 'A picture here didn’t pass its check.'));
 
   /** A page written by hand, in the conversation. Tapped, it is there again to go on with, and the one that was sent stays as it was. */
   function written(ink) {
@@ -197,16 +205,20 @@ export function asker({ page, room, bar }) {
     paint(); load(ink).then(paint); dark.addEventListener('change', () => requestAnimationFrame(paint)); return h('button', { type: 'button', title: 'Go on writing', 'aria-label': 'Your page, written by hand. Go on writing.', onclick: () => write(ink) }, c);
   }
   /** A picture in the conversation. It keeps its place from the start, so nothing moves when it comes in. */
-  function card(t) {
-    const p = t.picture, frame = h('iframe', { title: p.title, class: 'player', src: 'ask/box.html' }); frame.setAttribute('sandbox', 'allow-scripts');
+  function card(p) {
+    const frame = h('iframe', { title: p.title, class: 'player', src: 'ask/box.html' }); frame.setAttribute('sandbox', 'allow-scripts');
     const shrink = tool('close', 'Close', () => enlarge(false)), note = h('p', { class: 'note', hidden: !p.rough }, p.rough ? 'Parts may be hard to read.' : ''), box = h('figure', { class: 'painted' }, h('figcaption', null, h('b', null, tex(p.title)), shrink), frame, note);
-    if (p.tail) frame.style.setProperty('--tail', `${p.tail}px`);
+    cards.set(p, box); if (p.tail) frame.style.setProperty('--tail', `${p.tail}px`);
     function enlarge(on) { box.classList.toggle('big', on); frame.contentWindow?.postMessage({ big: on }, '*'); if (on) shrink.focus({ preventScroll: true }); else settle(); }
     box.addEventListener('shrink', () => enlarge(false));
     films.set(frame, (data) => {
-      if (data.ready) { frame.contentWindow.postMessage({ pace: pace(), show: p.code, rest: !fresh.has(t), inset: thread.classList.contains('inset'), larger }, '*'); fresh.delete(t); }
+      if (data.ready) {
+        const first = fresh.delete(p); frame.contentWindow.postMessage({ pace: pace(), show: p.code, rest: !first, wait: first, inset: thread.classList.contains('inset'), larger }, '*');
+        // A new one plays when it comes into view, so that none plays unseen further down.
+        if (first) { const eye = new IntersectionObserver((seen) => { if (!seen.some((x) => x.isIntersecting)) return; eye.disconnect(); frame.contentWindow?.postMessage({ play: true }, '*'); }, { root: thread, threshold: 0.6 }); eye.observe(frame); }
+      }
       if (data.height && !box.classList.contains('big')) { p.tail = Math.round(data.height - data.width * 0.75); frame.style.setProperty('--tail', `${p.tail}px`); settle(); }
-      if (data.still && data.still !== p.still && typeof data.still === 'string' && data.still.startsWith('data:image/')) { p.still = data.still; const c = store.all().find((x) => x.turns.includes(t)); if (c) store.keep(c, c.t); }
+      if (data.still && data.still !== p.still && typeof data.still === 'string' && data.still.startsWith('data:image/')) { p.still = data.still; const c = store.all().find((x) => x.turns.some((t) => t.said?.includes(p))); if (c) store.keep(c, c.t); }
       if (data.escape) step(); if (data.broken) { note.hidden = false; note.textContent = 'This picture stopped working. Ask for it again.'; } if (data.grow) enlarge(true); if (data.write) bring(data.write, p.title); if (data.pace) setPace(data.pace);
     });
     return box;
@@ -232,35 +244,49 @@ export function asker({ page, room, bar }) {
   }
 
   async function answer(c) {
-    const words = h('div', { class: 'words' }), stage = h('b'), since = h('span', { 'aria-hidden': 'true' }), slot = h('div', { class: 'making', hidden: true }), state = h('p', { class: 'state', role: 'status' }, stage, since), stop = new AbortController(), t0 = Date.now();
-    const run = { stop, el: h('div', { class: 'answer' }, words, slot, state) }; c.run = run; c.trouble = null; if (c === chat) fill();
-    const at = (x) => { if (stage.textContent !== x) stage.textContent = x; }; at('Thinking');
-    const tick = setInterval(() => { const n = Math.round((Date.now() - t0) / 1000); since.textContent = n >= 5 ? `${n} s` : ''; }, 1000);
-    let shown = null; const show = (all) => { const p = parts(all); if (p.words !== shown) { shown = p.words; words.replaceChildren(...rich(p.words)); } if (p.code !== null) { if (slot.hidden) { slot.hidden = false; slot.append(state); } at('Drawing'); } else at(p.words ? '' : 'Thinking'); if (c === chat) settle(); };
-    // Words come many times a second: one drawing for each frame is enough.
-    let due = 0, latest = ''; const onText = (all) => { latest = all; due ||= requestAnimationFrame(() => { due = 0; show(latest); }); };
-    let made = null, trouble = null;
-    try {
-      await Promise.all(c.turns.map((t) => t.ink && load(t.ink))); const messages = told(c.turns, c.screen, pictures); let said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }), p = parts(said); cancelAnimationFrame(due); due = 0; show(said); made = { who: 'ai', text: p.words };
-      if (p.code !== null) {
-        let faults = [], code = p.code;
-        for (let k = 1; ; k++) {
-          at('Checking'); faults = await faultsIn(code); stop.signal.throwIfAborted(); if (!faults.length || k === TRIES) break;
-          at('Correcting'); messages.push({ role: 'assistant', text: said }, { role: 'user', text: mend(faults) });
-          said = await talk({ system: SYSTEM, messages, signal: stop.signal }); code = parts(said).code ?? code;
-        }
-        if (faults.some((f) => f.grave)) { console.warn('The picture did not pass:', faults); trouble = 'The picture didn’t pass its check.'; } else { made.picture = { title: (/\btitle:\s*(['"`])((?:\\.|(?!\1).)*)\1/.exec(code)?.[2] ?? 'Picture').replace(/\\(.)/g, '$1').slice(0, 80), code, ...(faults.length ? { rough: true } : {}) }; fresh.add(made); }
+    const status = () => { const name = h('b'), since = h('span', { 'aria-hidden': 'true' }); return { el: h('p', { class: 'state', role: 'status' }, name, since), since, say: (x) => { if (name.textContent !== x) name.textContent = x; } }; };
+    const state = status(), stop = new AbortController(), t0 = Date.now(), run = { stop, el: h('div', { class: 'answer' }, state.el) }; c.run = run; c.trouble = null; if (c === chat) fill();
+    // What there is of the answer so far, part by part: { el, text } for words, { el, code, state, job, now } for a picture, now being what it has become.
+    let all = [], said = '', trouble = null; const messages = [], fixed = (x) => { x.state.el.remove(); x.el.replaceWith(x.now.el); x.el = x.now.el; };
+    let whole; const finished = new Promise((ok) => { whole = ok; });
+    const tick = setInterval(() => { const n = Math.round((Date.now() - t0) / 1000), t = n >= 5 ? `${n} s` : ''; for (const x of [state, ...all.map((x) => x.state)]) if (x) x.since.textContent = t; }, 1000); state.say('Thinking');
+    /** Looks at a picture as soon as all of it is there, and has it mended if it needs that. What it becomes takes its place at once. */
+    async function inspect(x) {
+      let code = x.code, faults = [], talkedOver = null;
+      for (let k = 1; ; k++) {
+        x.state.say('Checking'); faults = await faultsIn(code); stop.signal.throwIfAborted(); if (!faults.length || k === TRIES) break;
+        x.state.say('Correcting'); await finished; stop.signal.throwIfAborted(); if (!said) throw new Error('The answer never ended'); const films = all.filter((y) => y.state), which = films.length > 1 ? ` (number ${films.indexOf(x) + 1} of ${films.length}, “${titleOf(x.code)}”)` : '';
+        talkedOver ??= [...messages, { role: 'assistant', text: said }]; talkedOver.push({ role: 'user', text: mend(faults, which) });
+        const again = await talk({ system: SYSTEM, messages: talkedOver, signal: stop.signal }); talkedOver.push({ role: 'assistant', text: again }); code = pictureIn(again) ?? code;
       }
-    } catch (e) { if (!stop.signal.aborted) { const t = troubleFor(e, inUse() ?? 'claude'); trouble = t.message; if (t.key) run.key = true; } else trouble = 'Stopped.'; }
+      const lost = faults.some((f) => f.grave), title = titleOf(code); if (lost) console.warn('The picture did not pass:', faults);
+      const as = lost ? { title, lost } : { title, code, ...(faults.length ? { rough: true } : {}) }; if (!lost) fresh.add(as); x.now = { as, el: part(as) }; fixed(x); if (c === chat) settle();
+    }
+    const show = (answer, ended = false) => {
+      parts(answer).forEach((p, i) => {
+        const words = typeof p === 'string'; let x = all[i];
+        if (x && words === !!x.state) { for (const y of all.splice(i)) y.el.remove(); x = null; }
+        if (!x) { const s = words ? null : status(); x = all[i] = { state: s, el: words ? h('div', { class: 'words' }) : h('div', { class: 'making' }, s.el) }; state.el.before(x.el); s?.say('Drawing'); }
+        if (words) { if (x.text !== p) { x.text = p; x.el.replaceChildren(...rich(p)); } } else if ((p.done || ended) && !x.job) { x.code = p.code; x.job = inspect(x); x.job.catch(() => {}); }
+      });
+      state.say(all.length ? '' : 'Thinking'); if (c === chat) settle();
+    };
+    // Words come many times a second: one drawing for each frame is enough.
+    let due = 0, latest = ''; const onText = (x) => { latest = x; due ||= requestAnimationFrame(() => { due = 0; show(latest); }); };
+    try {
+      await Promise.all(c.turns.map((t) => t.ink && load(t.ink))); messages.push(...told(c.turns, c.screen, pictures));
+      said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }); cancelAnimationFrame(due); due = 0; show(said, true); whole(); await Promise.all(all.map((x) => x.job));
+      const films = all.filter((x) => x.state); if (films.length && films.every((x) => x.now.as.lost)) trouble = films.length > 1 ? 'The pictures didn’t pass their check.' : 'The picture didn’t pass its check.';
+    } catch (e) { stop.signal.aborted ? trouble = 'Stopped.' : { message: trouble, key: run.key } = troubleFor(e, inUse() ?? 'claude'); } finally { whole(); }
     clearInterval(tick); cancelAnimationFrame(due); c.run = null;
     if (trouble) {
-      state.remove(); slot.remove();
+      state.el.remove(); for (const x of all) if (x.state && !x.now?.as.code) x.el.remove();
       run.el.append(h('p', { class: 'trouble', role: 'alert' }, trouble), h('p', { class: 'again' }, run.key ? h('button', { type: 'button', onclick: () => turnTo('key') }, 'AI key') : null, h('button', { type: 'button', onclick: () => { if (!c.run) answer(c); } }, 'Try again'))); c.trouble = run.el;
-    } else { c.turns.push(made); store.keep(c); }
-    if (c === chat) {
-      // The finished answer takes the place of the one being written.
-      if (!trouble) { const x = turn(made); if (run.el.isConnected) run.el.replaceWith(x); } settle(); foremost();
+    } else {
+      // What was written stays where it is, as the finished answer.
+      state.el.remove(); const made = { who: 'ai', said: all.map((x) => x.text ?? x.now.as) }; drawn.set(made, run.el); c.turns.push(made); store.keep(c);
     }
+    if (c === chat) { settle(); foremost(); }
     if (c === chat && (el.hidden || face !== 'chat')) { c.unseen = true; dots(); }
   }
 
@@ -269,17 +295,17 @@ export function asker({ page, room, bar }) {
   function removed(row, words, undo, after) { const gone = h('li', { class: 'gone' }, h('span', { role: 'status' }, words), h('button', { type: 'button', onclick: () => { clearTimeout(late); gone.replaceWith(row); undo(); row.querySelector('button').focus(); } }, 'Undo')), late = setTimeout(() => { if (gone.contains(document.activeElement)) name.focus({ preventScroll: true }); const list = gone.parentNode; gone.remove(); after(list); }, 6000); row.replaceWith(gone); gone.lastChild.focus(); return gone; }
   const emptied = (list) => { if (list?.isConnected && !list.children.length) savedPage(); };
   function savedPage() {
-    const row = (c, t) => {
-      const p = t?.picture, first = c.turns.find((x) => x.who === 'you')?.text || 'Written by hand', li = h('li', null, h('button', { type: 'button', class: 'row', onclick: () => reopen(c, t) }, p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null, h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, p ? tex(c.title) : first))), tool('close', p ? 'Remove this picture' : 'Remove this chat', () => {
-        if (c.run) return; if (p) { delete t.picture; drawn.delete(t); store.keep(c, c.t); removed(li, 'Picture removed', () => { t.picture = p; drawn.delete(t); store.keep(c, c.t); }, emptied); }
+    const row = (c, t, p) => {
+      const first = c.turns.find((x) => x.who === 'you')?.text || 'Written by hand', li = h('li', null, h('button', { type: 'button', class: 'row', onclick: () => reopen(c, p) }, p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null, h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, p ? tex(c.title) : first))), tool('close', p ? 'Remove this picture' : 'Remove this chat', () => {
+        if (c.run) return; if (p) { const i = t.said.indexOf(p); t.said.splice(i, 1); drawn.delete(t); store.keep(c, c.t); removed(li, 'Picture removed', () => { t.said.splice(i, 0, p); drawn.delete(t); store.keep(c, c.t); }, emptied); }
         else { const turns = c.turns.splice(0), trouble = c.trouble; c.trouble = null; store.drop(c.id); removed(li, 'Chat removed', () => { c.turns.push(...turns); c.trouble = trouble; store.keep(c, c.t); }, emptied); }
       })); return li;
     };
-    const list = seeing === 'pictures' ? store.all().flatMap((c) => c.turns.filter((t) => t.picture).reverse().map((t) => row(c, t))) : store.all().filter((c) => c.turns.length).map((c) => row(c));
+    const list = seeing === 'pictures' ? store.all().flatMap((c) => c.turns.flatMap((t) => picturesOf(t).map((p) => row(c, t, p))).reverse()) : store.all().filter((c) => c.turns.length).map((c) => row(c));
     other.replaceChildren(h('div', { class: 'spans', role: 'group', 'aria-label': 'What to show' }, [['pictures', 'Pictures'], ['chats', 'Chats']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(seeing === id), onclick: () => { seeing = id; savedPage(); } }, label))),
       list.length ? h('ul', { class: 'saved' }, list) : h('p', { class: 'nothing' }, seeing === 'pictures' ? 'Pictures an AI draws for you are kept here.' : 'What you ask is kept here.'));
   }
-  function reopen(c, t) { take(c); pose(); turnTo('chat', false); if (t) { pin = drawn.get(t).querySelector('.painted'); settle(); } }
+  function reopen(c, p) { take(c); pose(); turnTo('chat', false); if (p) { pin = cards.get(p); settle(); } }
 
   // ---------- The key: what this is and where the key goes, or the keys there are
   let lost = null;

@@ -5,7 +5,7 @@ const rules = fs.readFileSync(`${site}/_headers`, 'utf8').split(/\n(?=\/)/).map(
 const server = http.createServer((q, r) => { const path = new URL(q.url, 'http://x').pathname, f = site + (path === '/' ? '/index.html' : path); for (const [p, l] of rules) if (p === path || p === '/*') for (const [k, v] of l) r.setHeader(k, v); try { const b = fs.readFileSync(f); r.setHeader('content-type', TYPES[f.split('.').pop()] ?? 'application/octet-stream'); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0);
 const home = process.env.URL_LIVE ?? `http://localhost:${server.address().port}/`, browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const sse = (l) => l.map((e) => `${e.type ? `event: ${e.type}\n` : ''}data: ${typeof e === 'string' ? e : JSON.stringify(e)}\n\n`).join(''), WORDS = 'You circled the middle of it.';
-const { SYSTEM, parts } = await import('../site/ask/brief.js'), PICTURE = parts(SYSTEM).code; let draw = false;
+const { SYSTEM, pictureIn } = await import('../site/ask/brief.js'), PICTURE = pictureIn(SYSTEM); let draw = false;
 async function play(page, asked) {
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   await page.route(/api\.anthropic\.com|api\.openai\.com|generativelanguage/, async (r) => {

@@ -2,7 +2,7 @@
 // node tools/trial.mjs <out dir> film   Puts those pictures in site/lessons/zztrial.js, for shoot.mjs to photograph. Not for publishing.
 import { createRequire } from 'node:module'; import { execFile } from 'node:child_process'; import fs from 'node:fs';
 const katex = createRequire(import.meta.url)('katex'); globalThis.document ??= { compatMode: 'CSS1Compat' };
-const { SYSTEM, mend, parts, told } = await import('../site/ask/brief.js'), { look } = await import('../site/ask/check.js'), core = await import('../site/core.js'), { lessons, load, loadLessons } = await import('../site/books/index.js'), { lessonNow, problemNow } = await import('../site/share.js'), { typeset } = await import('../site/mathify.js');
+const { SYSTEM, mend, parts, pictureIn, told } = await import('../site/ask/brief.js'), { look } = await import('../site/ask/check.js'), core = await import('../site/core.js'), { lessons, load, loadLessons } = await import('../site/books/index.js'), { lessonNow, problemNow } = await import('../site/share.js'), { typeset } = await import('../site/mathify.js');
 const [out, model = 'claude-sonnet-5-6', from = 0, to = 99] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 if (model === 'film') {
   const films = fs.readdirSync(out).filter((f) => /^\d[\d.]*\.js$/.test(f)), body = films.map((f) => `'${f.slice(0, -3)}': (() => {\n${fs.readFileSync(`${out}/${f}`, 'utf8')}\n})(),`).join('\n');
@@ -14,6 +14,7 @@ const pick = (sub, word) => Object.values(core.skills).filter((k) => k.subject =
 const lesson = (word) => Object.entries(lessons).find(([, L]) => new RegExp(word, 'i').test(L.title));
 // [what it's about, whether it has been answered, what is said, one message after another]
 const ASKS = [
+  [['complex-analysis', 'maximum'], true, 'This is super confusing. Show clearer working, and also diagrams.'],
   [['complex-analysis', 'maximum'], false, 'Give me the worked example.', 'The example is super confusing. Show clearer working, and also diagrams.'],
   [['complex-analysis', 'maximum'], false, 'Work this one out for me, all the steps.'],
   [['number-theory', ''], true, 'Explain the solution, one step at a time.'],
@@ -51,15 +52,16 @@ await Promise.all(ASKS.map(async ([what, done, ...says], i) => {
   const [name, screen] = about(what, done), turns = [], log = []; if (i < from || i >= to) return;
   for (const text of says) {
     turns.push({ who: 'you', text }); const messages = told(turns, screen), found = [];
-    let a = await ai(messages), secs = a.duration_ms / 1000, cost = a.total_cost_usd, tries = 0, faults = []; const { words, code: first } = parts(a.result); let code = first;
-    if (code !== null) for (tries = 1; ; tries++) {
-      faults = look(code, katex); found.push(faults.map((f) => f.text)); if (!faults.length || tries === 3) break;
-      messages.push({ role: 'assistant', text: a.result }, { role: 'user', text: mend(faults) }); a = await ai(messages); secs += a.duration_ms / 1000; cost += a.total_cost_usd; code = parts(a.result).code ?? code;
+    let a = await ai(messages), secs = a.duration_ms / 1000, cost = a.total_cost_usd; const list = parts(a.result), said = [], notes = [];
+    for (const p of list) {
+      if (typeof p === 'string') { said.push(p); continue; }
+      let code = p.code, faults = [], tries = 1; const over = [...messages, { role: 'assistant', text: a.result }];
+      for (; ; tries++) { faults = look(code, katex); if (faults.length) notes.push(faults.map((f) => f.text)); if (!faults.length || tries === 3) break; over.push({ role: 'user', text: mend(faults, ` (“${/title: '([^']*)/.exec(code)?.[1]}”)`) }); const b = await ai(over); over.push({ role: 'assistant', text: b.result }); secs += b.duration_ms / 1000; cost += b.total_cost_usd; code = pictureIn(b.result) ?? code; }
+      const name = `${i}.${turns.length}${said.length}`; fs.writeFileSync(`${out}/${name}.js`, code); said.push({ title: `${name}, ${/beats: \[([\s\S]*?)\n  \]/.exec(code)?.[1].split('say:').length - 1} step(s), ${tries} tries${faults.length ? ' STILL WRONG' : ''}`, code });
     }
-    if (code !== null) fs.writeFileSync(`${out}/${i}${turns.length > 2 ? '.1' : ''}.js`, code);
-    turns.push({ who: 'ai', text: words, ...(code !== null ? { picture: { title: 'x', code } } : {}) });
-    log.push(`THEM: ${text}\nAI (${Math.round(secs)} s, $${cost.toFixed(3)}${tries ? `, picture in ${tries}${faults.length ? ' STILL WRONG' : ''}` : ''}): ${words}`); if (tries > 1) log.push(`  found: ${JSON.stringify(found)}`);
-    console.log(i, name, `${Math.round(secs)} s $${cost.toFixed(3)}`, tries ? `picture, ${tries} tries ${faults.length ? `STILL WRONG ${JSON.stringify(faults)}` : ''}` : 'words');
+    turns.push({ who: 'ai', said }); log.push(`THEM: ${text}\nAI (${Math.round(secs)} s, $${cost.toFixed(3)}): ${said.map((x) => x.code ? `[[ PICTURE ${x.title} ]]` : x).join('\n\n')}`); if (notes.length) log.push(`  found: ${JSON.stringify(notes)}`);
+    fs.writeFileSync(`${out}/${i}.${turns.length}.json`, JSON.stringify(said));
+    console.log(i, name, `${Math.round(secs)} s $${cost.toFixed(3)}`, said.map((x) => (x.code ? x.title : 'words')).join(' | '));
   }
   fs.writeFileSync(`${out}/${i}.txt`, `# ${i} ${name}\n${screen}\n\n${log.join('\n\n')}\n`);
 }));
