@@ -64,8 +64,8 @@
 /* The key, and what was saved */
 .tutor .spans{margin:-10px 0 -10px;position:static;gap:24px;justify-content:flex-start}
 .tutor .why{display:grid;gap:8px;font-size:17px;line-height:1.45}.tutor .why p+p{font-size:16px;color:var(--soft)}.tutor .why b{font-weight:700}
-.tutor .keyform{display:grid;gap:14px}.tutor .keyform input{width:100%;box-sizing:border-box;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font-size:17px;background:none;outline:0}.tutor .keyform input::placeholder{color:var(--soft);opacity:1}.tutor .keyform input:focus{border-color:var(--ink)}.tutor .keyform .busy,.tutor .keyform.busy .go{opacity:.75}
-.tutor .keyform .bad{color:var(--bad);font-size:16px}.tutor .keyform .bad:empty{display:none}.tutor .whose{display:flex;gap:8px}.tutor .whose button{flex:1;height:44px;background:none;border:1px solid var(--line);border-radius:3px;font-weight:600}
+.tutor :is(.keyform,.pair-form){display:grid;gap:14px}.tutor :is(.keyform,.pair-form) input{width:100%;box-sizing:border-box;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font-size:17px;background:none;outline:0}.tutor :is(.keyform,.pair-form) input::placeholder{color:var(--soft);opacity:1}.tutor :is(.keyform,.pair-form) input:focus{border-color:var(--ink)}.tutor :is(.keyform,.pair-form) .busy,.tutor :is(.keyform,.pair-form).busy .go{opacity:.75}
+.tutor :is(.keyform,.pair-form) .bad{color:var(--bad);font-size:16px}.tutor :is(.keyform,.pair-form) .bad:empty{display:none}.tutor .whose{display:flex;gap:8px}.tutor .whose button{flex:1;height:44px;background:none;border:1px solid var(--line);border-radius:3px;font-weight:600}
 .tutor .get{color:var(--soft);font-size:15px;line-height:32px}.tutor .get a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px;padding:8px 0}
 .tutor .saved{list-style:none;margin:0;padding:0;max-width:none}.tutor .saved li{display:flex;align-items:center;gap:4px;min-height:72px;padding:0;border-bottom:1px solid var(--line)}.tutor .saved .row{flex:1;min-width:0;align-self:stretch;display:flex;gap:14px;align-items:center;background:none;padding:6px 0;text-align:left}
 .tutor .saved img,.tutor .saved .row>i{flex:none;width:80px;height:60px;object-fit:cover;background:var(--board)}.tutor .saved .row span{display:block;min-width:0}.tutor .saved :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tutor .saved b{font-size:16px;font-weight:600;line-height:24px}.tutor .saved small{font-size:14px;line-height:20px;color:var(--soft)}.tutor .saved .tex{display:inline;overflow:visible}.tutor .saved .tool{margin-right:-17px}.tutor .nothing{color:var(--soft)}
@@ -77,3 +77,14 @@
 @media(hover:hover){.tutor .tool:hover{color:var(--ink)}.tutor .menu button:hover{background:var(--key)}.tutor .offers button:not(:disabled):hover{border-color:var(--soft)}.tutor .whose button:hover{border-color:var(--ink)}}
 .tutor :is(button,select,a):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){.tutor,.tutor .pad{transition:none}.tutor :is(.state b,.making::after){animation:none}}
+
+/* AI setup */
+.tutor .about-keys,.tutor .programs p{font-size:16px;line-height:1.45;color:var(--soft)}
+.tutor .programs>p{margin:5px 0 14px}.tutor .programs .bad{color:var(--bad);margin-top:12px}.tutor .programs .bad:empty{display:none}
+.tutor .programs .row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;min-height:54px;background:none;border:1px solid var(--line);border-radius:5px;text-align:left}
+.tutor .programs .row+.row{margin-top:8px}.tutor .programs b{font-size:17px;font-weight:700}.tutor .programs .row b{flex:1;font-size:16px;font-weight:600}
+.tutor .programs small{color:var(--soft);font-size:14px}.tutor .programs .icon{width:18px;height:18px}.tutor .programs [aria-pressed=true]{border-color:var(--good)}.tutor .programs [aria-pressed=true] :is(small,.icon){color:var(--good)}
+.tutor .programs :disabled{opacity:.65;cursor:default}.tutor .programs .row:enabled:hover{background:var(--key)}
+.tutor .key-options{border-top:1px solid var(--line)}.tutor .key-options summary{cursor:pointer;padding:14px 0;font-weight:600}.tutor .key-options>div{display:grid;gap:16px}.tutor .key-options code{font-size:.9em}
+.tutor .programs .machine strong{display:block;overflow-wrap:anywhere;color:var(--ink)}.tutor .programs .unpair{min-height:44px;background:none;color:var(--soft);padding:0;text-decoration:underline;text-underline-offset:3px}
+.tutor .pair-form{margin-bottom:8px}.tutor .pair-form a{color:var(--ink);text-underline-offset:3px}.tutor .pair-form code{overflow-wrap:anywhere}

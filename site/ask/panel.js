@@ -6,11 +6,13 @@ import { icon } from '../icons.js';
 import { SYSTEM, mend, parts, pictureIn, told } from './brief.js';
 import { COMPANIES, choose, connect, forget, has, inUse, modelOf, modelsOf, ownerOf, talk, troubleFor, use } from './models.js';
 import { GRID, bounds, draw, isInk, load, pictures, span } from './ink.js';
+import { accept, access, APPS, computer, disconnect, invited, local, offerComputer, paired } from './local.js';
 import { pad } from './pad.js';
 import { rich } from './rich.js';
 import { shot } from './shot.js';
 import * as store from './store.js';
 
+const SETUP = 'AI setup';
 const TRIES = 3, KEPT_OPEN = 'overlearn-ask-open';
 const DRAW = 'Draw me a picture of it.';
 /** What is offered to ask: at first, by what the chat is about, and once there is an answer to go on from. */
@@ -24,7 +26,7 @@ const isPicture = (x) => !!x.code, picturesOf = (t) => (t.said ?? []).filter(isP
 const titleOf = (code) => (/\btitle:\s*(['"`])((?:\\.|(?!\1).)*)\1/.exec(code)?.[2] ?? 'Picture').replace(/\\(.)/g, '$1').slice(0, 80);
 const wide = matchMedia('(min-width:1100px)'), short = matchMedia('(max-height:519px)'), dark = matchMedia('(prefers-color-scheme:dark)'), touch = () => matchMedia('(pointer:coarse)').matches;
 const tool = (name, label, onclick) => h('button', { type: 'button', class: 'tool', title: label, 'aria-label': label, onclick }, icon(name));
-const modelName = () => { const c = inUse(); return c ? modelsOf(c).find((m) => m.id === modelOf(c))?.name ?? COMPANIES[c].name : ''; };
+const modelName = () => { const c = inUse(); return c ? APPS[c] ?? modelsOf(c).find((m) => m.id === modelOf(c))?.name ?? COMPANIES[c].name : ''; };
 
 // ---------- Checking a picture, out of sight, before anyone sees it
 let judge = null;
@@ -54,7 +56,7 @@ export function asker({ page, room, bar }) {
 
   // ---------- The frame: a header, the conversation, and the line to write on. The question is the first thing in the conversation, and scrolls away with it.
   const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), back = tool('prev', 'Back', () => step()), shut = tool('close', 'Close', () => close()), more = tool('more', 'More', () => menuUp(menu.hidden));
-  const model = h('small'), there = h('button', { type: 'button', role: 'menuitem', onclick: () => visit() }, icon('open'), h('span')), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); const all = [...menu.children].filter((x) => !x.hidden), n = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); all[(n + all.length) % all.length].focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, 'AI key', model)), there);
+  const model = h('small'), there = h('button', { type: 'button', role: 'menuitem', onclick: () => visit() }, icon('open'), h('span')), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); const all = [...menu.children].filter((x) => !x.hidden), n = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); all[(n + all.length) % all.length].focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, SETUP, model)), there);
   more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-haspopup', 'menu'); shut.classList.add('wide');
   const asked = h('div', { class: 'asked' });
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
@@ -174,7 +176,7 @@ export function asker({ page, room, bar }) {
 
   function turnTo(to, focus = true) {
     face = to; away = false; const talking = to === 'chat'; menuUp(false); thread.hidden = !talking; foot.hidden = !talking; other.hidden = talking; more.hidden = !talking; el.classList.toggle('talking', talking); el.classList.remove('scrolled');
-    const beside = wide.matches && about?.id === chat?.id; name.replaceChildren(...(to === 'saved' ? ['Saved'] : to === 'key' && (home !== 'chat' || inUse()) ? ['AI key'] : chat && !beside ? [].concat(tex(chat.title)) : ['Ask']));
+    const beside = wide.matches && about?.id === chat?.id; name.replaceChildren(...(to === 'saved' ? ['Saved'] : to === 'key' && (home !== 'chat' || inUse()) ? [SETUP] : chat && !beside ? [].concat(tex(chat.title)) : ['Ask']));
     place(); if (to === 'key') keyPage(); else if (to === 'saved') savedPage(); else { fill(); grow(); if (focus && !touch() && !el.hidden) input.focus({ preventScroll: true }); }
     if (!talking) other.scrollTop = 0;
   }
@@ -244,6 +246,9 @@ export function asker({ page, room, bar }) {
   }
 
   async function answer(c) {
+    // If the learner switches while a picture is being checked, its repairs
+    // still belong to the provider they chose for this answer.
+    const company = inUse();
     const status = () => { const name = h('b'), since = h('span', { 'aria-hidden': 'true' }); return { el: h('p', { class: 'state', role: 'status' }, name, since), since, say: (x) => { if (name.textContent !== x) name.textContent = x; } }; };
     const state = status(), stop = new AbortController(), t0 = Date.now(), run = { stop, el: h('div', { class: 'answer' }, state.el) }; c.run = run; c.trouble = null; if (c === chat) fill();
     // What there is of the answer so far, part by part: { el, text } for words, { el, code, state, job, now } for a picture, now being what it has become.
@@ -257,7 +262,7 @@ export function asker({ page, room, bar }) {
         x.state.say('Checking'); faults = await faultsIn(code); stop.signal.throwIfAborted(); if (!faults.length || k === TRIES) break;
         x.state.say('Correcting'); await finished; stop.signal.throwIfAborted(); if (!said) throw new Error('The answer never ended'); const films = all.filter((y) => y.state), which = films.length > 1 ? ` (number ${films.indexOf(x) + 1} of ${films.length}, “${titleOf(x.code)}”)` : '';
         talkedOver ??= [...messages, { role: 'assistant', text: said }]; talkedOver.push({ role: 'user', text: mend(faults, which) });
-        const again = await talk({ system: SYSTEM, messages: talkedOver, signal: stop.signal }); talkedOver.push({ role: 'assistant', text: again }); code = pictureIn(again) ?? code;
+        const again = await talk({ company, system: SYSTEM, messages: talkedOver, signal: stop.signal }); talkedOver.push({ role: 'assistant', text: again }); code = pictureIn(again) ?? code;
       }
       const lost = faults.some((f) => f.grave), title = titleOf(code); if (lost) console.warn('The picture did not pass:', faults);
       const as = lost ? { title, lost } : { title, code, ...(faults.length ? { rough: true } : {}) }; if (!lost) fresh.add(as); x.now = { as, el: part(as) }; fixed(x); if (c === chat) settle();
@@ -275,13 +280,13 @@ export function asker({ page, room, bar }) {
     let due = 0, latest = ''; const onText = (x) => { latest = x; due ||= requestAnimationFrame(() => { due = 0; show(latest); }); };
     try {
       await Promise.all(c.turns.map((t) => t.ink && load(t.ink))); messages.push(...told(c.turns, c.screen, pictures));
-      said = await talk({ system: SYSTEM, messages, signal: stop.signal, onText }); cancelAnimationFrame(due); due = 0; show(said, true); whole(); await Promise.all(all.map((x) => x.job));
+      said = await talk({ company, system: SYSTEM, messages, signal: stop.signal, onText }); cancelAnimationFrame(due); due = 0; show(said, true); whole(); await Promise.all(all.map((x) => x.job));
       const films = all.filter((x) => x.state); if (films.length && films.every((x) => x.now.as.lost)) trouble = films.length > 1 ? 'The pictures didn’t pass their check.' : 'The picture didn’t pass its check.';
-    } catch (e) { stop.signal.aborted ? trouble = 'Stopped.' : { message: trouble, key: run.key } = troubleFor(e, inUse() ?? 'claude'); } finally { whole(); }
+    } catch (e) { stop.signal.aborted ? trouble = 'Stopped.' : { message: trouble, key: run.key } = troubleFor(e, company ?? 'claude'); } finally { whole(); }
     clearInterval(tick); cancelAnimationFrame(due); c.run = null;
     if (trouble) {
       state.el.remove(); for (const x of all) if (x.state && !x.now?.as.code) x.el.remove();
-      run.el.append(h('p', { class: 'trouble', role: 'alert' }, trouble), h('p', { class: 'again' }, run.key ? h('button', { type: 'button', onclick: () => turnTo('key') }, 'AI key') : null, h('button', { type: 'button', onclick: () => { if (!c.run) answer(c); } }, 'Try again'))); c.trouble = run.el;
+      run.el.append(h('p', { class: 'trouble', role: 'alert' }, trouble), h('p', { class: 'again' }, run.key ? h('button', { type: 'button', onclick: () => turnTo('key') }, SETUP) : null, h('button', { type: 'button', onclick: () => { if (!c.run) answer(c); } }, 'Try again'))); c.trouble = run.el;
     } else {
       // What was written stays where it is, as the finished answer.
       state.el.remove(); const made = { who: 'ai', said: all.map((x) => x.text ?? x.now.as) }; drawn.set(made, run.el); c.turns.push(made); store.keep(c);
@@ -307,7 +312,54 @@ export function asker({ page, room, bar }) {
   }
   function reopen(c, p) { take(c); pose(); turnTo('chat', false); if (p) { pin = cards.get(p); settle(); } }
 
-  // ---------- The key: what this is and where the key goes, or the keys there are
+  // ---------- The learner’s own computer or API keys
+  function connected() {
+    lost = null;
+    if ((home === 'chat' || away) && chat) turnTo('chat');
+    else turnTo('key');
+  }
+  function programs() {
+    const message = h('p', { class: 'bad', role: 'alert' });
+    const rows = Object.entries(APPS).map(([id, label]) => {
+      const on = !invited() && inUse() === id, state = h('small', null, on ? 'Selected' : 'Use');
+      const button = h('button', { type: 'button', class: 'row', 'aria-pressed': String(on), disabled: !paired() && !computer(),
+        onclick: async () => {
+          message.textContent = ''; state.textContent = 'Checking…';
+          for (const b of rows) b.disabled = true;
+          try {
+            await local(id);
+            if (!button.isConnected || face !== 'key' || !open) return;
+            accept(); use(id); connected();
+          } catch (e) { message.textContent = troubleFor(e, id).message; }
+          finally { state.textContent = on ? 'Selected' : 'Use'; for (const b of rows) b.disabled = false; }
+        },
+      }, h('b', null, label), state, on ? icon('check') : icon('next'));
+      return button;
+    });
+    return h('section', { class: 'programs', 'aria-label': 'Signed-in apps' },
+      h('b', null, computer() === 'this computer' ? 'Use this computer' : 'Use your computer'),
+      computer() && computer() !== 'this computer' ? h('p', { class: 'machine' }, invited() ? 'Only continue if you recognise this Tailscale device.' : 'Connected through Tailscale', h('strong', null, computer())) : null,
+      h('p', null, paired() || computer()
+        ? 'Your question, chat and handwriting go to the provider you choose. Your plan’s limits apply.'
+        : 'Open the private link printed by npm run local in your terminal.'), rows, message,
+      computer() ? h('button', { type: 'button', class: 'unpair', onclick: () => { disconnect(); keyPage(); } }, invited() ? 'Cancel' : 'Disconnect computer') : null);
+  }
+  function pairComputer() {
+    const field = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false,
+      placeholder: 'Setup link or Tailscale name', 'aria-label': 'Setup link or Tailscale name' });
+    const error = h('p', { class: 'bad', role: 'alert' });
+    return h('details', { class: 'key-options' }, h('summary', null, 'Use Codex or Claude Code'),
+      h('form', { class: 'pair-form', onsubmit: (event) => {
+        event.preventDefault();
+        if (!offerComputer(field.value)) { error.textContent = 'Enter the Overlearn setup link or the full computer name ending in .ts.net.'; field.focus(); return; }
+        keyPage(); other.scrollTop = 0; other.querySelector('.programs button')?.focus();
+      } }, h('p', { class: 'about-keys' }, 'Already running the helper? Connect your own computer here.'),
+      field, error, h('button', { class: 'go', type: 'submit' }, 'Choose an app'),
+      h('p', { class: 'about-keys' }, h('b', null, 'First time? '), 'On your computer, sign in using ', h('code', null, 'codex login'),
+        ' or ', h('code', null, 'claude auth login'), '. With Node.js 22 or later installed, ',
+        h('a', { href: '/overlearn-local.mjs', download: 'overlearn-local.mjs' }, 'download the helper'),
+        ' and run ', h('code', null, 'node overlearn-local.mjs'), ' in the download folder. Open the setup link it prints and allow local network access. Keep the terminal open and the link private.')));
+  }
   let lost = null;
   function keyPage() {
     const mine = Object.keys(COMPANIES).filter(has), rest = Object.keys(COMPANIES).filter((c) => !has(c)), names = (list) => list.map((c) => COMPANIES[c].name).join(', ').replace(/, ([^,]*)$/, ' or $1');
@@ -320,7 +372,7 @@ export function asker({ page, room, bar }) {
       })); return li;
     };
     const said = h('p', { class: 'bad', role: 'alert' }), key = h('input', { id: 'ask-key', type: 'password', autocomplete: 'off', spellcheck: false, placeholder: mine.length ? 'Add another key' : 'Paste your key', 'aria-label': `A key from ${names(rest)}` }), ok = h('button', { type: 'submit', class: 'go' }, 'Connect'), whose = h('div', { class: 'whose', hidden: true });
-    const attempt = async (c) => { const x = key.value.trim(); whose.hidden = true; said.textContent = ''; form.classList.add('busy'); ok.textContent = 'Checking the key'; try { await connect(c, x); if (face !== 'key') return; lost = null; if ((home === 'chat' || away) && chat) turnTo('chat'); else turnTo('key'); } catch (err) { said.textContent = err.message; } finally { form.classList.remove('busy'); ok.textContent = 'Connect'; } };
+    const attempt = async (c) => { const x = key.value.trim(); whose.hidden = true; said.textContent = ''; form.classList.add('busy'); ok.textContent = 'Checking the key'; try { await connect(c, x); if (face === 'key' && form.isConnected && open) connected(); } catch (err) { said.textContent = err.message; } finally { form.classList.remove('busy'); ok.textContent = 'Connect'; } };
     const form = h('form', { class: 'keyform', onsubmit: (e) => {
       e.preventDefault(); const x = key.value.trim(); if (!x) { key.focus(); return; } if (form.classList.contains('busy')) return; const c = ownerOf(x); if (c) { attempt(c); return; }
       // Never guess: a key goes to one company only.
@@ -328,11 +380,18 @@ export function asker({ page, room, bar }) {
     } }, key, said, whose, ok, h('p', { class: 'get' }, 'Get a key: ', rest.flatMap((c, i) => [i ? ' · ' : '', h('a', { href: COMPANIES[c].page, target: '_blank', rel: 'noreferrer' }, COMPANIES[c].name)])));
     const what = home === 'chat' && chat ? (chat.id.startsWith('lesson ') ? 'this lesson' : 'this question') : 'any question or lesson';
     const rows = Object.keys(COMPANIES).flatMap((c) => (has(c) ? [rowOf(c)] : lost?.c === c ? [lost.el] : []));
-    other.replaceChildren(...(rows.length ? [h('ul', { class: 'saved keys-kept' }, rows)] : []), ...(mine.length ? [] : [h('div', { class: 'why' }, h('p', null, h('b', null, `Ask an AI about ${what}.`)), h('p', null, 'It explains in words and maths, and can draw moving pictures. It works with your own key from Claude, OpenAI or Gemini, and you pay them for what you ask. The key stays in this browser and goes only to them.'))]), ...(rest.length ? [form] : []));
-    if (!touch() && !rows.length) key.focus({ preventScroll: true });
+    const why = h('div', { class: 'why' }, h('p', null, h('b', null, `Ask an AI about ${what}.`)),
+      h('p', null, 'It explains in words and maths, and can draw moving pictures.'));
+    const aboutKeys = h('p', { class: 'about-keys' }, 'Use a key from Claude, OpenAI or Gemini and pay them for what you ask. The key stays in this browser and goes only to them.');
+    const options = [rows.length ? h('ul', { class: 'saved keys-kept' }, rows) : null, !mine.length ? aboutKeys : null, rest.length ? form : null].filter(Boolean);
+    other.replaceChildren(...(!inUse() ? [why] : []), ...(access() ? [programs(),
+      h('details', { class: 'key-options', open: !!lost || (!invited() && mine.includes(inUse())) }, h('summary', null, 'Use an API key'), h('div', null, options))]
+      : [pairComputer(), ...options]));
+    if (!access() && !touch() && !rows.length) key.focus({ preventScroll: true });
   }
 
   return {
+    setup: () => { open = true; home = chat ? 'chat' : 'key'; turnTo('key'); },
     /** Straight to the sheet, with what is being shown on it. */
     write: () => { begin(); if (inUse() && about?.frame) write(chat.draft, about.frame()); },
     button, leave, about: (id) => store.chat(id)?.turns.some((t) => t.who === 'ai'), refresh: () => { if (chat) foremost(); }, saved: () => { open = true; home = 'saved'; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length),

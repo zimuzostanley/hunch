@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "local": "node tools/local.mjs",
     "test": "node --test test/*.test.js test/books/*.test.js && node test/book.mjs && node test/lesson.mjs"
   },
   "devDependencies": {

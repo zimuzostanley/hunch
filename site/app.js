@@ -3,6 +3,7 @@ import { lessons, loadAll, landed, want } from './books/index.js';
 import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
+import { invited, LIVE } from './ask/local.js';
 import { asker } from './ask/panel.js';
 import { shot } from './ask/shot.js';
 import { AFTER, GROUPS } from './map.js';
@@ -270,6 +271,7 @@ function show() {
 }
 // Only a problem or a lesson can be asked about.
 const turn = () => {
+  if (location.origin === LIVE && location.hash.startsWith('#computer=')) { location.reload(); return; }
   // Practice, pressed while practising: the problem on the screen stays as it is.
   if (location.hash === '#practice' && now && main.firstElementChild?.dataset.q === tag(now.q)) { history.replaceState(history.state, '', linkTo(now.q)); return; }
   show(); if (!main.querySelector('.work, .lesson')) desk.leave(); };
@@ -291,5 +293,6 @@ new MutationObserver(awake).observe(main, { childList: true });
 setInterval(awake, 60e3);
 let ready = false;
 show();
+if (invited()) desk.setup();
 // A page that waited is drawn as soon as its book is in. A lesson or a problem that is already open is left alone.
 loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (onSkills()) skillsPage(); });
