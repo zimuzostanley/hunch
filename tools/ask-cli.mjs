@@ -86,16 +86,48 @@ function transcript(messages) {
     }
     lines.push(m.text, '');
   }
-  return { text: lines.join('\n'), images };
+  return { text: lines.join('\n'), images, system: instructions };
 }
 
-async function codex({ text, images }, cwd, signal) {
+// The companion apps retain their own prompts and tools. The CLI only returns
+// data. It never gets an MCP server or a way to execute an app tool itself.
+const schema = JSON.stringify({
+  type: 'object', additionalProperties: false, required: ['text', 'calls'],
+  properties: {
+    text: { type: 'string' },
+    calls: { type: 'array', items: {
+      type: 'object', additionalProperties: false, required: ['name', 'arguments'],
+      properties: { name: { type: 'string' }, arguments: { type: 'string' } },
+    } },
+  },
+});
+function companionPrompt(context) {
+  const { system, turns, tools, results } = context ?? {};
+  if (typeof system !== 'string' || !system || !Array.isArray(turns) || turns.at(-1)?.role !== 'user' ||
+      !turns.every(t => ['user', 'assistant'].includes(t?.role) && typeof t.text === 'string') ||
+      !Array.isArray(tools) || !Array.isArray(results)) throw new Problem('Invalid app conversation.');
+  return {
+    system: 'Answer the final user turn according to the app instructions in system. ' +
+      'You have no computer access. The app can run the listed tools on its own data. ' +
+      'To ask the app for information or an action, return empty text and calls with each name and its arguments encoded as a JSON object string. ' +
+      'Review results from earlier calls before deciding. Do not repeat completed actions. ' +
+      'When ready, or if the tools list is empty, return the complete answer in text and an empty calls array.',
+    text: JSON.stringify({ system, turns, tools, results }), images: [], structured: true,
+  };
+}
+
+async function codex({ text, images, system, structured }, cwd, signal) {
   const file = join(cwd, 'tutor.txt');
-  await writeFile(file, instructions);
+  await writeFile(file, system);
   const args = ['-a', 'never', 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
     '--ignore-user-config', '--no-subagents', '--no-read-memories', '--web-search', 'disabled',
     '-c', 'forced_login_method="chatgpt"', '-c', 'project_doc_max_bytes=0', '-c', 'model_instructions_file=' + JSON.stringify(file)];
   for (const feature of ['shell_tool', 'view_image', 'image_generation', 'apps', 'plugins', 'remote_plugin', 'hooks', 'browser_use', 'computer_use']) args.push('--disable', feature);
+  if (structured) {
+    const path = join(cwd, 'reply.json');
+    await writeFile(path, schema);
+    args.push('--output-schema', path);
+  }
   for (const [i, data] of images.entries()) {
     const path = join(cwd, `${i}.png`);
     await writeFile(path, Buffer.from(data, 'base64'));
@@ -106,30 +138,38 @@ async function codex({ text, images }, cwd, signal) {
   checkLimit('codex', stderr);
 }
 
-async function claude({ text, images }, cwd, signal) {
+async function claude({ text, images, system, structured }, cwd, signal) {
   const content = images.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/png', data } }));
   content.push({ type: 'text', text });
   const input = JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
   const { code, stdout } = await run('claude', [...cleanClaude, '-p', '--tools', '', '--strict-mcp-config',
     '--disable-slash-commands', '--no-chrome', '--permission-mode', 'dontAsk', '--no-session-persistence',
-    '--system-prompt', instructions, '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose'], cwd, signal, input);
+    '--system-prompt', system, ...(structured ? ['--json-schema', schema] : []),
+    '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose'], cwd, signal, input);
   if (stdout.trim()) {
     const end = JSON.parse(stdout.trim().split('\n').at(-1));
     if (end.type === 'result' && end.is_error) checkLimit('claude-code', end.result);
-    if (code === 0 && end.type === 'result' && !end.is_error && end.stop_reason !== 'max_tokens') return end.result;
+    if (code === 0 && end.type === 'result' && !end.is_error && end.stop_reason !== 'max_tokens')
+      return structured && end.structured_output ? JSON.stringify(end.structured_output) : end.result;
   }
 }
 
 /** A check only asks the program how it is signed in. Check again for every answer. */
-export async function ask(provider, messages, signal) {
+export async function ask(provider, messages, signal, companion = false) {
   if (typeof provider !== 'string' || !Object.hasOwn(APPS, provider)) throw new Problem('Choose Codex or Claude Code.');
-  const prompt = messages === undefined ? null : transcript(messages);
+  const prompt = messages === undefined ? null : (companion ? companionPrompt : transcript)(messages);
   const cwd = await mkdtemp(join(tmpdir(), 'overlearn-'));
   try {
     await signedIn(provider, cwd, signal);
     if (!prompt) return { ready: true };
     const text = await (provider === 'codex' ? codex : claude)(prompt, cwd, signal);
     if (typeof text !== 'string' || !text.trim()) throw new Problem(`${APPS[provider]} couldn’t answer. Check your connection and usage limits, and make sure the program is up to date.`, 502);
-    return { text: text.trim() };
+    if (!companion) return { text: text.trim() };
+    try {
+      const { text: answer, calls } = JSON.parse(text);
+      if (typeof answer === 'string' && Array.isArray(calls) && calls.length <= 16 && (answer.trim() || calls.length))
+        return { text: answer.trim(), calls: calls.map(({ name, arguments: args }) => ({ name, input: JSON.parse(args) })) };
+    } catch { /* Keep CLI diagnostics private. */ }
+    throw new Problem(`${APPS[provider]} returned an incomplete answer. Try again.`, 502);
   } finally { await rm(cwd, { recursive: true, force: true }); }
 }

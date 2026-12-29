@@ -22,7 +22,7 @@ async function start(t, tail) {
   return { home, post, token, headers };
 }
 
-test('only paired tabs at Overlearn origins can reach the local programs', async (t) => {
+test('only paired tabs at approved origins can reach the local programs', async (t) => {
   const { home, post, token, headers } = await start(t);
   const page = await fetch(home);
   assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
@@ -72,6 +72,11 @@ test('the Tailscale account is checked on the TCP peer, including on API calls',
   assert.equal((await post({}, { origin: 'https://other.example' })).status, 403);
   permitted = false;
   assert.equal((await post({}, spoof)).status, 403);
+  for (const origin of ['https://overboard.coach', 'https://overagain.app']) {
+    const denied = await post({ provider: 'codex' }, { ...spoof, origin }, '/ask-local/check');
+    assert.equal(denied.status, 403);
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+  }
 });
 
 const fake = `#!${process.execPath}
@@ -91,6 +96,9 @@ if (args.includes('status')) {
   else if (mode === 'limit') {
     console.log(JSON.stringify({type:'result', is_error:true, result:"You've hit your weekly limit · secret"}));
     process.exitCode=1;
+  } else if (mode === 'app') {
+    const reply = { text: '', calls: [{name:'count', arguments:JSON.stringify({at:1})}] };
+    console.log(JSON.stringify(codex ? reply : {type:'result', is_error:false, structured_output:reply, result:'secret'}));
   } else if (codex) console.log('An answer.');
   else { console.log(JSON.stringify({type:'system',token:'secret'})); console.log(JSON.stringify({type:'result',is_error:false,result:'An answer.'})); }
 }`;
@@ -120,6 +128,23 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
     const result = await post({ provider, messages, system: 'override', args: ['--evil'] });
     assert.deepEqual(await result.json(), { text: 'An answer.' });
     const { args, stdin, images, cwd } = await record();
+    await mode('app');
+    const context = { system:'Test app --evil', turns:[{role:'user', text:'Test question'}], tools:[], results:[] };
+    const origin = codex ? 'https://overboard.coach' : 'https://overagain.app';
+    for (const forbidden of [origin + '.example.org', origin.replace('https:', 'http:'), 'null']) {
+      assert.equal((await post({provider, context}, {origin:forbidden})).status, 403);
+    }
+    assert.equal((await post({ provider, context }, {origin, 'x-overlearn':''})).status, 403);
+    assert.equal((await post({ provider, messages }, {origin})).status, 400);
+    assert.equal((await post({ provider, context })).status, 400);
+    const reply = await post({ provider, context }, { origin });
+    assert.equal(reply.headers.get('access-control-allow-origin'), origin);
+    assert.deepEqual(await reply.json(), { text:'', calls:[{name:'count', input:{at:1}}] });
+    const app = await record();
+    assert.ok(app.args.includes(codex ? '--output-schema' : '--json-schema'));
+    assert.doesNotMatch(app.args.join(' '), /--evil|Test question/);
+    assert.match(app.stdin, /Test app --evil.*Test question/);
+    assert.ok(!existsSync(app.cwd));
     assert.doesNotMatch(args.join(' '), /--dangerous|--evil|override/);
     assert.match(stdin, /Earlier question[\s\S]*Previous answer[\s\S]*<screen>Lesson[\s\S]*--dangerous/);
     assert.ok(!existsSync(cwd));

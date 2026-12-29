@@ -335,11 +335,35 @@ function transcript(messages) {
     }
     lines.push(m.text, "");
   }
-  return { text: lines.join("\n"), images };
+  return { text: lines.join("\n"), images, system: instructions };
 }
-async function codex({ text, images }, cwd, signal) {
+var schema = JSON.stringify({
+  type: "object",
+  additionalProperties: false,
+  required: ["text", "calls"],
+  properties: {
+    text: { type: "string" },
+    calls: { type: "array", items: {
+      type: "object",
+      additionalProperties: false,
+      required: ["name", "arguments"],
+      properties: { name: { type: "string" }, arguments: { type: "string" } }
+    } }
+  }
+});
+function companionPrompt(context) {
+  const { system, turns, tools, results } = context ?? {};
+  if (typeof system !== "string" || !system || !Array.isArray(turns) || turns.at(-1)?.role !== "user" || !turns.every((t) => ["user", "assistant"].includes(t?.role) && typeof t.text === "string") || !Array.isArray(tools) || !Array.isArray(results)) throw new Problem("Invalid app conversation.");
+  return {
+    system: "Answer the final user turn according to the app instructions in system. You have no computer access. The app can run the listed tools on its own data. To ask the app for information or an action, return empty text and calls with each name and its arguments encoded as a JSON object string. Review results from earlier calls before deciding. Do not repeat completed actions. When ready, or if the tools list is empty, return the complete answer in text and an empty calls array.",
+    text: JSON.stringify({ system, turns, tools, results }),
+    images: [],
+    structured: true
+  };
+}
+async function codex({ text, images, system, structured }, cwd, signal) {
   const file = join(cwd, "tutor.txt");
-  await writeFile(file, instructions);
+  await writeFile(file, system);
   const args = [
     "-a",
     "never",
@@ -361,6 +385,11 @@ async function codex({ text, images }, cwd, signal) {
     "model_instructions_file=" + JSON.stringify(file)
   ];
   for (const feature of ["shell_tool", "view_image", "image_generation", "apps", "plugins", "remote_plugin", "hooks", "browser_use", "computer_use"]) args.push("--disable", feature);
+  if (structured) {
+    const path = join(cwd, "reply.json");
+    await writeFile(path, schema);
+    args.push("--output-schema", path);
+  }
   for (const [i, data] of images.entries()) {
     const path = join(cwd, `${i}.png`);
     await writeFile(path, Buffer.from(data, "base64"));
@@ -370,7 +399,7 @@ async function codex({ text, images }, cwd, signal) {
   if (code2 === 0) return stdout;
   checkLimit("codex", stderr);
 }
-async function claude({ text, images }, cwd, signal) {
+async function claude({ text, images, system, structured }, cwd, signal) {
   const content = images.map((data) => ({ type: "image", source: { type: "base64", media_type: "image/png", data } }));
   content.push({ type: "text", text });
   const input = JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n";
@@ -386,7 +415,8 @@ async function claude({ text, images }, cwd, signal) {
     "dontAsk",
     "--no-session-persistence",
     "--system-prompt",
-    instructions,
+    system,
+    ...structured ? ["--json-schema", schema] : [],
     "--input-format",
     "stream-json",
     "--output-format",
@@ -396,25 +426,34 @@ async function claude({ text, images }, cwd, signal) {
   if (stdout.trim()) {
     const end = JSON.parse(stdout.trim().split("\n").at(-1));
     if (end.type === "result" && end.is_error) checkLimit("claude-code", end.result);
-    if (code2 === 0 && end.type === "result" && !end.is_error && end.stop_reason !== "max_tokens") return end.result;
+    if (code2 === 0 && end.type === "result" && !end.is_error && end.stop_reason !== "max_tokens")
+      return structured && end.structured_output ? JSON.stringify(end.structured_output) : end.result;
   }
 }
-async function ask(provider, messages, signal) {
+async function ask(provider, messages, signal, companion = false) {
   if (typeof provider !== "string" || !Object.hasOwn(APPS, provider)) throw new Problem("Choose Codex or Claude Code.");
-  const prompt = messages === void 0 ? null : transcript(messages);
+  const prompt = messages === void 0 ? null : (companion ? companionPrompt : transcript)(messages);
   const cwd = await mkdtemp(join(tmpdir(), "overlearn-"));
   try {
     await signedIn(provider, cwd, signal);
     if (!prompt) return { ready: true };
     const text = await (provider === "codex" ? codex : claude)(prompt, cwd, signal);
     if (typeof text !== "string" || !text.trim()) throw new Problem(`${APPS[provider]} couldn\u2019t answer. Check your connection and usage limits, and make sure the program is up to date.`, 502);
-    return { text: text.trim() };
+    if (!companion) return { text: text.trim() };
+    try {
+      const { text: answer, calls } = JSON.parse(text);
+      if (typeof answer === "string" && Array.isArray(calls) && calls.length <= 16 && (answer.trim() || calls.length))
+        return { text: answer.trim(), calls: calls.map(({ name, arguments: args }) => ({ name, input: JSON.parse(args) })) };
+    } catch {
+    }
+    throw new Problem(`${APPS[provider]} returned an incomplete answer. Try again.`, 502);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
 }
 
 // tools/local.mjs
+var companions = /* @__PURE__ */ new Set(["https://overboard.coach", "https://overagain.app"]);
 var standalone = true;
 var site = standalone ? null : await realpath(new URL("../site/", import.meta.url));
 var policy = standalone ? null : (await readFile(join2(site, "_headers"), "utf8")).match(/Content-Security-Policy: (.+)/)[1];
@@ -443,7 +482,7 @@ async function read(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 16 * 1024 * 1024) throw new Problem("Try sending fewer pages of handwriting.", 413);
+    if (size > 16 * 1024 * 1024) throw new Problem("The question is too large. Try a shorter one.", 413);
     chunks.push(chunk);
   }
   try {
@@ -468,8 +507,9 @@ function serve(tail = null) {
       if (!known || tail && !await tail.allows(req.socket)) throw new Problem("Access denied.", 403);
       if (!standalone && (req.method === "GET" || req.method === "HEAD")) return await page(req.url.split("?")[0], mode, res);
       if (!["/ask-local/check", "/ask-local/answer"].includes(req.url)) throw new Problem("Not found.", 404);
-      if (origin === LIVE) {
-        res.setHeader("Access-Control-Allow-Origin", LIVE);
+      const companion = companions.has(origin);
+      if (origin === LIVE || companion) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
         res.setHeader("Vary", "Origin");
         if (req.method === "OPTIONS") {
           res.setHeader("Access-Control-Allow-Methods", "POST");
@@ -482,7 +522,8 @@ function serve(tail = null) {
       active++;
       try {
         const data = await read(req);
-        const result = await ask(data?.provider, req.url.endsWith("/check") ? void 0 : data?.messages ?? null, abort.signal);
+        const payload = companion ? data?.context : data?.messages;
+        const result = await ask(data?.provider, req.url.endsWith("/check") ? void 0 : payload ?? null, abort.signal, companion);
         json(200, result);
       } finally {
         active--;
@@ -491,7 +532,7 @@ function serve(tail = null) {
       req.resume();
       if (!res.destroyed) {
         if (e instanceof Problem) json(e.status, { error: e.message });
-        else json(500, { error: "Overlearn couldn\u2019t run the program. Check the installation and try again." });
+        else json(500, { error: "Couldn\u2019t run the program. Check the installation and try again." });
       }
     }
   });
@@ -509,6 +550,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!standalone) console.log(`Open Overlearn on your ${tail ? "Tailscale devices" : "computer"}
 http://${host}:${port}/${tail ? "" : "#connect=" + token}`);
     console.log(`To use your existing progress, open ${LIVE}/#computer=${tail?.dns ?? token}`);
+    for (const origin of companions) console.log(`Or open ${origin}/#computer=${tail?.dns ?? token}`);
     console.log("Keep your setup link private. Press Ctrl+C to stop.");
   });
 }

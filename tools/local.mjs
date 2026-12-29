@@ -1,5 +1,5 @@
 // npm run local   A private copy of Overlearn with the signed-in programs on
-// this machine. Only the private copy and the official site can call the helper.
+// this machine. Allow only the private copy and these exact production origins.
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
@@ -7,6 +7,8 @@ import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LIVE } from '../site/ask/local.js';
 import { ask, Problem } from './ask-cli.mjs';
+
+const companions = new Set(['https://overboard.coach', 'https://overagain.app']);
 
 // The one-file download is API only. It must never serve the download folder.
 const standalone = typeof OVERLEARN_DOWNLOAD !== 'undefined';
@@ -39,7 +41,7 @@ async function read(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 16 * 1024 * 1024) throw new Problem('Try sending fewer pages of handwriting.', 413);
+    if (size > 16 * 1024 * 1024) throw new Problem('The question is too large. Try a shorter one.', 413);
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw new Problem('Invalid request.'); }
@@ -62,8 +64,9 @@ export function serve(tail = null) {
       if (!known || (tail && !(await tail.allows(req.socket)))) throw new Problem('Access denied.', 403);
       if (!standalone && (req.method === 'GET' || req.method === 'HEAD')) return await page(req.url.split('?')[0], mode, res);
       if (!['/ask-local/check', '/ask-local/answer'].includes(req.url)) throw new Problem('Not found.', 404);
-      if (origin === LIVE) {
-        res.setHeader('Access-Control-Allow-Origin', LIVE);
+      const companion = companions.has(origin);
+      if (origin === LIVE || companion) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
         if (req.method === 'OPTIONS') {
           res.setHeader('Access-Control-Allow-Methods', 'POST');
@@ -77,14 +80,15 @@ export function serve(tail = null) {
       active++;
       try {
         const data = await read(req);
-        const result = await ask(data?.provider, req.url.endsWith('/check') ? undefined : data?.messages ?? null, abort.signal);
+        const payload = companion ? data?.context : data?.messages;
+        const result = await ask(data?.provider, req.url.endsWith('/check') ? undefined : payload ?? null, abort.signal, companion);
         json(200, result);
       } finally { active--; }
     } catch (e) {
       req.resume();
       if (!res.destroyed) {
         if (e instanceof Problem) json(e.status, { error: e.message });
-        else json(500, { error: 'Overlearn couldn’t run the program. Check the installation and try again.' });
+        else json(500, { error: 'Couldn’t run the program. Check the installation and try again.' });
       }
     }
   });
@@ -102,6 +106,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.listen(port, host, () => {
     if (!standalone) console.log(`Open Overlearn on your ${tail ? 'Tailscale devices' : 'computer'}\nhttp://${host}:${port}/${tail ? '' : '#connect=' + token}`);
     console.log(`To use your existing progress, open ${LIVE}/#computer=${tail?.dns ?? token}`);
+    for (const origin of companions) console.log(`Or open ${origin}/#computer=${tail?.dns ?? token}`);
     console.log('Keep your setup link private. Press Ctrl+C to stop.');
   });
 }
