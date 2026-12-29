@@ -52,7 +52,7 @@ export function faults(L, katex) {
     return calls.join('|');
   };
   let was = shot(0, 0, base(), 'the start');
-  L.beats.forEach((_, i) => { const all = new Set([was]); for (const t of [0.25, 0.5, 0.75, 1]) { was = shot(i, t, base(), `the end of step ${i}`, t === 1); all.add(was); } if (n > 1 && all.size < 3 && !(i === n - 1 && (L.controls?.length || L.drag?.length || L.orbit))) say(`nothing moves in step ${i}`); });
+  L.beats.forEach((_, i) => { const all = new Set([was]); for (const t of [0.25, 0.5, 0.75, 1]) { was = shot(i, t, base(), `the end of step ${i}`, t === 1); all.add(was); } if (i > 0 && all.size < 3 && !(i === n - 1 && (L.controls?.length || L.drag?.length || L.orbit))) say(`nothing moves in step ${i}`); });
   ink = [W, 0, H, 0]; const end = n - 1, still = shot(end, 1, base(), 'the end'); if (ink[1] - ink[0] < 0.5 * W && ink[3] - ink[2] < 0.5 * H) say('the drawing is small: make it fill the stage'); ink = null;
   for (const k of L.controls ?? []) { const all = new Set(); if (k.label?.split('$').length % 2 === 0) say(`the label of slider ${k.id} has an odd number of dollar signs`); for (const f of [0, 0.25, 0.5, 0.75, 1]) { const s = k.step ?? 0.01, x = Math.min(k.max, k.min + Math.round(((k.max - k.min) * f) / s) * s); all.add(shot(end, 1, { ...base(), [k.id]: x }, `the end, with ${k.id} at ${Number(x.toFixed(3))}`, true)); } if (all.size < 2) say(`slider ${k.id} changes nothing`); }
   const [l, r, b, t] = L.view ?? [0, W, H, 0];
