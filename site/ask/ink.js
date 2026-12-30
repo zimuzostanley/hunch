@@ -1,12 +1,13 @@
 // A page written by hand: a list of strokes, and of prints for them to go over. A stroke is a flat list: x, y, width, x, y, width, … in pixels of the page it was written on.
-// A print is a picture brought to the page, such as the question or a frame of a lesson: { print: its data address, x, y, w, h, about: what it shows, in words, auto?: it came by itself }.
+// A print is a picture brought to the page, such as the question, a frame of a lesson or a photo: { print: its data address, x, y, w, h, about: what it shows, in words, auto?: it came by itself, photo?: the photo it was }.
 // The same few functions draw it on the sheet, in the conversation, and for an AI to read.
 export const GRID = 28;
 export const isInk = Array.isArray, isPrint = (x) => !Array.isArray(x);
 /** How wide a print is on a page of width w: whole squares, and no more than is good to read. */
 export const span = (w) => Math.max(8, Math.min(20, Math.floor((w - GRID - 20) / GRID))) * GRID;
 // Prints are dark in light mode too, as they are where they come from, so the ink over them is light.
-const LIGHT = '#f4f3ee', BOARD = '#0e1116', art = new WeakMap();
+// A photo of a bright page is the exception.
+const LIGHT = '#f4f3ee', DARK = '#14171c', BOARD = '#0e1116', art = new WeakMap();
 export const withArt = (p, picture) => { art.set(p, picture); return p; }, same = (p, q) => { if (art.has(p)) art.set(q, art.get(p)); return q; };
 /** Reads in the pictures of a page that was kept. Until then a print is a plain dark sheet. */
 export const load = (page) => Promise.all(page.filter((p) => isPrint(p) && !art.has(p)).map(async (p) => { const im = new Image(); im.src = p.print; try { await im.decode(); art.set(p, im); } catch (e) { console.warn('A print could not be read', e); } }));
@@ -27,11 +28,11 @@ export function piece(c, s, i) {
 }
 /** The last half step, once the pen is up. */
 export function finish(c, s) { const n = s.length; if (n < 6) return; c.beginPath(); c.lineWidth = s[n - 1]; c.moveTo(...mid(s, n - 3)); c.lineTo(s[n - 3], s[n - 2]); c.stroke(); }
-/** Draws ink in the page's colour beside the prints, and in light over them: never one on top of the other, so a line that grows bit by bit has no seams. */
+/** Draws ink in the page's colour beside the prints, and in what shows on them over them: never one on top of the other, so a line that grows bit by bit has no seams. */
 export function over(c, prints, colour, ink) {
   c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = colour; if (!prints.length) { ink(); return; }
   c.save(); for (const p of prints) { c.beginPath(); c.rect(-1e5, -1e5, 2e5, 2e5); c.rect(p.x, p.y, p.w, p.h); c.clip('evenodd'); } ink(); c.restore();
-  c.save(); c.beginPath(); for (const p of prints) c.rect(p.x, p.y, p.w, p.h); c.clip(); c.strokeStyle = c.fillStyle = LIGHT; ink(); c.restore();
+  for (const [on, shows] of [[prints.filter((p) => !p.photo?.bright), LIGHT], [prints.filter((p) => p.photo?.bright), DARK]]) { if (!on.length) continue; c.save(); c.beginPath(); for (const p of on) c.rect(p.x, p.y, p.w, p.h); c.clip(); c.strokeStyle = c.fillStyle = shows; ink(); c.restore(); }
 }
 export function draw(c, page, colour, top = -Infinity, bottom = Infinity) {
   const seen = page.filter((s) => { const b = boxOf(s); return b[3] >= top && b[1] <= bottom; }), prints = seen.filter(isPrint), strokes = seen.filter(isInk); c.imageSmoothingQuality = 'high';
@@ -71,6 +72,6 @@ export function pictures(ink) {
   const [left, , right] = bounds(ink), w = right - left + 2 * EDGE;
   return cuts(ink, Math.max(1000, w * 1.3)).map(([a, b]) => {
     const t = b - a + 2 * EDGE, k = Math.min(2, LONG / Math.max(w, t)), el = document.createElement('canvas'); el.width = Math.ceil(w * k); el.height = Math.ceil(t * k);
-    const c = el.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, el.width, el.height); c.setTransform(k, 0, 0, k, (EDGE - left) * k, (EDGE - a) * k); draw(c, ink, '#111', a - EDGE, b + EDGE); return el.toDataURL('image/png');
+    const c = el.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, el.width, el.height); c.setTransform(k, 0, 0, k, (EDGE - left) * k, (EDGE - a) * k); draw(c, ink, '#111', a - EDGE, b + EDGE); return ink.some((p) => p.photo) ? el.toDataURL('image/jpeg', 0.9) : el.toDataURL('image/png');
   });
 }

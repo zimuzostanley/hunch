@@ -1,5 +1,5 @@
 // Every chat, kept in this browser. A chat: { id, title, sub, text, link, screen, turns, t }.
-// draft: strokes written but not sent. A turn is a question, { who: 'you', text, ink? }, ink being the strokes of a page written by hand, or an answer, { who: 'ai', said }.
+// draft: strokes written but not sent. photos: photos added but not sent. A turn is a question, { who: 'you', text, ink?, photos? }, ink being the strokes of a page written by hand, or an answer, { who: 'ai', said }.
 // said: its parts in order, words as strings and pictures as { title, code, still, rough? }, or { title, lost: true } for one that never worked.
 const wait = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 let db = null;
@@ -18,5 +18,5 @@ export const chat = (id) => chats.get(id);
 /** Newest first. */
 export const all = () => [...chats.values()].sort((a, b) => b.t - a.t);
 /** t: when it was last talked in. Given when only something about it changed. */
-export function keep(c, t0 = Date.now()) { c.t = t0; chats.set(c.id, c); const { id, title, sub, text, link, screen, turns, draft, t } = c; write((x) => x.put({ id, title, sub, text, link, screen, turns, draft, t })); }
+export function keep(c, t0 = Date.now()) { c.t = t0; chats.set(c.id, c); const { id, title, sub, text, link, screen, turns, draft, photos, t } = c; write((x) => x.put({ id, title, sub, text, link, screen, turns, draft, photos, t })); }
 export function drop(id) { chats.delete(id); write((x) => x.delete(id)); }
