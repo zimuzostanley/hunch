@@ -1,6 +1,6 @@
 // node test/local-browser.mjs   Browser side of the private copy. The programs
 // are simulated at the HTTP boundary. test/local.test.js exercises the other side.
-import { createRequire } from 'node:module';
+import { chromium } from 'playwright';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -8,7 +8,6 @@ import { LIVE } from '../site/ask/local.js';
 import { serve } from '../tools/local.mjs';
 import { SYSTEM, pictureIn } from '../site/ask/brief.js';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ channel: 'chrome' });
 async function check(phone) {
   const { server, token } = serve(phone ? { allows: () => true } : null);
@@ -45,7 +44,7 @@ async function check(phone) {
     await page.reload();
     await page.click('.lesson .ask-ai');
     const pick = (name) => page.locator('.programs button', { hasText: name }).click();
-    const menu = async () => { await page.click('.tutor button[aria-label=More]'); await page.click('.menu button:has-text("AI setup")'); };
+    const settings = () => page.click('.tutor header [aria-label="AI settings"]');
     const send = async (text) => { await page.fill('#ask-words', text); await page.press('#ask-words', 'Enter'); };
     await pick('Codex');
     await page.waitForSelector('.programs .bad:has-text("codex login")');
@@ -55,7 +54,7 @@ async function check(phone) {
     await page.waitForSelector('.words .katex');
     assert.equal(calls[0].provider, 'codex');
     assert.match(calls[0].messages[0].text, /^<screen>\nLesson: [\s\S]*<\/screen>\n\nFirst$/);
-    await menu();
+    await settings();
     assert.match(await page.innerText('.programs [aria-pressed=true]'), /Codex/);
     await pick('Claude Code');
     await send('Draw');
@@ -64,7 +63,7 @@ async function check(phone) {
     assert.equal(calls[1].messages[1].text, 'Four is $2 + 2$.');
     await send('Limit');
     await page.waitForSelector('.trouble:has-text("Weekly usage limit")');
-    await page.click('.again button:has-text("AI setup")');
+    await page.click('.again button:has-text("AI settings")');
     await pick('Codex');
     await send('Wait');
     await page.waitForSelector('.trouble:has-text("reach your computer")');

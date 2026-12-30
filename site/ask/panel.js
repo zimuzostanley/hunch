@@ -12,8 +12,8 @@ import { rich } from './rich.js';
 import { shot } from './shot.js';
 import * as store from './store.js';
 
-const SETUP = 'AI setup';
-const TRIES = 3, KEPT_OPEN = 'overlearn-ask-open';
+const SETUP = 'AI settings';
+const TRIES = 3;
 const DRAW = 'Draw me a picture of it.';
 /** What is offered to ask: at first, by what the chat is about, and once there is an answer to go on from. */
 const OFFERS = {
@@ -48,24 +48,28 @@ function judged(code) {
  * On a wide screen the panel stands beside the page. On a narrow one it is a page of its own, over everything, and the arrow at its top, or the phone's Back, takes it down again.
  */
 export function asker({ page, room, bar }) {
-  // face: what is showing (chat, key or saved). home: the face it was opened on, which Back leads to.
-  // aside: gone from a chat to another face by its menu, so Back leads to that chat first.
-  let away = false, about = null, chat = null, open = false, face = 'chat', home = 'chat', pushed = false, seeing = 'pictures', keyTab = null;
-  try { open = localStorage.getItem(KEPT_OPEN) === 'yes'; } catch { /* private window */ }
+  // The path is short, e.g. Chats → a conversation → AI settings. An empty
+  // path leaves the page alone. "connect" returns to Ask after first sign-in.
+  let about = null, chat = null, path = [], face = '', pushed = false, seeing = 'chats', query = '';
+  let initial = history.state?.tutor;
+  const keyTab = bar.querySelector('#key'), chatsTab = bar.querySelector('#chats');
   const fresh = new WeakSet(), drawn = new WeakMap(), cards = new WeakMap(), buttons = new Set();
 
-  // ---------- The frame: a header, the conversation, and the line to write on. The question is the first thing in the conversation, and scrolls away with it.
-  const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), back = tool('prev', 'Back', () => step()), shut = tool('close', 'Close', () => close()), more = tool('more', 'More', () => menuUp(menu.hidden));
-  const model = h('small'), there = h('button', { type: 'button', role: 'menuitem', onclick: () => visit() }, icon('open'), h('span')), menu = h('div', { class: 'menu', role: 'menu', 'aria-label': 'More', hidden: true, onkeydown: (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); const all = [...menu.children].filter((x) => !x.hidden), n = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); all[(n + all.length) % all.length].focus(); } } }, h('button', { type: 'button', role: 'menuitem', onclick: () => aside('saved') }, icon('saved'), h('span', null, 'Saved')), h('button', { type: 'button', role: 'menuitem', onclick: () => aside('key') }, icon('key'), h('span', null, SETUP, model)), there);
-  more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-haspopup', 'menu'); shut.classList.add('wide');
+  const name = h('h2', { class: 'name', id: 'ask-name', tabIndex: -1 }), model = h('small');
+  const back = tool('prev', 'Back', step), shut = tool('close', 'Close', close);
+  shut.classList.add('wide');
+  const historyButton = tool('chats', 'Chats', () => navigate('saved'));
+  const settings = tool('settings', SETUP, () => navigate('key'));
+  const there = tool('open', 'Open the question', visit);
+  const header = h('header', null, back, h('div', { class: 'heading' }, name, model), there, historyButton, settings, shut);
   const asked = h('div', { class: 'asked' });
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
   const offers = h('div', { class: 'offers' }), counts = h('p', { class: 'counts' }, 'Asking before you answer counts this one for half.');
-  const input = h('textarea', { id: 'ask-words', rows: 1, maxLength: 4000, enterKeyHint: 'send', autocomplete: 'off', oninput: () => { grow(); ready(); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!chat?.run) send(input.value); } } });
+  const input = h('textarea', { id: 'ask-words', rows: 1, maxLength: 4000, enterKeyHint: 'send', autocomplete: 'off', oninput: () => { draft(input.value); grow(); ready(); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!chat?.run) send(input.value); } } });
   const byHand = tool('pen', 'Write by hand', () => write(chat.draft));
   const go = h('button', { type: 'submit', class: 'send' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, input, byHand, go);
   const foot = h('div', { class: 'below' }, offers, form, counts);
-  const el = h('aside', { class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, h('header', null, back, name, more, shut, menu), thread, other, foot);
+  const el = h('aside', { id: 'tutor', class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, header, thread, other, foot);
   // The sheet to write on by hand. What is on it stays with its chat until it is sent.
   const paper = pad({ down: () => step(), changed: (ink) => { chat.draft = kept(ink); }, done: (ink) => { const c = chat; c.draft = null; lower(); if (!send(input.value, ink)) c.draft = ink; ready(); } }); el.append(paper.el);
   const holdDraft = () => { if (paper.up() && chat) store.keep(chat, chat.t); }; document.addEventListener('visibilitychange', () => document.hidden && holdDraft()); addEventListener('pagehide', holdDraft);
@@ -87,8 +91,6 @@ export function asker({ page, room, bar }) {
   room.append(el);
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`; };
   const ready = () => { const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim()); paper.busy(run); byHand.classList.toggle('begun', !!chat?.draft?.length); };
-  function menuUp(on) { menu.hidden = !on; more.setAttribute('aria-expanded', String(on)); if (on) { there.hidden = !chat?.link || about?.id === chat.id; there.lastChild.textContent = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question'; model.textContent = modelName(); menu.firstChild.focus({ preventScroll: true }); } }
-  addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !more.contains(e.target)) menuUp(false); });
   for (const x of [thread, other]) x.addEventListener('scroll', () => el.classList.toggle('scrolled', x.scrollTop > 0), { passive: true });
 
   // pin: what stays at the top of the conversation while things around it find their size, until the learner scrolls.
@@ -123,49 +125,136 @@ export function asker({ page, room, bar }) {
   }
   let across = 0; new ResizeObserver(() => { if (thread.clientWidth !== across) { across = thread.clientWidth; for (const x of thread.querySelectorAll('[data-fit]')) { delete x.dataset.fit; x.style.fontSize = ''; } } settle(); }).observe(thread);
 
-  /** One step back: out of the menu or a large picture, then to where the panel was opened, then out of the panel. */
+  // Keep the panel in this tab's history entry. The shareable URL still points
+  // at the problem or lesson. Chat contents and credentials never go in it.
+  function remember() {
+    if (!path.length) return;
+    const tutor = { path, id: chat?.id, seeing };
+    history.replaceState({ ...history.state, tutor }, '');
+  }
+  function restore() {
+    if (!initial) return;
+    const state = initial;
+    initial = null;
+    const hash = location.hash;
+    store.ready.then(() => {
+      if (location.hash !== hash || path.length || invited()) return;
+      const c = store.chat(state.id) ?? (about?.id === state.id ? chat : null);
+      if (c) take(c);
+      seeing = state.seeing === 'pictures' ? 'pictures' : 'chats';
+      // The phone already has a Back entry after reload. Do not add a second.
+      if (history.state?.asking) pushed = location.hash || '#';
+      turnTo(!c && state.path.includes('chat') ? ['saved'] : state.path, false);
+    });
+  }
   function step() {
     const big = el.querySelector('.painted.big');
-    if (paper.up()) lower(); else if (!menu.hidden) { menuUp(false); more.focus({ preventScroll: true }); place(); } else if (big) { big.dispatchEvent(new Event('shrink')); place(); } else if (returns()) turnTo('chat', false); else if (face !== home && (home !== 'chat' || (chat && inUse()))) turnTo(home); else close();
+    if (paper.up()) lower();
+    else if (big) { big.dispatchEvent(new Event('shrink')); place(); }
+    else if (path.length > 1) turnTo(path.slice(0, -1), false);
+    else close();
   }
-  const returns = () => away && !!chat && (!!inUse() || chat.turns.length > 0);
-  function aside(to) { turnTo(to); away = true; place(); }
+  function navigate(to) {
+    // Visiting the same section twice should never make a loop of Back steps.
+    const at = path.indexOf(to);
+    if (to === 'saved') { seeing = 'chats'; query = ''; }
+    turnTo(at < 0 ? [...path, to] : path.slice(0, at + 1));
+  }
   /** To what this chat is about. On a phone the chat makes way for it. */
-  function visit() { const to = chat.link; menuUp(false); if (!wide.matches) { open = false; place(); } if (pushed) { pushed = false; location.replace(to); } else location.hash = to; }
+  function visit() {
+    const to = chat.link;
+    if (!wide.matches) { path = []; place(); }
+    if (pushed) { pushed = false; location.replace(to); } else location.hash = to;
+  }
   function place() {
-    const on = open && (!!chat || face !== 'chat'), over = on && (!wide.matches || paper.up()), was = !el.hidden; el.hidden = !on; room.classList.toggle('asking', on);
-    // Where the panel covers the page, the page is out of reach as well as out of sight.
-    page.inert = over; bar.inert = over; if (over) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); } else { el.removeAttribute('role'); el.removeAttribute('aria-modal'); }
-    if (over && !pushed) { history.pushState({ ...history.state, asking: true }, ''); pushed = location.hash || '#'; } if (over && !was) name.focus({ preventScroll: true });
-    for (const b of buttons) { if (!b.isConnected) buttons.delete(b); else b.setAttribute('aria-expanded', String(on)); }
-    keyTab?.setAttribute('aria-expanded', String(on && face === 'key')); 
-    // The first control goes back a step, or, where there is none left, takes the page down to show what is under it.
-    const last = !returns() && (face === home || (home === 'chat' && !inUse())), label = last ? 'Close' : 'Back'; back.hidden = wide.matches && last; if (back.title !== label) { back.title = label; back.setAttribute('aria-label', label); back.replaceChildren(icon(last ? 'down' : 'prev')); }
-    if (on && chat && face === 'chat') chat.unseen = false; dots();
+    const on = !!path.length, over = on && (!wide.matches || paper.up()), was = !el.hidden;
+    el.hidden = !on; room.classList.toggle('asking', on);
+    page.inert = over; bar.inert = over;
+    if (over) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); }
+    else { el.removeAttribute('role'); el.removeAttribute('aria-modal'); }
+    if (over && !pushed) { history.pushState({ ...history.state, asking: true }, ''); pushed = location.hash || '#'; }
+    if (over && !was) name.focus({ preventScroll: true });
+    for (const b of buttons) {
+      if (!b.isConnected) buttons.delete(b);
+      else b.setAttribute('aria-expanded', String(on && face === 'chat' && chat?.id === about?.id));
+    }
+    keyTab.setAttribute('aria-expanded', String(on && face === 'key'));
+    chatsTab.setAttribute('aria-expanded', String(on && face === 'saved'));
+    const last = path.length <= 1, label = last ? 'Close' : 'Back';
+    back.hidden = wide.matches && last;
+    if (back.title !== label) { back.title = label; back.setAttribute('aria-label', label); back.replaceChildren(icon(last ? 'down' : 'prev')); }
+    if (on && chat && face === 'chat') chat.unseen = false;
+    dots();
+    remember();
   }
-  wide.addEventListener('change', () => { if (open && face === 'chat' && chat) { pose(); turnTo('chat', false); } else place(); });
+  wide.addEventListener('change', () => {
+    if (path.length && face === 'chat') turnTo(path, false);
+    else place();
+  });
   short.addEventListener('change', grow);
-  addEventListener('popstate', () => { const same = pushed === (location.hash || '#'); if (pushed) { pushed = false; if (same) step(); } });
-  const remember = () => { try { localStorage.setItem(KEPT_OPEN, open && wide.matches ? 'yes' : 'no'); } catch { /* private window */ } };
-  function begin() { open = true; home = 'chat'; if (about && chat?.id !== about.id) take(chatAbout()); pose(); turnTo(inUse() ? 'chat' : 'key'); remember(); }
-  function close() {
-    open = false; menuUp(false); place(); remember(); if (pushed) { pushed = false; history.back(); }
-    const b = [...buttons].find((x) => x.isConnected && x.offsetParent); (home === 'key' || !b ? keyTab : b)?.focus({ preventScroll: true }); if (!about) { chat = null; face = 'chat'; }
+  addEventListener('popstate', () => {
+    const same = pushed === (location.hash || '#');
+    if (pushed) { pushed = false; if (same) step(); }
+  });
+  function begin() {
+    if (about && chat?.id !== about.id) take(chatAbout());
+    turnTo(inUse() || chat.turns.length ? ['chat'] : ['connect']);
   }
-  const dots = () => { for (const b of buttons) b.classList.toggle('news', !!chat?.unseen); };
+  function close() {
+    const start = path[0];
+    path = []; place();
+    if (pushed) { pushed = false; history.back(); }
+    else if (history.state?.tutor) {
+      const { tutor, asking, ...rest } = history.state;
+      history.replaceState(rest, '');
+    }
+    const b = [...buttons].find((x) => x.isConnected && x.offsetParent);
+    (start === 'saved' ? chatsTab : start === 'key' ? keyTab : b ?? chatsTab).focus({ preventScroll: true });
+    if (!about) take(null);
+  }
+  const dots = () => {
+    for (const b of buttons) b.classList.toggle('news', !!chat?.unseen && chat?.id === about?.id);
+  };
+  keyTab.append(icon('settings'));
+  keyTab.onclick = () => path.length && face === 'key' ? step() : navigate('key');
+  chatsTab.onclick = () => path.length && face === 'saved' ? step() : navigate('saved');
 
   // ---------- What it is about
-  /** The button that opens the panel, and what is now being asked about: { id, title, text, link, view(), screen(), done(), undone(), helped() }. */
   function button(what) {
-    about = what; pushed = false; const b = h('button', { type: 'button', class: 'copy ask-ai', title: 'Ask an AI', 'aria-label': 'Ask an AI', 'aria-expanded': 'false', onclick: () => (open && !el.hidden ? close() : begin()) }, icon('ask'));
-    buttons.add(b); take(chatAbout()); home = 'chat'; if (face === 'saved') face = 'chat'; if (open) pose(); turnTo(inUse() ? 'chat' : face, false);
-    // Chats are read from the disk once, which can end after the first page is up.
-    store.ready.then(() => { const kept = store.chat(what.id); if (about === what && kept && kept !== chat && !chat.turns.length) { take(kept); fill(); } });
+    const follow = wide.matches && face === 'chat' && path.length > 0;
+    about = what; pushed = false;
+    const b = h('button', { type: 'button', class: 'copy ask-ai', title: 'Ask an AI', 'aria-label': 'Ask an AI', 'aria-expanded': 'false',
+      onclick: () => path.length && face === 'chat' && chat?.id === what.id ? close() : begin() }, icon('ask'));
+    take(chatAbout());
+    if (follow) turnTo(['chat'], false);
+    else { path = []; place(); }
+    buttons.add(b);
+    b.setAttribute('aria-expanded', String(follow));
+    // The store may still be loading when the first problem is drawn.
+    store.ready.then(() => {
+      const kept = store.chat(what.id);
+      if (about === what && chat?.id === what.id && kept && kept !== chat && !chat.turns.length) {
+        take(kept);
+        if (path.length && face === 'chat') turnTo(path, false);
+      }
+    });
     return b;
   }
   const chatAbout = () => store.chat(about.id) ?? { id: about.id, title: about.title, text: about.text, link: about.link, screen: '', turns: [], t: 0 };
-  function leave() { holdDraft(); paper.close(); about = null; pushed = false; chat = null; face = 'chat'; if (!wide.matches) open = false; place(); }
-  function take(c) { if (c !== chat) { holdDraft(); paper.close(); } chat = c; pin = null; input.value = ''; }
+  function leave() { initial = null; take(null); about = null; pushed = false; path = []; place(); }
+  function readDraft(c) {
+    try { return sessionStorage.getItem('overlearn-draft-' + c.id) ?? ''; } catch { return ''; }
+  }
+  function draft(words, c = chat) {
+    if (!c) return;
+    const key = 'overlearn-draft-' + c.id;
+    try { if (words) sessionStorage.setItem(key, words); else sessionStorage.removeItem(key); } catch { /* private tab */ }
+  }
+  function take(c) {
+    if (c === chat) return;
+    holdDraft(); paper.close(); chat = c; pin = null; input.value = '';
+    if (c) input.value = readDraft(c);
+  }
 
   /** The question, whole, as it stood when the chat was opened. Beside the question itself there is no need of it. */
   function pose() {
@@ -174,17 +263,41 @@ export function asker({ page, room, bar }) {
     for (const x of asked.querySelectorAll('.scroll')) edged(x);
   }
 
-  function turnTo(to, focus = true) {
-    face = to; away = false; const talking = to === 'chat'; menuUp(false); thread.hidden = !talking; foot.hidden = !talking; other.hidden = talking; more.hidden = !talking; el.classList.toggle('talking', talking); el.classList.remove('scrolled');
-    const beside = wide.matches && about?.id === chat?.id; name.replaceChildren(...(to === 'saved' ? ['Saved'] : to === 'key' && (home !== 'chat' || inUse()) ? [SETUP] : chat && !beside ? [].concat(tex(chat.title)) : ['Ask']));
-    place(); if (to === 'key') keyPage(); else if (to === 'saved') savedPage(); else { fill(); grow(); if (focus && !touch() && !el.hidden) input.focus({ preventScroll: true }); }
+  function turnTo(next, focus = true) {
+    path = next;
+    face = path.at(-1) === 'connect' ? 'key' : path.at(-1);
+    const talking = face === 'chat', beside = wide.matches && about?.id === chat?.id;
+    thread.hidden = foot.hidden = !talking; other.hidden = talking;
+    historyButton.hidden = face === 'saved' || path.at(-2) === 'saved';
+    settings.hidden = face === 'key';
+    there.hidden = !talking || !chat?.link || about?.id === chat.id;
+    there.title = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question';
+    there.setAttribute('aria-label', there.title);
+    el.classList.toggle('talking', talking); el.classList.remove('scrolled');
+    name.replaceChildren(...(face === 'saved' ? ['Chats'] : face === 'key' ? [SETUP] : beside ? ['Ask'] : [].concat(tex(chat.title))));
+    model.textContent = talking ? modelName() || 'Choose an AI in settings' : '';
+    if (talking) pose();
+    place();
+    if (focus || el.contains(document.activeElement)) name.focus({ preventScroll: true });
+    if (face === 'key') keyPage();
+    else if (face === 'saved') {
+      other.replaceChildren();
+      store.ready.then(() => { if (path === next) savedPage(); });
+    } else {
+      fill(); grow();
+      if (focus && !touch()) input.focus({ preventScroll: true });
+    }
     if (!talking) other.scrollTop = 0;
   }
 
   // ---------- The conversation: one block for each question with its answer
   function fill() {
     if (!chat) return; const blocks = []; for (const t of chat.turns) { if (t.who === 'you' || !blocks.length) blocks.push(h('div', { class: 'turn' })); blocks.at(-1).append(turn(t)); }
-    const doing = chat.run?.el ?? chat.trouble; if (doing) blocks.at(-1)?.append(doing); thread.replaceChildren(asked, ...blocks); foremost(); pin = blocks.at(-1) ?? null; held = null; if (!pin) thread.scrollTop = 0; settle(); requestAnimationFrame(settle);
+    // Reload never resends a message or starts a second paid request.
+    const interrupted = chat.turns.at(-1)?.who === 'you' && !chat.run && !chat.trouble;
+    const again = () => { if (!inUse()) navigate('key'); else if (!chat.run) answer(chat); };
+    const doing = chat.run?.el ?? chat.trouble ?? (interrupted && h('p', { class: 'again' }, 'No answer was saved. ', h('button', { type: 'button', onclick: again }, 'Try again')));
+    if (doing) blocks.at(-1)?.append(doing); thread.replaceChildren(asked, ...blocks); foremost(); pin = blocks.at(-1) ?? null; held = null; if (!pin) thread.scrollTop = 0; settle(); requestAnimationFrame(settle);
   }
   /** What stands around the conversation, as it should be now. */
   function foremost() {
@@ -237,9 +350,9 @@ export function asker({ page, room, bar }) {
   /** Sends words, or a page written by hand with whatever words were typed beside it. */
   function send(words, ink = null) {
     const text = words.trim(); if (!(text || ink) || !chat || chat.run) return false;
-    if (!inUse()) { turnTo('key'); input.value = text; return false; }
+    if (!inUse()) { navigate('key'); input.value = text; draft(text); return false; }
     if (about?.id === chat.id) { if (about.undone?.()) about.helped?.(); chat.screen = about.screen(); }
-    if (words === input.value) { input.value = ''; grow(); } if (touch()) input.blur();
+    if (words === input.value) { input.value = ''; draft(''); grow(); } if (touch()) input.blur();
     // A question that never got its answer makes way for the next one.
     while (chat.turns.at(-1)?.who === 'you') chat.turns.pop();
     chat.turns.push({ who: 'you', text, ...(ink ? { ink } : {}) }); store.keep(chat); answer(chat); return true;
@@ -286,7 +399,7 @@ export function asker({ page, room, bar }) {
     clearInterval(tick); cancelAnimationFrame(due); c.run = null;
     if (trouble) {
       state.el.remove(); for (const x of all) if (x.state && !x.now?.as.code) x.el.remove();
-      run.el.append(h('p', { class: 'trouble', role: 'alert' }, trouble), h('p', { class: 'again' }, run.key ? h('button', { type: 'button', onclick: () => turnTo('key') }, SETUP) : null, h('button', { type: 'button', onclick: () => { if (!c.run) answer(c); } }, 'Try again'))); c.trouble = run.el;
+      run.el.append(h('p', { class: 'trouble', role: 'alert' }, trouble), h('p', { class: 'again' }, run.key ? h('button', { type: 'button', onclick: () => navigate('key') }, SETUP) : null, h('button', { type: 'button', onclick: () => { if (!c.run) answer(c); } }, 'Try again'))); c.trouble = run.el;
     } else {
       // What was written stays where it is, as the finished answer.
       state.el.remove(); const made = { who: 'ai', said: all.map((x) => x.text ?? x.now.as) }; drawn.set(made, run.el); c.turns.push(made); store.keep(c);
@@ -299,24 +412,82 @@ export function asker({ page, room, bar }) {
   /** A row that was removed says so for a while, and can be taken back. after: what to do once it no longer can. */
   function removed(row, words, undo, after) { const gone = h('li', { class: 'gone' }, h('span', { role: 'status' }, words), h('button', { type: 'button', onclick: () => { clearTimeout(late); gone.replaceWith(row); undo(); row.querySelector('button').focus(); } }, 'Undo')), late = setTimeout(() => { if (gone.contains(document.activeElement)) name.focus({ preventScroll: true }); const list = gone.parentNode; gone.remove(); after(list); }, 6000); row.replaceWith(gone); gone.lastChild.focus(); return gone; }
   const emptied = (list) => { if (list?.isConnected && !list.children.length) savedPage(); };
+  const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
   function savedPage() {
     const row = (c, t, p) => {
-      const first = c.turns.find((x) => x.who === 'you')?.text || 'Written by hand', li = h('li', null, h('button', { type: 'button', class: 'row', onclick: () => reopen(c, p) }, p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null, h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, p ? tex(c.title) : first))), tool('close', p ? 'Remove this picture' : 'Remove this chat', () => {
-        if (c.run) return; if (p) { const i = t.said.indexOf(p); t.said.splice(i, 1); drawn.delete(t); store.keep(c, c.t); removed(li, 'Picture removed', () => { t.said.splice(i, 0, p); drawn.delete(t); store.keep(c, c.t); }, emptied); }
-        else { const turns = c.turns.splice(0), trouble = c.trouble; c.trouble = null; store.drop(c.id); removed(li, 'Chat removed', () => { c.turns.push(...turns); c.trouble = trouble; store.keep(c, c.t); }, emptied); }
-      })); return li;
+      const last = c.turns.findLast((x) => x.who === 'you');
+      const stamp = new Date(c.t), today = stamp.toDateString() === new Date().toDateString();
+      const summary = p ? tex(c.title) : last?.text || 'Written by hand';
+      const subject = h('span', null, h('b', null, tex(p ? p.title : c.title)), h('small', null, summary));
+      const thumb = p ? (p.still ? h('img', { src: p.still, alt: '', width: 80, height: 60 }) : h('i')) : null;
+      const link = h('button', { type: 'button', class: 'row', onclick: () => reopen(c, p) }, thumb, subject,
+        !p && c.t ? h('time', { title: stamp.toLocaleString() }, (today ? time : date).format(stamp)) : null);
+      const li = h('li', null, link, tool('bin', p ? 'Remove this picture' : 'Remove this chat', () => {
+        if (c.run) return;
+        if (p) {
+          const i = t.said.indexOf(p);
+          t.said.splice(i, 1); drawn.delete(t); store.keep(c, c.t);
+          removed(li, 'Picture removed', () => {
+            t.said.splice(i, 0, p); drawn.delete(t); store.keep(c, c.t);
+          }, emptied);
+        } else {
+          const turns = c.turns.splice(0), trouble = c.trouble, words = readDraft(c), ink = c.draft;
+          c.trouble = c.draft = null; draft('', c); store.drop(c.id);
+          if (c === chat) input.value = '';
+          removed(li, 'Chat removed', () => {
+            c.turns.push(...turns); c.trouble = trouble; c.draft = ink; draft(words, c); store.keep(c, c.t);
+            if (c === chat) input.value = words;
+          }, emptied);
+        }
+      }));
+      return li;
     };
-    const list = seeing === 'pictures' ? store.all().flatMap((c) => c.turns.flatMap((t) => picturesOf(t).map((p) => row(c, t, p))).reverse()) : store.all().filter((c) => c.turns.length).map((c) => row(c));
-    other.replaceChildren(h('div', { class: 'spans', role: 'group', 'aria-label': 'What to show' }, [['pictures', 'Pictures'], ['chats', 'Chats']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(seeing === id), onclick: () => { seeing = id; savedPage(); } }, label))),
-      list.length ? h('ul', { class: 'saved' }, list) : h('p', { class: 'nothing' }, seeing === 'pictures' ? 'Pictures an AI draws for you are kept here.' : 'What you ask is kept here.'));
+    const tabs = h('div', { class: 'spans', role: 'group', 'aria-label': 'What to show' },
+      [['chats', 'All chats'], ['pictures', 'Pictures']].map(([id, label]) =>
+        h('button', { type: 'button', 'aria-pressed': String(seeing === id), onclick: () => {
+          seeing = id; query = ''; remember(); savedPage();
+          other.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+        } }, label)));
+    const photos = seeing === 'pictures';
+    const entries = () => store.all().filter((c) => c.turns.length).flatMap((c) => photos
+      ? c.turns.flatMap((t) => picturesOf(t).map((p) => ({ c, t, p }))).reverse()
+      : [{ c }]);
+    if (!entries().length) {
+      const empty = h('div', { class: 'empty-chats' },
+        h('b', null, photos ? 'No pictures yet' : 'No chats yet'),
+        h('p', null, photos ? 'Ask for a drawing in a chat. You can play it again here.' : 'Tap the speech bubble on a question or lesson. Your chats stay in this browser.'),
+        about ? h('button', { type: 'button', class: 'go', onclick: begin }, about.kind === 'lesson' ? 'Ask about this lesson' : 'Ask about this question') : null);
+      other.replaceChildren(tabs, empty);
+      return;
+    }
+    const list = h('ul', { class: 'saved history-list' });
+    const nothing = h('p', { class: 'nothing', role: 'status' }, photos ? 'No matching pictures.' : 'No matching chats.');
+    const label = photos ? 'Search pictures' : 'Search chats';
+    const search = h('input', { type: 'search', 'aria-label': label, placeholder: label, autocomplete: 'off', value: query,
+      oninput: () => { query = search.value; filter(); },
+      onkeydown: (e) => { if (e.key === 'Escape' && search.value) { e.stopPropagation(); e.preventDefault(); query = search.value = ''; filter(); } },
+    });
+    function filter() {
+      const key = query.trim().toLowerCase(), all = entries();
+      const matches = key ? all.filter(({ c, p }) =>
+        [p?.title, c.title, c.text].some((x) => x?.toLowerCase().includes(key)) ||
+        (!photos && c.turns.some((t) => t.text?.toLowerCase().includes(key) ||
+          t.said?.some((part) => (typeof part === 'string' ? part : part.title)?.toLowerCase().includes(key))))) : all;
+      list.replaceChildren(...matches.map(({ c, t, p }) => row(c, t, p)));
+      nothing.hidden = !!matches.length;
+    }
+    other.replaceChildren(tabs, h('label', { class: 'chat-search' }, icon('search'), search), list, nothing);
+    filter();
   }
-  function reopen(c, p) { take(c); pose(); turnTo('chat', false); if (p) { pin = cards.get(p); settle(); } }
+  function reopen(c, p) { take(c); turnTo(['saved', 'chat'], false); if (p) { pin = cards.get(p); settle(); } }
 
   // ---------- The learner’s own computer or API keys
   function connected() {
     lost = null;
-    if ((home === 'chat' || away) && chat) turnTo('chat');
-    else turnTo('key');
+    if (path.at(-1) === 'connect' && chat) turnTo(['chat']);
+    else if (path.at(-2) === 'chat') step();
+    else keyPage();
   }
   function programs() {
     const message = h('p', { class: 'bad', role: 'alert' });
@@ -328,7 +499,7 @@ export function asker({ page, room, bar }) {
           for (const b of rows) b.disabled = true;
           try {
             await local(id);
-            if (!button.isConnected || face !== 'key' || !open) return;
+            if (!button.isConnected || face !== 'key' || el.hidden) return;
             accept(); use(id); connected();
           } catch (e) { message.textContent = troubleFor(e, id).message; }
           finally { state.textContent = on ? 'Selected' : 'Use'; for (const b of rows) b.disabled = false; }
@@ -362,40 +533,41 @@ export function asker({ page, room, bar }) {
   }
   let lost = null;
   function keyPage() {
+    model.textContent = modelName();
     const mine = Object.keys(COMPANIES).filter(has), rest = Object.keys(COMPANIES).filter((c) => !has(c)), names = (list) => list.map((c) => COMPANIES[c].name).join(', ').replace(/, ([^,]*)$/, ' or $1');
     const rowOf = (c) => {
-      const pick = h('select', { id: `ask-model-${c}`, 'aria-label': `${COMPANIES[c].name} model`, onchange: () => { choose(c, pick.value); use(c); keyPage(); } }, modelsOf(c).map((m) => h('option', { value: m.id, selected: m.id === modelOf(c) }, m.name))), on = inUse() === c;
-      const li = h('li', null, h('button', { type: 'button', class: 'row', 'aria-pressed': String(on), onclick: () => { use(c); keyPage(); } }, h('i', null, on ? icon('check') : null), h('b', null, COMPANIES[c].name)), pick, tool('close', `Remove the ${COMPANIES[c].name} key`, () => {
+      const pick = h('select', { id: `ask-model-${c}`, 'aria-label': `${COMPANIES[c].name} model`, onchange: () => { choose(c, pick.value); use(c); connected(); } }, modelsOf(c).map((m) => h('option', { value: m.id, selected: m.id === modelOf(c) }, m.name))), on = inUse() === c;
+      const li = h('li', null, h('button', { type: 'button', class: 'row', 'aria-pressed': String(on), onclick: () => { use(c); connected(); } }, h('i', null, on ? icon('check') : null), h('b', null, COMPANIES[c].name)), pick, tool('close', `Remove the ${COMPANIES[c].name} key`, () => {
         const undo = forget(c), el = removed(li, `${COMPANIES[c].name} key removed`, () => { undo(); lost = null; keyPage(); }, (list) => { if (lost?.el === el) lost = null; if (list && !list.children.length) list.remove(); });
         // The page is at once what it will be without it: only the way back stands in its place for a while.
         lost = { c, el }; keyPage(); el.lastChild.focus();
       })); return li;
     };
     const said = h('p', { class: 'bad', role: 'alert' }), key = h('input', { id: 'ask-key', type: 'password', autocomplete: 'off', spellcheck: false, placeholder: mine.length ? 'Add another key' : 'Paste your key', 'aria-label': `A key from ${names(rest)}` }), ok = h('button', { type: 'submit', class: 'go' }, 'Connect'), whose = h('div', { class: 'whose', hidden: true });
-    const attempt = async (c) => { const x = key.value.trim(); whose.hidden = true; said.textContent = ''; form.classList.add('busy'); ok.textContent = 'Checking the key'; try { await connect(c, x); if (face === 'key' && form.isConnected && open) connected(); } catch (err) { said.textContent = err.message; } finally { form.classList.remove('busy'); ok.textContent = 'Connect'; } };
+    const attempt = async (c) => { const x = key.value.trim(); whose.hidden = true; said.textContent = ''; form.classList.add('busy'); ok.textContent = 'Checking the key'; try { await connect(c, x); if (face === 'key' && form.isConnected && !el.hidden) connected(); } catch (err) { said.textContent = err.message; } finally { form.classList.remove('busy'); ok.textContent = 'Connect'; } };
     const form = h('form', { class: 'keyform', onsubmit: (e) => {
       e.preventDefault(); const x = key.value.trim(); if (!x) { key.focus(); return; } if (form.classList.contains('busy')) return; const c = ownerOf(x); if (c) { attempt(c); return; }
       // Never guess: a key goes to one company only.
       said.textContent = 'Whose key is this?'; whose.hidden = false; whose.replaceChildren(...rest.map((r) => h('button', { type: 'button', onclick: () => attempt(r) }, COMPANIES[r].name)));
-    } }, key, said, whose, ok, h('p', { class: 'get' }, 'Get a key: ', rest.flatMap((c, i) => [i ? ' · ' : '', h('a', { href: COMPANIES[c].page, target: '_blank', rel: 'noreferrer' }, COMPANIES[c].name)])));
-    const what = home === 'chat' && chat ? (chat.id.startsWith('lesson ') ? 'this lesson' : 'this question') : 'any question or lesson';
+    } }, key, said, whose, ok, h('p', { class: 'get' }, 'Get a key from ', rest.flatMap((c, i) => [i ? ' · ' : '', h('a', { href: COMPANIES[c].page, target: '_blank', rel: 'noreferrer' }, COMPANIES[c].name)])));
+    const what = path.at(-1) === 'connect' && chat ? (chat.id.startsWith('lesson ') ? 'this lesson' : 'this question') : 'any question or lesson';
     const rows = Object.keys(COMPANIES).flatMap((c) => (has(c) ? [rowOf(c)] : lost?.c === c ? [lost.el] : []));
     const why = h('div', { class: 'why' }, h('p', null, h('b', null, `Ask an AI about ${what}.`)),
       h('p', null, 'It explains in words and maths, and can draw moving pictures.'));
-    const aboutKeys = h('p', { class: 'about-keys' }, 'Use a key from Claude, OpenAI or Gemini and pay them for what you ask. The key stays in this browser and goes only to them.');
+    const aboutKeys = h('p', { class: 'about-keys' }, 'Your key stays in this browser and goes directly to the provider you choose. API usage may cost money.');
     const options = [rows.length ? h('ul', { class: 'saved keys-kept' }, rows) : null, !mine.length ? aboutKeys : null, rest.length ? form : null].filter(Boolean);
     other.replaceChildren(...(!inUse() ? [why] : []), ...(access() ? [programs(),
       h('details', { class: 'key-options', open: !!lost || (!invited() && mine.includes(inUse())) }, h('summary', null, 'Use an API key'), h('div', null, options))]
-      : [pairComputer(), ...options]));
+      : [pairComputer(), h('div', { class: 'api-options' }, h('b', null, 'API keys'), options)]));
     if (!access() && !touch() && !rows.length) key.focus({ preventScroll: true });
   }
 
   return {
-    setup: () => { open = true; home = chat ? 'chat' : 'key'; turnTo('key'); },
+    setup: () => turnTo([chat ? 'connect' : 'key']),
+    restore,
     /** Straight to the sheet, with what is being shown on it. */
     write: () => { begin(); if (inUse() && about?.frame) write(chat.draft, about.frame()); },
-    button, leave, about: (id) => store.chat(id)?.turns.some((t) => t.who === 'ai'), refresh: () => { if (chat) foremost(); }, saved: () => { open = true; home = 'saved'; turnTo('saved'); }, ready: store.ready, some: () => store.all().some((c) => c.turns.length),
-    /** The button in the bar above that shows the key. */
-    keyed: (b) => { keyTab = b; b.onclick = () => { const up = open && !el.hidden; if (up && face === 'key') { step(); return; } if (!up) home = 'key'; open = true; turnTo('key'); }; },
+    button, leave, about: (id) => store.chat(id)?.turns.some((t) => t.who === 'ai'),
+    refresh: () => { if (chat) foremost(); },
   };
 }

@@ -41,7 +41,7 @@ export function finder({ main, subjects, state }) {
 
   function clear() { query = input.value = ''; found = null; shown = FIRST; active = 0; clearTimeout(later); remember(); draw(); main.scrollTop = 0; input.focus({ preventScroll: true }); }
   // The address is written when typing pauses, and always before leaving: Safari allows only about a hundred writes in half a minute.
-  function remember() { clearTimeout(writing); writing = 0; history.replaceState({ shown, active, top: main.scrollTop }, '', query ? `#skills?q=${encodeURIComponent(query)}` : '#skills'); address = location.hash; }
+  function remember() { clearTimeout(writing); writing = 0; history.replaceState({ ...history.state, shown, active, top: main.scrollTop }, '', query ? `#skills?q=${encodeURIComponent(query)}` : '#skills'); address = location.hash; }
 
   // ---------- One result
   const links = { skill: (a) => `#skill-${a.id.replace('%', '-pct').replace('/', '--')}`, lesson: (a) => `#lesson-${a.key.replace('/', '-')}`, chapter: (a) => `#subject-${a.sub}/${a.n}`, subject: (a) => `#subject-${a.sub}` };

@@ -18,16 +18,24 @@ Try it at https://overlearn.overboard.workers.dev
 The page works out every answer; the AI only explains.
 
 
+## Chats and AI settings
+
+Open **Chats** beside **Progress** to search questions, lessons and replies. **Pictures** opens the gallery. You can read saved chats without connecting an AI. While reading, use the gear to change providers or the arrow to open the original question or lesson.
+
+Refreshing restores the open conversation in that tab. Unsent text stays in the tab until sent or cleared. An interrupted question waits for you to choose **Try again**. The shared link still opens the underlying exercise, with no chat content or credentials in it.
+
+Use the **AI settings** gear to manage API keys or choose a program on your computer. The selected provider appears in the conversation header. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.
+
 ## Ask with your ChatGPT or Claude account
 
-On Overlearn, open **AI setup → Use Codex or Claude Code**. Download the helper and run `node overlearn-local.mjs` in its folder, then open the setup link it prints. Each person runs a separate helper with their own account. The download only handles signed-in requests and serves no files. Rebuild it with `node tools/bundle-local.mjs` after changing the helper or tutor instructions.
+On Overlearn, open **AI settings → Use Codex or Claude Code**. Download the helper and run `node overlearn-local.mjs` in its folder, then open the setup link it prints. Each person runs a separate helper with their own account. The download only handles signed-in requests and serves no files. Rebuild it with `node tools/bundle-local.mjs` after changing the helper or tutor instructions.
 
 The static site works with API keys as before. To run from this checkout with a private copy of the site as well, install Node.js 22 and a current [Codex CLI](https://developers.openai.com/codex/auth/) or [Claude Code](https://code.claude.com/docs/en/authentication). You only need the one you plan to use.
 
 1. Run `codex login` and choose ChatGPT, or run `claude auth login` and sign in to Claude. Finish the provider’s own sign-in flow.
 2. In the Overlearn folder, run `npm run local`. No build or npm install is needed. Keep the terminal open and its links private.
 3. Open the link for your usual Overlearn site to keep the progress and chats in that browser. Choose **ChatGPT via Codex** or **Claude Code** and allow local network access if prompted. If the browser blocks the connection, open the private link instead and tap the chat bubble. The private address has separate browser storage.
-4. Switch providers under **More → AI setup**. The browser remembers the selection. The local pairing code lasts for this tab and this run of the helper. Press Ctrl+C to stop it.
+4. Switch providers under the **AI settings** gear. The browser remembers the selection. The local pairing code lasts for this tab and this run of the helper. Press Ctrl+C to stop it.
 
 The public page needs the matching version of `site/` and its `_headers` for pairing. The helper listens on 127.0.0.1 port 47831. Its random code travels in the link fragment and a request header. Browser requests must come from the private site, `https://overlearn.overboard.workers.dev`, `https://overboard.coach`, `https://overagain.app` or `https://overhandpoker.pages.dev`. Each site has its own setup link and browser storage. Overboard, Overagain and Overhand send their own conversation and tool descriptions. Only the browser runs the app’s tools. A setup link only offers a connection. No question is sent until you ask.
 

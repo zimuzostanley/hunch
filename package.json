@@ -4,12 +4,14 @@
   "type": "module",
   "scripts": {
     "local": "node tools/local.mjs",
+    "test:chat": "node test/chats.mjs && node test/local-browser.mjs && node test/ask.mjs && node test/pen.mjs",
     "test": "node --test test/*.test.js test/books/*.test.js && node test/book.mjs && node test/lesson.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.25.0",
     "esbuild": "^0.25.0",
     "katex": "^0.16.11",
-    "openai": "7.82.1"
+    "openai": "7.82.1",
+    "playwright": "1.66.1"
   }
 }
