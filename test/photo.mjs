@@ -44,7 +44,7 @@ async function go([kind, scheme, w, t, company]) {
   // ---------- Beside words. It is upright, small enough, and tells nobody where it was taken
   await add('.composer', [page], 'Take a photo'); await p.waitForSelector('.tray img'); assert.ok(await p.evaluate(() => document.querySelector('.composer .send').classList.contains('on')), 'a photo alone can be sent'); await p.fill('#ask-words', 'Is this right?'); await shot('3-waiting');
   await add('.composer', [night]); await p.waitForFunction(() => document.querySelectorAll('.tray>div').length === 2); await p.click('[aria-label="Take photo 2 off"]'); assert.equal(await waiting(), 1);
-  await p.reload(); await p.waitForSelector('.work .ask-ai'); await wait(500); if (!await p.isVisible('.tutor')) await p.click('.work .ask-ai'); await p.waitForSelector('.tray img'); assert.equal(await waiting(), 1, 'kept over a reload');
+  await p.reload(); await p.waitForSelector('.tutor .composer'); await p.waitForSelector('.tray img'); assert.equal(await waiting(), 1, 'kept over a reload');
   await p.fill('#ask-words', 'Is this right?'); await p.click('.composer .send'); await answered(1); { const s = sent(); assert.equal(s.images.length, 1); assert.deepEqual(sizeOf(s.images[0]), [1176, 1568], 'upright'); assert.ok(!s.images[0].includes('HOME-51N4')); assert.match(s.text, /Is this right\?\n\n\(With the photo above\.\)$/); if (out) fs.writeFileSync(`${out}/${kind}-${scheme}-sent-1.jpg`, s.images[0]); } assert.equal(await waiting(), 0); await shot('4-answered');
   { const q = await p.locator('.you img').boundingBox(); assert.ok(Math.abs(q.height / q.width - 4 / 3) < 0.02 && q.height <= 301, JSON.stringify(q)); }
   // ---------- Alone, and two at once; what can't be read; more than there is room for

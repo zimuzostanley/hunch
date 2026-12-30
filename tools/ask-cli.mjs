@@ -72,7 +72,6 @@ function checkLimit(provider, diagnostic) {
 }
 
 const instructions = SYSTEM + '\n\nAnswer the final learner message in the conversation below. Use only the conversation and its attached images. Never use tools or inspect this computer.';
-const png = 'data:image/png;base64,';
 function transcript(messages, lesson) {
   if (!Array.isArray(messages) || !messages.length || messages.length % 2 !== 1) throw new Problem('Expected a conversation ending in a question.');
   const images = [], lines = [];
@@ -80,9 +79,10 @@ function transcript(messages, lesson) {
     if (m?.role !== (i % 2 ? 'assistant' : 'user') || typeof m.text !== 'string' || (m.images !== undefined && (i % 2 || !Array.isArray(m.images)))) throw new Problem('Invalid conversation.');
     lines.push(i % 2 ? 'Tutor:' : 'Learner:');
     for (const image of m.images ?? []) {
-      if (typeof image !== 'string' || !image.startsWith(png + 'iVBORw0KGgo') || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.slice(png.length))) throw new Problem('Expected a PNG of your handwriting.');
-      if (images.length >= 20) throw new Problem('Try sending fewer pages of handwriting at once.');
-      images.push(image.slice(png.length));
+      const match = typeof image === 'string' && /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(image);
+      if (!match || !match[2].startsWith(match[1] === 'png' ? 'iVBORw0KGgo' : '/9j/')) throw new Problem('Expected a PNG or JPEG attachment.');
+      if (images.length >= 20) throw new Problem('Try sending fewer images at once.');
+      images.push({ format: match[1], data: match[2] });
       lines.push(`[Attached image ${images.length}]`);
     }
     lines.push(m.text, '');
@@ -129,8 +129,8 @@ async function codex({ text, images, system, structured }, cwd, signal) {
     await writeFile(path, schema);
     args.push('--output-schema', path);
   }
-  for (const [i, data] of images.entries()) {
-    const path = join(cwd, `${i}.png`);
+  for (const [i, { format, data }] of images.entries()) {
+    const path = join(cwd, `${i}.${format}`);
     await writeFile(path, Buffer.from(data, 'base64'));
     args.push('--image', path);
   }
@@ -140,7 +140,7 @@ async function codex({ text, images, system, structured }, cwd, signal) {
 }
 
 async function claude({ text, images, system, structured }, cwd, signal) {
-  const content = images.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/png', data } }));
+  const content = images.map(({ format, data }) => ({ type: 'image', source: { type: 'base64', media_type: 'image/' + format, data } }));
   content.push({ type: 'text', text });
   const input = JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
   const { code, stdout } = await run('claude', [...cleanClaude, '-p', '--tools', '', '--strict-mcp-config',

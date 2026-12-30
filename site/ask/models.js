@@ -1,5 +1,6 @@
-// The AI that answers: whose it is, which model, and the learner's own key, which stays in this browser and goes only to that company.
+// The AI that answers: a signed-in program, or the learner's own API key.
 // The companies' own libraries do the talking. They are loaded when first needed.
+import { APPS, computer, local, paired } from './local.js';
 const KEPT = 'overlearn-ai';
 /** begins: how a key of theirs starts. ours: the models to start with, best first, chosen by hand; names don't say which is newest or best. */
 export const COMPANIES = {
@@ -15,8 +16,8 @@ export class Trouble extends Error { constructor(message, key = false) { super(m
 // ---------- What is kept: { company, keys: {}, models: {}, lists: {} }, one entry for each company
 let s = { company: null, keys: {}, models: {}, lists: {} }; try { s = { ...s, ...JSON.parse(localStorage.getItem(KEPT)) }; } catch { /* nothing kept, or a private window */ }
 const keep = () => { try { localStorage.setItem(KEPT, JSON.stringify(s)); } catch { /* private window: good until the page closes */ } };
-export const inUse = () => (s.keys[s.company] ? s.company : null);
-export const has = (company) => !!s.keys[company];
+export const has = (company) => Object.hasOwn(APPS, company) ? paired() : Object.hasOwn(COMPANIES, company) && !!s.keys[company];
+export const inUse = () => has(s.company) ? s.company : null;
 export const modelOf = (company) => s.models[company];
 export const modelsOf = (company) => s.lists[company] ?? [];
 export function use(company) { if (has(company)) { s.company = company; keep(); } }
@@ -34,6 +35,10 @@ const openai = async (company, key) => { const { default: OpenAI } = await impor
 /** What went wrong, in words for the learner. */
 export function troubleFor(e, company) {
   if (e instanceof Trouble) return e;
+  if (Object.hasOwn(APPS, company)) {
+    const help = computer() ? 'Check that the helper is running and allow local network access in your browser. For another device, turn on Tailscale. You can also use the private site.' : 'Check the connection and try again.';
+    return new Trouble(e instanceof TypeError ? 'Can’t reach your computer. ' + help : e.message, true);
+  }
   const { who } = COMPANIES[company], status = e?.status, said = String(e?.error?.error?.message ?? e?.error?.message ?? e?.message ?? '');
   if (e?.name === 'TypeError' && /import/i.test(said)) return new Trouble('That didn’t load. Check your connection.');
   if (status === undefined) { if (!/connect|network|fetch|timed? ?out|load failed/i.test(said)) console.error(e); return new Trouble(navigator.onLine === false ? 'You’re offline.' : `The connection to ${who} was lost.`); }
@@ -66,9 +71,15 @@ export async function connect(company, key) {
 
 // Older Claude models refuse these settings.
 const EFFORT = /^claude-(fable|mythos|opus|sonnet|haiku)-(5|4-[678])(-|$)/, FALLS_BACK = /^claude-(opus-5|fable-5-|sonnet-5-[56])/;
-/** One answer. messages: [{ role, text, images? }], images as data addresses. onText gets all of the answer so far, each time there is more. */
-export async function talk({ system, messages, signal, onText = () => {} }) {
-  const company = inUse(), key = s.keys[company], model = s.models[company]; if (!key) throw new Trouble('Add a key first.', true);
+/** One answer. messages: [{ role, text, images? }], images as data addresses of PNGs or JPEGs. onText gets all of the answer so far, each time there is more. */
+export async function talk({ company = inUse(), system, messages, signal, lesson = false, onText = () => {} }) {
+  if (Object.hasOwn(APPS, company)) {
+    const answer = await local(company, messages, signal, lesson);
+    signal?.throwIfAborted();
+    onText(answer);
+    return answer;
+  }
+  const key = s.keys[company], model = s.models[company]; if (!key) throw new Trouble('Choose an AI first.', true);
   let text = ''; const more = (x) => { if (x) { text += x; onText(text); } };
   try {
     if (company === 'claude') {

@@ -116,8 +116,9 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
   const record = async () => JSON.parse(await readFile(join(dir, 'record')));
   const { post } = await start(t);
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const jpeg = '/9j/2Q==';
   const messages = [{ role: 'user', text: 'Earlier question' }, { role: 'assistant', text: 'Previous answer' },
-    { role: 'user', text: '<screen>Lesson</screen>\n--dangerous $(echo hello)', images: ['data:image/png;base64,' + png] }];
+    { role: 'user', text: '<screen>Lesson</screen>\n--dangerous $(echo hello)', images: ['data:image/png;base64,' + png, 'data:image/jpeg;base64,' + jpeg] }];
   for (const provider of ['codex', 'claude-code']) {
     const codex = provider === 'codex';
     const check = () => post({ provider }, {}, '/ask-local/check');
@@ -155,11 +156,12 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
     assert.ok(!existsSync(cwd));
     if (codex) {
       assert.ok(args.includes('read-only') && args.includes('--ephemeral') && args.includes('shell_tool'));
-      assert.deepEqual(images, [png]);
+      assert.deepEqual(images, [png, jpeg]);
     } else {
       assert.equal(args[args.indexOf('--tools')+1], '');
       assert.ok(args.includes('--safe-mode') && args.includes('--no-session-persistence'));
       assert.equal(JSON.parse(stdin).message.content[0].source.data, png);
+      assert.equal(JSON.parse(stdin).message.content[1].source.media_type, 'image/jpeg');
     }
   }
   await mode('limit');

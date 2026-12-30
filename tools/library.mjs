@@ -76,17 +76,26 @@ async function score(id, signal, fetcher) {
       +String(m.date).slice(0, 4) > 1930 || !sheet.test(String(m.subject))) throw denied();
   const original = info.files.filter((f) => !f.private && typeof f.name === 'string' && !/[\/\\?#]/.test(f.name));
   const pdf = original.find((f) => f.source === 'original' && /\.pdf$/i.test(f.name));
-  const images = original.filter((f) => /^\d{4}\.jpg$/.test(f.name)).sort((a,b) => a.name.localeCompare(b.name));
-  const files = pdf ? [pdf] : images;
-  let budget = 24 * MB;
-  if (!files.length || files.length > 24 || files.reduce((sum, f) => sum + Number(f.size), 0) > budget)
+  // Library of Congress scans use 001.jpg, 0001.jpg or a common
+  // collection prefix followed by .0001.jpg. Exclude covers and thumbnails.
+  const images = original.flatMap(file => {
+    const m = /^([A-Za-z0-9_.-]+\.)?(\d{3,4})\.jpg$/i.exec(file.name);
+    return m ? [{ file, prefix: m[1], number: Number(m[2]) }] : [];
+  }).sort((a, b) => a.number - b.number);
+  const files = pdf ? [pdf] : images.map(x => x.file);
+  if (!files.length || files.length > 24 ||
+      (!pdf && !images.every((x,i) => x.number === i + 1 && x.prefix === images[0].prefix)) ||
+      files.some(f => !Number.isSafeInteger(+f.size) || +f.size <= 0) ||
+      files.reduce((sum, f) => sum + Number(f.size), 0) > 24 * MB)
     throw new Problem('No suitable PDF or short set of scanned pages. Open the source to inspect the edition.');
   const pages = [];
-  for (const file of files) {
-    const part = await bytes(archive + '/download/' + id + '/' + encodeURIComponent(file.name), signal, budget, fetcher, true);
-    budget -= part.length;
+  const fetchPage = async file => {
+    const part = await bytes(archive + '/download/' + id + '/' + encodeURIComponent(file.name), signal, +file.size, fetcher, true);
     if (part.length !== +file.size || (pdf ? part.toString('ascii', 0, 5) !== '%PDF-' : part[0] !== 255 || part[1] !== 216)) throw denied();
-    pages.push(part.toString('base64'));
+    return part.toString('base64');
+  };
+  for (let i = 0; i < files.length; i += 3) {
+    pages.push(...await Promise.all(files.slice(i, i + 3).map(fetchPage)));
   }
   return { type: pdf ? 'pdf' : 'images', pages };
 }

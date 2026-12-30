@@ -3,6 +3,8 @@ import { lessons, loadAll, landed, want } from './books/index.js';
 import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
+import { invited, LIVE } from './ask/local.js';
+import { myLessons } from './ask/courses.js';
 import { asker } from './ask/panel.js';
 import { shot } from './ask/shot.js';
 import { AFTER, GROUPS } from './map.js';
@@ -36,7 +38,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch
 })().catch((e) => console.error(e));
 const main = document.getElementById('main'), onSkills = () => /^#skills(\?|$)/.test(location.hash);
 let enter = null;
-addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter || e.target.closest?.('button, a, form, summary')) return; e.preventDefault(); enter(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.repeat || !enter || main.inert || e.target.closest?.('.tutor') || e.target.closest?.('button, a, form, summary')) return; e.preventDefault(); enter(); });
 
 const desk = asker({ page: main, room: main.parentElement, bar: document.querySelector('nav') });
 
@@ -179,12 +181,9 @@ function stateOf(kind, a) {
   if (kind === 'chapter') return icon('next');
   return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
-desk.ready.then(() => { if (desk.some() && onSkills()) show(); });
-const withSaved = () => [subjectList(), desk.some() ? h('button', { type: 'button', class: 'mine-saved', onclick: () => desk.saved() }, h('b', null, 'Saved pictures and chats'), icon('next')) : null].filter(Boolean);
-desk.keyed(document.getElementById('key'));
-const search = finder({ main, subjects: withSaved, state: stateOf });
+const search = finder({ main, subjects: () => [h('a', { class: 'my-lessons', href: '#my-lessons' }, h('b', null, 'My lessons'), h('span', null, 'Create a lesson on any topic ›')), subjectList()], state: stateOf });
 function skillsPage() { enter = null; search.show(); }
-addEventListener('keydown', (e) => { if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
+addEventListener('keydown', (e) => { if (main.inert || e.target.closest?.('.tutor') || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
 function subjectPage(sub, chapter) {
   enter = null; const all = inSubject(sub), loose = all.filter((k) => !k.chapter), chapters = [...new Set(all.filter((k) => k.chapter).sort((a, b) => (sub === 'mental' ? a.n - b.n || a.rungs[0][0] - b.rungs[0][0] : 0)).map((k) => k.chapter))];
   const row = (k) => h('a', { href: `#skill-${encode(k.id)}` }, h('span', null, tex(k.name), endless(k.id) ? h('i', { class: 'ever', title: 'Never runs out', role: 'img', 'aria-label': ', never runs out' }, '∞') : null), rungs(k));
@@ -254,9 +253,16 @@ function progress() {
 }
 
 function show() {
-  const name = location.hash.slice(1).replace(/^train\b/, 'practice').replace(/^((?:skill-|practice\b).*?)\?q=.*/, '$1'), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|practice)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#practice';
+  render();
+  // A lesson can arrive after its book loads. Restore the panel only once the
+  // question or lesson underneath it has been mounted.
+  if (!main.querySelector('.wait')) desk.restore();
+}
+function render() {
+  const name = location.hash.slice(1).replace(/^train\b/, 'practice').replace(/^((?:skill-|practice\b).*?)\?q=.*/, '$1'), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|practice)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || name.startsWith('my-lessons') || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#practice';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
+  if (name === 'my-lessons' || name.startsWith('my-lessons/')) { enter = null; return myLessons(main, desk, name.split('/')[1]); }
   if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key] && landed(film[1])) return lessonPage(key); if (ready) return skillsPage(); want(film[1]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
   if ((id && !Object.hasOwn(skills, id)) || (sub && (!landed(sub[2]) || !open().includes(sub[2])))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
   // A link to one exact problem. One that can't be made any more gives way to another of its kind.
@@ -270,6 +276,7 @@ function show() {
 }
 // Only a problem or a lesson can be asked about.
 const turn = () => {
+  if (location.origin === LIVE && location.hash.startsWith('#computer=')) { location.reload(); return; }
   // Practice, pressed while practising: the problem on the screen stays as it is.
   if (location.hash === '#practice' && now && main.firstElementChild?.dataset.q === tag(now.q)) { history.replaceState(history.state, '', linkTo(now.q)); return; }
   show(); if (!main.querySelector('.work, .lesson')) desk.leave(); };
@@ -291,5 +298,6 @@ new MutationObserver(awake).observe(main, { childList: true });
 setInterval(awake, 60e3);
 let ready = false;
 show();
+if (invited()) desk.setup();
 // A page that waited is drawn as soon as its book is in. A lesson or a problem that is already open is left alone.
 loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (onSkills()) skillsPage(); });

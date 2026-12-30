@@ -41,3 +41,17 @@ test('discard malformed quizzes and ignore any generated links or actions',()=>{
   assert.equal(ok.steps[2].action,undefined);
   for(const part of [{choices:['B','B']},{answer:2},{answer:-1},{body:null},{heading:''}]) assert.throws(()=>parseLesson(make(part)));
 });
+
+test('historical page numbers are ordered and must form one complete edition',async ()=>{
+  const run = names => load(async url => {
+    if (url.includes('/metadata/')) return Response.json({metadata,files:names.map(name=>({name,size:3}))});
+    return new Response(Buffer.from([255,216,Number(url.at(-5))]));
+  });
+  for(const format of ['00','000','music-copyright-110203.000']) {
+    const res = await run([format+'2.jpg',format+'1.jpg','cover.jpg','001_thumb.jpg']);
+    assert.equal(res.type,'images');
+    assert.deepEqual(res.pages.map(b=>Buffer.from(b,'base64')[2]),[1,2]);
+  }
+  await assert.rejects(run(['001.jpg','003.jpg']));
+  await assert.rejects(run(['a.001.jpg','b.002.jpg']));
+});
