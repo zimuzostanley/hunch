@@ -303,7 +303,10 @@ export function asker({ page, room, bar, mix }) {
     there.setAttribute('aria-label', there.title);
     el.classList.toggle('talking', talking); el.classList.remove('scrolled');
     name.replaceChildren(...(face === 'saved' ? ['Chats'] : face === 'mix' ? ['Practice mix'] : face === 'key' ? [general() ? 'Settings' : SETUP] : beside ? ['Ask'] : [].concat(tex(chat.title))));
-    model.textContent = talking ? modelName() || 'Choose an AI in settings' : '';
+    // Leave both lines for the topic. The same button opens the selected provider.
+    model.textContent = '';
+    const selected = modelName();
+    settings.title = selected ? SETUP + ' · ' + selected : SETUP;
     if (talking) pose();
     place();
     if (focus || el.contains(document.activeElement)) name.focus({ preventScroll: true });

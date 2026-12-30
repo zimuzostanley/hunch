@@ -30,7 +30,7 @@ Tap the speech bubble beside the progress chart to search questions, lessons and
 
 Refreshing restores the open conversation in that tab. Unsent text stays in the tab until sent or cleared. An interrupted question waits for you to choose **Try again**. The shared link still opens the underlying exercise, with no chat content or credentials in it.
 
-Use the **Settings** sliders to manage API keys or choose a program on your computer. The selected provider appears in the conversation header. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.
+Use the **Settings** sliders to manage API keys or choose a program on your computer. The AI settings panel shows the selected provider. Hover over the sliders in a chat to check it without leaving the conversation. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.
 
 ## Ask with your ChatGPT or Claude account
 

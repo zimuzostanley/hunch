@@ -45,11 +45,18 @@ async function check(phone) {
     await page.click('.lesson .ask-ai');
     const pick = (name) => page.locator('.programs button', { hasText: name }).click();
     const settings = () => page.click('.tutor header [aria-label="AI settings"]');
+    const checkHeading = async (provider) => {
+      await page.waitForSelector('#ask-words');
+      const header = page.locator('.tutor header');
+      assert.equal(await header.locator('.heading').innerText(), await header.locator('.name').innerText());
+      assert.equal(await header.locator('[aria-label="AI settings"]').getAttribute('title'), 'AI settings · ' + provider);
+    };
     const send = async (text) => { await page.fill('#ask-words', text); await page.press('#ask-words', 'Enter'); };
     await pick('Codex');
     await page.waitForSelector('.programs .bad:has-text("codex login")');
     signed = true;
     await pick('Codex');
+    await checkHeading('ChatGPT via Codex');
     await send('First');
     await page.waitForSelector('.words .katex');
     assert.equal(calls[0].provider, 'codex');
@@ -57,6 +64,7 @@ async function check(phone) {
     await settings();
     assert.match(await page.innerText('.programs [aria-pressed=true]'), /Codex/);
     await pick('Claude Code');
+    await checkHeading('Claude Code');
     await send('Draw');
     await page.frameLocator('iframe.player').locator('canvas').waitFor();
     assert.equal(calls[1].provider, 'claude-code');
@@ -65,6 +73,7 @@ async function check(phone) {
     await page.waitForSelector('.trouble:has-text("Weekly usage limit")');
     await page.click('.again button:has-text("AI settings")');
     await pick('Codex');
+    await checkHeading('ChatGPT via Codex');
     await send('Wait');
     await page.waitForSelector('.trouble:has-text("reach your computer")');
     await send('Again');

@@ -12,6 +12,7 @@
 .tutor header{position:relative;flex:none;display:flex;align-items:center;height:48px;padding:0 max(1px,calc(var(--side) - 15px)) 0 var(--side);border-bottom:1px solid transparent}.tutor.scrolled header{border-color:var(--line)}
 .tutor .heading{flex:1;display:grid;gap:0}.tutor .name,.tutor .heading small{margin:0;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:0}
 .tutor .name{font-size:16px;font-weight:700}.tutor .heading small{font-size:13px;line-height:17px;color:var(--soft)}.tutor .heading small:empty{display:none}
+.tutor.talking .name{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-height:42px}
 .tutor .name .tex{display:inline;overflow:visible}
 .tutor .tool{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;color:var(--soft)}.tutor .tool .icon{width:22px;height:22px}
 .tutor header .tool:first-child{margin-left:-19px;color:var(--ink)}.tutor header .wide{margin-right:-1px}
