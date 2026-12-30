@@ -1,6 +1,6 @@
 // The search at the top of the Skills page, and the list of what was found.
 // What was typed lives in the address (#skills?q=...), so Back, a reload and a shared link all return to the same list.
-import { icon } from './icons.js';
+import { icon, tool } from './icons.js';
 import { load } from './search.js';
 import { h, tex } from './views.js';
 
@@ -69,7 +69,7 @@ export function finder({ main, subjects, mix, state, personalMatches, prepareLes
     box.toggleAttribute('data-open', !!query); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
     if (!query.trim()) { say(''); list.replaceChildren(...subjects()); return; }
     if (!search) {
-      if (failed) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Search didn’t load. ', h('button', { type: 'button', class: 'text', onclick: () => { fetchIndex(); draw(); } }, 'Try again'))), ...subjects());
+      if (failed) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Search didn’t load. ', tool('replay', 'Try again', () => { fetchIndex(); draw(); }))), ...subjects());
       else { fetchIndex(); clearTimeout(slow); slow = setTimeout(() => { if (!search && !failed && query && page.isConnected) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Loading…'))); }, 150); }
       return;
     }

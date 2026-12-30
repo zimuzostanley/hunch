@@ -28,6 +28,10 @@ To choose several subjects, tap the filter in Skills or open **Settings → Prac
 
 Tap the speech bubble beside the progress chart to search questions, lessons and replies. **Pictures** opens the gallery. You can read saved chats without connecting an AI. While reading, use the sliders to change providers or the arrow to open the original question or lesson.
 
+Use **Chats → +** for a separate conversation. It has no exercise attached and does not affect ratings. The layers button beside the message adds Lessons, Progress or Other chats to one question. Explicit requests also select matching sources as you type. Tap a source to turn it off before sending. The shortcut prompts send immediately.
+
+The browser searches loaded lessons and saved chats locally. Only selected excerpts and progress summaries go to the active AI. Other chats exclude drafts, current or deleted threads, photos, handwriting and generated picture code. Recaps can quote answers, so the recap itself remains in the receiving chat. Totals cover the available records and the text supplied to the AI is bounded to the best matches. Retry reads the selected sources again.
+
 Refreshing restores the open conversation in that tab. Unsent text stays in the tab until sent or cleared. An interrupted question waits for you to choose **Try again**. The shared link still opens the underlying exercise, with no chat content or credentials in it.
 
 Use the **Settings** sliders to manage API keys or choose a program on your computer. The AI settings panel shows the selected provider. Hover over the sliders in a chat to check it without leaving the conversation. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.

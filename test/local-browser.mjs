@@ -71,7 +71,7 @@ async function check(phone) {
     assert.equal(calls[1].messages[1].text, 'Four is $2 + 2$.');
     await send('Limit');
     await page.waitForSelector('.trouble:has-text("Weekly usage limit")');
-    await page.click('.again button:has-text("AI settings")');
+    await page.click('.again [aria-label="AI settings"]');
     await pick('Codex');
     await checkHeading('ChatGPT via Codex');
     await send('Wait');

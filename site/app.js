@@ -1,11 +1,12 @@
 import { addBook, again, answered as before, remake, tag, exact, fmt, fresh, inSubject, judge, make, mastered, merge, mine, next, open, record, rung, skills, subjects, endless } from './core.js';
-import { lessons, loadAll, landed, want } from './books/index.js';
-import { icon } from './icons.js';
+import { lessons, loadAll, landed, want, subjectForBook } from './books/index.js';
+import { icon, tool } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
 import { invited, LIVE } from './ask/local.js';
 import { practiceMix } from './mix.js';
-import { myLessons, personalMatches, prepareLesson } from './ask/courses.js';
+import { myLessons, personalMatches, prepareLesson, savedLessons } from './ask/courses.js';
+import { studyContext } from './ask/context.js';
 import { asker } from './ask/panel.js';
 import { shot } from './ask/shot.js';
 import { AFTER, GROUPS } from './map.js';
@@ -51,7 +52,17 @@ const mix = practiceMix(() => s, list => {
   const current = main.querySelector('.book[data-s]')?.dataset.s;
   if (current) subjectPage(current);
 });
-const desk = asker({ mix, page: main, room: main.parentElement, bar: document.querySelector('nav') });
+async function context({ selected, question, chats, id }, signal) {
+  if (!selected?.length) return '';
+  const library = selected.includes('lessons') || selected.includes('progress');
+  if (library) await booksReady;
+  signal.throwIfAborted();
+  return studyContext({
+    selected, question, chats, id, state: s, lessons, subjects, skills, mastered,
+    personal: library ? savedLessons() : [], subjectOf: key => subjects[subjectForBook(key)] ?? key,
+  });
+}
+const desk = asker({ mix, context, page: main, room: main.parentElement, bar: document.querySelector('nav') });
 
 // ---------- One problem
 const secs = (ms) => (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000));
@@ -186,7 +197,7 @@ function train(q, retry, changed) {
     enter = null;
     if (ready) {
       main.replaceChildren(h('div', { class: 'sheet mix-unavailable' }, h('p', null, 'Couldn’t load your practice mix.'),
-        h('button', { type: 'button', class: 'go', onclick: () => location.reload() }, 'Retry')));
+        tool('replay', 'Retry', () => location.reload())));
     } else {
       want(mix.selected()[0]);
       main.replaceChildren(h('p', { class: 'wait' }, 'Loading your practice mix…'));
@@ -332,4 +343,4 @@ let ready = false;
 show();
 if (invited()) desk.setup();
 // A page that waited is drawn as soon as its book is in. A lesson or a problem that is already open is left alone.
-loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (onSkills()) skillsPage(); });
+const booksReady = loadAll(addBook, () => { if (document.querySelector('.wait')) show(); }).then(() => { ready = true; if (document.querySelector('.wait')) show(); else if (onSkills()) skillsPage(); });

@@ -1,7 +1,11 @@
+import { h } from './dom.js';
+
 // Shared controls follow Overboard and Overhand on a 24 x 24 grid.
 // Strings are path data. Keep circles as primitives for concentric rings and sliders.
 const circle = (cx, cy, r) => ({ cx, cy, r });
 const SHAPES = {
+  add: ['M12 5v14M5 12h14'],
+  context: ['M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4'],
   practice: [circle(12, 12, 8.5), circle(12, 12, 4.5), 'M12 12h.01'],
   skills: ['M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13'],
   progress: ['M4 20h16M6 16v-5M12 16V4M18 16V8'],
@@ -57,3 +61,7 @@ export function icon(name) {
   return el;
 }
 export const icons = Object.keys(SHAPES);
+
+export const tool = (name, label, onclick) => h('button', {
+  type: 'button', class: 'tool', title: label, 'aria-label': label, onclick,
+}, icon(name));

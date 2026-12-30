@@ -120,7 +120,7 @@ async function go(kind, part, share) {
   // What was never answered makes way for the next question.
   await ask('slow one, again'); await page.waitForSelector('.composer [title=Stop]'); await page.click('.composer [title=Stop]'); await page.waitForSelector('.thread .trouble'); assert.equal(await page.locator('.you').count(), 1);
   release(); script.hold = null;
-  await page.click('.again button'); await done(1); await shot('11-answered'); await steady(); await pinned('answered');
+  await page.click('.again [aria-label="Try again"]'); await done(1); await shot('11-answered'); await steady(); await pinned('answered');
   { const m = script.asked.at(-1).messages; assert.equal(m.length, 1); assert.match(m[0].content, /I haven't answered yet/); }
   if (phone) {
     const above = await page.evaluate(() => document.querySelector('.thread').getBoundingClientRect().top - document.querySelector('.asked').getBoundingClientRect().bottom); assert.ok(above > -1, `the question still shows by ${-above}`);
@@ -140,7 +140,7 @@ async function go(kind, part, share) {
   // Back from the key leads to the chat it was opened from, and only then to the list.
   await settings(); if (phone) await page.goBack(); else await page.click(back); await page.waitForFunction(() => /two arrows/.test(document.querySelector('.tutor .name').textContent)); await page.waitForTimeout(100); await page.click(back); await page.waitForSelector('.saved'); await page.click('.tutor .spans button:first-child'); await shot('16-chats'); await page.click(leave); await page.waitForSelector('.tutor', { state: 'hidden' }); await page.waitForTimeout(100);
   // With the last key gone, the page says again what a key is for.
-  await page.click('#key'); for (const n of [1, 0]) { await page.locator('.keys-kept .row').first().waitFor(); await page.locator('.keys-kept li:has(.row) .tool').first().click(); assert.equal(await page.locator('.keys-kept .row').count(), n); } assert.ok(await page.isVisible('.why')); assert.equal(await page.locator('.get a').count(), 3); await shot('17-no-key');
+  await page.click('#key'); for (const n of [1, 0]) { await page.locator('.keys-kept .row').first().waitFor(); await page.locator('.keys-kept li:has(.row) .tool').first().click(); assert.equal(await page.locator('.keys-kept .row').count(), n); } assert.ok(await page.isVisible('#ask-key')); assert.equal(await page.locator('.get a').count(), 3); await shot('17-no-key');
   }
   await page.goto(`${home}#lesson-linear-algebra-3`); await page.waitForSelector('.lesson .ask-ai'); const connect = async (n, key) => { if (!(await page.isVisible('.tutor'))) await page.click('.ask-ai'); if (!(await page.isVisible('#ask-key'))) await settings(); await page.fill('#ask-key', key); await page.click('.keyform .go'); await page.waitForSelector('.below:not([hidden])'); };
   const parts = { lesson, question, companies }; await parts[part](); assert.deepEqual(errors, []); console.log(kind, part, 'passes'); await ctx.close();

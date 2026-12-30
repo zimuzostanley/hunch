@@ -246,3 +246,11 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .course-step{line-height:1.6;font-size:17px}
 .course-step ol{padding-left:24px}
 .courses .preview{border:1px solid var(--line);border-radius:10px;padding:12px}
+
+main .tool{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;background:none;color:var(--soft);border-radius:10px;padding:0;vertical-align:middle}
+main .tool .icon{width:22px;height:22px}
+main .tool:hover{color:var(--ink);background:var(--key)}
+.courses .advance{background:var(--good);color:var(--bg);margin-left:auto}
+.courses .advance:hover{color:var(--bg);background:var(--good)}
+.course-title{display:flex;align-items:center;gap:4px;margin-left:-14px}
+.courses [role=status]:has(.tool){display:flex;align-items:center;justify-content:space-between;color:var(--soft)}

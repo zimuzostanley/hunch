@@ -69,7 +69,7 @@ async function check(phone) {
     assert.equal(await saved.count(), 2);
     await shot('chats');
     await saved.first().click();
-    await p.waitForSelector('.again button');
+    await p.waitForSelector('.again [aria-label="Try again"] svg');
     await back();
     const search = p.getByRole('searchbox', { name: 'Search chats' });
     await search.fill('nothing matches');

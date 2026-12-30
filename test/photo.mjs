@@ -35,9 +35,27 @@ async function go([kind, scheme, w, t, company]) {
   const ring = (x, y, r = 24) => p.evaluate(([x, y, r]) => { const s = document.querySelector('.leaf'); s.setPointerCapture = () => {}; const f = (n, i) => s.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'pen', clientX: x + r * Math.cos(i / 6.2), clientY: y + r * Math.sin(i / 6.2), pressure: 0.6, buttons: n === 'pointerup' ? 0 : 1 })); f('pointerdown', 0); for (let i = 1; i < 40; i++) f('pointermove', i); f('pointerup', 39); }, [x, y, r]);
   const at = (x, y) => p.evaluate(([x, y]) => { const s = document.querySelector('.leaf'), b = s.getBoundingClientRect(), k = s.width / b.width, d = s.getContext('2d').getImageData(Math.round((x - b.left - 4) * k), Math.round((y - b.top - 4) * k), Math.round(8 * k), Math.round(8 * k)).data; let low = 255, high = 0; for (let i = 0; i < d.length; i += 4) { low = Math.min(low, d[i + 1]); high = Math.max(high, d[i + 1]); } return [low, high]; }, [x, y]);
   await p.goto(`${home}#skill-linear-algebra--graph-matrices`); await p.waitForSelector('.work .ask-ai'); await p.click('.work .ask-ai'); await p.fill('#ask-key', { claude: 'sk-ant-good', openai: 'sk-proj-good', gemini: 'AIzagood' }[company]); await p.click('.keyform .go'); await p.waitForSelector('.below:not([hidden])');
-  // ---------- The row: all signs level, the same way apart, and the words never under them
-  { const r = await p.evaluate(() => { const c = [...document.querySelectorAll('.line .photo>.tool .icon,.line>.tool .icon,.line>.send .icon')].map((x) => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }), i = document.querySelector('#ask-words'), g = document.createElement('canvas').getContext('2d'); g.font = getComputedStyle(i).font; return { c, room: i.clientWidth - 12 - 128, words: Math.max(...['Ask, or change the picture', 'Ask about this question'].map((x) => g.measureText(x).width)) }; });
-    assert.equal(r.c.length, 3); for (const [, y] of r.c) assert.ok(Math.abs(y - r.c[0][1]) < 0.6, JSON.stringify(r.c)); assert.ok(Math.abs((r.c[1][0] - r.c[0][0]) - (r.c[2][0] - r.c[1][0])) < 4, JSON.stringify(r.c)); assert.ok(r.words <= r.room, `${r.words} in ${r.room}`); }
+  // The context control on the left and the three tools on the right
+  // share one baseline. Check the actual text area between the buttons.
+  {
+    const {buttons, room, words, left, right} = await p.evaluate(() => {
+      const i = document.querySelector('#ask-words'), style = getComputedStyle(i), rect = i.getBoundingClientRect();
+      const g = document.createElement('canvas').getContext('2d'); g.font = style.font;
+      const left = rect.left + i.clientLeft + parseFloat(style.paddingLeft);
+      const right = rect.left + i.clientLeft + i.clientWidth - parseFloat(style.paddingRight);
+      const buttons = [...document.querySelectorAll('.line .photo>.tool,.line>.tool,.line>.send')].map(b => b.getBoundingClientRect().toJSON());
+      return {buttons, room:right-left, words:g.measureText(i.placeholder).width, left, right};
+    });
+    assert.equal(buttons.length, 4);
+    for (const b of buttons) {
+      assert.equal(b.y, buttons[0].y);
+      assert.ok(b.width >= 44 && b.height >= 44);
+    }
+    assert.ok(buttons[0].right <= left && buttons[1].left >= right);
+    assert.equal(buttons[1].right,buttons[2].left);
+    assert.equal(buttons[2].right,buttons[3].left);
+    assert.ok(words <= room, `${words} in ${room}`);
+  }
   await shot('1-row'); assert.ok(!await p.evaluate(() => document.querySelector('.composer .send').classList.contains('on')));
   const page = await photo(p, { turned: true }), night = await photo(p, { ground: '#101418', ink: '#e8e8e8', words: 'if (p == NULL)', w: 1600, h: 1000 });
   if (touch) { await p.click('.composer [aria-label="Add a photo"]'); await shot('2-which'); for (const b of await p.locator('.composer .both .tool').all()) { const q = await b.boundingBox(); assert.ok(q.x >= 0 && q.x + q.width <= w && q.y > 0 && q.width >= 44 && q.height >= 44); } await p.keyboard.press('Escape'); assert.ok(await p.isHidden('.composer .both')); assert.ok(await p.isVisible('.tutor .composer'), 'only that was closed'); await p.click('.composer [aria-label="Add a photo"]'); await p.touchscreen.tap(w / 2, 200); assert.ok(await p.isHidden('.composer .both'), 'a tap elsewhere closes it'); }

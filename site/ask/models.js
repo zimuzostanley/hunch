@@ -36,7 +36,7 @@ const openai = async (company, key) => { const { default: OpenAI } = await impor
 export function troubleFor(e, company) {
   if (e instanceof Trouble) return e;
   if (Object.hasOwn(APPS, company)) {
-    const help = computer() ? 'Check that the helper is running and allow local network access in your browser. For another device, turn on Tailscale. You can also use the private site.' : 'Check the connection and try again.';
+    const help = computer() ? 'Check the helper and local network access.' : 'Check your connection.';
     return new Trouble(e instanceof TypeError ? 'Can’t reach your computer. ' + help : e.message, true);
   }
   const { who } = COMPANIES[company], status = e?.status, said = String(e?.error?.error?.message ?? e?.error?.message ?? e?.message ?? '');
@@ -47,7 +47,7 @@ export function troubleFor(e, company) {
   if (status === 402 || /credit balance|billing|insufficient_quota|exceeded your current quota/i.test(said)) return new Trouble(company === 'gemini' ? 'That’s all this Google key allows for now.' : `Your ${who} account is out of credit.`);
   if (status === 404) return new Trouble(`${who} doesn’t offer that model to your key.`, true);
   if (status === 429 || status >= 500) return new Trouble(`${who} is busy.`);
-  return new Trouble(`${who} couldn’t answer that. ${said.replace(/^\d+\s*/, '').slice(0, 160)}`.trim());
+  return new Trouble(`${who} couldn’t answer.`);
 }
 const unfinished = (company) => new Trouble(`${COMPANIES[company].name} couldn’t finish that answer.`), declined = (company) => new Trouble(`${COMPANIES[company].name} declined to answer that.`);
 

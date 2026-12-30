@@ -37,7 +37,7 @@
 .tutor .answer pre{--on:var(--ink)}.tutor .answer pre code{font:inherit;overflow-wrap:normal}.tutor .c-note{color:var(--soft)}.tutor .c-key{color:light-dark(#8b3fb0,#cf9bef)}.tutor .c-text{color:light-dark(#2f7d3b,#9ad07f)}.tutor .c-num{color:light-dark(#b04a12,#f2a873)}.tutor .c-name{color:light-dark(#1f62ad,#7fc0f0)}.tutor .answer :not(pre)>code{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.tutor .answer .display{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none}.tutor .answer .display .katex-display{margin:2px 0}.tutor .answer .display .katex{white-space:nowrap}.tutor .answer .katex{font-size:1.08em!important}
 .tutor .state{color:var(--soft);font-size:15px;line-height:24px;display:flex;gap:9px}.tutor .state b{font-weight:600;animation:breathe 1.6s ease-in-out infinite}.tutor .state b:empty,.tutor .state b:empty+span{display:none}.tutor .state span{font-variant-numeric:tabular-nums}
 @keyframes breathe{50%{opacity:.45}}@keyframes along{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
-.tutor .trouble{color:var(--soft);font-size:16px}.tutor .again{display:flex;gap:22px;margin-top:-10px}.tutor .again button{background:none;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tutor .trouble{color:var(--soft);font-size:16px}.tutor .again{display:flex;align-items:center;gap:4px}.tutor .again span{flex:1;overflow-wrap:anywhere}.tutor .again .tool,.tutor .gone .tool{color:var(--ink)}
 
 /* A picture, edge to edge, and the place kept for it while it is made */
 .tutor .painted{margin:0 calc(var(--side)*-1)}.tutor .player{display:block;width:100%;border:0;height:calc(var(--stage)*.75 + var(--tail,113px))}
@@ -51,8 +51,8 @@
 .tutor .below{flex:none;padding:10px var(--side) 12px;border-top:1px solid var(--line)}
 .tutor .offers{display:flex;gap:8px;padding-bottom:10px}.tutor .offers button{position:relative;background:none;border:1px solid var(--line);border-radius:3px;height:36px;padding:0 13px;font-size:15px;font-weight:600}.tutor .offers button::after{content:'';position:absolute;inset:-5px -4px}.tutor .offers button:disabled{opacity:.45}
 .tutor .offers.opening{flex-direction:column;gap:0;margin-top:-10px}.tutor .offers.opening button{border:0;border-bottom:1px solid var(--line);border-radius:0;height:48px;padding:0;text-align:left;font-size:16px}.tutor .offers.opening button::after{content:none}
-.tutor .composer{display:block}.tutor .composer .line{position:relative}.tutor .composer textarea{display:block;width:100%;box-sizing:border-box;height:44px;min-height:44px;font:inherit;font-size:17px;line-height:24px;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;outline:0;resize:none;padding:9px 128px 9px 12px}.tutor .composer textarea::placeholder{color:var(--soft);opacity:1}.tutor .composer textarea:focus{border-color:var(--ink)}
-.tutor .line>.tool{position:absolute;right:42px;bottom:0;width:42px}.tutor .line>.photo{position:absolute;right:82px;bottom:0}.tutor .line>.photo>.tool{width:42px}.tutor .composer .tool.begun{color:var(--ink)}.tutor .composer .tool:disabled{opacity:.4}
+.tutor .composer{display:block}.tutor .composer .line{position:relative}.tutor .composer textarea{display:block;width:100%;box-sizing:border-box;height:44px;min-height:44px;font:inherit;font-size:17px;line-height:24px;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;outline:0;resize:none;padding:9px 134px 9px 46px}.tutor .composer textarea::placeholder{color:var(--soft);opacity:1}.tutor .composer textarea:focus{border-color:var(--ink)}
+.tutor .line>.tool{position:absolute;right:44px;bottom:0}.tutor .line>.photo{position:absolute;right:88px;bottom:0}.tutor .composer .tool.begun{color:var(--ink)}.tutor .composer .tool:disabled{opacity:.4}
 .tutor .send{border:0;position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}.tutor .send .icon{box-sizing:border-box;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--key);color:var(--soft);stroke-width:2.2}.tutor .send.on .icon{background:var(--ink);color:var(--bg)}.tutor .send .icon-stop{padding:8px}.tutor .send .icon-stop path{fill:currentColor}
 /* Photos: the button, camera or album, and those that wait to be sent */
 .tutor .photo{position:relative;flex:none}.tutor .both{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 20px rgb(0 0 0/.16)}.tutor .both[hidden]{display:none}.tutor .both .tool{width:52px;height:48px;color:var(--ink)}.tutor .both .tool+.tool{border-left:1px solid var(--line)}.tutor .tools .both{bottom:auto;top:calc(100% + 6px)}
@@ -73,13 +73,13 @@
 
 /* The key, and what was saved */
 .tutor .spans{margin:-10px 0 -10px;position:static;gap:24px;justify-content:flex-start}
-.tutor .why{display:grid;gap:8px;font-size:17px;line-height:1.45}.tutor .why p+p{font-size:16px;color:var(--soft)}.tutor .why b{font-weight:700}
+.tutor .why{color:var(--soft)}
 .tutor :is(.keyform,.pair-form){display:grid;gap:14px}.tutor :is(.keyform,.pair-form) input{width:100%;box-sizing:border-box;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font-size:17px;background:none;outline:0}.tutor :is(.keyform,.pair-form) input::placeholder{color:var(--soft);opacity:1}.tutor :is(.keyform,.pair-form) input:focus{border-color:var(--ink)}.tutor :is(.keyform,.pair-form) .busy,.tutor :is(.keyform,.pair-form).busy .go{opacity:.75}
 .tutor :is(.keyform,.pair-form) .bad{color:var(--bad);font-size:16px}.tutor :is(.keyform,.pair-form) .bad:empty{display:none}.tutor .whose{display:flex;gap:8px}.tutor .whose button{flex:1;height:44px;background:none;border:1px solid var(--line);border-radius:3px;font-weight:600}
 .tutor .get{color:var(--soft);font-size:15px;line-height:32px}.tutor .get a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px;padding:8px 0}
 .tutor .saved{list-style:none;margin:0;padding:0;max-width:none}.tutor .saved li{display:flex;align-items:center;gap:4px;min-height:72px;padding:0;border-bottom:1px solid var(--line)}.tutor .saved .row{flex:1;min-width:0;align-self:stretch;display:flex;gap:14px;align-items:center;background:none;padding:6px 0;text-align:left}
 .tutor .saved img,.tutor .saved .row>i{flex:none;width:80px;height:60px;object-fit:cover;background:var(--board)}.tutor .saved .row span{display:block;min-width:0}.tutor .saved :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tutor .saved b{font-size:16px;font-weight:600;line-height:24px}.tutor .saved small{font-size:14px;line-height:20px;color:var(--soft)}.tutor .saved .tex{display:inline;overflow:visible}.tutor .saved .tool{margin-right:-17px}.tutor .nothing{color:var(--soft)}
-.tutor .saved .gone{justify-content:space-between;color:var(--soft);font-size:16px}.tutor .gone button{background:none;min-height:44px;padding:0;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tutor .saved .gone{justify-content:space-between;color:var(--soft);font-size:16px}
 .tutor .keys-kept{border-top:1px solid var(--line)}.tutor .keys-kept li{min-height:56px}.tutor .keys-kept .row{gap:10px}.tutor .keys-kept .row>i{width:20px;height:20px;background:none}.tutor .keys-kept .row .icon{width:20px;height:20px;stroke-width:2.2;display:block}.tutor .keys-kept select{font:inherit;font-size:15px;color:var(--soft);background:var(--bg);border:0;min-height:44px;max-width:56%;text-overflow:ellipsis;cursor:pointer}
 /* Ask, beside the copy button */
 .copy.ask-ai{margin-right:-16px}.ask-ai.news::before{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#fc6255}.ask-ai[aria-expanded=true]{opacity:1}
@@ -117,3 +117,16 @@
 .mix-list section>div{border-bottom:1px solid var(--key)}
 .mix-list .icon-only{width:20px;height:20px}
 .tutor .spans .tool{margin-left:auto;align-self:center}
+
+/* Per-question context, with no extra row until a source is in use. */
+.tutor .line.multiline{padding-bottom:44px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)}
+.tutor .line.multiline:focus-within{box-shadow:inset 0 0 0 1px var(--ink)}
+.tutor .line.multiline textarea{padding-inline:12px;border-color:transparent}
+.tutor .line>.tool[aria-expanded]{left:0;right:auto}
+.tutor .line>.tool[aria-expanded=true]{color:var(--good)}
+.tutor .source-picker{display:flex;gap:5px;align-items:center;padding-bottom:8px}
+.tutor .source-picker[hidden],.tutor .offers[hidden]{display:none}
+.tutor .source-picker button{flex:1;white-space:nowrap;padding:0 3px;min-height:44px;font-size:14px;background:none;border:1px solid var(--line);border-radius:8px}
+.tutor .source-picker button[aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--bg)}
+.tutor .used-sources{display:block;font-size:12px;margin-top:4px;font-weight:600;line-height:1.4}
+.tutor .tool:has(.icon-add){color:var(--good)}
