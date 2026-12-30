@@ -25,7 +25,11 @@ try {
     const current = await page.locator('.work').getAttribute('data-q');
     assert.deepEqual(await page.locator('nav :is(button,a)').evaluateAll(els=>els.map(el=>{
       const r=el.getBoundingClientRect();
-      return el.title===el.getAttribute('aria-label') && r.width>=44 && r.height>=44 && el.querySelector('svg') && !el.innerText.trim() ? el.title:null;
+      const svg = el.querySelector('svg[aria-hidden="true"]');
+      if (!svg || svg.getBBox().width === 0 || svg.getBBox().height === 0) return null;
+      const style = getComputedStyle(svg);
+      if (style.width !== '22px' || style.height !== '22px' || style.stroke === 'none') return null;
+      return el.title===el.getAttribute('aria-label') && r.width>=44 && r.height>=44 && !el.innerText.trim() ? el.title:null;
     })),['Practice','Skills','Progress','Chats','Settings']);
     await page.click('#key'); await page.waitForSelector('.mix-open'); await shot('settings');
     await page.click('.mix-open');

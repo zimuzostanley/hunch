@@ -1,34 +1,36 @@
-// One set of thin line icons, drawn on a 24 x 24 grid in the colour of the text beside them.
-const LINES = {
-  practice: ['M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z', 'M17 12a5 5 0 1 1-5-5 5 5 0 0 1 5 5Z', 'M12 11.35a.65.65 0 1 1 0 1.3.65.65 0 0 1 0-1.3Z'],
-  skills: ['M12 6Q8 3 2.5 4.5v14Q8 17 12 20q4-3 9.5-1.5v-14Q16 3 12 6Zm0 0v14'],
-  progress: ['M3 20.5h18M5.5 16.5v-5m6.5 5V4m6.5 12.5v-9'],
-  mix: ['M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9','M10 6a2 2 0 1 0-4 0 2 2 0 1 0 4 0ZM18 12a2 2 0 1 0-4 0 2 2 0 1 0 4 0ZM12 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0Z'],
-  notebook: ['M19.5 11V3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H12M4 18.5A2.5 2.5 0 0 1 6.5 16H12M8 7h7M18 14v7m-3.5-3.5h7'],
+// Shared controls follow Overboard and Overhand on a 24 x 24 grid.
+// Strings are path data. Keep circles as primitives for concentric rings and sliders.
+const circle = (cx, cy, r) => ({ cx, cy, r });
+const SHAPES = {
+  practice: [circle(12, 12, 8.5), circle(12, 12, 4.5), 'M12 12h.01'],
+  skills: ['M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13'],
+  progress: ['M4 20h16M6 16v-5M12 16V4M18 16V8'],
+  mix: ['M4 7h16M7 12h10M10 17h4'],
+  notebook: ['M18.5 10V4H7a2.5 2.5 0 0 0-2.5 2.5V18A2.5 2.5 0 0 1 7 15.5h4M4.5 18A2.5 2.5 0 0 0 7 20.5h4M8.5 8h6M17.5 13v7M14 16.5h7'],
   all: ['M2 12l4 4L15 6M10 14l2 2L22 6'],
-  only: ['M20 12a8 8 0 1 1-8-8 8 8 0 0 1 8 8Z', 'M14.5 12a2.5 2.5 0 1 1-2.5-2.5 2.5 2.5 0 0 1 2.5 2.5Z'],
+  only: ['M4 8.500V5.500A1.500 1.500 0 0 1 5.500 4h3M15.500 4h3A1.500 1.500 0 0 1 20 5.500v3M20 15.500v3a1.500 1.500 0 0 1-1.500 1.500h-3M8.500 20h-3A1.500 1.500 0 0 1 4 18.500v-3', circle(12, 12, 3)],
   prev: ['M15 5l-7 7 7 7'],
   next: ['M9 5l7 7-7 7'],
-  play: ['M8.5 5.5v13l10-6.5z'],
+  play: ['M8 5.500v13l10-6.500z'],
   pause: ['M9 6v12', 'M15 6v12'],
-  replay: ['M5 12a7 7 0 1 0 2.3-5.2', 'M5 4.2v4.3h4.3'],
-  hint: ['M9.6 17.5h4.8', 'M10.6 20.5h2.8', 'M12 3.5a5.7 5.7 0 0 0-3.4 10.3c.7.5 1 1.1 1 1.9v1.8h4.8v-1.8c0-.8.3-1.4 1-1.9A5.7 5.7 0 0 0 12 3.5z'],
+  replay: ['M4.500 12a7.500 7.500 0 1 0 2.600-5.700M4.500 4.500v4.300h4.300'],
+  hint: ['M9.500 18h5M10.500 21h3M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z'],
   example: ['M9.5 8.5h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 19v-9a1.5 1.5 0 0 1 1.5-1.5z', 'M16 8.5V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9a1.5 1.5 0 0 0 1.5 1.5H8'],
   watch: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M10.3 8.8v6.4l5-3.2z'],
-  show: ['M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z', 'M12 9.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z'],
-  check: ['M5 12.5l4.5 4.5L19 7.5'],
-  search: ['M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z', 'M15.3 15.3l4.7 4.7'],
+  show: ['M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z', circle(12, 12, 3)],
+  check: ['M5 12.500l4.500 4.500L19 7.500'],
+  search: [circle(11, 11, 6), 'M15.500 15.500L20 20'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   copy: ['M8.5 5H7a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 17 5h-1.5', 'M10 3.5h4A1.5 1.5 0 0 1 15.5 5v1.5h-7V5A1.5 1.5 0 0 1 10 3.5z', 'M9 11.5h6', 'M9 15h4'],
-  ask: ['M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.900-.4L4.800 20l1.200-3.600C4.400 15.100 3.500 13.200 3.500 11c0-3.900 3.800-7 8.500-7z'],
+  ask: ['M5 5h14v10.500h-7.500L7 19.500v-4H5z'],
   down: ['M5 9l7 7 7-7'],
-  chats: ['M4 4.5h16v12H9l-5 4z', 'M8 9h8', 'M8 12.5h5'],
-  settings: ['M9.5 4.5 10 2h4l.5 2.5 2.1 1.2 2.4-.8 2 3.5-1.9 1.7v3.8l1.9 1.7-2 3.5-2.4-.8-2.1 1.2L14 22h-4l-.5-2.5-2.1-1.2-2.4.8-2-3.5 1.9-1.7v-3.8L3 8.4l2-3.5 2.4.8z', 'M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0z'],
-  send: ['M12 19V5.500', 'M6 11.500l6-6 6 6'],
+  chats: ['M4 4.5h16v12H11l-5 4v-4H4zM8 9h8M8 12.5h5'],
+  settings: ['M4 7h9M17 7h3M4 17h3M11 17h9', circle(15, 7, 2), circle(9, 17, 2)],
+  send: ['M12 19V5M6 11l6-6 6 6'],
   stop: ['M7.500 7.500h9v9h-9z'],
   saved: ['M7 4h10a1 1 0 0 1 1 1v15l-6-4.200L6 20V5a1 1 0 0 1 1-1z'],
   key: ['M8 11.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8z', 'M10.900 12.600L19 4.500', 'M15.500 8l3 3'],
-  share: ['M12 15V3.800', 'M7.800 8L12 3.800 16.200 8', 'M5.500 12.500v7h13v-7'],
+  share: ['M12 15V4M8 7.500L12 3.500l4 4M6 11H5v9h14v-9h-1'],
   open: ['M5 12h14', 'M13 6l6 6-6 6'],
   pen: ['M4.500 19.500l1-4.300L16.200 4.500a1.700 1.700 0 0 1 2.400 0l.9.9a1.700 1.700 0 0 1 0 2.400L8.800 18.500z', 'M14 6.700l3.300 3.300'],
   photo: ['M5.500 5h13A1.500 1.500 0 0 1 20 6.500v11a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500v-11A1.500 1.500 0 0 1 5.500 5z', 'M4 16l4.500-4.500 4 4 2.500-2.500 5 5', 'M15.200 8.200a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z'],
@@ -37,7 +39,7 @@ const LINES = {
   undo: ['M8.500 5L4.500 9l4 4', 'M4.500 9h9.750a5.250 5.250 0 0 1 0 10.500H9'],
   move: ['M12 4v16', 'M4 12h16', 'M9.500 6.500L12 4l2.500 2.500', 'M9.500 17.500L12 20l2.500-2.500', 'M6.500 9.500L4 12l2.500 2.500', 'M17.500 9.500L20 12l-2.500 2.500'],
   resize: ['M6 6l12 12', 'M6 11V6h5', 'M18 13v5h-5'],
-  bin: ['M4.500 7h15', 'M9 7V4.500h6V7', 'M6.500 7l.8 12.500h9.400L17.500 7'],
+  bin: ['M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500'],
   grow: ['M14 4.500h5.500V10', 'M10 19.500H4.500V14', 'M19.500 4.500l-6 6', 'M4.500 19.500l6-6'],
   shrink: ['M19 10.500h-5.500V5', 'M5 13.500h5.500V19', 'M13.500 10.500l6-6', 'M10.500 13.500l-6 6'],
 };
@@ -45,7 +47,13 @@ const NS = 'http://www.w3.org/2000/svg';
 /** An icon by name. It's hidden from screen readers, so the button it sits in needs words or an aria-label. */
 export function icon(name) {
   const el = document.createElementNS(NS, 'svg'); el.setAttribute('viewBox', '0 0 24 24'); el.setAttribute('class', `icon icon-${name}`); el.setAttribute('aria-hidden', 'true');
-  for (const d of LINES[name]) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); el.append(p); }
+  for (const shape of SHAPES[name]) {
+    const path = typeof shape === 'string';
+    const node = document.createElementNS(NS, path ? 'path' : 'circle');
+    const attrs = path ? { d: shape } : shape;
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    el.append(node);
+  }
   return el;
 }
-export const icons = Object.keys(LINES);
+export const icons = Object.keys(SHAPES);

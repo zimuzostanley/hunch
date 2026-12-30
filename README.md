@@ -22,15 +22,15 @@ The page works out every answer; the AI only explains.
 
 The target starts mixed practice. The open book opens Skills, where you can search subjects, skills and saved lessons. Use the play icon in a subject to practise just that subject. The switch beside it includes or excludes the subject from mixed practice.
 
-To choose several subjects, tap the sliders in Skills or open **Settings → Practice mix**. The target on each row selects that subject alone. The double check selects all subjects. Changes apply to your next question.
+To choose several subjects, tap the filter in Skills or open **Settings → Practice mix**. The focus icon on each row selects that subject alone. The double check selects all subjects. Changes apply to your next question.
 
 ## Chats and AI settings
 
-Tap the speech bubble beside the progress chart to search questions, lessons and replies. **Pictures** opens the gallery. You can read saved chats without connecting an AI. While reading, use the gear to change providers or the arrow to open the original question or lesson.
+Tap the speech bubble beside the progress chart to search questions, lessons and replies. **Pictures** opens the gallery. You can read saved chats without connecting an AI. While reading, use the sliders to change providers or the arrow to open the original question or lesson.
 
 Refreshing restores the open conversation in that tab. Unsent text stays in the tab until sent or cleared. An interrupted question waits for you to choose **Try again**. The shared link still opens the underlying exercise, with no chat content or credentials in it.
 
-Use the **Settings** gear to manage API keys or choose a program on your computer. The selected provider appears in the conversation header. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.
+Use the **Settings** sliders to manage API keys or choose a program on your computer. The selected provider appears in the conversation header. Run `npm ci` and `npm run test:chat` with Chrome installed to check navigation, provider switching, replies, pictures and handwriting on phone and desktop layouts.
 
 ## Ask with your ChatGPT or Claude account
 
@@ -41,7 +41,7 @@ The static site works with API keys as before. To run from this checkout with a 
 1. Run `codex login` and choose ChatGPT, or run `claude auth login` and sign in to Claude. Finish the provider’s own sign-in flow.
 2. In the Overlearn folder, run `npm run local`. No build or npm install is needed. Keep the terminal open and its links private.
 3. Open the link for your usual Overlearn site to keep the progress and chats in that browser. Choose **ChatGPT via Codex** or **Claude Code** and allow local network access if prompted. If the browser blocks the connection, open the private link instead and tap the chat bubble. The private address has separate browser storage.
-4. Switch providers under the **Settings** gear. The browser remembers the selection. The local pairing code lasts for this tab and this run of the helper. Press Ctrl+C to stop it.
+4. Switch providers under the **Settings** sliders. The browser remembers the selection. The local pairing code lasts for this tab and this run of the helper. Press Ctrl+C to stop it.
 
 The public page needs the matching version of `site/` and its `_headers` for pairing. The helper listens on 127.0.0.1 port 47831. Its random code travels in the link fragment and a request header. Browser requests must come from the private site, `https://overlearn.overboard.workers.dev`, `https://overboard.coach`, `https://overagain.app` or `https://overhandpoker.pages.dev`. Each site has its own setup link and browser storage. Overboard, Overagain and Overhand send their own conversation and tool descriptions. Only the browser runs the app’s tools. A setup link only offers a connection. No question is sent until you ask.
 
