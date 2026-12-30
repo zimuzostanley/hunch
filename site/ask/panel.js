@@ -8,6 +8,7 @@ import { COMPANIES, choose, connect, forget, has, inUse, modelOf, modelsOf, owne
 import { GRID, bounds, draw, isInk, load, pictures, span } from './ink.js';
 import { accept, access, APPS, computer, disconnect, invited, local, offerComputer, paired } from './local.js';
 import { pad } from './pad.js';
+import { prepareLesson } from './courses.js';
 import { rich } from './rich.js';
 import { shot } from './shot.js';
 import * as store from './store.js';
@@ -161,8 +162,13 @@ export function asker({ page, room, bar }) {
     turnTo(at < 0 ? [...path, to] : path.slice(0, at + 1));
   }
   /** To what this chat is about. On a phone the chat makes way for it. */
-  function visit() {
-    const to = chat.link;
+  function visit() { showPage(chat.link); }
+  function lessons(topic = '') {
+    prepareLesson(topic);
+    if (location.hash === '#my-lessons') { close(); return; }
+    showPage('#my-lessons');
+  }
+  function showPage(to) {
     if (!wide.matches) { path = []; place(); }
     if (pushed) { pushed = false; location.replace(to); } else location.hash = to;
   }
@@ -304,7 +310,9 @@ export function asker({ page, room, bar }) {
     const lesson = chat.id.startsWith('lesson '), mine = about?.id === chat.id, begun = chat.turns.length > 0, idle = !chat.run && !chat.trouble, undone = !!(mine && about.undone?.());
     input.placeholder = chat.turns.some((t) => picturesOf(t).length) ? 'Ask, or change the picture' : lesson ? 'Ask about this lesson' : 'Ask about this question'; input.setAttribute('aria-label', input.placeholder);
     counts.hidden = !undone; offers.classList.toggle('opening', !begun); const list = OFFERS[begun ? 'after' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
-    offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label))); ready();
+    offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label)));
+    offers.append(h('button', { type: 'button', disabled: !idle, onclick: () => lessons(input.value.trim() || chat.turns.findLast(t => t.who === 'you')?.text || chat.title) }, 'Make a lesson'));
+    ready();
   }
   function turn(t) {
     let x = drawn.get(t); if (x) return x;
@@ -351,6 +359,10 @@ export function asker({ page, room, bar }) {
   function send(words, ink = null) {
     const text = words.trim(); if (!(text || ink) || !chat || chat.run) return false;
     if (!inUse()) { navigate('key'); input.value = text; draft(text); return false; }
+    if (!ink && /^(?:please\s+)?(?:(?:can|could|would) you\s+)?(?:make|create|build|add|write|generate)\s+(?:me\s+)?(?:a |an |a new )?(?:short |new |practice )?lesson (?:about|on|in|for)\s+./i.test(text)) {
+      if (words === input.value) { input.value = ''; draft(''); }
+      lessons(text); return true;
+    }
     if (about?.id === chat.id) { if (about.undone?.()) about.helped?.(); chat.screen = about.screen(); }
     if (words === input.value) { input.value = ''; draft(''); grow(); } if (touch()) input.blur();
     // A question that never got its answer makes way for the next one.
@@ -449,6 +461,7 @@ export function asker({ page, room, bar }) {
           seeing = id; query = ''; remember(); savedPage();
           other.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
         } }, label)));
+    tabs.append(h('button', { type: 'button', onclick: () => lessons() }, 'My lessons'));
     const photos = seeing === 'pictures';
     const entries = () => store.all().filter((c) => c.turns.length).flatMap((c) => photos
       ? c.turns.flatMap((t) => picturesOf(t).map((p) => ({ c, t, p }))).reverse()

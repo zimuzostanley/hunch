@@ -204,3 +204,33 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .paces button{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 16px 0 12px;border:0;border-radius:0;background:none;color:inherit;font:500 15px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}.paces button .icon{width:16px;height:16px;visibility:hidden}.paces [aria-checked=true]{font-weight:700}.paces [aria-checked=true] .icon{visibility:visible}.paces button:hover,.paces button:focus-visible{background:color-mix(in srgb,currentColor 9%,transparent);outline:none}
 @media(pointer:coarse){.paces button{height:40px}}
 .moving{display:flex;align-items:flex-end;gap:4px;max-width:692px}.moving canvas.sketch{flex:1;min-width:0}.field .moving .pace{color:inherit;opacity:.72}.run:has(.pace){grid-template-columns:auto 1fr auto}.run:has(.pace){gap:12px}
+
+/* Personal lessons stay separate from the rated skill tree. */
+.my-lessons{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin:12px 20px 26px;max-width:640px;color:var(--ink);background:var(--key);text-decoration:none;border-radius:10px}
+.my-lessons span,.courses .caption{font-size:14px;color:var(--soft)}
+.courses,.personal-study header{width:min(100%,700px);padding:20px;margin:auto;overflow-wrap:anywhere}
+.courses,.course-step,.courses label,.courses .answers,.courses .sources,.courses .preview,.courses .references{display:grid;gap:14px}
+.courses .answers,.courses .references{gap:8px}
+.courses h1,.personal-study h1{font-size:26px;line-height:1.22}
+.courses h2{font-size:21px;line-height:1.3}
+.courses a,.personal-study header a{color:var(--good);text-underline-offset:3px}
+.courses textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:12px 14px;border-radius:8px;resize:vertical}
+.courses .choices,.courses .bookrow,.courses .references>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.courses .choices .go,.courses .bookrow>a,.courses .references>div>div{flex:1}
+.courses .bookrow>a{min-width:min(210px,100%);font-weight:700;text-decoration:none}
+.courses .bookrow{padding:14px 0;border-bottom:1px solid var(--line)}
+.courses .subtle{min-height:46px;background:var(--key);border:1px solid transparent;border-radius:6px;padding:8px 15px;font-weight:600}
+.courses .go{border-radius:6px;min-width:146px}
+.courses .answers button{text-align:left;padding:12px 16px}
+.courses .answers .correct{color:var(--good);border-color:currentColor}
+.courses .answers .missed{color:var(--bad);border-color:currentColor}
+.courses .references input{accent-color:var(--good);width:20px;height:20px}
+.courses [role=status]:empty,.courses .references:empty{display:none}
+.courses [role=status]:not(:empty){display:grid;gap:8px;color:var(--good)}
+.courses .meter{display:flex;gap:6px}
+.courses .meter i{height:4px;background:var(--line);border-radius:4px;flex:1}
+.courses .meter .met{background:var(--good)}
+.courses .display,.courses pre{display:block;overflow:auto}
+.course-step{line-height:1.6;font-size:17px}
+.course-step ol{padding-left:24px}
+.courses .preview{border:1px solid var(--line);border-radius:10px;padding:12px}

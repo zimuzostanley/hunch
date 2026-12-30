@@ -180,3 +180,17 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
   assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
   assert.ok(!existsSync(cwd));
 });
+
+test('library downloads require pairing, the right app and a catalogue id', async (t) => {
+  const { post } = await start(t);
+  const path = '/ask-local/library', origin = 'https://overagain.app';
+  for (const [data, headers] of [
+    [{kind:'sheet',id:'sample'}, { origin, 'x-overlearn': '' }],
+    [{kind:'sheet',id:'sample'}, { origin: 'https://overboard.coach' }],
+    [{kind:'player',name:'Sample'}, { origin }],
+    [{kind:'player',name:'Sample'}, { origin: 'https://overhandpoker.pages.dev' }],
+    [{kind:'sheet',id:'../../host'}, { origin }],
+    [{kind:'sheet',id:'https://example.org'}, { origin }],
+    [{kind:'url',url:'https://example.org'}, { origin }],
+  ]) assert.equal((await post(data, headers, path)).status, 403);
+});

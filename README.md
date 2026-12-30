@@ -58,3 +58,11 @@ The browser sends the question, current lesson or problem, conversation and any 
 The helper uses the program’s default model, runs each request in a fresh temporary directory and returns the completed answer. Stop cancels the request. Provider credentials stay with the CLI. The helper keeps no chat database. Only use your own sign-in with the unmodified programs. See [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/) and [Claude Code authentication and credential use](https://code.claude.com/docs/en/legal-and-compliance).
 
 Run `node --test test/local.test.js` for the server, sign-in, cancellation and access tests. With Playwright and Google Chrome installed, run `node test/local-browser.mjs` for the phone and desktop flows. These tests use simulated replies and need no paid account.
+
+### My lessons and online sources
+
+Open **Skills → My lessons** or **Chats → My lessons**. Enter a topic, optionally search English Wikipedia, then create a preview. Only the topic field is sent to Wikipedia. Your selected AI receives that topic and the checked search excerpts. Save a lesson to practise, resume or ask follow-up questions. Lessons and progress stay in this browser, separate from skill ratings. Remove them in My lessons. Chats have their own removal controls.
+
+The same paired helper supports two additional catalogue requests. Overboard can download a public player archive from PGN Mentor and filter it in the browser. Overagain can request an eligible public-domain edition from Internet Archive after you select it. The helper checks the requesting app and the catalogue entry. It accepts neither arbitrary download URLs nor commands. Update the helper when updating these apps. Run `node tools/bundle-local.mjs` after changing its source and include the generated download in the release.
+
+Run `node --test test/local.test.js test/library.test.js` to check the helper. The regular chat tests include simulated personal lessons. `LIVE_LESSON=1 node test/courses.mjs` also tests with a signed-in Codex and live Wikipedia.

@@ -6,6 +6,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LIVE } from '../site/ask/local.js';
+import { library } from './library.mjs';
 import { ask, Problem } from './ask-cli.mjs';
 
 const companions = new Set(['https://overboard.coach', 'https://overagain.app', 'https://overhandpoker.pages.dev']);
@@ -63,7 +64,7 @@ export function serve(tail = null) {
       const known = host === `${address}:${port}` || (tail?.dns && host === `${tail.dns}:${port}`);
       if (!known || (tail && !(await tail.allows(req.socket)))) throw new Problem('Access denied.', 403);
       if (!standalone && (req.method === 'GET' || req.method === 'HEAD')) return await page(req.url.split('?')[0], mode, res);
-      if (!['/ask-local/check', '/ask-local/answer'].includes(req.url)) throw new Problem('Not found.', 404);
+      if (!['/ask-local/check', '/ask-local/answer', '/ask-local/library'].includes(req.url)) throw new Problem('Not found.', 404);
       const companion = companions.has(origin);
       if (origin === LIVE || companion) {
         res.setHeader('Access-Control-Allow-Origin', origin);
@@ -80,8 +81,9 @@ export function serve(tail = null) {
       active++;
       try {
         const data = await read(req);
+        if (req.url === '/ask-local/library') return json(200, await library(origin, data, abort.signal));
         const payload = companion ? data?.context : data?.messages;
-        const result = await ask(data?.provider, req.url.endsWith('/check') ? undefined : payload ?? null, abort.signal, companion);
+        const result = await ask(data?.provider, req.url.endsWith('/check') ? undefined : payload ?? null, abort.signal, companion, !companion && data?.lesson === true);
         json(200, result);
       } finally { active--; }
     } catch (e) {

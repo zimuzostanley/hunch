@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { mount } from './lessons/stage.js';
 import { typeset } from './mathify.js';
 import { invited, LIVE } from './ask/local.js';
+import { myLessons } from './ask/courses.js';
 import { asker } from './ask/panel.js';
 import { shot } from './ask/shot.js';
 import { AFTER, GROUPS } from './map.js';
@@ -180,7 +181,7 @@ function stateOf(kind, a) {
   if (kind === 'chapter') return icon('next');
   return h('span', { class: s.subjects[a.sub] ? 'own' : 'own guess' }, Math.round(mine(s, a.sub)));
 }
-const search = finder({ main, subjects: () => [subjectList()], state: stateOf });
+const search = finder({ main, subjects: () => [h('a', { class: 'my-lessons', href: '#my-lessons' }, h('b', null, 'My lessons'), h('span', null, 'Create a lesson on any topic ›')), subjectList()], state: stateOf });
 function skillsPage() { enter = null; search.show(); }
 addEventListener('keydown', (e) => { if (main.inert || e.target.closest?.('.tutor') || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return; e.preventDefault(); if (!onSkills()) { history.pushState(null, '', '#skills'); show(); } search.begin(); });
 function subjectPage(sub, chapter) {
@@ -258,9 +259,10 @@ function show() {
   if (!main.querySelector('.wait')) desk.restore();
 }
 function render() {
-  const name = location.hash.slice(1).replace(/^train\b/, 'practice').replace(/^((?:skill-|practice\b).*?)\?q=.*/, '$1'), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|practice)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#practice';
+  const name = location.hash.slice(1).replace(/^train\b/, 'practice').replace(/^((?:skill-|practice\b).*?)\?q=.*/, '$1'), id = name.startsWith('skill-') ? decode(name.slice(6)) : null, sub = name.match(/^(subject|practice)-([^/]+)(?:\/(\d+))?$/), film = name.match(/^lesson-(.+)-(\d+(?:\.\d+)?)$/), tab = id || sub || film || name.startsWith('my-lessons') || onSkills() ? '#skills' : name === 'progress' ? '#progress' : '#practice';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   main.scrollTop = 0;
+  if (name === 'my-lessons' || name.startsWith('my-lessons/')) { enter = null; return myLessons(main, desk, name.split('/')[1]); }
   if (film) { const key = `${film[1]}/${film[2]}`; if (lessons[key] && landed(film[1])) return lessonPage(key); if (ready) return skillsPage(); want(film[1]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the lesson…')); return; }
   if ((id && !Object.hasOwn(skills, id)) || (sub && (!landed(sub[2]) || !open().includes(sub[2])))) { if (!ready) { want(id ? id.split('/')[0] : sub[2]); enter = null; main.replaceChildren(h('p', { class: 'wait' }, 'Loading the book…')); return; } return skillsPage(); }
   // A link to one exact problem. One that can't be made any more gives way to another of its kind.

@@ -55,7 +55,7 @@ export function disconnect() {
   try { sessionStorage.removeItem(kept); localStorage.removeItem(kept); } catch { /* private window */ }
 }
 
-export async function local(provider, messages, signal) {
+export async function local(provider, messages, signal, lesson = false) {
   const target = messages ? current : offer || current;
   if (!target) throw new Error('Open the private link printed by npm run local.');
   const tail = tailName.test(target);
@@ -64,7 +64,7 @@ export async function local(provider, messages, signal) {
     method: 'POST', credentials: 'omit', redirect: 'error', mode: live ? 'cors' : 'same-origin', signal,
     ...(live ? { targetAddressSpace: tail ? 'local' : 'loopback' } : {}),
     headers: { 'Content-Type': 'application/json', 'X-Overlearn': tail ? 'tailscale' : target },
-    body: JSON.stringify({ provider, messages }),
+    body: JSON.stringify({ provider, messages, ...(lesson ? { lesson } : {}) }),
   });
   if (res.status === 403) throw new Error(tail || privateSite === 'tailscale' ? 'Check your Tailscale sign-in.' : 'Open the latest private link printed by npm run local.');
   const data = await res.json();
