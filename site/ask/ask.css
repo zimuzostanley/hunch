@@ -139,3 +139,13 @@
 .tutor .source-picker button[aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--bg)}
 .tutor .used-sources{display:block;font-size:12px;margin-top:4px;font-weight:600;line-height:1.4}
 .tutor .tool:has(.icon-add){color:var(--good)}
+
+/* The rightmost hit area always belongs to Send. */
+:is(.tutor,.lesson-prompt) .send.cancel{right:44px}
+.tutor .line>.tool[hidden]{display:none}
+.lesson-prompt textarea:disabled{padding-right:90px}
+:is(.tutor,.lesson-prompt) .send.waiting{cursor:default}
+:is(.tutor,.lesson-prompt) .send.waiting .icon{display:none}
+:is(.tutor,.lesson-prompt) .send.waiting::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:answer-turn .8s linear infinite}
+@keyframes answer-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){:is(.tutor,.lesson-prompt) .send.waiting::before{animation:none}}

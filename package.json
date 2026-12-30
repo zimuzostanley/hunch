@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "local": "node tools/local.mjs",
-    "test:chat": "node test/chats.mjs && node test/local-browser.mjs && node test/ask.mjs && node test/pen.mjs && node test/courses.mjs && node test/photo.mjs && node test/mix.mjs && node test/study-chat.mjs",
+    "test:chat": "node test/chats.mjs && node test/local-browser.mjs && node test/background.mjs && node test/ask.mjs && node test/pen.mjs && node test/courses.mjs && node test/photo.mjs && node test/mix.mjs && node test/study-chat.mjs",
     "test": "node --test test/*.test.js test/books/*.test.js && node test/book.mjs && node test/lesson.mjs"
   },
   "devDependencies": {

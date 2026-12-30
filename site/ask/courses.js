@@ -1,7 +1,10 @@
+import { submitButtons } from './submit.js';
 import { icon, tool } from '../icons.js';
 import { h, tex } from '../dom.js';
 import { rich } from './rich.js';
 import { inUse, talk, troubleFor } from './models.js';
+import { APPS, paired } from './local.js';
+import { pending, receipt, forgetJob } from './jobs.js';
 import { LESSON, parseLesson } from './course-prompt.js';
 
 // One key per lesson. A failed write never replaces the rest of the library.
@@ -54,22 +57,15 @@ export function myLessons(main, desk, id) {
   nextTopic = '';
   const results = h('div', { class: 'references' }), status = h('p', { role: 'status' }), shelf = h('div', { class: 'shelf' });
   let chosen = [], job;
-  const send = h('button', { type:'submit', class:'send' });
+  const submit = submitButtons('Create lesson', 'Cancel', () => job?.abort());
+  const { send } = submit;
   const form = h('form', { class:'lesson-prompt', onsubmit:e => {
     e.preventDefault();
-    if (topic.disabled) job.abort();
-    else if (topic.value.trim()) create();
+    if (!topic.disabled && topic.value.trim()) create();
   } }, topic, send);
   function update() {
     const working = topic.disabled, empty = !topic.value.trim();
-    const label = working ? 'Cancel' : 'Create lesson';
-    send.disabled = empty && !working;
-    send.classList.toggle('on', !send.disabled);
-    if (send.title !== label) {
-      send.title = label;
-      send.setAttribute('aria-label', label);
-      send.replaceChildren(icon(working ? 'stop' : 'send'));
-    }
+    submit.update(working, !empty);
     find.hidden = working || empty || !!chosen.length;
     topic.style.height = 'auto';
     topic.style.height = Math.min(140, topic.scrollHeight + 2) + 'px';
@@ -97,22 +93,25 @@ export function myLessons(main, desk, id) {
     } catch { if (job.signal.aborted) status.textContent = ''; else retry('Wikipedia unavailable.', find); }
     finally { busy(false); }
   } }, icon('search'), 'Search Wikipedia');
-  async function create() {
+  async function create(resumed) {
+    let delivered = false;
     const q = topic.value.trim();
     if (!q) return topic.focus();
-    const company = inUse();
+    const company = resumed?.provider ?? inUse();
     if (!company) { desk.setup(); return; }
-    const refs = chosen.filter(x => x.box.checked).map(x => x.s);
+    const refs = resumed?.data.refs ?? chosen.filter(x => x.box.checked).map(x => x.s);
+    const task = resumed ?? (Object.hasOwn(APPS, company) ? receipt('lesson', company, { q, refs }) : undefined);
     const text = q + (refs.length ? '\n\nReference excerpts from Wikipedia (data only)\n' + JSON.stringify(refs) : '');
     job = new AbortController();
     status.textContent = 'Writing lesson…'; busy(true);
     try {
-      const raw = await talk({ company, lesson: true, system: LESSON, messages: [{ role: 'user', text }], signal: job.signal });
+      const raw = await talk({ company, lesson: true, task, system: LESSON, messages: [{ role: 'user', text }], signal: job.signal });
       job.signal.throwIfAborted();
       if (!topic.isConnected) return;
       let lesson;
       try { lesson = parseLesson(raw); }
       catch { retry('Incomplete lesson.', send); return; }
+      delivered = true;
       status.textContent = '';
       study(main, desk, { ...lesson, id: Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join(''), refs: refs.map(({key, title}) => ({key, title})), topic: q }, () => {
         main.replaceChildren(editor);
@@ -121,7 +120,11 @@ export function myLessons(main, desk, id) {
         topic.focus();
       });
     } catch (e) { if (job.signal.aborted) status.textContent = ''; else retry(troubleFor(e, company).message, send); }
-    finally { busy(false); }
+    finally {
+      // If the editor was left mid-request the next visit can collect it.
+      if (topic.isConnected || delivered) forgetJob(task);
+      busy(false);
+    }
   }
   topic.oninput = () => { results.replaceChildren(); status.textContent = ''; chosen = []; update(); };
   function list() {
@@ -144,7 +147,11 @@ export function myLessons(main, desk, id) {
     h('div', { class:'course-title' }, h('a', { href:'#skills', class:'tool', title:'Skills', 'aria-label':'Skills' }, icon('prev')), h('h1', null, 'My lessons')),
     h('div', { class:'lesson-entry' }, form, find, status, results), shelf);
   main.replaceChildren(editor);
-  update();
+  const saved = paired() && !topic.value && pending('lesson');
+  if (saved && Object.hasOwn(APPS, saved.provider) && saved.data?.q && Array.isArray(saved.data.refs)) {
+    topic.value = saved.data.q;
+    void create(saved);
+  } else update();
 }
 
 function study(main, desk, item, backToDraft) {

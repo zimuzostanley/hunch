@@ -24,6 +24,7 @@ async function check(phone) {
     const req = route.request(), { provider, messages } = req.postDataJSON();
     assert.equal(req.headers()['x-overlearn'], token);
     assert.equal(req.headers().origin, home);
+    if (req.url().endsWith('/result')) return route.fulfill({ status:404, json:{ error:'No answer.' } });
     if (!messages) return signed ? route.fulfill({ json: { ready: true } }) : route.fulfill({ status: 400, json: { error: 'Run codex login.' } });
     calls.push({ provider, messages });
     const last = messages.at(-1).text;
@@ -95,7 +96,7 @@ async function pairing() {
   await page.route('**/*', async (route) => {
     const req = route.request(), { pathname, origin } = new URL(req.url());
     if (origin === LIVE && pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Test</title>' });
-    if (origin === LIVE && pathname === '/ask/local.js') return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('../site/ask/local.js', import.meta.url)) });
+    if (origin === LIVE && ['/ask/local.js','/ask/jobs.js'].includes(pathname)) return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('../site' + pathname, import.meta.url)) });
     calls.push(req.url());
     return route.abort();
   });

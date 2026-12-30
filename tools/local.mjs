@@ -7,6 +7,7 @@ import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LIVE } from '../site/ask/local.js';
 import { library } from './library.mjs';
+import { jobs } from './jobs.mjs';
 import { ask, Problem } from './ask-cli.mjs';
 
 const companions = new Set(['https://overboard.coach', 'https://overagain.app', 'https://overhandpoker.pages.dev']);
@@ -50,6 +51,7 @@ async function read(req) {
 
 export function serve(tail = null) {
   const mode = tail ? 'tailscale' : 'loopback', token = tail ? 'tailscale' : randomBytes(24).toString('base64url');
+  const handleJob = jobs();
   let active = 0;
   const server = createServer(async (req, res) => {
     const { address, port } = server.address(), { host, origin } = req.headers;
@@ -64,7 +66,7 @@ export function serve(tail = null) {
       const known = host === `${address}:${port}` || (tail?.dns && host === `${tail.dns}:${port}`);
       if (!known || (tail && !(await tail.allows(req.socket)))) throw new Problem('Access denied.', 403);
       if (!standalone && (req.method === 'GET' || req.method === 'HEAD')) return await page(req.url.split('?')[0], mode, res);
-      if (!['/ask-local/check', '/ask-local/answer', '/ask-local/library'].includes(req.url)) throw new Problem('Not found.', 404);
+      if (!['/ask-local/check', '/ask-local/answer', '/ask-local/library', '/ask-local/result', '/ask-local/cancel'].includes(req.url)) throw new Problem('Not found.', 404);
       const companion = companions.has(origin);
       if (origin === LIVE || companion) {
         res.setHeader('Access-Control-Allow-Origin', origin);
@@ -77,15 +79,25 @@ export function serve(tail = null) {
       } else if (origin !== `http://${host}`) throw new Problem('Access denied.', 403);
       if (req.method !== 'POST' || req.headers['x-overlearn'] !== token ||
           req.headers['content-type'] !== 'application/json') throw new Problem('Access denied.', 403);
-      if (active >= 4) throw new Problem('Wait for another answer to finish and try again.', 429);
-      active++;
-      try {
-        const data = await read(req);
-        if (req.url === '/ask-local/library') return json(200, await library(origin, data, abort.signal));
-        const payload = companion ? data?.context : data?.messages;
-        const result = await ask(data?.provider, req.url.endsWith('/check') ? undefined : payload ?? null, abort.signal, companion, !companion && data?.lesson === true);
-        json(200, result);
-      } finally { active--; }
+      const route = req.url.slice('/ask-local/'.length);
+      const owner = [origin, req.socket.remoteAddress];
+      const data = await read(req);
+      const run = async signal => {
+        if (active >= 4) throw new Problem('Wait for another answer to finish and try again.', 429);
+        active++;
+        try {
+          if (route === 'library') return await library(origin, data, signal);
+          const payload = companion ? data?.context : data?.messages;
+          return await ask(data?.provider, route === 'check' ? undefined : payload ?? null, signal, companion, !companion && data?.lesson === true);
+        } finally { active--; }
+      };
+      if (route === 'result' || route === 'cancel' || (route === 'answer' && data?.job !== undefined)) {
+        const [status, value] = await handleJob(route, owner, data?.job, run);
+        if (!res.destroyed) json(status, value);
+      } else {
+        // Compatibility with clients that use disconnect as their stop button.
+        json(200, await run(abort.signal));
+      }
     } catch (e) {
       req.resume();
       if (!res.destroyed) {

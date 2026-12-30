@@ -72,9 +72,9 @@ export async function connect(company, key) {
 // Older Claude models refuse these settings.
 const EFFORT = /^claude-(fable|mythos|opus|sonnet|haiku)-(5|4-[678])(-|$)/, FALLS_BACK = /^claude-(opus-5|fable-5-|sonnet-5-[56])/;
 /** One answer. messages: [{ role, text, images? }], images as data addresses of PNGs or JPEGs. onText gets all of the answer so far, each time there is more. */
-export async function talk({ company = inUse(), system, messages, signal, lesson = false, onText = () => {} }) {
+export async function talk({ company = inUse(), system, messages, signal, lesson = false, task, onText = () => {} }) {
   if (Object.hasOwn(APPS, company)) {
-    const answer = await local(company, messages, signal, lesson);
+    const answer = await local(company, messages, signal, lesson, task);
     signal?.throwIfAborted();
     onText(answer);
     return answer;

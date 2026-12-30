@@ -9,6 +9,14 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
+// site/ask/jobs.js
+var lifetime;
+var init_jobs = __esm({
+  "site/ask/jobs.js"() {
+    lifetime = 6 * 60 * 60 * 1e3;
+  }
+});
+
 // site/ask/local.js
 function fromLink(prefix) {
   if (!location.hash.startsWith(prefix)) return "";
@@ -25,6 +33,7 @@ function offerComputer(input) {
 var APPS, LIVE, privateSite, live, kept, code, tailName, current, offer;
 var init_local = __esm({
   "site/ask/local.js"() {
+    init_jobs();
     APPS = { codex: "ChatGPT via Codex", "claude-code": "Claude Code" };
     LIVE = "https://overlearn.overboard.workers.dev";
     privateSite = globalThis.document?.querySelector?.('meta[name="overlearn-local"]')?.content;
@@ -559,6 +568,70 @@ async function library(origin, input, stop, fetcher = fetch) {
   }
 }
 
+// tools/jobs.mjs
+var ttl = 6 * 60 * 60 * 1e3;
+var maxBytes = 16 * 1024 * 1024;
+function jobs() {
+  const entries = /* @__PURE__ */ new Map();
+  function drop(key) {
+    clearTimeout(entries.get(key)?.timer);
+    entries.delete(key);
+  }
+  function trim() {
+    let bytes2 = 0, kept2 = 0;
+    for (const [key, task] of [...entries].reverse()) {
+      if (!task.result) continue;
+      if (task.until <= Date.now() || bytes2 + task.size > maxBytes || kept2 >= 96) drop(key);
+      else {
+        bytes2 += task.size;
+        kept2++;
+      }
+    }
+  }
+  return async function handle(route, owner, id, run2) {
+    if (typeof id !== "string" || !/^[0-9a-f]{48}$/.test(id)) throw new Problem("Invalid job ID.");
+    const key = JSON.stringify([owner, id]);
+    let task = entries.get(key);
+    if (route === "cancel") {
+      task?.stop?.abort();
+      drop(key);
+      if (!task?.stop) {
+        const result = [404, { error: "Stopped." }];
+        entries.set(key, { result, size: 0, until: Date.now() + 6e4, timer: setTimeout(() => drop(key), 6e4).unref() });
+        trim();
+      }
+      return [200, { stopped: true }];
+    }
+    if (!task) {
+      if (route !== "answer") throw new Problem("This answer is no longer available.", 404);
+      const stop = new AbortController();
+      const work = { stop };
+      entries.set(key, work);
+      const save = (status, data) => {
+        work.result = [status, data];
+        if (entries.get(key) !== work) return;
+        work.size = Buffer.byteLength(JSON.stringify(data));
+        work.until = Date.now() + ttl;
+        work.timer = setTimeout(() => drop(key), ttl).unref();
+        trim();
+      };
+      work.done = run2(stop.signal).then((value) => save(200, value), (e) => {
+        if (e instanceof Problem) save(e.status, { error: e.message });
+        else save(500, { error: "The program couldn\u2019t answer." });
+      });
+      task = work;
+    }
+    if (!task.result && route === "result") {
+      let timer;
+      await Promise.race([task.done, new Promise((resolve) => {
+        timer = setTimeout(resolve, 5e3);
+      })]);
+      clearTimeout(timer);
+    }
+    return task.result ?? [202, { pending: true }];
+  };
+}
+
 // tools/local.mjs
 var companions = /* @__PURE__ */ new Set(["https://overboard.coach", "https://overagain.app", "https://overhandpoker.pages.dev"]);
 var standalone = true;
@@ -600,6 +673,7 @@ async function read(req) {
 }
 function serve(tail = null) {
   const mode = tail ? "tailscale" : "loopback", token = tail ? "tailscale" : randomBytes(24).toString("base64url");
+  const handleJob = jobs();
   let active = 0;
   const server = createServer(async (req, res) => {
     const { address, port } = server.address(), { host, origin } = req.headers;
@@ -613,7 +687,7 @@ function serve(tail = null) {
       const known = host === `${address}:${port}` || tail?.dns && host === `${tail.dns}:${port}`;
       if (!known || tail && !await tail.allows(req.socket)) throw new Problem("Access denied.", 403);
       if (!standalone && (req.method === "GET" || req.method === "HEAD")) return await page(req.url.split("?")[0], mode, res);
-      if (!["/ask-local/check", "/ask-local/answer", "/ask-local/library"].includes(req.url)) throw new Problem("Not found.", 404);
+      if (!["/ask-local/check", "/ask-local/answer", "/ask-local/library", "/ask-local/result", "/ask-local/cancel"].includes(req.url)) throw new Problem("Not found.", 404);
       const companion = companions.has(origin);
       if (origin === LIVE || companion) {
         res.setHeader("Access-Control-Allow-Origin", origin);
@@ -625,16 +699,25 @@ function serve(tail = null) {
         }
       } else if (origin !== `http://${host}`) throw new Problem("Access denied.", 403);
       if (req.method !== "POST" || req.headers["x-overlearn"] !== token || req.headers["content-type"] !== "application/json") throw new Problem("Access denied.", 403);
-      if (active >= 4) throw new Problem("Wait for another answer to finish and try again.", 429);
-      active++;
-      try {
-        const data = await read(req);
-        if (req.url === "/ask-local/library") return json(200, await library(origin, data, abort.signal));
-        const payload = companion ? data?.context : data?.messages;
-        const result = await ask(data?.provider, req.url.endsWith("/check") ? void 0 : payload ?? null, abort.signal, companion, !companion && data?.lesson === true);
-        json(200, result);
-      } finally {
-        active--;
+      const route = req.url.slice("/ask-local/".length);
+      const owner = [origin, req.socket.remoteAddress];
+      const data = await read(req);
+      const run2 = async (signal) => {
+        if (active >= 4) throw new Problem("Wait for another answer to finish and try again.", 429);
+        active++;
+        try {
+          if (route === "library") return await library(origin, data, signal);
+          const payload = companion ? data?.context : data?.messages;
+          return await ask(data?.provider, route === "check" ? void 0 : payload ?? null, signal, companion, !companion && data?.lesson === true);
+        } finally {
+          active--;
+        }
+      };
+      if (route === "result" || route === "cancel" || route === "answer" && data?.job !== void 0) {
+        const [status, value] = await handleJob(route, owner, data?.job, run2);
+        if (!res.destroyed) json(status, value);
+      } else {
+        json(200, await run2(abort.signal));
       }
     } catch (e) {
       req.resume();

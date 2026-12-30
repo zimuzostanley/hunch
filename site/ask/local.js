@@ -1,3 +1,4 @@
+import { runJob, forgetJobs } from './jobs.js';
 // The signed-in programs belong to the person running tools/local.mjs.
 // A link can offer a computer. Only an explicit choice in AI setup can select it.
 export const APPS = { codex: 'ChatGPT via Codex', 'claude-code': 'Claude Code' };
@@ -52,20 +53,24 @@ export function computer() {
 export function disconnect() {
   if (offer) { offer = ''; return; }
   current = '';
+  forgetJobs();
   try { sessionStorage.removeItem(kept); localStorage.removeItem(kept); } catch { /* private window */ }
 }
 
-export async function local(provider, messages, signal, lesson = false) {
+export async function local(provider, messages, signal, lesson = false, task) {
   const target = messages ? current : offer || current;
   if (!target) throw new Error('Open the private link printed by npm run local.');
   const tail = tailName.test(target);
   const base = !live ? '' : tail ? `http://${target}:47831` : 'http://127.0.0.1:47831';
-  const res = await fetch(base + (messages ? '/ask-local/answer' : '/ask-local/check'), {
+  const post = (route, body, signal) => fetch(base + '/ask-local/' + route, {
     method: 'POST', credentials: 'omit', redirect: 'error', mode: live ? 'cors' : 'same-origin', signal,
     ...(live ? { targetAddressSpace: tail ? 'local' : 'loopback' } : {}),
     headers: { 'Content-Type': 'application/json', 'X-Overlearn': tail ? 'tailscale' : target },
-    body: JSON.stringify({ provider, messages, ...(lesson ? { lesson } : {}) }),
+    body: JSON.stringify(body), keepalive: route === 'cancel',
   });
+  const res = messages
+    ? await runJob(post, { provider, messages, ...(lesson ? { lesson } : {}) }, signal, task)
+    : await post('check', { provider }, signal);
   if (res.status === 403) throw new Error(tail || privateSite === 'tailscale' ? 'Check your Tailscale sign-in.' : 'Open the latest private link printed by npm run local.');
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'The program couldn’t answer.');

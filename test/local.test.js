@@ -98,6 +98,7 @@ if (args.includes('status')) {
   const images = args.flatMap((x, i) => x === '--image' ? [fs.readFileSync(args[i+1], 'base64')] : []);
   fs.writeFileSync(config('record'), JSON.stringify({args, stdin, images, cwd:process.cwd(), pid:process.pid}));
   if (mode === 'slow') setTimeout(()=>{}, 30000);
+  else if (mode === 'delayed') setTimeout(() => console.log('Recovered.'), 750);
   else if (mode === 'limit') {
     console.log(JSON.stringify({type:'result', is_error:true, result:"You've hit your weekly limit · secret"}));
     process.exitCode=1;
@@ -170,6 +171,41 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
   const message = await limit.text();
   assert.match(message, /weekly usage limit/);
   assert.doesNotMatch(message, /secret/);
+  // A result request may be disconnected without cancelling the worker.
+  const id = '7'.repeat(48), job = { provider:'codex', messages, job:id };
+  const result = '/ask-local/result', cancel = '/ask-local/cancel';
+  const late = { job:'9'.repeat(48) };
+  assert.equal((await post(late, {}, cancel)).status,200);
+  assert.equal((await post({...job,...late})).status,404);
+  await mode('delayed');
+  await rm(join(dir, 'record'));
+  assert.equal((await post(job)).status,202);
+  for (let i=0; i<100 && !existsSync(join(dir,'record')); i++) await wait(20);
+  const first = await record();
+  assert.equal((await post({job:id},{origin:'https://overboard.coach'},result)).status,404);
+  assert.equal((await post({job:id},{'x-overlearn':''},result)).status,403);
+  assert.equal((await post({job:'bad'}, {},result)).status,400);
+  const broken = new AbortController();
+  const interrupted = post({job:id}, {}, result, broken.signal);
+  await wait(80);
+  broken.abort();
+  await assert.rejects(interrupted, {name:'AbortError'});
+  assert.equal((await post(job)).status,202);
+  assert.deepEqual(await (await post({job:id}, {},result)).json(),{text:'Recovered.'});
+  assert.deepEqual(await (await post(job)).json(),{text:'Recovered.'});
+  assert.equal((await record()).pid,first.pid);
+  await post({job:id}, {}, cancel);
+  assert.equal((await post({job:id}, {},result)).status,404);
+  await mode('slow');
+  await rm(join(dir, 'record'));
+  assert.equal((await post(job)).status,202);
+  for (let i=0; i<100 && !existsSync(join(dir,'record')); i++) await wait(20);
+  const stopped = await record();
+  assert.equal((await post({job:id}, {},cancel)).status,200);
+  for (let i=0; i<100 && existsSync(stopped.cwd); i++) await wait(30);
+  assert.throws(() => process.kill(stopped.pid, 0), { code:'ESRCH' });
+  assert.equal((await post({job:id}, {},result)).status,404);
+  // Old clients retain the original synchronous request semantics.
   await mode('slow');
   await rm(join(dir, 'record'));
   const stop = new AbortController();

@@ -1,6 +1,8 @@
+import { submitButtons } from './submit.js';
 // The panel beside a problem or a lesson where the learner asks an AI. Answers are words, and pictures to watch and touch.
 // A chat belongs to what it was asked about, and carries on by itself when the panel is closed.
 import { onPace, pace, setPace } from '../pace.js';
+import { receipt, pending, forgetJob } from './jobs.js';
 import { sources, suggested } from './context.js';
 import { edged, h, tex } from '../dom.js';
 import { icon, tool } from '../icons.js';
@@ -118,7 +120,8 @@ export function asker({ page, room, bar, mix, context }) {
   }
   const byHand = tool('pen', 'Write by hand', () => write(chat.draft)), tray = h('div', { class: 'tray', hidden: true });
   input.onpaste = (e) => { const files = pasted(e); if (files.length) { e.preventDefault(); photos(files); } };
-  const go = h('button', { type: 'submit', class: 'send' }), form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (chat?.run) chat.run.stop.abort(); else send(input.value); } }, tray, h('div', { class: 'line' }, input, attach, photoButton((files) => photos(files)), byHand, go));
+  const submit = submitButtons('Send', 'Stop', () => chat?.run?.stop.abort());
+  const form = h('form', { class: 'composer', onsubmit: (e) => { e.preventDefault(); if (!chat?.run) send(input.value); } }, tray, h('div', { class: 'line' }, input, attach, photoButton((files) => photos(files)), byHand, submit.send));
   const notice = h('p', { class: 'counts', role: 'alert', hidden: true }), foot = h('div', { class: 'below' }, offers, picker, form, notice, counts);
   const el = h('aside', { id: 'tutor', class: 'tutor', 'aria-labelledby': 'ask-name', hidden: true, onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); step(); } } }, header, thread, other, foot);
   // The sheet to write on by hand. What is on it stays with its chat until it is sent.
@@ -166,7 +169,14 @@ export function asker({ page, room, bar, mix, context }) {
     if (input.value && input.scrollHeight > input.clientHeight) line.classList.add('multiline');
     input.style.height = `${Math.min(24 * (short.matches ? 3 : 5) + 20, input.scrollHeight + 2)}px`;
   };
-  const ready = () => { showSources(); const run = !!chat?.run, label = run ? 'Stop' : 'Send'; if (go.title !== label) { go.title = label; go.setAttribute('aria-label', label); go.replaceChildren(icon(run ? 'stop' : 'send')); } go.classList.toggle('on', run || !!input.value.trim() || !!chat?.photos?.length); paper.busy(run); byHand.classList.toggle('begun', !!chat?.draft?.length); };
+  const ready = () => {
+    showSources();
+    const run = !!chat?.run;
+    byHand.hidden = run;
+    submit.update(run, !!input.value.trim() || !!chat?.photos?.length);
+    paper.busy(run);
+    byHand.classList.toggle('begun', !!chat?.draft?.length);
+  };
   for (const x of [thread, other]) x.addEventListener('scroll', () => el.classList.toggle('scrolled', x.scrollTop > 0), { passive: true });
 
   // pin: what stays at the top of the conversation while things around it find their size, until the learner scrolls.
@@ -398,12 +408,43 @@ export function asker({ page, room, bar, mix, context }) {
 
   // ---------- The conversation: one block for each question with its answer
   function fill() {
-    if (!chat) return; const blocks = []; for (const t of chat.turns) { if (t.who === 'you' || !blocks.length) blocks.push(h('div', { class: 'turn' })); blocks.at(-1).append(turn(t)); }
+    if (!chat) return;
     // Reload never resends a message or starts a second paid request.
     const interrupted = chat.turns.at(-1)?.who === 'you' && !chat.run && !chat.trouble;
+    if (interrupted && paired()) {
+      const saved = pending('chat/' + chat.id);
+      if (saved && saved.data === chat.t && Object.hasOwn(APPS, saved.provider)) {
+        // Resume by ID only. A restored tab cannot submit a duplicate question.
+        void answer(chat, saved);
+        return;
+      }
+    }
+    // Appending a follow-up must not detach and reload earlier interactive
+    // pictures. Rebuild only when opening a thread or replacing a failed turn.
+    const previous = chat.turns.at(-2);
+    if (chat.run && previous?.who === 'ai' && drawn.has(previous) && drawn.get(previous) === thread.lastElementChild?.lastElementChild) {
+      const next = h('div', { class:'turn' }, turn(chat.turns.at(-1)), chat.run.el);
+      thread.append(next);
+      return focusTurn(next);
+    }
+    const blocks = [];
+    for (const t of chat.turns) {
+      if (t.who === 'you' || !blocks.length) blocks.push(h('div', { class:'turn' }));
+      blocks.at(-1).append(turn(t));
+    }
     const again = () => { if (!inUse()) navigate('key'); else if (!chat.run) answer(chat); };
     const doing = chat.run?.el ?? chat.trouble ?? (interrupted && h('p', { class: 'again' }, h('span', null, 'Interrupted.'), tool('replay', 'Try again', again)));
-    if (doing) blocks.at(-1)?.append(doing); thread.replaceChildren(asked, ...blocks); foremost(); pin = blocks.at(-1) ?? null; held = null; if (!pin) thread.scrollTop = 0; settle(); requestAnimationFrame(settle);
+    if (doing) blocks.at(-1)?.append(doing);
+    thread.replaceChildren(asked, ...blocks);
+    focusTurn(blocks.at(-1));
+  }
+  function focusTurn(block) {
+    foremost();
+    pin = block ?? null;
+    held = null;
+    if (!pin) thread.scrollTop = 0;
+    settle();
+    requestAnimationFrame(settle);
   }
   /** What stands around the conversation, as it should be now. */
   function foremost() {
@@ -480,10 +521,11 @@ export function asker({ page, room, bar, mix, context }) {
     chat.turns.push({ who: 'you', text, ...(chosen.length ? {sources: chosen} : {}), ...(ink ? { ink } : {}), ...(beside?.length ? { photos: beside } : {}) }); if (beside) chat.photos = null; store.keep(chat); answer(chat); return true;
   }
 
-  async function answer(c) {
+  async function answer(c, resumed) {
     // If the learner switches while a picture is being checked, its repairs
     // still belong to the provider they chose for this answer.
-    const company = inUse();
+    const company = resumed?.provider ?? inUse();
+    const task = resumed ?? (Object.hasOwn(APPS, company) ? receipt('chat/' + c.id, company, c.t) : undefined);
     const status = () => { const name = h('b'), since = h('span', { 'aria-hidden': 'true' }); return { el: h('p', { class: 'state', role: 'status' }, name, since), since, say: (x) => { if (name.textContent !== x) name.textContent = x; } }; };
     const state = status(), stop = new AbortController(), t0 = Date.now(), run = { stop, el: h('div', { class: 'answer' }, state.el) }; c.run = run; c.trouble = null; if (c === chat) fill();
     // What there is of the answer so far, part by part: { el, text } for words, { el, code, state, job, now } for a picture, now being what it has become.
@@ -516,14 +558,15 @@ export function asker({ page, room, bar, mix, context }) {
     try {
       const last = c.turns.at(-1);
       if (last.sources?.length) await store.ready;
-      const extra = await context({ selected:last.sources, question:last.text, id:c.id,
+      const extra = resumed ? '' : await context({ selected:last.sources, question:last.text, id:c.id,
         chats:last.sources?.includes('chats') ? store.all() : [] }, stop.signal);
       stop.signal.throwIfAborted();
       await Promise.all(c.turns.map((t) => t.ink && load(t.ink)));
       messages.push(...told(c.turns, extra ? c.screen + '\n\n' + extra : c.screen, pictures));
-      said = await talk({ company, system: SYSTEM, messages, signal: stop.signal, onText }); cancelAnimationFrame(due); due = 0; show(said, true); whole(); await Promise.all(all.map((x) => x.job));
+      said = await talk({ company, system: SYSTEM, messages, signal: stop.signal, task, onText }); cancelAnimationFrame(due); due = 0; show(said, true); whole(); await Promise.all(all.map((x) => x.job));
       const films = all.filter((x) => x.state); if (films.length && films.every((x) => x.now.as.lost)) trouble = films.length > 1 ? 'The pictures didn’t pass their check.' : 'The picture didn’t pass its check.';
     } catch (e) { stop.signal.aborted ? trouble = 'Stopped.' : { message: trouble, key: run.key } = troubleFor(e, company ?? 'claude'); } finally { whole(); }
+    forgetJob(task);
     clearInterval(tick); cancelAnimationFrame(due); c.run = null;
     if (trouble) {
       state.el.remove(); for (const x of all) if (x.state && !x.now?.as.code) x.el.remove();
@@ -566,7 +609,7 @@ export function asker({ page, room, bar, mix, context }) {
           }, emptied);
         } else {
           const turns = c.turns.splice(0), trouble = c.trouble, words = readDraft(c), ink = c.draft, photos = c.photos;
-          c.trouble = c.draft = c.photos = null; draft('', c); if (independent(c)) { try { sessionStorage.removeItem(scopeKey(c)); } catch {} } store.drop(c.id);
+          c.trouble = c.draft = c.photos = null; draft('', c); if (independent(c)) { try { sessionStorage.removeItem(scopeKey(c)); } catch {} } forgetJob(pending('chat/' + c.id)); store.drop(c.id);
           if (c === chat) input.value = '';
           removed(li, 'Chat removed', () => {
             c.turns.push(...turns); c.trouble = trouble; c.draft = ink; c.photos = photos; draft(words, c); store.keep(c, c.t);

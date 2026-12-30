@@ -67,7 +67,11 @@ The browser sends the question, current lesson or problem, conversation and any 
 
 The helper uses the program’s default model, runs each request in a fresh temporary directory and returns the completed answer. Stop cancels the request. Provider credentials stay with the CLI. The helper keeps no chat database. Only use your own sign-in with the unmodified programs. See [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/) and [Claude Code authentication and credential use](https://code.claude.com/docs/en/legal-and-compliance).
 
-Run `node --test test/local.test.js` for the server, sign-in, cancellation and access tests. With Playwright and Google Chrome installed, run `node test/local-browser.mjs` for the phone and desktop flows. These tests use simulated replies and need no paid account.
+Once the computer accepts a question, it can finish even if the tab sleeps or the network drops. Return to the same tab and conversation to pick it up. Stop is separate from Send. The helper checks the pairing, app origin and device on every read and keeps up to 96 completed results (16 MB total) in memory for up to six hours. Restarting the helper clears those results. The tab stores a temporary request ID and the information needed to identify the pending question in session storage. Reconnecting never resubmits the question.
+
+Use the latest helper for background recovery. Direct API-key requests still depend on the browser. Browser tools and interactive picture checks need the page to run. Reloading during a multi-step tool sequence can interrupt it, since the app avoids automatically repeating edits or imports.
+
+Run `node --test test/local.test.js` for the server, sign-in, cancellation and access tests. With Playwright and Google Chrome installed, run `node test/local-browser.mjs` and `node test/background.mjs` for the phone and desktop flows. These tests use simulated replies and need no paid account.
 
 ### My lessons and online sources
 
