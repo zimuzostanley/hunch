@@ -36,6 +36,11 @@ test('only paired tabs at approved origins can reach the local programs', async 
     assert.equal(res.status, 403);
     assert.equal(res.headers.get('access-control-allow-origin'), null);
   }
+  const poker = 'https://overhandpoker.pages.dev';
+  const options = await fetch(home + '/ask-local/check', { method: 'OPTIONS', headers: { origin: poker } });
+  assert.equal(options.headers.get('access-control-allow-origin'), poker);
+  assert.equal((await post({}, { origin: 'https://preview.overhandpoker.pages.dev' })).status, 403);
+  assert.equal((await post({}, { origin: poker, 'x-overlearn': '' })).status, 403);
   const origin = 'https://overlearn.overboard.workers.dev';
   const preflight = await fetch(home + '/ask-local/check', { method: 'OPTIONS', headers: { origin } });
   assert.equal(preflight.status, 204);
@@ -72,7 +77,7 @@ test('the Tailscale account is checked on the TCP peer, including on API calls',
   assert.equal((await post({}, { origin: 'https://other.example' })).status, 403);
   permitted = false;
   assert.equal((await post({}, spoof)).status, 403);
-  for (const origin of ['https://overboard.coach', 'https://overagain.app']) {
+  for (const origin of ['https://overboard.coach', 'https://overagain.app', 'https://overhandpoker.pages.dev']) {
     const denied = await post({ provider: 'codex' }, { ...spoof, origin }, '/ask-local/check');
     assert.equal(denied.status, 403);
     assert.equal(denied.headers.get('access-control-allow-origin'), null);

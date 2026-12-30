@@ -453,7 +453,7 @@ async function ask(provider, messages, signal, companion = false) {
 }
 
 // tools/local.mjs
-var companions = /* @__PURE__ */ new Set(["https://overboard.coach", "https://overagain.app"]);
+var companions = /* @__PURE__ */ new Set(["https://overboard.coach", "https://overagain.app", "https://overhandpoker.pages.dev"]);
 var standalone = true;
 var site = standalone ? null : await realpath(new URL("../site/", import.meta.url));
 var policy = standalone ? null : (await readFile(join2(site, "_headers"), "utf8")).match(/Content-Security-Policy: (.+)/)[1];

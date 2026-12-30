@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { LIVE } from '../site/ask/local.js';
 import { ask, Problem } from './ask-cli.mjs';
 
-const companions = new Set(['https://overboard.coach', 'https://overagain.app']);
+const companions = new Set(['https://overboard.coach', 'https://overagain.app', 'https://overhandpoker.pages.dev']);
 
 // The one-file download is API only. It must never serve the download folder.
 const standalone = typeof OVERLEARN_DOWNLOAD !== 'undefined';
