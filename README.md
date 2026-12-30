@@ -22,7 +22,7 @@ The page works out every answer; the AI only explains.
 
 The target starts mixed practice. The open book opens Skills, where you can search subjects, skills and saved lessons. Use the play icon in a subject to practise just that subject. The switch beside it includes or excludes the subject from mixed practice.
 
-To choose several subjects, tap the filter in Skills or open **Settings → Practice mix**. The focus icon on each row selects that subject alone. The double check selects all subjects. Changes apply to your next question.
+To choose several subjects, tap the filter in Skills or open **Settings → Practice mix**. Tap **Only** to practise one subject, then check any others you want. **Select all** restores the full mix. Changes apply to your next question.
 
 ## Chats and AI settings
 
@@ -71,7 +71,7 @@ Run `node --test test/local.test.js` for the server, sign-in, cancellation and a
 
 ### My lessons and online sources
 
-Tap the book with a plus sign in Skills or Chats to open **My lessons**. The same icon in a conversation takes your draft or latest question into the lesson editor. Enter a topic, optionally search English Wikipedia, then create a preview. Only the topic field is sent to Wikipedia. Your selected AI receives that topic and the checked search excerpts. Save a lesson to practise, resume or ask follow-up questions. Lessons and progress stay in this browser, separate from skill ratings. Remove them in My lessons. Chats have their own removal controls.
+Tap the book with a plus sign in Skills or Chats to open **My lessons**. The same icon in a conversation takes your draft or latest question into the lesson editor. Enter a topic, optionally search English Wikipedia, then press Enter or tap the arrow to preview. Only the topic field is sent to Wikipedia. Your selected AI receives that topic and the checked search excerpts. Tap the bookmark to save a lesson and practise, resume or ask follow-up questions. Lessons and progress stay in this browser, separate from skill ratings. Remove them in My lessons. Chats have their own removal controls.
 
 The same paired helper supports two additional catalogue requests. Overboard can download a public player archive from PGN Mentor and filter it in the browser. Overagain can request an eligible public-domain edition from Internet Archive after you select it. The helper checks the requesting app and the catalogue entry. It accepts neither arbitrary download URLs nor commands. Update the helper when updating these apps. Run `node tools/bundle-local.mjs` after changing its source and include the generated download in the release.
 

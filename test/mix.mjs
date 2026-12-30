@@ -36,7 +36,13 @@ try {
     await page.getByRole('button',{name:'Only Mental maths'}).click();
     await shot('single');
     assert.equal(await page.locator('.mix-list input:checked').count(),1);
-    assert.ok(await page.locator('.mix-list input:checked').isDisabled());
+    assert.equal(await page.locator('.mix-list input:checked').getAttribute('aria-disabled'),'true');
+    assert.match(await page.locator('.mix-actions b').innerText(),/^1 of \d+ selected$/);
+    await page.getByRole('checkbox',{name:'Mental maths'}).press('Space');
+    assert.equal(await page.locator('.mix-list input:checked').count(),1);
+    await page.getByRole('checkbox',{name:'Word problems'}).check();
+    assert.equal(await page.locator('.mix-list input:checked').count(),2);
+    await page.getByRole('checkbox',{name:'Word problems'}).uncheck();
     await page.reload(); await page.waitForSelector('.mix-list input:checked');
     assert.equal(await page.locator('.mix-list input:checked').count(),1);
     await page.click('.mix-actions [aria-label="Done"]'); await page.waitForSelector('.mix-open');

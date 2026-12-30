@@ -161,7 +161,7 @@ function pick(q, { changed }) {
 }
 
 // ---------- Matrices: play cards in order, or write one
-const SPAN = 8.6, same = (p, q) => p.every((x, i) => Math.abs(x - q[i]) < 1e-6);
+const same = (p, q) => p.every((x, i) => Math.abs(x - q[i]) < 1e-6);
 function plane(q) {
   // Each stage is a matrix; t runs from 0 to the number of stages.
   const s = { stages: [], t: 0, done: false };
@@ -169,13 +169,15 @@ function plane(q) {
   const now = () => s.stages.reduce((M, m, i) => (s.t <= i ? M : times(part(m, Math.min(1, s.t - i)), M)), [1, 0, 0, 1]);
   const b = board((g, w, t) => {
     const M = now(), at = q.starts.map((p) => apply(M, p)), ended = s.t > 0 && s.t >= s.stages.length;
-    // Pull back when a point flies off the edge.
-    const u = Math.min(w, t) / 2 / Math.max(SPAN, 1.3 + Math.max(...at.flat().map(Math.abs))), P = ([x, y]) => [w / 2 + x * u, t / 2 - y * u], n = Math.ceil(Math.max(w, t) / 2 / u);
+    // Frame both the starting and target points. Keep the same scale during
+    // the move unless an intermediate position needs a wider view.
+    const span = Math.max(3, 1.3 + Math.max(...[...q.starts, ...q.goals, ...at].flat().map(Math.abs)));
+    const u = Math.min(w, t) / 2 / span, P = ([x, y]) => [w / 2 + x * u, t / 2 - y * u], n = Math.ceil(Math.max(w, t) / 2 / u);
     for (let i = -n; i <= n; i++) { const c = i ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.5)'; seg(g, P([i, -n]), P([i, n]), c, 1); seg(g, P([-n, i]), P([n, i]), c, 1); }
     if (s.t) for (let i = -8; i <= 8; i++) { const c = 'rgba(255,216,102,.3)'; seg(g, P(apply(M, [i, -8])), P(apply(M, [i, 8])), c, 1.3); seg(g, P(apply(M, [-8, i])), P(apply(M, [8, i])), c, 1.3); }
-    const names = q.starts.length > 1 ? ['A', 'B'] : [''], gap = Math.max(11, u * 0.42);
+    const names = q.starts.length > 1 ? ['A', 'B'] : [''], gap = Math.min(13, Math.max(9, u * 0.4));
     q.goals.forEach((p, i) => { dot(g, P(p), gap, null, '#ffd866'); const [x, y] = P(p); word(g, names[i], p[0] < 0 ? x - gap - 16 : x + gap + 4, y + 6, '#ffd866', w); });
-    q.starts.forEach((p, i) => { const [x, y] = P(at[i]), hit = same(at[i], q.goals[i]), c = !ended ? '#fff' : hit ? '#83c167' : '#fc6255'; if (s.t) { dot(g, P(p), 4, 'rgba(255,255,255,.6)'); seg(g, P(p), [x, y], 'rgba(255,255,255,.35)', 1.5, [3, 5]); } if (ended && !hit) seg(g, [x, y], P(q.goals[i]), '#fc6255', 2, [6, 5]); dot(g, [x, y], 8, c); if (!(ended && hit)) word(g, names[i], x - 6, y - 14, '#fff', w); });
+    q.starts.forEach((p, i) => { const [x, y] = P(at[i]), hit = same(at[i], q.goals[i]), c = !ended ? '#fff' : hit ? '#83c167' : '#fc6255'; if (s.t) { dot(g, P(p), 4, 'rgba(255,255,255,.6)'); seg(g, P(p), [x, y], 'rgba(255,255,255,.35)', 1.5, [3, 5]); } if (ended && !hit) seg(g, [x, y], P(q.goals[i]), '#fc6255', 2, [6, 5]); dot(g, [x, y], 8, c); if (!(ended && hit)) word(g, names[i], x - 6, y < 30 ? y + 25 : y - 14, '#fff', w); });
   }, 'A grid with the points to move and where they must land');
   const go = async (stages) => { s.stages = stages; s.t = 0; for (let i = 0; i < stages.length; i++) await b.play(1100, (t) => { s.t = i + (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2); s.on?.(s.t); }, true); };
   const set = (stages) => { s.stages = stages; s.t = stages.length; b.paint(); };

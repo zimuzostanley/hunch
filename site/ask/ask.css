@@ -53,7 +53,7 @@
 .tutor .offers.opening{flex-direction:column;gap:0;margin-top:-10px}.tutor .offers.opening button{border:0;border-bottom:1px solid var(--line);border-radius:0;height:48px;padding:0;text-align:left;font-size:16px}.tutor .offers.opening button::after{content:none}
 .tutor .composer{display:block}.tutor .composer .line{position:relative}.tutor .composer textarea{display:block;width:100%;box-sizing:border-box;height:44px;min-height:44px;font:inherit;font-size:17px;line-height:24px;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;outline:0;resize:none;padding:9px 134px 9px 46px}.tutor .composer textarea::placeholder{color:var(--soft);opacity:1}.tutor .composer textarea:focus{border-color:var(--ink)}
 .tutor .line>.tool{position:absolute;right:44px;bottom:0}.tutor .line>.photo{position:absolute;right:88px;bottom:0}.tutor .composer .tool.begun{color:var(--ink)}.tutor .composer .tool:disabled{opacity:.4}
-.tutor .send{border:0;position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}.tutor .send .icon{box-sizing:border-box;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--key);color:var(--soft);stroke-width:2.2}.tutor .send.on .icon{background:var(--ink);color:var(--bg)}.tutor .send .icon-stop{padding:8px}.tutor .send .icon-stop path{fill:currentColor}
+:is(.tutor,.lesson-prompt) .send{border:0;position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}:is(.tutor,.lesson-prompt) .send .icon{box-sizing:border-box;width:32px;height:32px;padding:7px;border-radius:50%;background:var(--key);color:var(--soft);stroke-width:2.2}:is(.tutor,.lesson-prompt) .send.on .icon{background:var(--ink);color:var(--bg)}:is(.tutor,.lesson-prompt) .send .icon-stop{padding:8px}:is(.tutor,.lesson-prompt) .send .icon-stop path{fill:currentColor}
 /* Photos: the button, camera or album, and those that wait to be sent */
 .tutor .photo{position:relative;flex:none}.tutor .both{position:absolute;right:0;bottom:calc(100% + 6px);z-index:3;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 20px rgb(0 0 0/.16)}.tutor .both[hidden]{display:none}.tutor .both .tool{width:52px;height:48px;color:var(--ink)}.tutor .both .tool+.tool{border-left:1px solid var(--line)}.tutor .tools .both{bottom:auto;top:calc(100% + 6px)}
 .tutor .tray{display:flex;gap:14px;padding:4px 0 10px}.tutor .tray[hidden]{display:none}.tutor .tray>div{position:relative;flex:none}.tutor .tray button{display:block;padding:0;background:none}.tutor .tray img{display:block;width:60px;height:60px;min-height:0;object-fit:cover;border-radius:3px;outline:1px solid var(--line);outline-offset:-1px}.tutor .tray .off{position:absolute;right:-9px;top:-9px;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink)}.tutor .tray .off::after{content:'';position:absolute;inset:-9px -9px -4px -4px}.tutor .tray .off .icon{width:12px;height:12px;stroke-width:2.2}
@@ -108,14 +108,20 @@
 .mix-list section>div,.mix-actions,.mix-list label,.mix-list button{display:flex;align-items:center;gap:12px}
 .mix-list label,.mix-actions b{flex:1;min-height:44px;cursor:pointer}
 .mix-list input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--good)}
-.mix-list button{justify-content:center;width:44px;height:44px;background:none;color:var(--soft);border-radius:10px}
+.mix-list button{justify-content:center;min-width:44px;height:44px;background:none;color:var(--soft);border-radius:8px;font-size:14px;font-weight:600;padding:0 6px}
+.mix-list button[hidden]{display:none}
+.mix-list label{padding-block:6px}
+.mix-list label:has([aria-disabled=true]){cursor:default}
+.mix-list section button{font-weight:500}
+.mix-actions b{font-size:14px}
+.mix-actions button{color:var(--good)}
+.mix-actions button:last-child{padding-inline:12px}
 .mix-list button:hover{background:var(--key);color:var(--ink)}
 .mix-list button:disabled{opacity:.35}
 .mix-actions{position:sticky;top:calc(-1 * var(--pad));background:var(--bg);z-index:1;gap:4px;padding:6px 0}
 .mix-actions b{display:flex;align-items:center;cursor:default}
 .mix-actions button:last-child{color:var(--good);background:var(--key)}
 .mix-list section>div{border-bottom:1px solid var(--key)}
-.mix-list .icon-only{width:20px;height:20px}
 .tutor .spans .tool{margin-left:auto;align-self:center}
 
 /* Per-question context, with no extra row until a source is in use. */
@@ -124,9 +130,12 @@
 .tutor .line.multiline textarea{padding-inline:12px;border-color:transparent}
 .tutor .line>.tool[aria-expanded]{left:0;right:auto}
 .tutor .line>.tool[aria-expanded=true]{color:var(--good)}
-.tutor .source-picker{display:flex;gap:5px;align-items:center;padding-bottom:8px}
+.tutor .source-picker{display:flex;align-items:center;gap:5px;padding-bottom:8px;flex-wrap:wrap}
+.tutor .source-picker>span{flex-basis:100%;font-size:14px;color:var(--soft)}
+.tutor .source-picker .icon{width:16px;height:16px;stroke-width:2.4}
+.tutor .source-picker [aria-pressed=false] .icon{display:none}
 .tutor .source-picker[hidden],.tutor .offers[hidden]{display:none}
-.tutor .source-picker button{flex:1;white-space:nowrap;padding:0 3px;min-height:44px;font-size:14px;background:none;border:1px solid var(--line);border-radius:8px}
+.tutor .source-picker button{display:flex;align-items:center;justify-content:center;gap:3px;flex:auto;white-space:nowrap;padding:0 3px;min-height:44px;font-size:14px;background:none;border:1px solid var(--line);border-radius:8px}
 .tutor .source-picker button[aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--bg)}
 .tutor .used-sources{display:block;font-size:12px;margin-top:4px;font-weight:600;line-height:1.4}
 .tutor .tool:has(.icon-add){color:var(--good)}

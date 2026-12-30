@@ -14,6 +14,7 @@ try {
     const page = await browser.newPage({viewport:phone ? {width:375,height:812} : {width:1280,height:780},hasTouch:phone});
     page.setDefaultTimeout(15000);
     const errors = [], calls = [];
+    let failOnce = !real;
     page.on('pageerror',e => errors.push(e.message));
     if (!real) {
       await page.route('https://en.wikipedia.org/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{pages:[{key:'Stoicism', title:'Stoicism',excerpt:'A school of <b>philosophy</b>'}]}}));
@@ -24,6 +25,10 @@ try {
         assert.match(messages[0].text,/school of philosophy/);
         assert.doesNotMatch(messages[0].text,/<b>/);
         calls.push(1);
+        if (failOnce) {
+          failOnce = false;
+          return r.fulfill({json:{text:'Unexpected response'}});
+        }
         const step = { heading:'A question', body:'An example with $2 + 2$.', question:'What is in your control?', choices:['Your judgment','The weather'],answer:0,why:'Your judgment is yours.' };
         return r.fulfill({json:{text:JSON.stringify({title:'Stoicism',steps:[step,step,step]})}});
       });
@@ -40,14 +45,49 @@ try {
     else await click('Make a lesson');
     await page.waitForSelector('.courses textarea');
     assert.equal(await page.inputValue('.courses textarea'),'Create a lesson on Stoicism');
+    await page.fill('.courses textarea','');
+    await shot('empty');
+    assert.ok(await page.getByRole('button',{name:'Create lesson'}).isDisabled());
+    assert.ok(await page.isHidden('.wiki-search'));
+    assert.equal(await page.locator('.courses .icon-stop').count(),0);
     await page.fill('.courses textarea','Stoicism');
+    await page.press('.courses textarea','Shift+Enter');
+    assert.equal(await page.inputValue('.courses textarea'),'Stoicism\n');
+    await page.fill('.courses textarea','Stoicism');
+    await shot('topic');
+    if (!real) {
+      const { promise, resolve } = Promise.withResolvers();
+      await page.route('https://en.wikipedia.org/**', async route => {
+        await promise;
+        await route.abort();
+      }, {times:1});
+      await click('Search Wikipedia');
+      await page.waitForSelector('.lesson-prompt .icon-stop');
+      await click('Cancel');
+      resolve();
+      await page.waitForSelector('.lesson-prompt .icon-send');
+      assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
+    }
     await click('Search Wikipedia');
     await page.waitForSelector('.references input');
     await shot('new');
-    await click('Create lesson');
+    if (phone) await page.press('.lesson-prompt textarea', 'Enter');
+    else await click('Create lesson');
+    if (!real) {
+      await page.waitForSelector('.lesson-entry [aria-label="Try again"]');
+      assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
+      assert.ok(await page.locator('.references input').isChecked());
+      await click('Try again');
+    }
     await page.waitForSelector('.preview, .courses [role=status]:not(:empty):not(:has-text("Writing"))',{timeout:180000});
     if (!await page.isVisible('.preview')) throw Error(await page.innerText('.courses [role=status]'));
     await shot('preview');
+    if (!real) {
+      await click('Back to topic');
+      assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
+      assert.ok(await page.locator('.references input').isChecked());
+      await click('Create lesson');
+    }
     await click('Save lesson');
     await page.waitForSelector('.personal-study .ask-ai');
     await page.reload();
@@ -65,13 +105,23 @@ try {
     await click('Remove');
     await click('Confirm removal');
     await page.reload();
-    await page.waitForSelector('.shelf');
+    await page.waitForSelector('.shelf',{state:'attached'});
+    assert.ok(await page.isHidden('.shelf'));
     assert.equal(await page.locator('.bookrow').count(),0);
     await page.click('#chats');
     await click('My lessons');
     await page.waitForSelector('.courses textarea');
+    await page.click('#chats');
+    await click('New chat');
+    await click('Make a lesson');
+    assert.equal(await page.inputValue('.courses textarea'),'');
+    await page.click('#chats');
+    await click('New chat');
+    await page.fill('#ask-words','Orbital motion');
+    await click('Make a lesson');
+    assert.equal(await page.inputValue('.courses textarea'),'Orbital motion');
     assert.deepEqual(errors,[]);
-    if (!real) assert.equal(calls.length,1);
+    if (!real) assert.equal(calls.length,3);
     console.log(phone?'phone':'desktop',real?'live Codex and Wikipedia':'simulated','lesson, practice, reload, Ask and removal passed');
     await page.close();
   }

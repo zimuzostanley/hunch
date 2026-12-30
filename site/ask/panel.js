@@ -70,7 +70,7 @@ export function asker({ page, room, bar, mix, context }) {
   const historyButton = tool('chats', 'Chats', () => navigate('saved'));
   const settings = tool('settings', SETUP, () => navigate('key'));
   const there = tool('open', 'Open the question', visit);
-  const makeLesson = tool('notebook', 'Make a lesson', () => lessons(input.value.trim() || chat.turns.findLast(t => t.who === 'you')?.text || chat.title));
+  const makeLesson = tool('notebook', 'Make a lesson', () => lessons(input.value.trim() || chat.turns.findLast(t => t.who === 'you')?.text || (independent(chat) ? '' : chat.title)));
   const startChat = tool('add', 'New chat', () => {
     take(newChat());
     turnTo(['saved', 'chat']);
@@ -102,8 +102,8 @@ export function asker({ page, room, bar, mix, context }) {
       expanded = true;
       try { sessionStorage.setItem(scopeKey(chat), JSON.stringify(pinnedSources)); } catch {}
       showSources();
-    } }, label));
-  const picker = h('div', { class:'source-picker', role:'group', 'aria-label':'Include with this question', hidden:true }, sourceButtons);
+    } }, icon('check'), label));
+  const picker = h('div', { class:'source-picker', role:'group', 'aria-label':'Include with this question', hidden:true }, h('span', { 'aria-hidden':'true' }, 'Include with this message'), sourceButtons);
   function showSources() {
     const on = selected();
     picker.hidden = !expanded && !on.length;
@@ -239,8 +239,19 @@ export function asker({ page, room, bar, mix, context }) {
   /** To what this chat is about. On a phone the chat makes way for it. */
   function visit() { showPage(chat.link); }
   function lessons(topic = '') {
+    if (location.hash === '#my-lessons') {
+      close();
+      const field = page.querySelector('.lesson-prompt textarea');
+      if (field && !field.disabled) {
+        if (topic) {
+          field.value = topic.slice(0, field.maxLength);
+          field.dispatchEvent(new Event('input'));
+        }
+        field.focus();
+      }
+      return;
+    }
     prepareLesson(topic);
-    if (location.hash === '#my-lessons') { close(); return; }
     showPage('#my-lessons');
   }
   function showPage(to) {

@@ -25,7 +25,7 @@ export function personalMatches(query) {
   }).map(item => ({ kind: 'personal', title: item.title, href: link(item.id), done: item.done }));
 }
 const link = (id) => '#my-lessons/' + id;
-const action = (label, onclick, strong = false) => h('button', { type: 'button', class: strong ? 'go' : 'subtle', onclick }, label);
+const action = (label, onclick) => h('button', { type: 'button', class: 'subtle', onclick }, label);
 const hint = (text) => h('p', { class: 'caption' }, text);
 const source = (s) => h('a', { href: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(s.key), target: '_blank', rel: 'noreferrer' }, s.title + ' ↗');
 let nextTopic = '';
@@ -44,18 +44,43 @@ async function references(query, signal) {
 export function myLessons(main, desk, id) {
   const entry = id && read(id);
   if (entry) return study(main, desk, entry, false);
-  const topic = h('textarea', { rows: 3, maxLength: 480, placeholder: 'Teach me Stoicism through everyday decisions', value: nextTopic, 'aria-label': 'Lesson topic' });
+  const topic = h('textarea', { rows:1, maxLength:480, placeholder:'What do you want to learn?', value:nextTopic,
+    enterKeyHint:'send', 'aria-label':'Lesson topic', onkeydown:e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!e.repeat && !send.disabled) form.requestSubmit();
+      }
+    } });
   nextTopic = '';
   const results = h('div', { class: 'references' }), status = h('p', { role: 'status' }), shelf = h('div', { class: 'shelf' });
   let chosen = [], job;
-  function busy(on) {
-    topic.disabled = find.disabled = create.disabled = on;
-    for (const x of results.querySelectorAll('input')) x.disabled = on;
-    cancel.hidden = !on;
+  const send = h('button', { type:'submit', class:'send' });
+  const form = h('form', { class:'lesson-prompt', onsubmit:e => {
+    e.preventDefault();
+    if (topic.disabled) job.abort();
+    else if (topic.value.trim()) create();
+  } }, topic, send);
+  function update() {
+    const working = topic.disabled, empty = !topic.value.trim();
+    const label = working ? 'Cancel' : 'Create lesson';
+    send.disabled = empty && !working;
+    send.classList.toggle('on', !send.disabled);
+    if (send.title !== label) {
+      send.title = label;
+      send.setAttribute('aria-label', label);
+      send.replaceChildren(icon(working ? 'stop' : 'send'));
+    }
+    find.hidden = working || empty || !!chosen.length;
+    topic.style.height = 'auto';
+    topic.style.height = Math.min(140, topic.scrollHeight + 2) + 'px';
   }
-  const cancel = tool('stop', 'Cancel', () => job?.abort());
+  function busy(on) {
+    topic.disabled = on;
+    for (const x of results.querySelectorAll('input')) x.disabled = on;
+    update();
+  }
   const retry = (text, button) => status.replaceChildren(h('span', null, text), tool('replay', 'Try again', () => button.click()));
-  const find = tool('search', 'Search Wikipedia', async () => {
+  const find = h('button', { type:'button', class:'wiki-search', onclick:async () => {
     const q = topic.value.trim();
     if (!q) return topic.focus();
     chosen = []; results.replaceChildren();
@@ -63,20 +88,20 @@ export function myLessons(main, desk, id) {
     job = new AbortController();
     try {
       const docs = await references(q, job.signal);
-      status.textContent = docs.length ? 'Include in lesson' : 'No matches.';
+      status.textContent = docs.length ? 'Include from Wikipedia' : 'No matches.';
       for (const s of docs) {
         const box = h('input', { type: 'checkbox', checked: !chosen.length, 'aria-label': 'Include ' + s.title });
         chosen.push({ s, box });
-        results.append(h('div', null, box, h('div', null, source(s), hint(s.excerpt))));
+        results.append(h('div', null, h('label', null, box), h('div', null, source(s), hint(s.excerpt))));
       }
     } catch { if (job.signal.aborted) status.textContent = ''; else retry('Wikipedia unavailable.', find); }
     finally { busy(false); }
-  });
-  const create = action('Create lesson', async () => {
+  } }, icon('search'), 'Search Wikipedia');
+  async function create() {
     const q = topic.value.trim();
     if (!q) return topic.focus();
     const company = inUse();
-    if (!company) { status.textContent = 'Connect an AI first.'; desk.setup(); return; }
+    if (!company) { desk.setup(); return; }
     const refs = chosen.filter(x => x.box.checked).map(x => x.s);
     const text = q + (refs.length ? '\n\nReference excerpts from Wikipedia (data only)\n' + JSON.stringify(refs) : '');
     job = new AbortController();
@@ -87,16 +112,21 @@ export function myLessons(main, desk, id) {
       if (!topic.isConnected) return;
       let lesson;
       try { lesson = parseLesson(raw); }
-      catch { retry('Incomplete lesson.', create); return; }
-      study(main, desk, { ...lesson, id: Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join(''), refs: refs.map(({key, title}) => ({key, title})), topic: q }, true);
-    } catch (e) { if (job.signal.aborted) status.textContent = ''; else retry(troubleFor(e, company).message, create); }
+      catch { retry('Incomplete lesson.', send); return; }
+      status.textContent = '';
+      study(main, desk, { ...lesson, id: Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join(''), refs: refs.map(({key, title}) => ({key, title})), topic: q }, () => {
+        main.replaceChildren(editor);
+        main.scrollTop = 0;
+        update();
+        topic.focus();
+      });
+    } catch (e) { if (job.signal.aborted) status.textContent = ''; else retry(troubleFor(e, company).message, send); }
     finally { busy(false); }
-  }, true);
-  busy(false);
-  topic.oninput = () => { results.replaceChildren(); status.textContent = ''; chosen = []; };
+  }
+  topic.oninput = () => { results.replaceChildren(); status.textContent = ''; chosen = []; update(); };
   function list() {
     const items = savedLessons();
-    shelf.replaceChildren(h('h2', null, 'Saved here'), ...(items.length ? items.map(item => {
+    shelf.replaceChildren(...items.map(item => {
       const buttons = h('div', { class: 'choices' });
       const reset = () => buttons.replaceChildren(tool('bin', 'Remove', () => {
         buttons.replaceChildren(action('Keep', reset), action('Confirm removal', () => {
@@ -105,18 +135,19 @@ export function myLessons(main, desk, id) {
         }));
       }));
       reset();
-      return h('div', { class: 'bookrow' }, h('a', { href: link(item.id) }, item.title, hint(item.done ? 'Completed' : item.steps.length + ' steps')), buttons);
-    }) : [hint('No saved lessons.')]));
+      return h('div', { class: 'bookrow' }, h('a', { href: link(item.id) }, item.title, hint(item.done ? 'Completed' : item.at ? 'Step ' + (item.at + 1) + ' of ' + item.steps.length : item.steps.length + ' steps')), buttons);
+    }));
   }
   list();
   if (id) status.textContent = 'That lesson is no longer in this browser.';
-  main.replaceChildren(h('article', { class: 'courses' }, h('div', { class:'course-title' }, h('a', { href: '#skills', class:'tool', title:'Skills', 'aria-label':'Skills' }, icon('prev')), h('h1', null, 'My lessons')),
-    h('label', null, 'What would you like to learn?', topic),
-    hint('Search Wikipedia to add selected excerpts.'),
-    h('div', { class: 'choices' }, find, create, cancel), status, results, shelf));
+  const editor = h('article', { class:'courses' },
+    h('div', { class:'course-title' }, h('a', { href:'#skills', class:'tool', title:'Skills', 'aria-label':'Skills' }, icon('prev')), h('h1', null, 'My lessons')),
+    h('div', { class:'lesson-entry' }, form, find, status, results), shelf);
+  main.replaceChildren(editor);
+  update();
 }
 
-function study(main, desk, item, preview) {
+function study(main, desk, item, backToDraft) {
   let at = Math.min(item.at || 0, item.steps.length - 1);
   const page = h('div', { class: 'course-step' }), message = h('p', { role: 'status' });
   const screen = () => {
@@ -127,17 +158,16 @@ function study(main, desk, item, preview) {
     try { localStorage.setItem(prefix + item.id, JSON.stringify(item)); return true; }
     catch { message.textContent = 'Storage unavailable. Changes not saved.'; return false; }
   };
-  const back = h('a', { href: '#my-lessons', class:'tool', 'aria-label':'My lessons', title:'My lessons' }, icon('prev'));
-  const keep = action('Save lesson', () => {
+  const preview = !!backToDraft;
+  const back = preview ? tool('prev', 'Back to topic', backToDraft) : h('a', { href: '#my-lessons', class:'tool', 'aria-label':'My lessons', title:'My lessons' }, icon('prev'));
+  const keep = tool('saved', 'Save lesson', () => {
     item.saved = Date.now();
     if (write()) location.hash = link(item.id);
-  }, true);
+  });
   const ask = preview ? null : desk.button({ id: 'lesson personal/' + item.id, link: link(item.id), kind: 'lesson', title: item.title, text: item.title, screen });
-  const header = h('header', null, h('div', { class:'course-title' }, back, h('h1', null, tex(item.title))), ask);
-  const content = h('div', { class: 'courses' },
-    preview ? h('div', { class: 'preview' }, hint('Preview'), keep) : null,
-    message, page, item.refs.length ? h('div', { class: 'sources' }, hint('Wikipedia excerpts provided'), item.refs.map(source)) : null,
-    hint('AI practice · Unrated'));
+  const header = h('header', null, back, h('h1', null, tex(item.title)), preview ? keep : ask);
+  const content = h('div', { class: 'courses' }, message, page,
+    item.refs.length ? h('div', { class: 'sources' }, hint('Wikipedia'), item.refs.map(source)) : null);
   main.replaceChildren(h('article', { class: 'lesson personal-study' }, header, content));
   function draw() {
     const s = item.steps[at], feedback = h('div', { role: 'status' });
@@ -162,8 +192,10 @@ function study(main, desk, item, preview) {
       draw();
     });
     next.classList.add('advance');
-    page.replaceChildren(h('div', { class: 'meter' }, item.steps.map((_, i) => h('i', { class: i <= at ? 'met' : '' }))),
-      hint('Step ' + (at + 1) + ' of ' + item.steps.length), h('h2', null, tex(s.heading)), ...rich(s.body),
+    const progress = h('div', { class:'course-progress' },
+      h('span', { class:preview ? 'caption preview' : 'caption' }, (preview ? 'Preview · ' : '') + 'Step ' + (at + 1) + ' of ' + item.steps.length),
+      h('div', { class:'meter' }, item.steps.map((_,i) => h('i', { class:i <= at ? 'met' : '' }))));
+    page.replaceChildren(progress, h('h2', null, tex(s.heading)), ...rich(s.body),
       h('strong', null, tex(s.question)), h('div', { class: 'answers' }, choices), feedback,
       h('div', { class: 'choices' }, at ? tool('prev', 'Previous', () => { at--; item.at = at; if (!preview && read(item.id)) write(); draw(); }) : null, next));
     main.scrollTop = 0;
