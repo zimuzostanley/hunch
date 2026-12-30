@@ -96,3 +96,23 @@
 .tutor .key-options{border-top:1px solid var(--line)}.tutor .key-options summary{cursor:pointer;padding:14px 0;font-weight:600}.tutor .key-options>div,.tutor .api-options{display:grid;gap:16px}.tutor .key-options code{font-size:.9em}
 .tutor .programs .machine strong{display:block;overflow-wrap:anywhere;color:var(--ink)}.tutor .programs .unpair{min-height:44px;background:none;color:var(--soft);padding:0;text-decoration:underline;text-underline-offset:3px}
 .tutor .pair-form{margin-bottom:8px}.tutor .pair-form a{color:var(--ink);text-underline-offset:3px}.tutor .pair-form code{overflow-wrap:anywhere}
+
+.tutor .mix-open{display:flex;align-items:center;gap:10px;text-align:left;background:var(--key);min-height:54px;border-radius:10px;padding:8px 12px}
+.tutor .mix-open b{flex:none}.tutor .mix-open span{flex:1;color:var(--soft);font-size:14px;text-align:right}
+.tutor .mix-open .icon-mix{color:var(--good)}.tutor .mix-open .icon-next{width:16px}
+.tutor .ai-title,.mix-list h3{font-size:15px;font-weight:700;margin:0}
+.tutor .ai-title{margin-bottom:-8px}
+.tutor .mix-list p,.mix-list h3{color:var(--soft);font-size:14px}
+.mix-list h3{margin-top:20px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.mix-list section>div,.mix-actions,.mix-list label,.mix-list button{display:flex;align-items:center;gap:12px}
+.mix-list label,.mix-actions b{flex:1;min-height:44px;cursor:pointer}
+.mix-list input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--good)}
+.mix-list button{justify-content:center;width:44px;height:44px;background:none;color:var(--soft);border-radius:10px}
+.mix-list button:hover{background:var(--key);color:var(--ink)}
+.mix-list button:disabled{opacity:.35}
+.mix-actions{position:sticky;top:calc(-1 * var(--pad));background:var(--bg);z-index:1;gap:4px;padding:6px 0}
+.mix-actions b{display:flex;align-items:center;cursor:default}
+.mix-actions button:last-child{color:var(--good);background:var(--key)}
+.mix-list section>div{border-bottom:1px solid var(--key)}
+.mix-list .icon-only{width:17px;height:17px}
+.tutor .spans .tool{margin-left:auto;align-self:center}

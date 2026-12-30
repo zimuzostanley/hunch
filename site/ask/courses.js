@@ -16,6 +16,13 @@ function saved() {
     return Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(k => read(k.slice(prefix.length))).filter(Boolean).sort((a,b) => b.saved - a.saved);
   } catch { return []; }
 }
+export function personalMatches(query) {
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  return saved().filter(item => {
+    const text = [item.title, item.topic, ...item.steps.map(s => s.heading)].join(' ').toLowerCase();
+    return terms.every(t => text.includes(t));
+  }).map(item => ({ kind: 'personal', title: item.title, href: link(item.id), done: item.done }));
+}
 const link = (id) => '#my-lessons/' + id;
 const action = (label, onclick, strong = false) => h('button', { type: 'button', class: strong ? 'go' : 'subtle', onclick }, label);
 const hint = (text) => h('p', { class: 'caption' }, text);

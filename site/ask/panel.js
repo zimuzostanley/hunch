@@ -49,7 +49,7 @@ function judged(code) {
  * page: the element that holds the problem or lesson, which steps aside. room: where the panel goes, beside it. bar: the bar above both.
  * On a wide screen the panel stands beside the page. On a narrow one it is a page of its own, over everything, and the arrow at its top, or the phone's Back, takes it down again.
  */
-export function asker({ page, room, bar }) {
+export function asker({ page, room, bar, mix }) {
   // The path is short, e.g. Chats → a conversation → AI settings. An empty
   // path leaves the page alone. "connect" returns to Ask after first sign-in.
   let about = null, chat = null, path = [], face = '', pushed = false, seeing = 'chats', query = '';
@@ -63,7 +63,8 @@ export function asker({ page, room, bar }) {
   const historyButton = tool('chats', 'Chats', () => navigate('saved'));
   const settings = tool('settings', SETUP, () => navigate('key'));
   const there = tool('open', 'Open the question', visit);
-  const header = h('header', null, back, h('div', { class: 'heading' }, name, model), there, historyButton, settings, shut);
+  const makeLesson = tool('notebook', 'Make a lesson', () => lessons(input.value.trim() || chat.turns.findLast(t => t.who === 'you')?.text || chat.title));
+  const header = h('header', null, back, h('div', { class: 'heading' }, name, model), there, makeLesson, historyButton, settings, shut);
   const asked = h('div', { class: 'asked' });
   const thread = h('div', { class: 'thread', role: 'log', 'aria-label': 'Answers', tabIndex: 0 }), other = h('div', { class: 'thread', hidden: true });
   const offers = h('div', { class: 'offers' }), counts = h('p', { class: 'counts' }, 'Asking before you answer counts this one for half.');
@@ -203,7 +204,7 @@ export function asker({ page, room, bar }) {
       if (!b.isConnected) buttons.delete(b);
       else b.setAttribute('aria-expanded', String(on && face === 'chat' && chat?.id === about?.id));
     }
-    keyTab.setAttribute('aria-expanded', String(on && face === 'key'));
+    keyTab.setAttribute('aria-expanded', String(on && (face === 'key' || face === 'mix')));
     chatsTab.setAttribute('aria-expanded', String(on && face === 'saved'));
     const last = path.length <= 1, label = last ? 'Close' : 'Back';
     back.hidden = wide.matches && last;
@@ -240,8 +241,9 @@ export function asker({ page, room, bar }) {
   const dots = () => {
     for (const b of buttons) b.classList.toggle('news', !!chat?.unseen && chat?.id === about?.id);
   };
+  chatsTab.append(icon('chats'));
   keyTab.append(icon('settings'));
-  keyTab.onclick = () => path.length && face === 'key' ? step() : navigate('key');
+  keyTab.onclick = () => path.length && (face === 'key' || face === 'mix') ? close() : turnTo(['key']);
   chatsTab.onclick = () => path.length && face === 'saved' ? step() : navigate('saved');
 
   // ---------- What it is about
@@ -294,17 +296,19 @@ export function asker({ page, room, bar }) {
     const talking = face === 'chat', beside = wide.matches && about?.id === chat?.id;
     thread.hidden = foot.hidden = !talking; other.hidden = talking;
     historyButton.hidden = face === 'saved' || path.at(-2) === 'saved';
-    settings.hidden = face === 'key';
+    makeLesson.hidden = !talking;
+    settings.hidden = face === 'key' || face === 'mix';
     there.hidden = !talking || !chat?.link || about?.id === chat.id;
     there.title = chat?.id.startsWith('lesson ') ? 'Open the lesson' : 'Open the question';
     there.setAttribute('aria-label', there.title);
     el.classList.toggle('talking', talking); el.classList.remove('scrolled');
-    name.replaceChildren(...(face === 'saved' ? ['Chats'] : face === 'key' ? [SETUP] : beside ? ['Ask'] : [].concat(tex(chat.title))));
+    name.replaceChildren(...(face === 'saved' ? ['Chats'] : face === 'mix' ? ['Practice mix'] : face === 'key' ? [general() ? 'Settings' : SETUP] : beside ? ['Ask'] : [].concat(tex(chat.title))));
     model.textContent = talking ? modelName() || 'Choose an AI in settings' : '';
     if (talking) pose();
     place();
     if (focus || el.contains(document.activeElement)) name.focus({ preventScroll: true });
-    if (face === 'key') keyPage();
+    if (face === 'mix') other.replaceChildren(mix.panel(step));
+    else if (face === 'key') keyPage();
     else if (face === 'saved') {
       other.replaceChildren();
       store.ready.then(() => { if (path === next) savedPage(); });
@@ -330,7 +334,7 @@ export function asker({ page, room, bar }) {
     input.placeholder = chat.turns.some((t) => picturesOf(t).length) ? 'Ask, or change the picture' : lesson ? 'Ask about this lesson' : 'Ask about this question'; input.setAttribute('aria-label', input.placeholder);
     counts.hidden = !undone; offers.classList.toggle('opening', !begun); const list = OFFERS[begun ? 'after' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
     offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label)));
-    offers.append(h('button', { type: 'button', disabled: !idle, onclick: () => lessons(input.value.trim() || chat.turns.findLast(t => t.who === 'you')?.text || chat.title) }, 'Make a lesson'));
+    makeLesson.disabled = !idle;
     hold();
   }
   function turn(t) {
@@ -480,7 +484,7 @@ export function asker({ page, room, bar }) {
           seeing = id; query = ''; remember(); savedPage();
           other.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
         } }, label)));
-    tabs.append(h('button', { type: 'button', onclick: () => lessons() }, 'My lessons'));
+    tabs.append(tool('notebook', 'My lessons', () => lessons()));
     const photos = seeing === 'pictures';
     const entries = () => store.all().filter((c) => c.turns.length).flatMap((c) => photos
       ? c.turns.flatMap((t) => picturesOf(t).map((p) => ({ c, t, p }))).reverse()
@@ -564,6 +568,7 @@ export function asker({ page, room, bar }) {
         ' and run ', h('code', null, 'node overlearn-local.mjs'), ' in the download folder. Open the setup link it prints and allow local network access. Keep the terminal open and the link private.')));
   }
   let lost = null;
+  const general = () => path.length === 1 && path[0] === 'key' && !invited();
   function keyPage() {
     model.textContent = modelName();
     const mine = Object.keys(COMPANIES).filter(has), rest = Object.keys(COMPANIES).filter((c) => !has(c)), names = (list) => list.map((c) => COMPANIES[c].name).join(', ').replace(/, ([^,]*)$/, ' or $1');
@@ -588,13 +593,16 @@ export function asker({ page, room, bar }) {
       h('p', null, 'It explains in words and maths, and can draw moving pictures.'));
     const aboutKeys = h('p', { class: 'about-keys' }, 'Your key stays in this browser and goes directly to the provider you choose. API usage may cost money.');
     const options = [rows.length ? h('ul', { class: 'saved keys-kept' }, rows) : null, !mine.length ? aboutKeys : null, rest.length ? form : null].filter(Boolean);
-    other.replaceChildren(...(!inUse() ? [why] : []), ...(access() ? [programs(),
+    const practice = general() ? [h('button', { class: 'mix-open', type: 'button', onclick: () => navigate('mix') },
+      icon('mix'), h('b', null, 'Practice mix'), h('span', null, mix.summary()), icon('next')), h('h3', { class: 'ai-title' }, 'AI settings')] : [];
+    other.replaceChildren(...practice, ...(!inUse() ? [why] : []), ...(access() ? [programs(),
       h('details', { class: 'key-options', open: !!lost || (!invited() && mine.includes(inUse())) }, h('summary', null, 'Use an API key'), h('div', null, options))]
       : [pairComputer(), h('div', { class: 'api-options' }, h('b', null, 'API keys'), options)]));
-    if (!access() && !touch() && !rows.length) key.focus({ preventScroll: true });
+    if (!general() && !access() && !touch() && !rows.length) key.focus({ preventScroll: true });
   }
 
   return {
+    mix: () => turnTo(['mix']),
     setup: () => turnTo([chat ? 'connect' : 'key']),
     restore,
     /** Straight to the sheet, with what is being shown on it. */

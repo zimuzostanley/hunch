@@ -11,15 +11,16 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);fo
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}main:focus{outline:0}
 h1,h2,p,ol{margin:0;padding:0}
-nav{flex:none;display:flex;gap:4px;align-items:center;padding:0 20px;height:48px}
-nav b{margin-right:auto;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}nav svg{width:22px;height:22px;flex:none}
-nav a,nav button{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;color:var(--soft);text-decoration:none;background:none}
-nav #key{width:44px;margin-right:-12px}nav #key svg{width:21px;height:21px}
-nav :is(a,button):hover{color:var(--ink)}nav a[aria-current],nav button[aria-expanded=true]{color:var(--ink);font-weight:700}
-nav button[aria-expanded=true]{color:var(--good)}
-@media(max-width:539px){nav{gap:0}nav b{font-size:16px}nav a,nav #chats{padding:0 6px}}
-@media(max-width:459px){nav b span{display:none}nav{justify-content:space-between}nav b{margin-right:0}}
-@media(max-width:359px){nav{padding:0 12px;font-size:14px}nav a,nav #chats{padding:0 4px}}
+nav{flex:none;display:flex;align-items:center;height:52px;gap:4px;padding:0 12px 0 20px}
+nav b{margin-right:auto;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+nav b svg{width:23px;height:23px;flex:none}
+nav a,nav button{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--soft);text-decoration:none;background:none;border-radius:12px}
+nav .icon{width:23px;height:23px;stroke-width:1.75}
+nav :is(a,button):hover{color:var(--ink)}
+nav a[aria-current],nav button[aria-expanded=true]{color:var(--good);background:color-mix(in srgb,var(--good) 11%,transparent)}
+nav:has(button[aria-expanded=true]) a[aria-current]{background:none;color:var(--soft)}
+@media(max-width:520px){nav{height:48px;gap:1px;padding:0 8px 0 16px}nav b{font-size:16px}nav a,nav button{border-radius:50%}}
+@media(max-width:364px){nav b span{display:none}nav{gap:3px}}
 main{flex:1;min-height:0;overflow-y:auto;position:relative}
 /* One problem: the field holds it, the panel is where you answer */
 .work{min-height:100%;display:flex;flex-direction:column}
@@ -84,7 +85,16 @@ pre{overflow-x:auto;background:color-mix(in srgb,var(--on) 12%,transparent);bord
 .ask{overflow:visible}
 @container page (max-width:819px){.under{margin-top:10px}.pic{max-height:31vh}.work:has(.pic) .keys button{min-height:41px}.work:has(.pic) .typed{min-height:40px;font-size:27px}.work:has(.pic) .ask{padding:8px 0}}
 /* Skills and progress */
-.book{--f:var(--bg);--on:var(--ink)}.book h1{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 20px}.book header{padding-bottom:18px}.tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:14px 20px 0}.tools .go{width:auto;min-height:44px;padding:0;background:none;color:var(--ink);font-size:16px;border-radius:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.tools label{display:flex;gap:10px;align-items:center;min-height:44px}.tools input{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;border:1px solid var(--soft);border-radius:2px;display:grid;place-content:center}.tools input:checked::before{content:'';width:10px;height:5px;margin-top:-3px;border:solid var(--ink);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}.tools input:disabled{opacity:.4}
+.book{--f:var(--bg);--on:var(--ink)}.book h1{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 20px}.book header{padding-bottom:18px}.tools{display:flex;gap:16px;align-items:center;padding:14px 20px 0}
+.tools .go,.tools label{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:44px;padding:0 12px;cursor:pointer;background:var(--key);color:var(--ink);border-radius:10px}
+.tools .go{background:var(--good);color:var(--bg);width:48px}
+.tools input{appearance:none;cursor:pointer;width:34px;height:20px;margin:0;background:var(--soft);border-radius:15px;display:grid;align-items:center;padding:3px}
+.tools input::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--bg)}
+.tools input:checked{background:var(--good)}.tools input:checked::before{justify-self:end}
+.tools input:disabled{opacity:.5;cursor:default}
+.practice-source{display:inline-flex;align-items:center;text-decoration:none;color:inherit;margin-left:-5px;gap:2px}
+.practice-source .icon{width:17px;height:17px}
+
 .chapters{columns:340px;column-gap:40px;padding:0 20px}.chapters section{break-inside:avoid;padding-bottom:22px}.chapters h2{font-size:17px;line-height:1.3;padding-bottom:6px}.chapters a{color:inherit;text-decoration:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;border-top:1px solid color-mix(in srgb,var(--on) 26%,transparent)}.chapters a:hover span{text-decoration:underline}
 
 .sheet{padding:20px 0 40px}.sheet>h1{padding:0 20px 18px;font-size:34px;letter-spacing:-.02em;line-height:1.05;font-weight:700}
@@ -164,7 +174,10 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .find input::-webkit-search-cancel-button{display:none}
 .find button{flex:none;width:44px;height:44px;margin-right:-11px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;color:var(--soft)}
 .find button:hover{color:var(--ink)}
-.find:not([data-open]) button{display:none}
+.find:not([data-open]) button:not(.library-action){display:none}
+.find .library-action{display:grid;place-items:center;width:44px;height:44px;flex:none;background:none;color:var(--soft);margin:0;border-radius:10px}
+.find .library-action:last-child{margin-right:-10px}.find button:not(.library-action){margin:0}
+.find .library-action:hover{color:var(--good);background:var(--key)}
 .find[data-open],.find:focus-within{position:sticky;top:8px;z-index:2}
 .find[data-open]::after,.find:focus-within::after{content:'';position:absolute;inset:auto 0 0;height:1px;background:var(--line)}
 .find:focus-within::after{height:2px;background:var(--ink)}
@@ -206,8 +219,7 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .moving{display:flex;align-items:flex-end;gap:4px;max-width:692px}.moving canvas.sketch{flex:1;min-width:0}.field .moving .pace{color:inherit;opacity:.72}.run:has(.pace){grid-template-columns:auto 1fr auto}.run:has(.pace){gap:12px}
 
 /* Personal lessons stay separate from the rated skill tree. */
-.my-lessons{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin:12px 20px 26px;max-width:640px;color:var(--ink);background:var(--key);text-decoration:none;border-radius:10px}
-.my-lessons span,.courses .caption{font-size:14px;color:var(--soft)}
+.courses .caption{font-size:14px;color:var(--soft)}
 .courses,.personal-study header{width:min(100%,700px);padding:20px;margin:auto;overflow-wrap:anywhere}
 .courses,.course-step,.courses label,.courses .answers,.courses .sources,.courses .preview,.courses .references{display:grid;gap:14px}
 .courses .answers,.courses .references{gap:8px}

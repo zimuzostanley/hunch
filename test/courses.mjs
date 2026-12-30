@@ -36,7 +36,8 @@ try {
     await page.reload();
     await page.click('.ask-ai');
     await page.fill('#ask-words','Create a lesson on Stoicism');
-    await page.press('#ask-words','Enter');
+    if (phone) await page.press('#ask-words','Enter');
+    else await click('Make a lesson');
     await page.waitForSelector('.courses textarea');
     assert.equal(await page.inputValue('.courses textarea'),'Create a lesson on Stoicism');
     await page.fill('.courses textarea','Stoicism');

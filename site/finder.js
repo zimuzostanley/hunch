@@ -18,13 +18,15 @@ function marked(text, says) {
  * main: the element that scrolls. subjects(): the nodes of the list of subjects, drawn when nothing is typed.
  * state(kind, about): what stands at the right of a result, such as the learner's progress, or null.
  */
-export function finder({ main, subjects, state }) {
+export function finder({ main, subjects, mix, state, personalMatches, prepareLesson }) {
   let search = null, loading = null, failed = false, query = '', found = null, shown = FIRST, active = 0, later = 0, slow = 0, writing = 0, address = '';
 
   // ---------- The box. One set of elements for good, so a redraw never costs the typed text or the focus.
-  const input = h('input', { type: 'search', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', title: 'Search ( / )', spellcheck: false, maxLength: 80, placeholder: 'Search skills and lessons', role: 'combobox', 'aria-label': 'Search skills and lessons', 'aria-controls': 'found', 'aria-expanded': 'false', 'aria-autocomplete': 'list', oninput: () => { query = input.value; shown = FIRST; active = 0; clearTimeout(writing); writing = setTimeout(remember, 300); draw(); main.scrollTop = 0; } });
+  const input = h('input', { type: 'search', enterkeyhint: 'search', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', title: 'Search ( / )', spellcheck: false, maxLength: 80, placeholder: 'Search', role: 'combobox', 'aria-label': 'Search skills and lessons', 'aria-controls': 'found', 'aria-expanded': 'false', 'aria-autocomplete': 'list', oninput: () => { query = input.value; shown = FIRST; active = 0; clearTimeout(writing); writing = setTimeout(remember, 300); draw(); main.scrollTop = 0; } });
   const cross = h('button', { type: 'button', 'aria-label': 'Clear search', onclick: clear }, icon('close'));
-  const box = h('form', { class: 'find', role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, h('label', null, icon('search'), input), cross);
+  const box = h('form', { class: 'find', role: 'search', onsubmit: (e) => { e.preventDefault(); if (touch()) input.blur(); else follow(); } }, h('label', null, icon('search'), input), cross,
+    h('a', { href: '#my-lessons', class:'library-action', title:'My lessons', 'aria-label':'My lessons', onclick: () => prepareLesson(query.trim()) }, icon('notebook')),
+    h('button', { type:'button', class:'library-action', title:'Practice mix', 'aria-label':'Practice mix', onclick: mix }, icon('mix')));
   const status = h('div', { class: 'quiet', role: 'status' }), list = h('div'), page = h('div', { class: 'sheet' }, h('h1', { class: 'quiet' }, 'Skills'), box, status, list);
   for (const e of ['pointerenter', 'focusin', 'touchstart']) box.addEventListener(e, () => fetchIndex(), { passive: true });
   input.addEventListener('blur', () => { if (writing) remember(); });
@@ -48,6 +50,9 @@ export function finder({ main, subjects, state }) {
   const where = { skill: (a) => [a.subject, a.chapter], lesson: (a) => ['Lesson', a.subject, a.chapter], chapter: (a) => ['Chapter', a.subject, [many(a.skills, 'skill'), a.lessons ? many(a.lessons, 'lesson') : null].filter(Boolean).join(', ')], subject: (a) => ['Subject', many(a.skills, 'skill')] };
   const because = { name: 'Also called ', topic: 'About ', lesson: 'In the lesson: ', questions: 'In its questions: ' };
   function result(hit, i) {
+    if (hit.kind === 'personal') return h('a', { href: hit.href, id: 'found-' + i, role: 'option',
+      'aria-selected': String(!touch() && i === active), tabIndex: -1, onclick: () => { active = i; remember(); } },
+      h('b', null, tex(hit.title)), icon('next'), h('small', null, hit.done ? 'My lessons · Completed' : 'My lessons'));
     const a = search.about(hit), why = found.why(hit.p), mark = state(hit.kind, a), line = where[hit.kind](a).filter(Boolean);
     return h('a', { href: links[hit.kind](a), id: `found-${i}`, role: 'option', 'aria-selected': String(!touch() && i === active), tabIndex: -1, 'data-s': a.sub, onclick: () => { active = i; remember(); } },
       h('b', null, marked(a.title, found.says)), mark, h('small', null, line.flatMap((t, j) => [j ? ' · ' : '', ...(j === 0 && hit.kind !== 'skill' ? [t] : marked(t, found.says))])), why ? h('small', null, because[why.by], marked(why.words, found.says)) : null);
@@ -68,8 +73,11 @@ export function finder({ main, subjects, state }) {
       else { fetchIndex(); clearTimeout(slow); slow = setTimeout(() => { if (!search && !failed && query && page.isConnected) list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Loading…'))); }, 150); }
       return;
     }
-    found = search.find(query); const { hits } = found, n = hits.length <= ALL ? hits.length : Math.min(shown, hits.length);
-    if (!n) { say('No results'); list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Nothing for ', h('b', null, `“${query.trim()}”`), '. Check the spelling, or pick a subject.')), ...subjects()); return; }
+    found = search.find(query);
+    const mine = personalMatches(query);
+    if (mine.length) found = { ...found, whole: true, hits: [...mine, ...found.hits] };
+    const { hits } = found, n = hits.length <= ALL ? hits.length : Math.min(shown, hits.length);
+    if (!n) { say('No results'); list.replaceChildren(h('div', { class: 'found' }, h('p', null, 'Nothing for ', h('b', null, `“${query.trim()}”`), '. ', h('a', { href: '#my-lessons', onclick: () => prepareLesson(query.trim()) }, 'Create a lesson on this topic'))), ...subjects()); return; }
     const note = found.whole ? null : found.words === 2 ? 'Nothing has both words. These have one of them.' : 'Nothing has every word. These have some of them.', count = n < hits.length ? `${n} of ${hits.length}` : null;
     list.replaceChildren(h('div', { class: 'found' }, note ? h('p', null, note) : null, h('div', { id: 'found', role: 'listbox', 'aria-label': 'Results' }, hits.slice(0, n).map(result)),
       count ? h('button', { type: 'button', class: 'more', onclick: () => { shown = n + MORE; remember(); draw(); if (!touch()) { input.focus({ preventScroll: true }); point(n); } } }, h('b', null, 'Show more'), h('span', null, count)) : null));
