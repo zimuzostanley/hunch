@@ -145,8 +145,7 @@
 .tutor .line>.tool[hidden]{display:none}
 .tutor .send.waiting{cursor:default}
 .tutor .send.waiting .icon{background:var(--key);color:var(--soft);opacity:.6}
-.lesson-prompt .send.cancel{left:0;right:auto}
-.lesson-prompt textarea:disabled{padding-inline:46px 12px;opacity:1}
+.lesson-prompt textarea:disabled{opacity:1}
 .lesson-prompt .send.waiting{visibility:hidden}
 .tutor .state b:not(:empty),.courses .working{display:inline-flex;align-items:center;gap:7px}
 .tutor .state b:not(:empty)::before,.courses .working::before{content:"";box-sizing:border-box;width:12px;height:12px;flex:none;border-radius:50%;border:1.5px solid var(--line);border-top-color:currentColor;border-left-color:currentColor;animation:answer-turn .8s linear infinite}

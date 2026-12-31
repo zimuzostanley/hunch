@@ -20,9 +20,9 @@ const source = (s) => h('a', { href: 'https://en.wikipedia.org/wiki/' + encodeUR
 let nextTopic = '';
 export function prepareLesson(topic) { nextTopic = topic.slice(0, 480); }
 
-async function references(query, signal) {
+async function references(query) {
   const url = 'https://en.wikipedia.org/w/rest.php/v1/search/page?' + new URLSearchParams({ q: query, limit: 3 });
-  const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
+  const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw Error();
   const { pages } = await res.json();
   return pages.filter(p => typeof p.key === 'string' && typeof p.title === 'string').map(p => ({
@@ -42,8 +42,8 @@ export function myLessons(main, desk, id) {
     } });
   nextTopic = '';
   const results = h('div', { class: 'references' }), status = h('p', { role: 'status' }), shelf = h('div', { class: 'shelf' });
-  let chosen = [], job, current;
-  const submit = submitButtons('Create lesson', 'Cancel', () => job?.abort());
+  let chosen = [], current;
+  const submit = submitButtons('Create lesson');
   const { send } = submit;
   const form = h('form', { class:'lesson-prompt', onsubmit:e => {
     e.preventDefault();
@@ -69,12 +69,11 @@ export function myLessons(main, desk, id) {
     if (!q) return topic.focus();
     chosen = []; results.replaceChildren();
     status.replaceChildren(progress('Finding articles')); busy(true);
-    job = new AbortController();
     try {
-      const docs = await references(q, job.signal);
+      const docs = await references(q);
       status.textContent = docs.length ? 'Include from Wikipedia' : 'No matches.';
       showRefs(docs);
-    } catch { if (job.signal.aborted) status.textContent = ''; else retry('Wikipedia unavailable.', find); }
+    } catch { retry('Wikipedia unavailable.', find); }
     finally { busy(false); }
   } }, icon('search'), 'Search Wikipedia');
   function showRefs(docs, all = false) {
@@ -106,7 +105,6 @@ export function myLessons(main, desk, id) {
     status.replaceChildren(progress('Writing lesson'));
     busy(true);
     current = startLesson(company, q, refs, resume);
-    job = current.stop;
     list();
     const made = await current.done;
     // Saving happens independently. Only follow the answer if the learner

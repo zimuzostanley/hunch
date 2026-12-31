@@ -82,6 +82,7 @@ try {
   await page.goto(home+'/?course=1#my-lessons');
   await page.fill('.lesson-prompt textarea','Stoicism');
   await twice('.lesson-prompt button[type=submit]');
+  assert.equal(await page.locator('.lesson-prompt .icon-stop').count(), 0);
   await page.reload();
   await page.waitForSelector('.bookrow a:has-text("Stoicism")');
   await page.tap('.bookrow a');

@@ -66,16 +66,17 @@ try {
         await route.abort();
       }, {times:1});
       await click('Search Wikipedia');
-      await page.waitForSelector('.lesson-prompt .icon-stop');
+      await page.waitForSelector('.lesson-entry .working');
+      assert.equal(await page.locator('.lesson-prompt .icon-stop').count(),0);
       const field = await page.locator('.lesson-prompt textarea').boundingBox();
       const status = await page.locator('.lesson-entry .working').boundingBox();
       assert.ok(status.y >= field.y + field.height);
       assert.equal(await page.locator('.lesson-entry .working').evaluate(el => getComputedStyle(el,'::before').width),'12px');
       assert.equal(await page.locator('.lesson-prompt .waiting').evaluate(el => getComputedStyle(el,'::before').content),'none');
       await shot('waiting');
-      await click('Cancel');
       resolve();
       await page.waitForSelector('.lesson-prompt .icon-send');
+      assert.equal(await page.innerText('.lesson-entry [role=status]'),'Wikipedia unavailable.');
       assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
     }
     await click('Search Wikipedia');
