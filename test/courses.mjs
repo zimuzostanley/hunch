@@ -26,6 +26,7 @@ try {
           return r.fulfill({json:{text:'Follow-up ' + replies.length}});
         }
         assert.match(messages[0].text,/school of philosophy/);
+        assert.match(messages[0].text,/"followUps"/);
         assert.doesNotMatch(messages[0].text,/<b>/);
         calls.push(1);
         if (failOnce) {
@@ -33,7 +34,12 @@ try {
           return r.fulfill({json:{text:'Unexpected response'}});
         }
         const step = { heading:'A question', body:'An example with $2 + 2$.', question:'What is in your control?', choices:['Your judgment','The weather'],answer:0,why:'Your judgment is yours.' };
-        return r.fulfill({json:{text:JSON.stringify({title:'Stoicism',steps:[step,step,step]})}});
+        const steps = [
+          { ...step, followUps:['What did Stoics mean by judgment?', 'How would Epictetus handle bad weather?'] },
+          { ...step, followUps:[] },
+          { ...step, followUps:['How would a Stoic measure my progress?'] },
+        ];
+        return r.fulfill({json:{text:JSON.stringify({title:'Stoicism',steps})}});
       });
     }
     const click = name=>page.getByRole('button',{name,exact:true}).click();
@@ -115,10 +121,16 @@ try {
       assert.ok(await page.isVisible('.answers .missed .icon-close'));
       await page.click('.personal-study .ask-ai');
       if (phone) assert.ok((await page.innerText('.tutor .asked')).includes('The weather'));
+      assert.deepEqual(await page.locator('.offers button').allTextContents(),['What did Stoics mean by judgment?', 'How would Epictetus handle bad weather?']);
+      await page.locator('.tutor').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await shot('suggestions');
       await page.fill('#ask-words','Why was I wrong?');
+      assert.ok(await page.isHidden('.offers'));
+      assert.equal(replies.length,0);
       await page.press('#ask-words','Enter');
       await page.getByText('Follow-up 1',{exact:true}).waitFor();
       assert.match(replies[0].at(-1).text,/Step 1 of 3[\s\S]+Learner chose 2\nCorrect choice 1/);
+      assert.ok(await page.isHidden('.offers'));
       await shot('follow-up');
       await page.click('.tutor [aria-label="Close"]:visible');
     }
@@ -130,12 +142,27 @@ try {
     await page.waitForSelector('#ask-words');
     if (!real) {
       await page.getByText('Follow-up 1',{exact:true}).waitFor();
+      assert.ok(await page.isHidden('.offers'));
       await page.fill('#ask-words','What about this step?');
       await page.press('#ask-words','Enter');
       await page.getByText('Follow-up 2',{exact:true}).waitFor();
       assert.match(replies[1].at(-1).text,/Step 2 of 3/);
       assert.doesNotMatch(replies[1].at(-1).text,/Learner chose|Correct choice/);
       assert.match(replies[1][0].text,/Why was I wrong/);
+      if (phone) await page.click('.tutor [aria-label="Close"]:visible');
+      await click('Next step');
+      if (phone) await page.click('.personal-study .ask-ai');
+      const followUp = 'How would a Stoic measure my progress?';
+      await page.getByRole('button',{name:followUp,exact:true}).waitFor();
+      assert.deepEqual(await page.locator('.offers button').allTextContents(),[followUp]);
+      await click(followUp);
+      await page.getByText('Follow-up 3',{exact:true}).waitFor();
+      assert.equal(replies.length,3);
+      const sent = replies[2].at(-1).text;
+      assert.match(sent,/Step 3 of 3/);
+      assert.ok(sent.endsWith(followUp));
+      assert.doesNotMatch(sent,/Study records|otherChats|catalogue/);
+      assert.ok(await page.isHidden('.offers'));
     }
     await page.click('.tutor [aria-label="Close"]:visible');
     await page.click('.personal-study a[href="#my-lessons"]');

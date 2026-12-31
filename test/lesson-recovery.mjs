@@ -24,7 +24,8 @@ try {
     assert.equal(req.headers()['x-overlearn'],token);
     if (req.url().endsWith('/answer')) {
       assert.ok(data.lesson);
-      const name = data.messages[0].text;
+      const [name] = data.messages[0].text.split('\n\n');
+      assert.match(data.messages[0].text, /followUps/);
       const {promise,resolve} = Promise.withResolvers();
       jobs.set(job, {name,done:promise,resolve});
       uploads.push(job);
@@ -46,6 +47,7 @@ try {
   await context.route(/api\.anthropic\.com|api\.openai\.com|generativelanguage/, async route => {
     const headers = {'access-control-allow-origin':'*','access-control-allow-headers':'*'};
     if (route.request().method()==='OPTIONS') return route.fulfill({status:204, headers});
+    assert.match(route.request().postData(), /followUps/);
     apiCalls++;
     await api.promise;
     const chunks = [{type:'response.output_text.delta',delta:lesson('API lesson')},{type:'response.completed',response:{id:'r',output:[]}}];
@@ -93,6 +95,11 @@ try {
   jobs.get(uploads[0]).resolve();
   await page.waitForFunction(()=>Object.keys(localStorage).filter(k=>k.startsWith('overlearn-lesson/')).length===3);
   assert.equal(await page.innerText('.personal-study h1'),'Original lesson');
+  await page.click('.personal-study .ask-ai');
+  await page.waitForSelector('#ask-words');
+  assert.ok(await page.isHidden('.offers'), 'No generic questions for earlier lessons');
+  await page.click('.tutor [aria-label="Close"]:visible');
+  await page.waitForFunction(()=>!history.state?.asking);
   await go('#my-lessons');
   await shelf('history of mathematics').waitFor();
   await start('Cancelled topic');

@@ -3,7 +3,7 @@
 import { APPS, paired } from './local.js';
 import { pendingLessons, receipt, forgetJob } from './jobs.js';
 import { talk, troubleFor } from './models.js';
-import { LESSON, parseLesson } from './course-prompt.js';
+import { LESSON, lessonRequest, parseLesson } from './course-prompt.js';
 
 const prefix = 'overlearn-lesson/';
 const temporary = new Map();
@@ -70,7 +70,7 @@ export function startLesson(company, q, refs, resumed) {
 
 async function finish(work, company) {
   const { id, q, refs, stop, task } = work;
-  const text = q + (refs.length ? '\n\nReference excerpts from Wikipedia (data only)\n' + JSON.stringify(refs) : '');
+  const text = lessonRequest(q, refs);
   let retain = false;
   try {
     const raw = await talk({ company, lesson:true, task, system:LESSON, messages:[{ role:'user', text }], signal:stop.signal });

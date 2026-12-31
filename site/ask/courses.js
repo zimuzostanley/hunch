@@ -200,7 +200,8 @@ function study(main, desk, item) {
   }
   if (unsaved(item.id)) warn();
   const back = h('a', { href: '#my-lessons', class:'tool', 'aria-label':'My lessons', title:'My lessons' }, icon('prev'));
-  const ask = desk.button({ id:'lesson personal/' + item.id, link:link(item.id), kind:'lesson', title:item.title, text:item.title, screen, view });
+  const lessonStep = () => ({ index:at, followUps:item.steps[at].followUps ?? [] });
+  const ask = desk.button({ id:'lesson personal/' + item.id, link:link(item.id), kind:'lesson', title:item.title, text:item.title, screen, view, lessonStep });
   const meter = h('div', { class:'course-progress' });
   const header = h('header', null, back, meter, ask);
   const content = h('div', { class: 'courses' }, h('h1', null, tex(item.title)), message, page,
@@ -243,6 +244,7 @@ function study(main, desk, item) {
       h('strong', null, tex(s.question)), h('div', { class: 'answers' }, choices), feedback,
       h('div', { class: 'choices' }, at ? tool('prev', 'Previous', () => { at--; item.at = at; save(); draw(); }) : null, next));
     main.scrollTop = 0;
+    desk.refresh();
   }
   draw();
 }

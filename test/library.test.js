@@ -39,6 +39,13 @@ test('discard malformed quizzes and ignore any generated links or actions',()=>{
   assert.equal(ok.steps.length,3);
   assert.equal(ok.url,undefined);
   assert.equal(ok.steps[2].action,undefined);
+  assert.deepEqual(ok.steps[2].followUps,[]);
+  const prompts = followUps => parseLesson(make({followUps})).steps[2].followUps;
+  for (const value of [null, {}, 'text', [], [null, true, 4, '<img>?', 'https://example.com?', 'Why?', 'x'.repeat(60)+'?']]) {
+    assert.deepEqual(prompts(value),[]);
+  }
+  assert.deepEqual(prompts(['  When did Rome fall? ', 'when did Rome fall?', 'What happened next?', 'Who was there?']),
+    ['When did Rome fall?', 'What happened next?']);
   for(const part of [{choices:['B','B']},{answer:2},{answer:-1},{body:null},{heading:''}]) assert.throws(()=>parseLesson(make(part)));
 });
 

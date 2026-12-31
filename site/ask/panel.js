@@ -55,6 +55,7 @@ function judged(code) {
  * On a wide screen the panel stands beside the page. On a narrow one it is a page of its own, over everything, and the arrow at its top, or the phone's Back, takes it down again.
  */
 const independent = c => c?.id.startsWith('chat ');
+const personal = c => c?.id.startsWith('lesson personal/');
 const newChat = (id = 'chat ' + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('')) =>
   ({ id, title: 'New chat', screen: 'Independent chat. No current exercise or lesson.', turns: [], t: 0 });
 
@@ -109,7 +110,8 @@ export function asker({ page, room, bar, mix, context }) {
   function showSources() {
     const on = selected();
     picker.hidden = !expanded && !on.length;
-    offers.hidden = !picker.hidden;
+    offers.hidden = !picker.hidden || !offers.childElementCount ||
+      (personal(chat) && !!(input.value || chat.photos?.length));
     attach.setAttribute('aria-expanded', String(!picker.hidden));
     for (const b of sourceButtons) b.setAttribute('aria-pressed', String(on.includes(b.dataset.source)));
   }
@@ -452,8 +454,16 @@ export function asker({ page, room, bar, mix, context }) {
     const picture = chat.turns.some(t => picturesOf(t).length);
     input.placeholder = picture ? 'Ask or edit' : independent(chat) ? 'Ask anything' : 'Ask here';
     input.setAttribute('aria-label', picture ? 'Ask, or change the picture' : independent(chat) ? 'Ask anything' : lesson ? 'Ask about this lesson' : 'Ask about this question');
-    counts.hidden = !undone; offers.classList.toggle('opening', !begun); const list = OFFERS[begun ? 'after' : independent(chat) ? 'general' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
-    offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label)));
+    counts.hidden = !undone;
+    offers.classList.toggle('opening', !begun || personal(chat));
+    if (personal(chat)) {
+      const current = mine && about.lessonStep();
+      const questions = current && idle && !chat.turns.some(t => t.step === current.index) ? current.followUps : [];
+      offers.replaceChildren(...questions.map(q => h('button', { type:'button', onclick:() => send(q, null, { lessonQuestion:true }) }, q)));
+    } else {
+      const list = OFFERS[begun ? 'after' : independent(chat) ? 'general' : lesson ? 'lesson' : mine && about.done?.() ? 'answered' : 'question'];
+      offers.replaceChildren(...list.map(([label, words = label]) => h('button', { type: 'button', disabled: !idle, onclick: () => send(words) }, label)));
+    }
     makeLesson.disabled = !idle;
     hold();
   }
@@ -501,24 +511,26 @@ export function asker({ page, room, bar, mix, context }) {
   addEventListener('message', ({ source, data }) => { if (!data || typeof data !== 'object') return; for (const [f, hear] of films) if (f.isConnected && f.contentWindow === source) hear(data); });
 
   /** Sends words with the photos beside them, or a page written by hand with whatever words were typed. */
-  function send(words, ink = null) {
+  function send(words, ink = null, { lessonQuestion = false } = {}) {
     const text = words.trim(), beside = ink ? null : chat?.photos; if (!(text || ink || beside?.length) || !chat || chat.run) return false;
     if (!inUse()) { navigate('key'); input.value = text; draft(text); return false; }
-    if (!ink && !beside?.length && /^(?:please\s+)?(?:(?:can|could|would) you\s+)?(?:make|create|build|add|write|generate)\s+(?:me\s+)?(?:a |an |a new )?(?:short |new |practice )?lesson (?:about|on|in|for)\s+./i.test(text)) {
+    if (!lessonQuestion && !ink && !beside?.length && /^(?:please\s+)?(?:(?:can|could|would) you\s+)?(?:make|create|build|add|write|generate)\s+(?:me\s+)?(?:a |an |a new )?(?:short |new |practice )?lesson (?:about|on|in|for)\s+./i.test(text)) {
       if (words === input.value) { input.value = ''; draft(''); }
       lessons(text); return true;
     }
-    const chosen = words === input.value ? selected() : suggested(text);
+    // A generated question cannot request access to other chats, progress or lessons.
+    const chosen = lessonQuestion ? [] : words === input.value ? selected() : suggested(text);
     if (words === input.value) resetSources(chat);
     if (independent(chat) && !chat.turns.length) {
       chat.title = text.replace(/\s+/g,' ').slice(0,72) || (ink ? 'Handwriting' : 'Photo');
       name.textContent = chat.title;
     }
+    const step = about?.id === chat.id ? about.lessonStep?.() : null;
     if (about?.id === chat.id) { if (about.undone?.()) about.helped?.(); chat.screen = about.screen(); }
     if (words === input.value) { input.value = ''; draft(''); grow(); } if (touch()) input.blur();
     // A question that never got its answer makes way for the next one.
     while (chat.turns.at(-1)?.who === 'you') chat.turns.pop();
-    chat.turns.push({ who: 'you', text, ...(chosen.length ? {sources: chosen} : {}), ...(ink ? { ink } : {}), ...(beside?.length ? { photos: beside } : {}) }); if (beside) chat.photos = null; store.keep(chat); answer(chat); return true;
+    chat.turns.push({ who: 'you', text, ...(step ? { step:step.index } : {}), ...(chosen.length ? {sources: chosen} : {}), ...(ink ? { ink } : {}), ...(beside?.length ? { photos: beside } : {}) }); if (beside) chat.photos = null; store.keep(chat); answer(chat); return true;
   }
 
   async function answer(c, resumed) {
