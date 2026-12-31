@@ -52,10 +52,10 @@ export function finder({ main, subjects, mix, state, personalMatches, prepareLes
   function result(hit, i) {
     if (hit.kind === 'personal') return h('a', { href: hit.href, id: 'found-' + i, role: 'option',
       'aria-selected': String(!touch() && i === active), tabIndex: -1, onclick: () => { active = i; remember(); } },
-      h('b', null, tex(hit.title)), icon('next'), h('small', null, hit.done ? 'My lessons · Completed' : 'My lessons'));
+      h('b', null, tex(hit.title)), icon('next'), h('small', null, hit.done ? 'My lessons (completed)' : 'My lessons'));
     const a = search.about(hit), why = found.why(hit.p), mark = state(hit.kind, a), line = where[hit.kind](a).filter(Boolean);
     return h('a', { href: links[hit.kind](a), id: `found-${i}`, role: 'option', 'aria-selected': String(!touch() && i === active), tabIndex: -1, 'data-s': a.sub, onclick: () => { active = i; remember(); } },
-      h('b', null, marked(a.title, found.says)), mark, h('small', null, line.flatMap((t, j) => [j ? ' · ' : '', ...(j === 0 && hit.kind !== 'skill' ? [t] : marked(t, found.says))])), why ? h('small', null, because[why.by], marked(why.words, found.says)) : null);
+      h('b', null, marked(a.title, found.says)), mark, h('small', null, line.flatMap((t, j) => [j ? ' / ' : '', ...(j === 0 && hit.kind !== 'skill' ? [t] : marked(t, found.says))])), why ? h('small', null, because[why.by], marked(why.words, found.says)) : null);
   }
   function point(i) {
     const rows = list.querySelectorAll('[role=option]'); if (!rows.length) return; active = Math.max(0, Math.min(rows.length - 1, i));

@@ -50,7 +50,7 @@ async function check(phone) {
       await page.waitForSelector('#ask-words');
       const header = page.locator('.tutor header');
       assert.equal(await header.locator('.heading').innerText(), await header.locator('.name').innerText());
-      assert.equal(await header.locator('[aria-label="AI settings"]').getAttribute('title'), 'AI settings · ' + provider);
+      assert.equal(await header.locator('[aria-label="AI settings"]').getAttribute('title'), 'AI settings (' + provider + ')');
     };
     const send = async (text) => { await page.fill('#ask-words', text); await page.press('#ask-words', 'Enter'); };
     await pick('Codex');

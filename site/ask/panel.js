@@ -390,7 +390,7 @@ export function asker({ page, room, bar, mix, context }) {
     // Leave both lines for the topic. The same button opens the selected provider.
     model.textContent = '';
     const provider = modelName();
-    settings.title = provider ? SETUP + ' · ' + provider : SETUP;
+    settings.title = provider ? SETUP + ' (' + provider + ')' : SETUP;
     if (talking) pose();
     place();
     if (focus || el.contains(document.activeElement)) name.focus({ preventScroll: true });
@@ -460,7 +460,7 @@ export function asker({ page, room, bar, mix, context }) {
   function turn(t) {
     let x = drawn.get(t); if (x) return x;
     x = t.ink ? h('div', { class: 'you by-hand' }, written(t.ink), t.text ? h('p', null, t.text) : null) : t.photos ? h('div', { class: 'you by-hand' }, h('div', { class: 'photos' }, t.photos.map((p) => h('button', { type: 'button', title: 'Write on it', 'aria-label': 'Your photo. Write on it.', onclick: () => write(chat.draft, printOf(p)) }, h('img', { src: p.src, alt: '', width: p.w, height: p.h, style: `aspect-ratio:${p.w}/${p.h}` })))), t.text ? h('p', null, t.text) : null) : t.who === 'you' ? h('p', { class: 'you' }, t.text) : h('div', { class: 'answer' }, t.said.map(part));
-    if (t.sources?.length) x.append(h('small', { class:'used-sources' }, t.sources.map(k => sources[k]).join(' · ')));
+    if (t.sources?.length) x.append(h('small', { class:'used-sources' }, t.sources.map(k => sources[k]).join(', ')));
     drawn.set(t, x); return x;
   }
 
@@ -672,7 +672,7 @@ export function asker({ page, room, bar, mix, context }) {
       const on = !invited() && inUse() === id, state = h('small', null, on ? 'Selected' : 'Use');
       const button = h('button', { type: 'button', class: 'row', 'aria-pressed': String(on), disabled: !paired() && !computer(),
         onclick: async () => {
-          message.textContent = ''; state.textContent = 'Checking…';
+          message.textContent = ''; state.textContent = 'Checking';
           for (const b of rows) b.disabled = true;
           try {
             await local(id);
@@ -727,7 +727,7 @@ export function asker({ page, room, bar, mix, context }) {
       e.preventDefault(); const x = key.value.trim(); if (!x) { key.focus(); return; } if (form.classList.contains('busy')) return; const c = ownerOf(x); if (c) { attempt(c); return; }
       // Never guess: a key goes to one company only.
       said.textContent = 'Whose key is this?'; whose.hidden = false; whose.replaceChildren(...rest.map((r) => h('button', { type: 'button', onclick: () => attempt(r) }, COMPANIES[r].name)));
-    } }, key, said, whose, ok, h('p', { class: 'get' }, 'Get a key from ', rest.flatMap((c, i) => [i ? ' · ' : '', h('a', { href: COMPANIES[c].page, target: '_blank', rel: 'noreferrer' }, COMPANIES[c].name)])));
+    } }, key, said, whose, ok, h('p', { class: 'get' }, 'Get a key from ', rest.map(c => h('a', { href: COMPANIES[c].page, target: '_blank', rel: 'noreferrer' }, COMPANIES[c].name))));
     const what = path.at(-1) === 'connect' && chat && !independent(chat) ? (chat.id.startsWith('lesson ') ? 'this lesson' : 'this question') : 'any question or lesson';
     const rows = Object.keys(COMPANIES).flatMap((c) => (has(c) ? [rowOf(c)] : lost?.c === c ? [lost.el] : []));
     const why = h('p', { class: 'why' }, `Connect to ask about ${what}.`);

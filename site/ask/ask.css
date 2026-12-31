@@ -24,7 +24,7 @@
 .tutor .empty-chats{display:grid;gap:8px;padding:12px 0}.tutor .empty-chats b{font-size:18px}.tutor .empty-chats p{color:var(--soft);font-size:16px}.tutor .empty-chats .go{margin-top:8px}
 /* The question, on the board it came from, edge to edge at the top of the conversation */
 .tutor .asked{container:page/inline-size;margin:calc(var(--pad)*-1) calc(var(--side)*-1) 0;padding:14px var(--side) 16px;background:var(--board);color:#f4f3ee;--on:#f4f3ee;--f:var(--board);font-size:18px;font-weight:400;line-height:1.45;overflow-wrap:break-word;display:grid;gap:9px;border-bottom:1px solid var(--line)}
-.tutor .asked>*{min-width:0}.tutor .asked>div{display:grid;gap:9px}
+.tutor .asked>*{min-width:0}.tutor .asked .picked-choice{display:flex;align-items:flex-start;gap:8px}.tutor .asked>div{display:grid;gap:9px}
 .tutor .asked .work{display:block;min-height:0;height:auto}.tutor .asked .field{display:block;padding:0;background:none;overflow:visible}.tutor .asked .ask{margin:0;padding:0;font-size:clamp(20px,5.6cqi,28px);line-height:1.36}
 .tutor .asked :is(img,canvas){display:block;min-height:0;width:100%;height:auto;max-height:32dvh;object-fit:contain;margin:6px 0 2px}.tutor .asked .field ul{margin-top:10px;font-size:18px}.tutor .asked .choices{margin:12px 0 0;word-spacing:.4em}
 
@@ -35,8 +35,8 @@
 .tutor .answer{font-size:17px;line-height:1.5;overflow-wrap:break-word}.tutor .answer,.tutor .words{display:grid;gap:12px}.tutor .words:empty{display:none}.tutor .answer>*,.tutor .words>*{min-width:0}
 .tutor :is(.answer,.asked) :is(ul,ol){margin:0;padding-left:1.3em;display:block;list-style:disc;font-size:inherit;line-height:inherit;max-width:none;color:inherit}.tutor :is(.answer,.asked) ol{list-style:decimal}.tutor :is(.answer,.asked) li{display:list-item;padding:0;border:0}.tutor :is(.answer,.asked) li+li{margin-top:6px}.tutor .answer li:has(.display)+li{margin-top:16px}.tutor .answer li .display{margin:6px 0 2px}.tutor .answer b{font-weight:700}
 .tutor .answer pre{--on:var(--ink)}.tutor .answer pre code{font:inherit;overflow-wrap:normal}.tutor .c-note{color:var(--soft)}.tutor .c-key{color:light-dark(#8b3fb0,#cf9bef)}.tutor .c-text{color:light-dark(#2f7d3b,#9ad07f)}.tutor .c-num{color:light-dark(#b04a12,#f2a873)}.tutor .c-name{color:light-dark(#1f62ad,#7fc0f0)}.tutor .answer :not(pre)>code{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.tutor .answer .display{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none}.tutor .answer .display .katex-display{margin:2px 0}.tutor .answer .display .katex{white-space:nowrap}.tutor .answer .katex{font-size:1.08em!important}
-.tutor .state{color:var(--soft);font-size:15px;line-height:24px;display:flex;gap:9px}.tutor .state b{font-weight:600;animation:breathe 1.6s ease-in-out infinite}.tutor .state b:empty,.tutor .state b:empty+span{display:none}.tutor .state span{font-variant-numeric:tabular-nums}
-@keyframes breathe{50%{opacity:.45}}@keyframes along{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+.tutor .state{color:var(--soft);font-size:15px;line-height:24px;display:flex;gap:9px}.tutor .state b{font-weight:600}.tutor .state b:empty,.tutor .state b:empty+span{display:none}.tutor .state span{font-variant-numeric:tabular-nums}
+@keyframes along{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
 .tutor .trouble{color:var(--soft);font-size:16px}.tutor .again{display:flex;align-items:center;gap:4px}.tutor .again span{flex:1;overflow-wrap:anywhere}.tutor .again .tool,.tutor .gone .tool{color:var(--ink)}
 
 /* A picture, edge to edge, and the place kept for it while it is made */
@@ -76,7 +76,7 @@
 .tutor .why{color:var(--soft)}
 .tutor :is(.keyform,.pair-form){display:grid;gap:14px}.tutor :is(.keyform,.pair-form) input{width:100%;box-sizing:border-box;height:48px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font-size:17px;background:none;outline:0}.tutor :is(.keyform,.pair-form) input::placeholder{color:var(--soft);opacity:1}.tutor :is(.keyform,.pair-form) input:focus{border-color:var(--ink)}.tutor :is(.keyform,.pair-form) .busy,.tutor :is(.keyform,.pair-form).busy .go{opacity:.75}
 .tutor :is(.keyform,.pair-form) .bad{color:var(--bad);font-size:16px}.tutor :is(.keyform,.pair-form) .bad:empty{display:none}.tutor .whose{display:flex;gap:8px}.tutor .whose button{flex:1;height:44px;background:none;border:1px solid var(--line);border-radius:3px;font-weight:600}
-.tutor .get{color:var(--soft);font-size:15px;line-height:32px}.tutor .get a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px;padding:8px 0}
+.tutor .get{color:var(--soft);font-size:15px;line-height:32px}.tutor .get a+a{margin-left:12px}.tutor .get a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px;padding:8px 0}
 .tutor .saved{list-style:none;margin:0;padding:0;max-width:none}.tutor .saved li{display:flex;align-items:center;gap:4px;min-height:72px;padding:0;border-bottom:1px solid var(--line)}.tutor .saved .row{flex:1;min-width:0;align-self:stretch;display:flex;gap:14px;align-items:center;background:none;padding:6px 0;text-align:left}
 .tutor .saved img,.tutor .saved .row>i{flex:none;width:80px;height:60px;object-fit:cover;background:var(--board)}.tutor .saved .row span{display:block;min-width:0}.tutor .saved :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tutor .saved b{font-size:16px;font-weight:600;line-height:24px}.tutor .saved small{font-size:14px;line-height:20px;color:var(--soft)}.tutor .saved .tex{display:inline;overflow:visible}.tutor .saved .tool{margin-right:-17px}.tutor .nothing{color:var(--soft)}
 .tutor .saved .gone{justify-content:space-between;color:var(--soft);font-size:16px}
@@ -85,7 +85,7 @@
 .copy.ask-ai{margin-right:-16px}.ask-ai.news::before{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#fc6255}.ask-ai[aria-expanded=true]{opacity:1}
 @media(hover:hover){.tutor .tool:hover{color:var(--ink)}.tutor .history-list .row:hover b{color:var(--good)}.tutor .offers button:not(:disabled):hover{border-color:var(--soft)}.tutor .whose button:hover{border-color:var(--ink)}}
 .tutor :is(button,select,a):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.tutor,.tutor .pad{transition:none}.tutor :is(.state b,.making::after){animation:none}}
+@media(prefers-reduced-motion:reduce){.tutor,.tutor .pad{transition:none}.tutor .making::after{animation:none}}
 
 /* AI setup */
 .tutor .about-keys,.tutor .programs p{font-size:16px;line-height:1.45;color:var(--soft)}
@@ -140,12 +140,15 @@
 .tutor .used-sources{display:block;font-size:12px;margin-top:4px;font-weight:600;line-height:1.4}
 .tutor .tool:has(.icon-add){color:var(--good)}
 
-/* The rightmost hit area always belongs to Send. */
-:is(.tutor,.lesson-prompt) .send.cancel{right:44px}
+/* A second tap on the old send target must never cancel the request. */
+.tutor .send.cancel{right:44px}
 .tutor .line>.tool[hidden]{display:none}
-.lesson-prompt textarea:disabled{padding-right:90px}
-:is(.tutor,.lesson-prompt) .send.waiting{cursor:default}
-:is(.tutor,.lesson-prompt) .send.waiting .icon{display:none}
-:is(.tutor,.lesson-prompt) .send.waiting::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:answer-turn .8s linear infinite}
+.tutor .send.waiting{cursor:default}
+.tutor .send.waiting .icon{background:var(--key);color:var(--soft);opacity:.6}
+.lesson-prompt .send.cancel{left:0;right:auto}
+.lesson-prompt textarea:disabled{padding-inline:46px 12px;opacity:1}
+.lesson-prompt .send.waiting{visibility:hidden}
+.tutor .state b:not(:empty),.courses .working{display:inline-flex;align-items:center;gap:7px}
+.tutor .state b:not(:empty)::before,.courses .working::before{content:"";box-sizing:border-box;width:12px;height:12px;flex:none;border-radius:50%;border:1.5px solid var(--line);border-top-color:currentColor;border-left-color:currentColor;animation:answer-turn .8s linear infinite}
 @keyframes answer-turn{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){:is(.tutor,.lesson-prompt) .send.waiting::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.tutor .state b:not(:empty)::before,.courses .working::before{animation:none}}

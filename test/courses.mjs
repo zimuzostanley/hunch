@@ -13,7 +13,7 @@ try {
   for (const phone of real ? [true] : [true, false]) {
     const page = await browser.newPage({viewport:phone ? {width:375,height:812} : {width:1280,height:780},hasTouch:phone});
     page.setDefaultTimeout(15000);
-    const errors = [], calls = [];
+    const errors = [], calls = [], replies = [];
     let failOnce = !real;
     page.on('pageerror',e => errors.push(e.message));
     if (!real) {
@@ -21,7 +21,10 @@ try {
       await page.route('**/ask-local/answer',r=>{
         const { lesson, messages } = r.request().postDataJSON();
         assert.equal(r.request().headers()['x-overlearn'],token);
-        assert.ok(lesson);
+        if (!lesson) {
+          replies.push(messages);
+          return r.fulfill({json:{text:'Follow-up ' + replies.length}});
+        }
         assert.match(messages[0].text,/school of philosophy/);
         assert.doesNotMatch(messages[0].text,/<b>/);
         calls.push(1);
@@ -47,7 +50,7 @@ try {
     assert.equal(await page.inputValue('.courses textarea'),'Create a lesson on Stoicism');
     await page.fill('.courses textarea','');
     await shot('empty');
-    assert.equal(await page.locator('.lesson-prompt textarea').getAttribute('placeholder'), 'Create a lesson on…');
+    assert.equal(await page.locator('.lesson-prompt textarea').getAttribute('placeholder'), 'Create a lesson');
     assert.ok(await page.getByRole('button',{name:'Create lesson'}).isDisabled());
     assert.ok(await page.isHidden('.wiki-search'));
     assert.equal(await page.locator('.courses .icon-stop').count(),0);
@@ -64,6 +67,12 @@ try {
       }, {times:1});
       await click('Search Wikipedia');
       await page.waitForSelector('.lesson-prompt .icon-stop');
+      const field = await page.locator('.lesson-prompt textarea').boundingBox();
+      const status = await page.locator('.lesson-entry .working').boundingBox();
+      assert.ok(status.y >= field.y + field.height);
+      assert.equal(await page.locator('.lesson-entry .working').evaluate(el => getComputedStyle(el,'::before').width),'12px');
+      assert.equal(await page.locator('.lesson-prompt .waiting').evaluate(el => getComputedStyle(el,'::before').content),'none');
+      await shot('waiting');
       await click('Cancel');
       resolve();
       await page.waitForSelector('.lesson-prompt .icon-send');
@@ -98,12 +107,35 @@ try {
     await page.waitForSelector('.personal-study .answers button');
     await page.locator('.answers button').last().click();
     assert.ok(await page.isVisible('.answers .correct'));
+    assert.ok(await page.isVisible('.answers .correct .icon-check'));
+    assert.ok(!(await page.innerText('.course-step')).includes('Answer ·'));
+    await shot('answered');
+    if (!real) {
+      assert.ok(await page.isVisible('.answers .missed .icon-close'));
+      await page.click('.personal-study .ask-ai');
+      if (phone) assert.ok((await page.innerText('.tutor .asked')).includes('The weather'));
+      await page.fill('#ask-words','Why was I wrong?');
+      await page.press('#ask-words','Enter');
+      await page.getByText('Follow-up 1',{exact:true}).waitFor();
+      assert.match(replies[0].at(-1).text,/Step 1 of 3[\s\S]+Learner chose 2\nCorrect choice 1/);
+      await shot('follow-up');
+      await page.click('.tutor [aria-label="Close"]:visible');
+    }
     await click('Next step');
     await page.reload();
-    await page.waitForSelector('.course-step :text("Step 2 of")');
+    await page.waitForSelector('.course-progress :text("Step 2 of")');
     assert.ok(await page.evaluate(()=>document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth));
     await page.click('.personal-study .ask-ai');
     await page.waitForSelector('#ask-words');
+    if (!real) {
+      await page.getByText('Follow-up 1',{exact:true}).waitFor();
+      await page.fill('#ask-words','What about this step?');
+      await page.press('#ask-words','Enter');
+      await page.getByText('Follow-up 2',{exact:true}).waitFor();
+      assert.match(replies[1].at(-1).text,/Step 2 of 3/);
+      assert.doesNotMatch(replies[1].at(-1).text,/Learner chose|Correct choice/);
+      assert.match(replies[1][0].text,/Why was I wrong/);
+    }
     await page.click('.tutor [aria-label="Close"]:visible');
     await page.click('.personal-study a[href="#my-lessons"]');
     await click('Remove');

@@ -219,7 +219,7 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .moving{display:flex;align-items:flex-end;gap:4px;max-width:692px}.moving canvas.sketch{flex:1;min-width:0}.field .moving .pace{color:inherit;opacity:.72}.run:has(.pace){grid-template-columns:auto 1fr auto}.run:has(.pace){gap:12px}
 
 /* Personal lessons stay separate from the rated skill tree. */
-.courses .caption{font-size:14px;color:var(--soft)}
+.courses .caption,.course-progress .caption{font-size:14px;color:var(--soft)}
 .courses,.personal-study header{width:min(100%,700px);padding:20px;margin:auto;overflow-wrap:anywhere}
 .courses,.course-step,.courses .answers,.courses .sources,.courses .references{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .courses .answers,.courses .references{gap:8px}
@@ -233,7 +233,7 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .lesson-prompt .send:disabled{cursor:default}
 .wiki-search:not([hidden]){display:inline-flex;align-items:center;gap:5px;background:none;min-height:44px;color:var(--soft);font-size:14px;padding:0}
 .wiki-search:hover{color:var(--ink)}
-.lesson-entry [role=status]:not(:empty){min-height:44px;align-items:center;font-size:14px;color:var(--soft)}
+.courses .lesson-entry [role=status]:not(:empty){display:flex;min-height:44px;align-items:center;font-size:14px;color:var(--soft)}
 .courses .references label{display:grid;place-items:center;width:44px;min-height:44px;align-self:flex-start;cursor:pointer}
 .courses .references>div{gap:0;margin-left:-12px}
 .courses .references .caption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -249,26 +249,28 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .courses .bookrow .tool:disabled{opacity:.4;cursor:default}
 .courses .bookrow{padding:14px 0;border-bottom:1px solid var(--line)}
 .courses .subtle{min-height:46px;background:var(--key);border:1px solid transparent;border-radius:6px;padding:8px 15px;font-weight:600}
-.courses .answers button{text-align:left;padding:12px 16px}
+.courses .answers button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;cursor:pointer}
+.courses .answers button:disabled{cursor:default;opacity:1}
+.courses .answers button>span{overflow-wrap:anywhere}
+.courses .answers .icon{stroke-width:2.4}
+.courses .course-step .reason:not(:empty){color:var(--ink)}
+.courses .reason>b{color:var(--good)}
 .courses .answers .correct{color:var(--good);border-color:currentColor}
 .courses .answers .missed{color:var(--bad);border-color:currentColor}
 .courses .references input{accent-color:var(--good);width:20px;height:20px}
 .courses [role=status]:empty,.courses .references:empty{display:none}
 .courses [role=status]:not(:empty){display:grid;gap:8px;color:var(--good)}
-.courses .meter{display:flex;gap:6px}
-.courses .meter i{height:4px;background:var(--line);border-radius:4px;flex:1}
-.courses .meter .met{background:var(--good)}
+.course-progress .meter{display:flex;flex:1;gap:4px}
+.course-progress .meter i{height:4px;background:var(--line);border-radius:4px;flex:1}
+.course-progress .meter .met{background:var(--good)}
 .courses .display,.courses pre{display:block;overflow:auto}
 .course-step{line-height:1.6;font-size:17px}
 .course-step ol{padding-left:24px}
-.lesson.personal-study header{align-items:flex-start;padding-block:14px 0;gap:6px}
-.personal-study header h1{flex:1;min-width:0;padding-block:8px}
+.lesson.personal-study header{position:sticky;top:0;z-index:1;align-items:center;padding-block:4px;gap:12px;background:var(--bg)}
 .personal-study header .tool:first-child{margin-left:-14px}
-.personal-study header .tool:last-child,.personal-study header .copy{margin:0 -10px 0 0;align-self:flex-start;width:44px;height:44px}
-.personal-study header .tool:last-child{color:var(--good)}
-.personal-study .courses{padding-top:12px}
-.course-progress{display:flex;align-items:center;gap:12px}
-.course-progress .meter{flex:1;gap:4px}
+.personal-study header .copy.ask-ai{margin:0 -10px 0 0;width:44px;height:44px;color:var(--ink);opacity:1}
+.personal-study .courses{padding-top:8px}
+.personal-study .course-progress{gap:12px;align-items:center}
 .courses .sources{border-top:1px solid var(--line);padding-top:14px;gap:6px}
 
 main .tool[hidden]{display:none}

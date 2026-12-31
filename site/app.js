@@ -175,7 +175,7 @@ function problem(raw, { drill, retry, then, answered, changed }) {
   }
   const was = mastered(s, q.skill);
   const skill = h('b', { class: 'tint' }, tex(k.name));
-  const heading = focused ? h('a', { class: 'practice-source', href: '#subject-' + sub, title: subjects[sub], 'aria-label': k.name + ' · Back to ' + subjects[sub] }, icon('prev'), skill) : skill;
+  const heading = focused ? h('a', { class: 'practice-source', href: '#subject-' + sub, title: subjects[sub], 'aria-label': k.name + ', back to ' + subjects[sub] }, icon('prev'), skill) : skill;
   main.replaceChildren(h('div', { class: 'work', 'data-s': sub, 'data-q': tag(raw) },
     h('section', { class: 'field' }, h('div', { class: 'top' }, h('span', null, heading, retry ? h('small', null, 'Same idea again') : changed ? h('small', null, 'It has changed since this link was made') : null), rating, askButton, copyButton(() => forAI(q, where(), state)), shareButton(link, 'question', k.name)),
       v.title ? h('h1', { class: 'ask long', style: 'margin:0' }, [v.title].flat().map((x) => (typeof x === 'string' ? tex(x) : x)), v.sub ? h('p', null, v.sub) : null, v.extra ? h('p', { style: 'font-size:30px;font-weight:700' }, v.extra) : null) : null, v.field),
@@ -213,7 +213,7 @@ function drill(id, q, changed) { problem(q ?? make(id, rung(id, s.skills[id]?.r 
 // ---------- Skills and progress
 const rungs = (k) => { const m = s.skills[k.id], done = mastered(s, k.id, k.rungs.at(-1)[0]); return h('span', { class: 'rungs', role: 'img', 'aria-label': done ? 'Mastered' : m ? 'Started' : 'Not tried' }, k.rungs.map((r) => h('i', { class: done || (m && m.r >= r[0] + 40 && m.last.at(-1) > 0) ? 'on' : '' }))); };
 const dots = (sub) => { const all = inSubject(sub), n = all.filter((k) => mastered(s, k.id)).length; return `${landed(sub) ? all.length : COUNTS[sub] ?? all.length} skills${n ? `, ${n} mastered` : ''}`; };
-const subjectList = () => h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), mix.includes(sub) ? '' : ' · Outside your mix'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))));
+const subjectList = () => h('div', { class: 'subjects' }, GROUPS.map(([name, list]) => h('section', null, h('h2', null, name, h('span', null, 'Your rating')), list.filter((sub) => COUNTS[sub] || open().includes(sub)).map((sub) => h('a', { href: `#subject-${sub}`, 'data-s': sub }, h('b', null, subjects[sub]), h('small', null, dots(sub), mix.includes(sub) ? '' : ' (outside your mix)'), h('span', s.subjects[sub] ? null : { class: 'guess', title: 'Not tried yet: a first guess' }, Math.round(mine(s, sub))))))));
 /** What stands at the right of a search result: progress on a skill, a lesson watched or not, a subject's rating. */
 function stateOf(kind, a) {
   if (kind === 'skill') { const k = { id: a.id, rungs: a.rungs.map((r) => [r]) }; return s.skills[a.id] ? rungs(k) : null; }
