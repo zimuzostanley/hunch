@@ -83,8 +83,10 @@ try {
   await page.fill('.lesson-prompt textarea','Stoicism');
   await twice('.lesson-prompt button[type=submit]');
   await page.reload();
-  await page.waitForSelector('.preview');
-  await page.tap('[title="Save lesson"]');
+  await page.waitForSelector('.bookrow a:has-text("Stoicism")');
+  await page.tap('.bookrow a');
+  await page.waitForSelector('.personal-study .ask-ai');
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('pending-answer/'))),[]);
   assert.equal(sent.length,4);
   assert.deepEqual(stopped,[sent[2]]);
   assert.deepEqual(errors,[]);

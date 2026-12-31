@@ -1,5 +1,6 @@
-// The helper owns the running process. The tab holds only the receipt needed
-// to collect its result and enough information to find the original thread.
+// The helper owns the running process. Chat receipts belong to their tab.
+// Lesson requests belong to My lessons in this browser. Neither stores a
+// pairing token or API key. Reading an answer still requires pairing.
 const prefix = 'pending-answer/';
 const lifetime = 6 * 60 * 60 * 1000;
 
@@ -10,12 +11,24 @@ export function receipt(slot, provider, data) {
   return { id: unique(), slot, at: Date.now(), provider, data, resume: false };
 }
 
+const storage = slot => slot.startsWith('lesson/') ? localStorage : sessionStorage;
+
+export function pendingLessons() {
+  // Older versions kept one unfinished lesson in the original tab.
+  const tasks = [pending('lesson')];
+  try {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(prefix + 'lesson/')) tasks.push(pending(key.slice(prefix.length)));
+  } catch { /* Private storage is optional. */ }
+  return tasks.filter(Boolean);
+}
+
 export function pending(slot) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(prefix + slot) ?? 'null');
+    const saved = JSON.parse(storage(slot).getItem(prefix + slot) ?? 'null');
     if (saved && saved.slot === slot && /^[0-9a-f]{48}$/.test(saved.id) && Date.now() - saved.at < lifetime)
       return { ...saved, resume: true };
-    if (saved) sessionStorage.removeItem(prefix + slot);
+    if (saved) storage(slot).removeItem(prefix + slot);
   } catch {
     /* Private storage is optional. */
   }
@@ -25,17 +38,18 @@ export function pending(slot) {
 export function forgetJob(task) {
   if (!task) return;
   try {
-    if (pending(task.slot)?.id === task.id) sessionStorage.removeItem(prefix + task.slot);
+    if (pending(task.slot)?.id === task.id) storage(task.slot).removeItem(prefix + task.slot);
   } catch {
     /* Private storage is optional. */
   }
 }
 
 export function forgetJobs() {
-  try {
-    for (const key of Object.keys(sessionStorage)) if (key.startsWith(prefix)) sessionStorage.removeItem(key);
-  } catch {
-    /* Private storage is optional. */
+  for (const name of ['sessionStorage', 'localStorage']) {
+    try {
+      const store = window[name];
+      for (const key of Object.keys(store)) if (key.startsWith(prefix)) store.removeItem(key);
+    } catch { /* Private storage is optional. */ }
   }
 }
 
@@ -73,7 +87,7 @@ export async function runJob(post, payload, signal, task) {
   try {
     if (task && !collect) {
       try {
-        sessionStorage.setItem(prefix + task.slot, JSON.stringify(task));
+        storage(task.slot).setItem(prefix + task.slot, JSON.stringify(task));
       } catch {
         /* This tab can still wait. */
       }

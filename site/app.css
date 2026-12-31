@@ -240,8 +240,13 @@ table.taps{width:100%}.taps tbody tr{cursor:pointer}.taps tbody td{padding:7px 1
 .courses .references input{cursor:pointer}
 .shelf:empty{display:none}
 .courses .choices,.courses .bookrow,.courses .references>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-.courses .bookrow>a,.courses .references>div>div{flex:1}
-.courses .bookrow>a{min-width:min(210px,100%);font-weight:700;text-decoration:none}
+.courses .references>div>div{flex:1}
+.courses .bookrow>a,.courses .pending-lesson>div:first-child{flex:1;min-width:min(120px,100%);font-weight:700;text-decoration:none}
+.courses .bookrow .caption{font-weight:400;margin:2px 0 0}
+.courses .bookrow .choices{gap:2px}
+.courses .pending-lesson .tool .icon-stop{width:30px;height:30px;padding:5px;border-radius:50%;background:var(--key);color:var(--ink)}
+.courses .pending-lesson .icon-stop path{fill:currentColor}
+.courses .bookrow .tool:disabled{opacity:.4;cursor:default}
 .courses .bookrow{padding:14px 0;border-bottom:1px solid var(--line)}
 .courses .subtle{min-height:46px;background:var(--key);border:1px solid transparent;border-radius:6px;padding:8px 15px;font-weight:600}
 .courses .answers button{text-align:left;padding:12px 16px}

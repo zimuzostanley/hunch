@@ -47,6 +47,7 @@ try {
     assert.equal(await page.inputValue('.courses textarea'),'Create a lesson on Stoicism');
     await page.fill('.courses textarea','');
     await shot('empty');
+    assert.equal(await page.locator('.lesson-prompt textarea').getAttribute('placeholder'), 'Create a lesson on…');
     assert.ok(await page.getByRole('button',{name:'Create lesson'}).isDisabled());
     assert.ok(await page.isHidden('.wiki-search'));
     assert.equal(await page.locator('.courses .icon-stop').count(),0);
@@ -79,16 +80,19 @@ try {
       assert.ok(await page.locator('.references input').isChecked());
       await click('Try again');
     }
-    await page.waitForSelector('.preview, .courses [role=status]:not(:empty):not(:has-text("Writing"))',{timeout:180000});
-    if (!await page.isVisible('.preview')) throw Error(await page.innerText('.courses [role=status]'));
-    await shot('preview');
-    if (!real) {
-      await click('Back to topic');
-      assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
-      assert.ok(await page.locator('.references input').isChecked());
-      await click('Create lesson');
-    }
-    await click('Save lesson');
+    await page.waitForSelector('.personal-study, .lesson-entry [aria-label="Try again"]',{timeout:180000});
+    if (!await page.isVisible('.personal-study')) throw Error(await page.innerText('.lesson-entry [role=status]'));
+    await shot('created');
+    assert.equal(await page.locator('[title="Save lesson"]').count(), 0);
+    await page.click('.personal-study a[href="#my-lessons"]');
+    await page.waitForSelector('.bookrow a');
+    await shot('library');
+    await page.reload();
+    await click('Reuse topic');
+    assert.equal(await page.inputValue('.lesson-prompt textarea'),'Stoicism');
+    assert.ok(await page.locator('.references input').first().isChecked());
+    assert.equal(await page.locator('.bookrow').count(), 1);
+    await page.click('.bookrow a');
     await page.waitForSelector('.personal-study .ask-ai');
     await page.reload();
     await page.waitForSelector('.personal-study .answers button');
@@ -121,7 +125,7 @@ try {
     await click('Make a lesson');
     assert.equal(await page.inputValue('.courses textarea'),'Orbital motion');
     assert.deepEqual(errors,[]);
-    if (!real) assert.equal(calls.length,3);
+    if (!real) assert.equal(calls.length,2);
     console.log(phone?'phone':'desktop',real?'live Codex and Wikipedia':'simulated','lesson, practice, reload, Ask and removal passed');
     await page.close();
   }
