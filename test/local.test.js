@@ -152,6 +152,17 @@ test('both programs get the lesson, earlier turns and handwriting, without API k
     assert.doesNotMatch(app.args.join(' '), /--evil|Test question/);
     assert.match(app.stdin, /Test app --evil.*Test question/);
     assert.ok(!existsSync(app.cwd));
+    // Only Overboard may have the web searched, and only for a question that asks for it.
+    const searching = (a) => (codex ? a[a.indexOf('--web-search') + 1] === 'live' : a[a.indexOf('--tools') + 1] === 'WebSearch' && a[a.indexOf('--allowedTools') + 1] === 'WebSearch');
+    const board = 'https://overboard.coach';
+    assert.ok(!searching(app.args) && !searching(args));
+    for (const [from, web, expected] of [[board, true, true], [board, undefined, false], [board, 'yes', false], ['https://overagain.app', true, false]]) {
+      assert.equal((await post({ provider, context: { ...context, ...(web === undefined ? {} : { web }) } }, { origin: from })).status, 200);
+      assert.equal(searching((await record()).args), expected, `${provider} ${from} ${web}`);
+    }
+    await mode('ok');
+    assert.deepEqual(await (await post({ provider }, { origin: board }, '/ask-local/check')).json(), { ready: true, web: true });
+    assert.deepEqual(await (await post({ provider }, { origin: 'https://overagain.app' }, '/ask-local/check')).json(), { ready: true });
     assert.doesNotMatch(args.join(' '), /--dangerous|--evil|override/);
     assert.match(stdin, /Earlier question[\s\S]*Previous answer[\s\S]*<screen>Lesson[\s\S]*--dangerous/);
     assert.ok(!existsSync(cwd));

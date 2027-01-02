@@ -12,6 +12,9 @@ import { ask, Problem } from './ask-cli.mjs';
 
 const companions = new Set(['https://overboard.coach', 'https://overagain.app', 'https://overhandpoker.pages.dev']);
 
+// Only this one may have the program search the web, and only for a question that says so.
+const searches = new Set(['https://overboard.coach']);
+
 // The one-file download is API only. It must never serve the download folder.
 const standalone = typeof OVERLEARN_DOWNLOAD !== 'undefined';
 const site = standalone ? null : await realpath(new URL('../site/', import.meta.url));
@@ -88,7 +91,7 @@ export function serve(tail = null) {
         try {
           if (route === 'library') return await library(origin, data, signal);
           const payload = companion ? data?.context : data?.messages;
-          return await ask(data?.provider, route === 'check' ? undefined : payload ?? null, signal, companion, !companion && data?.lesson === true);
+          return await ask(data?.provider, route === 'check' ? undefined : payload ?? null, signal, companion, !companion && data?.lesson === true, searches.has(origin));
         } finally { active--; }
       };
       if (route === 'result' || route === 'cancel' || (route === 'answer' && data?.job !== undefined)) {
